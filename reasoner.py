@@ -25,7 +25,7 @@ class ReasoningEngine:
 
         # 3. Generate the response using a synthesis-friendly prompt
         prompt = dedent(f"""
-            Task: Answer the hardware engineering question using the provided Knowledge Graph paths as your absolute foundation.
+            Task: Answer the hardware engineering question using ONLY the provided Knowledge Graph paths.
             
             Contextual Graph Paths:
             {formatted_context}
@@ -33,11 +33,11 @@ class ReasoningEngine:
             Question: {question}
             
             Instructions:
-            1. Start your response by explicitly listing the "Paths utilized" in [A] --relation--> [B] format.
-            2. Synthesize an explanation using the graph concepts. You may use your internal hardware engineering knowledge to explain *how* these nodes interact, but you MUST NOT contradict the provided paths.
-            3. If the paths are completely irrelevant, state "I cannot answer this based on the current graph."
-            4. Keep the explanation technical, authoritative, and concise.
-            5. CRITICAL: Output your final response in plain text paragraphs ONLY. DO NOT output JSON. Do not include brackets like {{}} around your answer.
+            1. You are a strict Knowledge Graph reader. Your ONLY source of truth is the "Contextual Graph Paths" above.
+            2. Start your response by listing the "Paths utilized".
+            3. Do NOT use outside knowledge. If the exact answer is not explicitly contained within the definitions or relationships of the Contextual Graph Paths, you MUST reply: "I cannot answer this based on the current graph."
+            4. Do NOT attempt to infer missing links.
+            5. Output your final response in plain text paragraphs ONLY. DO NOT output JSON.
             
             Response:
         """)

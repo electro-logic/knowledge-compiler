@@ -42,12 +42,16 @@ class SelfHealingEngine:
         if not source_node:
             return
 
-        # 1. Broad semantic search for neighbors
+# 1. Broad semantic search for neighbors
         search_query = f"{source_node.get('name')} {source_node.get('description')}"
         candidates = self.compiler.vector_store.search(query=search_query, top_k=10)
         
-        anchors = [c for c in candidates if c["id"] != node_id]
+        # V3.5 FIX: Enforce strict semantic threshold to prevent garbage anchors
+        MIN_SCORE = 0.70
+        anchors = [c for c in candidates if c["id"] != node_id and c.get("score", 0) >= MIN_SCORE]
+        
         if not anchors:
+            self.logger.info(f"No strong semantic anchors found for {node_id}. Leaving isolated.")
             return
 
         # 2. Seeded Inference
