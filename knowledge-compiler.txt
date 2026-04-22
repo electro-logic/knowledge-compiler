@@ -1,0 +1,1685 @@
+// FILE: export.py
+"""
+Exports the Knowledge Graph from SQLite into a readable JSON file 
+for debugging and LLM context sharing.
+"""
+import sqlite3
+import json
+import os
+import argparse
+def export_graph(db_path: str, output_path: str) -> None:
+    if not os.path.exists(db_path):
+        print(f"[ERROR] Database '{db_path}' not found. Have you run ingestion yet?")
+        return
+    export_data = {
+        "metadata": {
+            "node_count": 0,
+            "edge_count": 0
+        },
+        "nodes": [],
+        "edges": []
+    }
+    try:
+        with sqlite3.connect(db_path) as conn:
+            cursor = conn.cursor()
+            # 1. Extract Nodes
+            cursor.execute("SELECT id, type, data FROM nodes")
+            for row in cursor.fetchall():
+                node_id, node_type, raw_data = row
+                node_data = json.loads(raw_data)
+                # Inject the high-level type for easier debugging
+                node_data["_node_type"] = node_type 
+                export_data["nodes"].append(node_data)
+            # 2. Extract Edges
+            cursor.execute("SELECT id, source, target, relation, data FROM edges")
+            for row in cursor.fetchall():
+                edge_id, source, target, relation, raw_data = row
+                edge_data = json.loads(raw_data)
+                export_data["edges"].append({
+                    "id": edge_id,
+                    "source": source,
+                    "target": target,
+                    "relation": relation,
+                    "confidence": edge_data.get("confidence", 1.0),
+                    "evidence_ids": edge_data.get("evidence_ids", [])
+                })
+        # 3. Update Metadata
+        export_data["metadata"]["node_count"] = len(export_data["nodes"])
+        export_data["metadata"]["edge_count"] = len(export_data["edges"])
+        # 4. Write to Disk
+        with open(output_path, "w", encoding="utf-8") as f:
+            json.dump(export_data, f, indent=2)
+        print(f"\n[SUCCESS] Exported {export_data['metadata']['node_count']} nodes "
+              f"and {export_data['metadata']['edge_count']} edges.")
+        print(f"[INFO] Saved to: {os.path.abspath(output_path)}")
+    except Exception as error:
+        print(f"\n[ERROR] Failed to export graph: {error}")
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Export Knowledge Graph to JSON")
+    parser.add_argument("--db", type=str, default="knowledge_compiler.db", help="Path to SQLite database")
+    parser.add_argument("--out", type=str, default="graph_export.json", help="Path for the output JSON file")
+    args = parser.parse_args()
+    export_graph(args.db, args.out)
+
+// FILE: main.py
+"""
+Main orchestrator for the Knowledge Compiler.
+Handles CLI arguments, multi-phase ingestion, and reasoning execution with dynamic embedding support.
+"""
+import argparse
+import hashlib
+import json
+import os
+import shutil
+import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from typing import List, Dict, Any, Optional
+import requests
+from llm_client import get_llm
+from extraction.extractor import KnowledgeExtractor
+from pipeline.compile import KnowledgeCompiler
+from reasoner import ReasoningEngine
+from graph.sqlite_store import SQLiteGraphStore
+from vector.qdrant_store import QdrantVectorStore
+from vector.embeddings import OllamaEmbeddingModel
+from graph.resolver import ConceptResolver
+from ingestion.chunker import SemanticChunker
+from ingestion.pdf_loader import PDFLoader
+from ingestion.md_loader import MarkdownLoader
+os.environ["TOKENIZERS_PARALLELISM"] = "false"
+def check_and_pull_model(model_name: str) -> None:
+    """Verifies if the model exists in Ollama and pulls it with streaming progress if missing."""
+    base_url = "http://localhost:11434"
+    try:
+        tags_response = requests.get(f"{base_url}/api/tags", timeout=10)
+        tags_response.raise_for_status()
+        local_models = [m["name"] for m in tags_response.json().get("models", [])]
+        if model_name in local_models or f"{model_name}:latest" in local_models:
+            return
+        print(f"[INFO] Model '{model_name}' not found. Pulling from Ollama...")
+        with requests.post(f"{base_url}/api/pull", json={"name": model_name}, stream=True) as response:
+            response.raise_for_status()
+            for line in response.iter_lines():
+                if line:
+                    status = json.loads(line)
+                    if "completed" in status and "total" in status:
+                        pct = (status["completed"] / status["total"]) * 100
+                        print(f"\r[DOWNLOAD] {model_name}: {pct:.2f}%", end="")
+                    elif "status" in status:
+                        print(f"\r[STATUS] {status['status']}...", end="")
+        print("\n[OK] Model ready.")
+    except Exception as e:
+        print(f"\n[WARNING] Model verification failed for '{model_name}': {e}")
+def calculate_file_hash(file_path: str) -> str:
+    """Computes MD5 hash to detect file changes for incremental ingestion."""
+    hash_md5 = hashlib.md5()
+    with open(file_path, "rb") as f:
+        for chunk in iter(lambda: f.read(4096), b""):
+            hash_md5.update(chunk)
+    return hash_md5.hexdigest()
+def get_document_paths(path: str) -> List[str]:
+    """Resolves a directory or file path into a list of supported document paths."""
+    import glob
+    if not path:
+        return []
+    if os.path.isfile(path):
+        return [path]
+    if os.path.isdir(path):
+        pdfs = glob.glob(os.path.join(path, "*.pdf"))
+        mds = glob.glob(os.path.join(path, "*.md"))
+        return sorted(pdfs + mds)
+    return []
+def process_ingestion_queue(
+    paths: List[str], 
+    loader_pdf: PDFLoader, 
+    loader_md: MarkdownLoader, 
+    chunker: SemanticChunker, 
+    compiler: KnowledgeCompiler, 
+    graph_store: SQLiteGraphStore, 
+    workers: int
+) -> None:
+    """Executes the ingestion pipeline: Load -> Chunk -> Extract -> Resolve -> Store."""
+    for doc_path in paths:
+        current_hash = calculate_file_hash(doc_path)
+        if graph_store.get_file_hash(doc_path) == current_hash:
+            print(f"[SKIP] {doc_path} (No changes).")
+            continue
+        print(f"\n[INFO] Processing {doc_path}...")
+        try:
+            pages = loader_pdf.load(doc_path) if doc_path.lower().endswith(".pdf") else loader_md.load(doc_path)
+            chunks = chunker.chunk_pages(pages)
+            print(f"  [CHUNK] Created {len(chunks)} segments.")
+            with ThreadPoolExecutor(max_workers=workers) as executor:
+                futures = {executor.submit(compiler.compile_chunk, c['text']): i for i, c in enumerate(chunks)}
+                for future in as_completed(futures):
+                    idx = futures[future]
+                    future.result()
+                    print(f"    [OK] Segment {idx + 1}/{len(chunks)} merged.")
+            graph_store.update_file_record(doc_path, current_hash)
+        except Exception as e:
+            print(f"  [ERROR] Failed processing {doc_path}: {e}")
+def run_batch_queries(reasoner: ReasoningEngine, query_file: str) -> None:
+    """Automated reasoning mode: runs questions from a file and outputs logical paths."""
+    if not os.path.exists(query_file):
+        print(f"[ERROR] Query file '{query_file}' not found.")
+        return
+    with open(query_file, "r", encoding="utf-8") as f:
+        queries = [line.strip() for line in f if line.strip() and not line.startswith("#")]
+    print("\n" + "="*40 + "\n BATCH REASONING MODE \n" + "="*40)
+    for i, question in enumerate(queries):
+        print(f"\n[?] Question {i+1}/{len(queries)}: {question}")
+        start = time.perf_counter()
+        answer = reasoner.ask(question)
+        print(f"[!] ANSWER ({time.perf_counter() - start:.2f}s):\n{answer}")
+def run_interactive_loop(reasoner: ReasoningEngine) -> None:
+    """Interactive reasoning mode: real-time terminal interface for graph queries."""
+    print("\n" + "="*40 + "\n INTERACTIVE REASONING MODE \n" + "="*40)
+    while True:
+        try:
+            question = input("\n[?] Ask a question (or 'quit'): ").strip()
+            if question.lower() in ["exit", "quit", "q"]: break
+            if not question: continue
+            start = time.perf_counter()
+            answer = reasoner.ask(question)
+            print(f"\n[!] ANSWER ({time.perf_counter() - start:.2f}s):\n{answer}")
+        except KeyboardInterrupt: break
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Knowledge Compiler CLI")
+    parser.add_argument("--input", type=str, help="Primary dataset folder or file")
+    parser.add_argument("--glossary", type=str, help="Glossary folder or file (processed first)")
+    parser.add_argument("--queries", type=str, help="Path to batch questions text file")
+    parser.add_argument("--model", type=str, default="mistral-nemo:12b", help="LLM for knowledge extraction")
+    parser.add_argument("--embedding", type=str, default="fervent_mcclintock/Qwen3-VL-Embedding-2B:Q8_0", help="Ollama model for text embeddings")
+    parser.add_argument("--workers", type=int, default=1, help="Parallel extraction workers")
+    parser.add_argument("--rebuild", action="store_true", help="Delete and rebuild databases")
+    args = parser.parse_args()
+    sqlite_path, qdrant_path = "knowledge_compiler.db", "./qdrant_data"
+    if args.rebuild:
+        if os.path.exists(sqlite_path): os.remove(sqlite_path)
+        if os.path.isdir(qdrant_path): shutil.rmtree(qdrant_path)
+        print("[INFO] Database reset.")
+    check_and_pull_model(args.model)
+    check_and_pull_model(args.embedding)
+    llm = get_llm(provider="ollama", model=args.model)
+    embedding_model = OllamaEmbeddingModel(model_name=args.embedding)
+    graph_store = SQLiteGraphStore(database_path=sqlite_path)
+    vector_store = QdrantVectorStore(embedding_model=embedding_model, storage_path=qdrant_path)
+    resolver = ConceptResolver(vector_store=vector_store, semantic_threshold=0.80)
+    compiler = KnowledgeCompiler(KnowledgeExtractor(llm), graph_store, vector_store, resolver)
+    reasoner = ReasoningEngine(llm_client=llm, compiler=compiler)
+    loader_pdf, loader_md, chunker = PDFLoader(), MarkdownLoader(), SemanticChunker(max_chars=1500)
+    if args.glossary:
+        print("\n--- Phase 1: Glossary Ingestion (Anchors) ---")
+        process_ingestion_queue(get_document_paths(args.glossary), loader_pdf, loader_md, chunker, compiler, graph_store, args.workers)
+    if args.input:
+        print("\n--- Phase 2: Dataset Ingestion ---")
+        process_ingestion_queue(get_document_paths(args.input), loader_pdf, loader_md, chunker, compiler, graph_store, args.workers)
+    if args.queries:
+        run_batch_queries(reasoner, args.queries)
+    else:
+        run_interactive_loop(reasoner)
+if __name__ == "__main__":
+    main()
+
+// FILE: packager.py
+import argparse
+import re
+import sys
+from pathlib import Path
+from typing import List, Tuple
+class CommentStripper:
+    supported_extensions: set[str] = set()
+    def can_handle(self, extension: str) -> bool:
+        return extension.lower() in self.supported_extensions
+    def strip(self, content: str) -> str:
+        raise NotImplementedError
+class CStyleStripper(CommentStripper):
+    supported_extensions = {".cs", ".json", ".js", ".ts", ".c", ".cpp", ".h", ".hpp", ".m"}
+    def strip(self, content: str) -> str:
+        no_blocks = re.sub(r'/\*.*?\*/', '', content, flags=re.DOTALL)
+        return re.sub(r'//.*', '', no_blocks)
+class XmlStyleStripper(CommentStripper):
+    supported_extensions = {".xaml", ".csproj", ".config", ".axaml", ".xml", ".html", ".md"}
+    def strip(self, content: str) -> str:
+        xml_pattern = '<' + r'!--.*?-->'
+        return re.sub(xml_pattern, '', content, flags=re.DOTALL)
+class RazorStripper(CommentStripper):
+    supported_extensions = {".razor"}
+    def strip(self, content: str) -> str:
+        no_razor = re.sub(r'@\*.*?\*@', '', content, flags=re.DOTALL)
+        xml_pattern = '<' + r'!--.*?-->'
+        return re.sub(xml_pattern, '', no_razor, flags=re.DOTALL)
+class PythonStyleStripper(CommentStripper):
+    supported_extensions = {".py"}
+    def strip(self, content: str) -> str:
+        return re.sub(r'#.*', '', content)
+class ProjectMerger:
+    def __init__(self, target_extensions: set[str]):
+        self.target_extensions = target_extensions
+        self.strippers: List[CommentStripper] = [
+            CStyleStripper(), XmlStyleStripper(), RazorStripper(), PythonStyleStripper()
+        ]
+        self.ignore_dirs = {'.git', 'bin', 'obj', 'node_modules', '.venv', '__pycache__', '.idea', '.vscode'}
+    def merge(self, directory: Path, strip_comments: bool, remove_empty: bool, generate_map: bool) -> Tuple[str, str, List[dict]]:
+        if not directory.exists() or not directory.is_dir():
+            raise FileNotFoundError(f"Directory not found: {directory}")
+        builder = []
+        map_builder = []
+        stats = []
+        if generate_map:
+            map_builder.append("# Repository Map")
+            map_builder.append("Project structure, file purposes, and core signatures.")
+        for filepath in directory.rglob("*"):
+            if not filepath.is_file():
+                continue
+            if any(part in self.ignore_dirs for part in filepath.parts):
+                continue
+            ext = filepath.suffix.lower()
+            if ext not in self.target_extensions:
+                continue
+            # NEW: Strict Markdown Filtering
+            if ext == ".md" and filepath.name.lower() not in {"readme.md", "ai.md"}:
+                continue
+            try:
+                try:
+                    raw_content = filepath.read_text(encoding='utf-8')
+                except UnicodeDecodeError:
+                    try:
+                        raw_content = filepath.read_text(encoding='windows-1252')
+                    except UnicodeDecodeError:
+                        raw_content = filepath.read_text(encoding='utf-8', errors='ignore')
+                relative_path = filepath.relative_to(directory).as_posix()
+                if generate_map:
+                    summary = self._extract_file_summary(raw_content, ext)
+                    # NEW: Removed backticks around the filename to save tokens
+                    map_builder.append(f"\n### {relative_path}")
+                    if summary:
+                        map_builder.append(summary)
+                content = raw_content
+                if strip_comments and ext != ".md":
+                    for stripper in self.strippers:
+                        if stripper.can_handle(ext):
+                            content = stripper.strip(content)
+                            break
+                if remove_empty:
+                    content = re.sub(r'(?m)^[ \t]*$\r?\n?', '', content).strip()
+                if not content.strip():
+                    continue
+                line_count = len(content.splitlines())
+                stats.append({"name": relative_path, "lines": line_count})
+                builder.append(f"// FILE: {relative_path}")
+                builder.append(content)
+                builder.append("") 
+                print(f"+ {relative_path} ({line_count} lines)")
+            except Exception as e:
+                print(f"! Error processing {filepath.name}: {e}")
+        return "\n".join(builder), "\n".join(map_builder), stats
+    def _extract_file_summary(self, content: str, extension: str) -> str:
+        if extension == ".md":
+            return content.strip()
+        lines = content.splitlines()
+        summary = []
+        reading_header = True
+        type_regex = re.compile(r'^(public|internal|protected)?\s*(abstract|sealed|static|partial)?\s*(class|interface|struct|record|enum)\s+')
+        member_regex = re.compile(r'^(public|protected)\s+')
+        py_type_regex = re.compile(r'^class\s+')
+        py_member_regex = re.compile(r'^\s*def\s+')
+        html_comment_start = "<" + "!--"
+        header_prefixes = ("//", "/*", "*", html_comment_start, "#")
+        for line in lines:
+            trimmed = line.strip()
+            if not trimmed:
+                continue
+            if reading_header:
+                if trimmed.startswith(header_prefixes):
+                    summary.append(trimmed)
+                    continue
+                else:
+                    reading_header = False
+            if not reading_header:
+                is_type = type_regex.search(trimmed) or py_type_regex.search(trimmed)
+                is_member = member_regex.search(trimmed) or py_member_regex.search(trimmed)
+                if is_type or is_member:
+                    clean_line = trimmed.split('{')[0].split('=>')[0].split(':')[0].strip()
+                    clean_line = clean_line.rstrip(';')
+                    if is_type:
+                        summary.append(clean_line)
+                    else:
+                        summary.append("  " + clean_line)
+        return "\n".join(summary).strip()
+def main():
+    version = "2.1.4 (Strict MD & Token Patch)"
+    print(f"ProjectPackager v{version}\n")
+    parser = argparse.ArgumentParser(description="Merge project files and generate AI-optimized repository maps.")
+    parser.add_argument("dir", type=str, help="Target directory to scan")
+    parser.add_argument("out", type=str, help="Output file path")
+    parser.add_argument("-map", action="store_true", help="Generate a repository map file")
+    parser.add_argument("-noComments", action="store_true", dest="no_comments", help="Strip comments from code files")
+    parser.add_argument("-noEmptyLines", action="store_true", dest="no_empty", help="Remove empty lines")
+    args = parser.parse_args()
+    input_dir = Path(args.dir).resolve()
+    out_file = Path(args.out).resolve()
+    extensions = {".cs", ".xaml", ".csproj", ".axaml", ".razor", ".json", ".config", ".c", ".h", ".cpp", ".hpp", ".py", ".m", ".md"}
+    merger = ProjectMerger(extensions)
+    try:
+        content, map_content, stats = merger.merge(input_dir, args.no_comments, args.no_empty, args.map)
+        out_file.parent.mkdir(parents=True, exist_ok=True)
+        out_file.write_text(content, encoding='utf-8')
+        if args.map:
+            map_name = out_file.with_name(f"{out_file.stem}_map.txt")
+            map_name.write_text(map_content, encoding='utf-8')
+            print(f"\nGenerated Map: {map_name}")
+        total_lines = sum(s["lines"] for s in stats)
+        print(f"\nSummary: {len(stats)} files, {total_lines} lines. Output: {out_file}")
+    except Exception as e:
+        print(f"Fatal: {e}", file=sys.stderr)
+if __name__ == "__main__":
+    main()
+
+// FILE: reasoner.py
+"""
+Reasoning Engine that uses Multi-Hop Graph Traversal to answer complex queries.
+"""
+from typing import Any, List, Dict
+class ReasoningEngine:
+    def __init__(self, llm_client: Any, compiler: Any) -> None:
+        self.llm = llm_client
+        self.compiler = compiler
+    def _format_context(self, context: List[Dict[str, Any]]) -> str:
+        formatted = []
+        for item in context:
+            node_name = item["entry_node"].get("name", "Unknown")
+            formatted.append(f"Primary Concept: {node_name}")
+            for path in item.get("paths", []):
+                # Format path as: [Node A] --relation--> [Node B]
+                chain = " -> ".join([f"[{e['source']}] --{e['relation']}--> [{e['target']}]" for e in path])
+                formatted.append(f"  Reasoning Path: {chain}")
+        return "\n".join(formatted)
+    def ask(self, question: str) -> str:
+        # Retrieve multi-hop graph context
+        context_data = self.compiler.vector_store.semantic_expand(
+            query=question, 
+            graph_store=self.compiler.graph_store
+        )
+        context_str = self._format_context(context_data)
+        prompt = f"""
+            You are a Hardware Engineering Reasoning Engine. 
+            Use the following logical paths from the Knowledge Graph to answer the user question.
+            Knowledge Graph Paths:
+            {context_str}
+            Question: {question}
+            Instructions:
+            1. STRICT REQUIREMENT: Base your answer STRICTLY on the provided Knowledge Graph Paths. DO NOT use external pre-trained knowledge.
+            2. Format your answer by first explicitly writing the path you are using, like this: "Path utilized: [Node A] -> [Node B]"
+            3. If the provided paths do not physically connect the concepts in the question, explicitly state: "I cannot answer this based on the current graph."            
+        """
+        # Turn OFF json_mode so the model can write natural paragraphs
+        return self.llm.generate(prompt, json_mode=False)
+
+// FILE: viewer.py
+"""
+Generates interactive HTML visualizations of the Knowledge Graph.
+Extracts nodes/edges from SQLite, handling missing nodes dynamically using PyVis.
+"""
+import sqlite3
+import json
+import webbrowser
+import os
+from typing import Dict, Any, Tuple
+from pyvis.network import Network
+class GraphViewer:
+    def __init__(self, db_path: str = "knowledge_compiler.db") -> None:
+        self.db_path: str = db_path
+        self.net: Network = Network(
+            directed=True, 
+            height="100vh", 
+            width="100%", 
+            bgcolor="#121212", 
+            font_color="#e0e0e0", 
+            select_menu=True,
+            filter_menu=True
+        )
+        self.net.barnes_hut(gravity=-8000, central_gravity=0.3, spring_length=150)
+    def _get_node_styling(self, node_type: str) -> Tuple[str, int]:
+        styles: Dict[str, Tuple[str, int]] = {
+            "concept": ("#3498db", 25),
+            "pattern": ("#2ecc71", 30),
+            "failure": ("#e74c3c", 30),
+            "evidence": ("#f1c40f", 15)
+        }
+        return styles.get(node_type, ("#95a5a6", 20))
+    def _ensure_node_exists(self, node_id: str) -> None:
+        if node_id not in self.net.get_nodes():
+            self.net.add_node(
+                node_id,
+                label=node_id,
+                color="#e67e22",
+                size=15,
+                title=f"Type: inferred\nID: {node_id}\n\nNode was referenced in an edge but missing from extracted entities."
+            )
+    def load_data(self) -> None:
+        try:
+            with sqlite3.connect(self.db_path) as connection:
+                cursor: sqlite3.Cursor = connection.cursor()
+                cursor.execute("SELECT id, type, data FROM nodes")
+                for row in cursor.fetchall():
+                    node_id, node_type, raw_data = row
+                    data: Dict[str, Any] = json.loads(raw_data)
+                    label: str = data.get("name", node_id)
+                    color, size = self._get_node_styling(node_type)
+                    description: str = data.get("description", "") or data.get("problem", "")
+                    title_tooltip: str = f"Type: {node_type}\nID: {node_id}\n\n{description}"
+                    self.net.add_node(
+                        node_id, 
+                        label=label, 
+                        color=color, 
+                        size=size, 
+                        title=title_tooltip.strip()
+                    )
+                cursor.execute("SELECT source, target, relation FROM edges")
+                for row in cursor.fetchall():
+                    source, target, relation = row
+                    self._ensure_node_exists(source)
+                    self._ensure_node_exists(target)
+                    self.net.add_edge(source, target, title=relation, label=relation, color="#7f8c8d")
+        except sqlite3.Error as error:
+            raise RuntimeError(f"Database read failed: {error}") from error
+    def render(self, output_file: str = "knowledge_graph.html") -> None:
+        self.load_data()
+        self.net.write_html(output_file)
+        absolute_path: str = f"file://{os.path.abspath(output_file)}"
+        print(f"[INFO] Graph generated successfully. Opening: {absolute_path}")
+        webbrowser.open(absolute_path)
+if __name__ == "__main__":
+    viewer = GraphViewer()
+    viewer.render()
+
+// FILE: llm_client.py
+"""
+Handles LLM provider logic and client instantiation.
+Includes automatic model retrieval and toggleable JSON/Text modes.
+"""
+import json
+import requests
+from typing import Any, Dict, Protocol, Optional
+class LLMClient(Protocol):
+    def generate(self, prompt: str, json_mode: bool = True) -> str:
+        ...
+class OllamaClient:
+    def __init__(self, model: str) -> None:
+        self.model = model
+        self.base_url = "http://localhost:11434"
+        self._ensure_model_exists()
+    def _ensure_model_exists(self) -> None:
+        """Checks if the model is available locally; pulls it from Ollama registry if missing."""
+        try:
+            check_response = requests.get(f"{self.base_url}/api/tags")
+            if check_response.status_code != 200:
+                return
+            local_models = [m["name"] for m in check_response.json().get("models", [])]
+            if self.model in local_models or f"{self.model}:latest" in local_models:
+                return
+            print(f"[OLLAMA] Model '{self.model}' not found. Downloading...")
+            pull_response = requests.post(
+                f"{self.base_url}/api/pull",
+                json={"name": self.model},
+                stream=True
+            )
+            for line in pull_response.iter_lines():
+                if line:
+                    status = json.loads(line)
+                    if "status" in status and "completed" not in status["status"]:
+                        print(f"\r[OLLAMA] {status['status']}...", end="", flush=True)
+            print(f"\n[OLLAMA] Model '{self.model}' successfully downloaded.")
+        except Exception as error:
+            print(f"[WARNING] Could not verify/pull model automatically: {error}")
+    def generate(self, prompt: str, json_mode: bool = True) -> str:
+        payload = {
+            "model": self.model,
+            "prompt": prompt,
+            "stream": False,
+        }
+        # Only enforce JSON if explicitly requested
+        if json_mode:
+            payload["format"] = "json"
+        try:
+            response = requests.post(
+                f"{self.base_url}/api/generate",
+                json=payload,
+                timeout=300 
+            )
+            response.raise_for_status()
+            return response.json().get("response", "")
+        except Exception as error:
+            raise RuntimeError(f"Ollama generation failed: {error}") from error
+class OpenAIClient:
+    def __init__(self, model: str) -> None:
+        from openai import OpenAI
+        self.client = OpenAI()
+        self.model = model
+    def generate(self, prompt: str, json_mode: bool = True) -> str:
+        kwargs = {
+            "model": self.model,
+            "messages": [{"role": "user", "content": prompt}]
+        }
+        if json_mode:
+            kwargs["response_format"] = {"type": "json_object"}
+        try:
+            response = self.client.chat.completions.create(**kwargs)
+            return response.choices[0].message.content or ""
+        except Exception as error:
+            raise RuntimeError(f"OpenAI generation failed: {error}") from error
+def get_llm(provider: str, model: str) -> LLMClient:
+    """Factory function to retrieve the appropriate LLM client."""
+    if provider.lower() == "ollama":
+        return OllamaClient(model=model)
+    if provider.lower() == "openai":
+        return OpenAIClient(model=model)
+    raise ValueError(f"Unsupported provider: {provider}")
+
+// FILE: qdrant_data/meta.json
+{"collections": {"knowledge_nodes": {"vectors": {"size": 768, "distance": "Cosine", "hnsw_config": null, "quantization_config": null, "on_disk": null, "datatype": null, "multivector_config": null}, "shard_number": null, "sharding_method": null, "replication_factor": null, "write_consistency_factor": null, "on_disk_payload": null, "hnsw_config": null, "wal_config": null, "optimizers_config": null, "quantization_config": null, "sparse_vectors": null, "strict_mode_config": null, "metadata": null}}, "aliases": {}}
+
+// FILE: extraction/prompt_templates.py
+"""
+Defines the instruction set and few-shot examples for the LLM extraction engine.
+Provides templates for raw IR extraction and malformed JSON repair.
+"""
+import json
+from textwrap import dedent
+class IRPrompts:
+    @staticmethod
+    def extract_ir_chunk(chunk_text: str) -> str:
+        # Example 1: Hardware Concept & Failure
+        ex1_input = "Metastability occurs when setup and hold times are violated in flip-flops."
+        ex1_output = {
+            "concepts": [
+                {
+                    "id": "concept_metastability",
+                    "name": "Metastability",
+                    "description": "A condition where a signal fails to settle into a stable state.",
+                    "importance": 0.9
+                },
+                {
+                    "id": "concept_timing_constraints",
+                    "name": "Setup and Hold Times",
+                    "description": "Timing parameters required for stable flip-flop operation.",
+                    "importance": 0.8
+                }
+            ],
+            "failures": [
+                {
+                    "id": "fail_timing_violation",
+                    "name": "Timing Violation",
+                    "symptoms": ["Unpredictable logic states", "System hang"],
+                    "root_causes": ["Setup/hold time violation"],
+                    "fixes": ["Two flip-flop synchronizer"]
+                }
+            ],
+            "relations": [
+                {
+                    "source": "fail_timing_violation",
+                    "target": "concept_metastability",
+                    "relation": "causes"
+                }
+            ]
+        }
+        # Example 2: Design Pattern
+        ex2_input = "The two-process method uses a combinational process for logic and a sequential process for registers."
+        ex2_output = {
+            "patterns": [
+                {
+                    "id": "pattern_two_process",
+                    "name": "Two-Process Method",
+                    "problem": "Unstructured dataflow VHDL is difficult to maintain.",
+                    "solution": "Split entity into one combinational and one sequential process.",
+                    "when_to_use": "Synchronous single-clock designs.",
+                    "tradeoffs": []
+                }
+            ],
+            "relations": [
+                {
+                    "source": "pattern_two_process",
+                    "target": "concept_vhdl_design",
+                    "relation": "implements"
+                }
+            ]
+        }
+        return dedent(f"""
+            Task: Extract a Knowledge Intermediate Representation (IR) from the provided hardware engineering text.
+            Strict Guidelines:
+            1. Output ONLY valid JSON. No conversational filler.
+            2. Follow the Pydantic schema precisely.
+            3. Relation types must be: causes, depends_on, used_in, fixes, contradicts, part_of, similar_to, implements.
+            4. USE EXACT IDs: Every 'source' and 'target' in your relations MUST exactly match an 'id' you defined in the concepts, patterns, or failures arrays. DO NOT invent new IDs or use abbreviations. Use descriptive, unabbreviated IDs (e.g., 'concept_clock_domain_crossing', not 'concept_cdc').
+            5. DIRECTIONALITY (CRITICAL): The 'source' node acts upon the 'target' node. 
+               - If A causes B: "source": "A", "target": "B", "relation": "causes"
+               - If A fixes B: "source": "A", "target": "B", "relation": "fixes"
+               DO NOT flip the source and target.
+            ---
+            Example 1:
+            Input: "{ex1_input}"
+            Output: {json.dumps(ex1_output, indent=2)}
+            ---
+            Example 2:
+            Input: "{ex2_input}"
+            Output: {json.dumps(ex2_output, indent=2)}
+            ---
+            Now, process the following text:
+            Input: "{chunk_text}"
+            Output:
+        """)
+    @staticmethod
+    def repair_json_prompt(broken_json: str) -> str:
+        return dedent(f"""
+            The following JSON is malformed or violates the schema for a Knowledge IRBatch.
+            Fix the JSON formatting and ensure all required fields are present.
+            Broken Input:
+            {broken_json}
+            Fixed Output (JSON only):
+        """)
+
+// FILE: extraction/extractor.py
+"""
+Extracts structured Knowledge IR with aggressive normalization.
+Provides deterministic fallbacks for missing schema fields to prevent Pydantic validation crashes.
+"""
+import json
+import re
+import uuid
+from typing import Any, Dict, Optional
+from ir.schema import IRBatch
+from extraction.prompt_templates import IRPrompts
+class KnowledgeExtractor:
+    def __init__(self, llm_client: Any) -> None:
+        self.llm = llm_client
+    def extract(self, chunk_text: str, max_retries: int = 1) -> IRBatch:
+        prompt = IRPrompts.extract_ir_chunk(chunk_text)
+        raw_output = self.llm.generate(prompt, json_mode=True)
+        parsed_batch = self._try_parse(raw_output)
+        if parsed_batch:
+            return parsed_batch
+        for attempt in range(max_retries):
+            print(f"  [DEBUG] Repair attempt {attempt + 1}")
+            repaired_output = self._repair(raw_output)
+            parsed_batch = self._try_parse(repaired_output)
+            if parsed_batch:
+                return parsed_batch
+            raw_output = repaired_output
+        raise RuntimeError("LLM failed to produce valid IR after normalization.")
+    def _try_parse(self, text: str) -> Optional[IRBatch]:
+        cleaned_text = self._clean_json_string(text)
+        if not cleaned_text:
+            return None
+        try:
+            raw_data = json.loads(cleaned_text)
+            normalized_data = self._normalize_ir(raw_data)
+            return IRBatch.model_validate(normalized_data)
+        except Exception as error:
+            print(f"  [DEBUG] Validation failed: {error}")
+        return None
+    def _clean_json_string(self, text: str) -> str:
+        clean_text = text.strip()
+        pattern = r"`{3}(?:json)?\s*([\s\S]*?)\s*`{3}"
+        json_match = re.search(pattern, clean_text, re.IGNORECASE)
+        if json_match:
+            return json_match.group(1).strip()
+        start, end = clean_text.find('{'), clean_text.rfind('}')
+        return clean_text[start:end + 1].strip() if start != -1 and end != -1 else clean_text
+    def _normalize_ir(self, data: Dict[str, Any]) -> Dict[str, Any]:
+        """Strictly enforces Pydantic schema by injecting defaults for missing fields."""
+        # Ensure top-level arrays exist
+        for key in ["concepts", "patterns", "failures", "evidence"]:
+            if not isinstance(data.get(key), list):
+                data[key] = []
+        # Normalize Concepts
+        for item in data["concepts"]:
+            if not isinstance(item, dict): continue
+            item["id"] = str(item.get("id") or uuid.uuid4().hex[:6])
+            item["name"] = str(item.get("name") or "Unnamed Concept")
+            item["description"] = str(item.get("description") or "No description provided.")
+            item["importance"] = float(item.get("importance", 0.5) or 0.5)
+            for list_key in ["aliases", "domain"]:
+                val = item.get(list_key)
+                item[list_key] = val if isinstance(val, list) else []
+        # Normalize Patterns
+        for item in data["patterns"]:
+            if not isinstance(item, dict): continue
+            item["id"] = str(item.get("id") or uuid.uuid4().hex[:6])
+            item["name"] = str(item.get("name") or "Unnamed Pattern")
+            item["problem"] = str(item.get("problem") or "Unspecified problem.")
+            item["solution"] = str(item.get("solution") or "Unspecified solution.")
+            item["when_to_use"] = str(item.get("when_to_use") or "Not specified.")
+            val = item.get("tradeoffs")
+            item["tradeoffs"] = val if isinstance(val, list) else []
+        # Normalize Failures
+        for item in data["failures"]:
+            if not isinstance(item, dict): continue
+            item["id"] = str(item.get("id") or uuid.uuid4().hex[:6])
+            item["name"] = str(item.get("name") or "Unnamed Failure")
+            for list_key in ["symptoms", "root_causes", "fixes", "related_concepts"]:
+                val = item.get(list_key)
+                item[list_key] = val if isinstance(val, list) else []
+        # Normalize Evidence
+        for item in data["evidence"]:
+            if not isinstance(item, dict): continue
+            item["id"] = str(item.get("id") or uuid.uuid4().hex[:6])
+            item["source"] = str(item.get("source") or "Unknown source")
+            item["text_span"] = str(item.get("text_span") or "Unknown text")
+        # Collect all valid IDs extracted in this specific batch
+        valid_ids = set()
+        for key in ["concepts", "patterns", "failures", "evidence"]:
+            for item in data.get(key, []):
+                if isinstance(item, dict) and "id" in item:
+                    valid_ids.add(item["id"])
+        # Specialized Relation Normalization
+        if isinstance(data.get("relations"), list):
+            valid_relations = {"causes", "depends_on", "used_in", "fixes", "contradicts", "part_of", "similar_to", "implements"}
+            mapping = {"uses": "used_in", "contains": "part_of", "belongs_to": "part_of", "leads_to": "causes", "solves": "fixes"}
+            cleaned = []
+            for rel in data["relations"]:
+                if not isinstance(rel, dict): continue
+                src = str(rel.get("source") or rel.get("from") or "")
+                tgt = str(rel.get("target") or rel.get("to") or "")
+                # CRITICAL FIX: Drop the relation if it references a phantom ID
+                if src not in valid_ids or tgt not in valid_ids:
+                    print(f"  [DEBUG] Dropping hallucinated edge: {src} -> {tgt}")
+                    continue
+                rel["source"] = src
+                rel["target"] = tgt
+                rel_val = str(rel.get("relation", "similar_to")).lower().strip()
+                rel_val = mapping.get(rel_val, rel_val)
+                rel["relation"] = rel_val if rel_val in valid_relations else "similar_to"
+                rel["id"] = str(rel.get("id") or uuid.uuid4().hex[:6])
+                rel["type"] = "relation"
+                val = rel.get("evidence_ids")
+                rel["evidence_ids"] = val if isinstance(val, list) else []
+                cleaned.append(rel)
+            data["relations"] = cleaned
+        return data
+    def _repair(self, broken_output: str) -> str:
+        return self.llm.generate(IRPrompts.repair_json_prompt(broken_output), json_mode=True)
+
+// FILE: graph/store.py
+from __future__ import annotations
+from typing import Dict, List, Optional
+from collections import defaultdict
+from ir.schema import (
+    ConceptNode,
+    PatternNode,
+    FailureNode,
+    EvidenceNode,
+    RelationEdge,
+)
+# -----------------------------
+# Graph Store Core
+# -----------------------------
+class KnowledgeGraphStore:
+    """
+    In-memory + lightweight persistent-friendly graph store
+    for Knowledge Compiler IR.
+    """
+    def __init__(self):
+        # Node storage
+        self.concepts: Dict[str, ConceptNode] = {}
+        self.patterns: Dict[str, PatternNode] = {}
+        self.failures: Dict[str, FailureNode] = {}
+        self.evidence: Dict[str, EvidenceNode] = {}
+        # Edge storage (adjacency list style)
+        self.edges_out: Dict[str, List[RelationEdge]] = defaultdict(list)
+        self.edges_in: Dict[str, List[RelationEdge]] = defaultdict(list)
+    # -----------------------------
+    # Node insertion
+    # -----------------------------
+    def add_concept(self, node: ConceptNode):
+        self.concepts[node.id] = node
+    def add_pattern(self, node: PatternNode):
+        self.patterns[node.id] = node
+    def add_failure(self, node: FailureNode):
+        self.failures[node.id] = node
+    def add_evidence(self, node: EvidenceNode):
+        self.evidence[node.id] = node
+    # -----------------------------
+    # Edge insertion
+    # -----------------------------
+    def add_relation(self, edge: RelationEdge):
+        self.edges_out[edge.source].append(edge)
+        self.edges_in[edge.target].append(edge)
+    # -----------------------------
+    # Query primitives
+    # -----------------------------
+    def get_related(self, node_id: str) -> List[RelationEdge]:
+        """
+        Returns all outgoing relations from a node.
+        """
+        return self.edges_out.get(node_id, [])
+    def get_backlinks(self, node_id: str) -> List[RelationEdge]:
+        """
+        Returns all incoming relations to a node.
+        """
+        return self.edges_in.get(node_id, [])
+    # -----------------------------
+    # High-level reasoning helpers
+    # -----------------------------
+    def get_concept_context(self, concept_id: str) -> dict:
+        """
+        Returns enriched context around a concept:
+        - node
+        - outgoing relations
+        - incoming relations
+        """
+        concept = self.concepts.get(concept_id)
+        return {
+            "concept": concept,
+            "outgoing": self.get_related(concept_id),
+            "incoming": self.get_backlinks(concept_id),
+        }
+    # -----------------------------
+    # Graph traversal (1-hop expansion)
+    # -----------------------------
+    def expand(self, node_id: str, depth: int = 1) -> set:
+        """
+        Simple BFS-style expansion (lightweight reasoning graph).
+        """
+        visited = set()
+        frontier = {node_id}
+        for _ in range(depth):
+            next_frontier = set()
+            for n in frontier:
+                visited.add(n)
+                for edge in self.edges_out.get(n, []):
+                    if edge.target not in visited:
+                        next_frontier.add(edge.target)
+            frontier = next_frontier
+        return visited
+    # -----------------------------
+    # Debug helpers
+    # -----------------------------
+    def stats(self) -> dict:
+        return {
+            "concepts": len(self.concepts),
+            "patterns": len(self.patterns),
+            "failures": len(self.failures),
+            "evidence": len(self.evidence),
+            "edges": sum(len(v) for v in self.edges_out.values()),
+        }
+
+// FILE: graph/canonicalizer.py
+"""
+Handles the merging of knowledge from multiple sources into a single canonical node.
+Prevents information loss during the deduplication phase.
+"""
+import json
+from typing import Any, Dict, List, Set
+class Canonicalizer:
+    def __init__(self, graph_store: Any, vector_store: Any) -> None:
+        self.graph_store = graph_store
+        self.vector_store = vector_store
+    def merge_nodes(self, existing_id: str, new_node: Any) -> None:
+        """
+        Retrieves an existing node, merges it with new IR data, and updates both stores.
+        """
+        # 1. Retrieve current data
+        context = self.graph_store.get_concept_context(existing_id)
+        if not context:
+            return
+        existing_data = context["node"]
+        new_data = new_node.model_dump()
+        # 2. Perform Intelligent Merging
+        merged_desc = existing_data.get("description", "")
+        new_desc = new_data.get("description", "")
+        if new_desc and new_desc not in merged_desc:
+            merged_desc = f"{merged_desc} | {new_desc}".strip(" | ")
+        merged_aliases = list(set(existing_data.get("aliases", []) or []) | set(new_data.get("aliases", []) or []))
+        merged_domains = list(set(existing_data.get("domain", []) or []) | set(new_data.get("domain", []) or []))
+        merged_importance = max(existing_data.get("importance", 0.0), new_data.get("importance", 0.0))
+        # 3. Update the existing data structure
+        existing_data["description"] = merged_desc
+        existing_data["aliases"] = merged_aliases
+        existing_data["domain"] = merged_domains
+        existing_data["importance"] = merged_importance
+        # 4. Persist back to SQLite
+        self.graph_store._upsert_node(existing_id, context["type"], json.dumps(existing_data))
+        # 5. Sync updated vector to Qdrant
+        text_to_embed = f"{existing_data.get('name', '')} {merged_desc}"
+        self.vector_store._upsert_node(existing_id, text_to_embed, existing_data)
+        print(f"    [CANONICALIZER] Enriched existing node '{existing_data.get('name')}' with new source data.")
+
+// FILE: graph/sqlite_store.py
+"""
+Handles persistent storage for the knowledge graph using SQLite.
+Includes tracking for processed file hashes to support incremental ingestion.
+"""
+import sqlite3
+import json
+from typing import Dict, List, Any, Optional
+class SQLiteGraphStore:
+    def __init__(self, database_path: str = "knowledge_compiler.db") -> None:
+        self.db_path = database_path
+        self._initialize_db()
+    def _initialize_db(self) -> None:
+        with sqlite3.connect(self.db_path) as conn:
+            cursor = conn.cursor()
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS nodes (
+                    id TEXT PRIMARY KEY,
+                    type TEXT,
+                    data TEXT
+                )
+            """)
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS edges (
+                    id TEXT PRIMARY KEY,
+                    source TEXT,
+                    target TEXT,
+                    relation TEXT,
+                    data TEXT,
+                    FOREIGN KEY(source) REFERENCES nodes(id),
+                    FOREIGN KEY(target) REFERENCES nodes(id)
+                )
+            """)
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS processed_files (
+                    file_path TEXT PRIMARY KEY,
+                    file_hash TEXT,
+                    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+                )
+            """)
+            conn.commit()
+    def get_file_hash(self, file_path: str) -> Optional[str]:
+        with sqlite3.connect(self.db_path) as conn:
+            cursor = conn.cursor()
+            cursor.execute("SELECT file_hash FROM processed_files WHERE file_path = ?", (file_path,))
+            result = cursor.fetchone()
+            return result[0] if result else None
+    def update_file_record(self, file_path: str, file_hash: str) -> None:
+        with sqlite3.connect(self.db_path) as conn:
+            cursor = conn.cursor()
+            cursor.execute("""
+                INSERT OR REPLACE INTO processed_files (file_path, file_hash, updated_at)
+                VALUES (?, ?, CURRENT_TIMESTAMP)
+            """, (file_path, file_hash))
+            conn.commit()
+    def add_concept(self, node: Any) -> None:
+        self._upsert_node(node.id, "concept", node.model_dump_json())
+    def add_pattern(self, node: Any) -> None:
+        self._upsert_node(node.id, "pattern", node.model_dump_json())
+    def add_failure(self, node: Any) -> None:
+        self._upsert_node(node.id, "failure", node.model_dump_json())
+    def add_evidence(self, node: Any) -> None:
+        self._upsert_node(node.id, "evidence", node.model_dump_json())
+    def add_relation(self, relation: Any) -> None:
+        with sqlite3.connect(self.db_path) as conn:
+            cursor = conn.cursor()
+            cursor.execute("""
+                INSERT OR REPLACE INTO edges (id, source, target, relation, data)
+                VALUES (?, ?, ?, ?, ?)
+            """, (
+                relation.id,
+                relation.source,
+                relation.target,
+                relation.relation,
+                relation.model_dump_json()
+            ))
+            conn.commit()
+    def _upsert_node(self, node_id: str, node_type: str, data_json: str) -> None:
+        with sqlite3.connect(self.db_path) as conn:
+            cursor = conn.cursor()
+            cursor.execute("""
+                INSERT OR REPLACE INTO nodes (id, type, data)
+                VALUES (?, ?, ?)
+            """, (node_id, node_type, data_json))
+            conn.commit()
+    def get_concept_context(self, node_id: str) -> Dict[str, Any]:
+        with sqlite3.connect(self.db_path) as conn:
+            cursor = conn.cursor()
+            cursor.execute("SELECT type, data FROM nodes WHERE id = ?", (node_id,))
+            node_row = cursor.fetchone()
+            if not node_row:
+                return {}
+            cursor.execute("""
+                SELECT target, relation, data FROM edges WHERE source = ?
+            """, (node_id,))
+            neighbors = [
+                {"target": r[0], "relation": r[1], "data": json.loads(r[2])}
+                for r in cursor.fetchall()
+            ]
+            return {
+                "node": json.loads(node_row[1]),
+                "type": node_row[0],
+                "relationships": neighbors
+            }
+    def stats(self) -> Dict[str, int]:
+        with sqlite3.connect(self.db_path) as conn:
+            cursor = conn.cursor()
+            cursor.execute("SELECT type, COUNT(*) FROM nodes GROUP BY type")
+            node_counts = {row[0]: row[1] for row in cursor.fetchall()}
+            cursor.execute("SELECT COUNT(*) FROM edges")
+            node_counts["edges"] = cursor.fetchone()[0]
+            return node_counts
+    def find_paths(self, start_node_id: str, max_depth: int = 3) -> List[List[Dict[str, Any]]]:
+        """
+        Explores the graph starting from a node to find all paths up to max_depth.
+        Returns a list of paths, where each path is a list of relationship dictionaries.
+        """
+        paths = []
+        # Queue stores (current_node, current_path_so_far)
+        queue = [(start_node_id, [])]
+        visited = set()
+        with sqlite3.connect(self.db_path) as conn:
+            cursor = conn.cursor()
+            while queue:
+                current_node, path = queue.pop(0)
+                if len(path) >= max_depth:
+                    continue
+                # Fetch all outgoing edges
+                cursor.execute("""
+                    SELECT target, relation, data FROM edges WHERE source = ?
+                """, (current_node,))
+                for target, relation, data_json in cursor.fetchall():
+                    edge_data = json.loads(data_json)
+                    new_path = path + [{"source": current_node, "target": target, "relation": relation}]
+                    paths.append(new_path)
+                    # Prevent infinite loops in cyclic graphs
+                    state = (target, tuple(sorted([e['relation'] for e in new_path])))
+                    if state not in visited:
+                        visited.add(state)
+                        queue.append((target, new_path))
+        return paths
+
+// FILE: graph/resolver.py
+"""
+Implements semantic and lexical deduplication logic for the Knowledge Graph.
+Uses a multi-stage approach to resolve entity mentions to canonical nodes.
+"""
+from typing import Optional, List, Dict, Any, Set
+class ConceptResolver:
+    def __init__(
+        self, 
+        vector_store: Any, 
+        semantic_threshold: float = 0.90,
+        lexical_weight: float = 0.3
+    ) -> None:
+        self.vector_store = vector_store
+        self.semantic_threshold = semantic_threshold
+        self.lexical_weight = lexical_weight
+    def _jaccard_similarity(self, str1: str, str2: str) -> float:
+        """
+        Calculates lexical overlap between two strings.
+        """
+        set1 = set(str1.lower().split())
+        set2 = set(str2.lower().split())
+        intersection = len(set1.intersection(set2))
+        union = len(set1.union(set2))
+        return intersection / union if union > 0 else 0.0
+    def resolve(self, new_node: Any) -> Optional[str]:
+        """
+        Attempts to resolve a new node to an existing node ID.
+        Returns the ID of the existing node if found, otherwise None.
+        """
+        # Stage 1: Vector-based candidate retrieval
+        # Aligning with QdrantVectorStore signature
+        candidates = self.vector_store.search(
+            query=new_node.name, 
+            top_k=5
+        )
+        if not candidates:
+            return None
+        best_match_id = None
+        highest_score = 0.0
+        for candidate in candidates:
+            # Safely handle Qdrant dictionary returns
+            semantic_score = candidate.get("score", 0.0)
+            # Re-implementing the score threshold check here
+            if semantic_score < 0.70:
+                continue
+            metadata = candidate.get("metadata", {})
+            lexical_score = self._jaccard_similarity(new_node.name, metadata.get("name", ""))
+            # Weighted Hybrid Score calculation
+            hybrid_score = (semantic_score * (1 - self.lexical_weight)) + (lexical_score * self.lexical_weight)
+            # Stage 3: Domain Isolation Check
+            new_domain = set(new_node.domain or [])
+            cand_domain = set(metadata.get("domain", []) or [])
+            domain_overlap = len(new_domain.intersection(cand_domain)) > 0 if new_domain and cand_domain else True
+            if hybrid_score > highest_score and hybrid_score >= self.semantic_threshold and domain_overlap:
+                highest_score = hybrid_score
+                best_match_id = candidate.get("id")
+        if best_match_id:
+            print(f"    [RESOLVER] Merging '{new_node.name}' -> Existing Node ({highest_score:.2f} score)")
+        return best_match_id
+
+// FILE: ingestion/chunker.py
+"""
+Semantic text chunking for document ingestion.
+Preserves Markdown structural boundaries like headings and code blocks to prevent context loss.
+"""
+import re
+from typing import List, Dict, Any
+class SemanticChunker:
+    def __init__(self, max_chars: int = 1500):
+        self.max_chars = max_chars
+    def chunk_pages(self, pages: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+        chunks: List[Dict[str, Any]] = []
+        for page in pages:
+            page_num = page.get("page", 1)
+            text = page.get("text", "").strip()
+            if not text:
+                continue
+            blocks = self._tokenize_into_blocks(text)
+            page_chunks = self._pack_blocks(blocks, page_num)
+            chunks.extend(page_chunks)
+        return chunks
+    def _tokenize_into_blocks(self, text: str) -> List[str]:
+        code_blocks: List[str] = []
+        def replace_code(match: re.Match) -> str:
+            code_blocks.append(match.group(0))
+            return f"__CODE_BLOCK_{len(code_blocks)-1}__"
+        text_no_code = re.sub(r"```.*?```", replace_code, text, flags=re.DOTALL)
+        raw_blocks = re.split(r"(?=\n#|\n\n)", text_no_code)
+        restored_blocks: List[str] = []
+        for block in raw_blocks:
+            clean_block = block.strip()
+            if not clean_block:
+                continue
+            for i, code in enumerate(code_blocks):
+                clean_block = clean_block.replace(f"__CODE_BLOCK_{i}__", code)
+            restored_blocks.append(clean_block)
+        return restored_blocks
+    def _pack_blocks(self, blocks: List[str], page_num: int) -> List[Dict[str, Any]]:
+        chunks: List[Dict[str, Any]] = []
+        current_chunk_text = ""
+        for block in blocks:
+            if len(current_chunk_text) + len(block) > self.max_chars and current_chunk_text:
+                chunks.append({
+                    "page_start": page_num,
+                    "page_end": page_num,
+                    "text": current_chunk_text.strip()
+                })
+                current_chunk_text = block
+            else:
+                current_chunk_text = f"{current_chunk_text}\n\n{block}" if current_chunk_text else block
+        if current_chunk_text:
+            chunks.append({
+                "page_start": page_num,
+                "page_end": page_num,
+                "text": current_chunk_text.strip()
+            })
+        return chunks
+
+// FILE: ingestion/pdf_loader.py
+from typing import List
+import pdfplumber
+class PDFLoader:
+    """
+    Extracts structured text from PDFs.
+    Keeps page boundaries for evidence tracking.
+    """
+    def load(self, path: str) -> List[dict]:
+        """
+        Returns list of:
+        {
+            "page": int,
+            "text": str
+        }
+        """
+        pages = []
+        with pdfplumber.open(path) as pdf:
+            for i, page in enumerate(pdf.pages):
+                text = page.extract_text() or ""
+                pages.append({
+                    "page": i + 1,
+                    "text": text
+                })
+        return pages
+
+// FILE: ingestion/md_loader.py
+"""
+Extracts raw text from Markdown files.
+"""
+from typing import List, Dict, Any
+class MarkdownLoader:
+    def load(self, path: str) -> List[Dict[str, Any]]:
+        try:
+            with open(path, 'r', encoding='utf-8') as f:
+                text = f.read()
+            # Markdown doesn't have pages, so we treat it as a single "page"
+            return [{"page": 1, "text": text}]
+        except Exception as e:
+            print(f"[ERROR] Failed to load markdown file {path}: {e}")
+            return []
+
+// FILE: pipeline/compile.py
+"""
+Orchestrates knowledge extraction and incremental learning via canonicalization.
+"""
+import time
+from typing import List, Dict, Any
+from extraction.extractor import KnowledgeExtractor
+from graph.canonicalizer import Canonicalizer
+from ir.schema import IRBatch
+class KnowledgeCompiler:
+    def __init__(
+        self,
+        extractor: KnowledgeExtractor,
+        graph_store: Any,
+        vector_store: Any,
+        resolver: Any
+    ) -> None:
+        self.extractor = extractor
+        self.graph_store = graph_store
+        self.vector_store = vector_store
+        self.resolver = resolver
+        self.canonicalizer = Canonicalizer(graph_store, vector_store)
+    def compile_chunk(self, chunk_text: str) -> IRBatch:
+        try:
+            # 1. Extraction
+            extract_start = time.perf_counter()
+            extracted_batch: IRBatch = self.extractor.extract(chunk_text)
+            extract_time = time.perf_counter() - extract_start
+            # 2. Resolution & Incremental Storage
+            process_start = time.perf_counter()
+            for concept in extracted_batch.concepts:
+                existing_id = self.resolver.resolve(concept)
+                if existing_id:
+                    # Enrich instead of skip
+                    self.canonicalizer.merge_nodes(existing_id, concept)
+                else:
+                    self.graph_store.add_concept(concept)
+                    self.vector_store.add_concept(concept)
+            # Standard addition for other node types
+            for pattern in extracted_batch.patterns:
+                self.graph_store.add_pattern(pattern)
+                self.vector_store.add_pattern(pattern)
+            for failure in extracted_batch.failures:
+                # Failures like 'Unintended Latch Inference' [cite: 512, 527]
+                # could also be canonicalized in the future.
+                self.graph_store.add_failure(failure)
+                self.vector_store.add_failure(failure)
+            for evidence in extracted_batch.evidence:
+                self.graph_store.add_evidence(evidence)
+            for relation in extracted_batch.relations:
+                self.graph_store.add_relation(relation)
+            process_time = time.perf_counter() - process_start
+            print(f"    [CHUNK INFO] Extracted: {len(extracted_batch.concepts)} concepts | LLM: {extract_time:.2f}s | Store: {process_time:.2f}s")
+            return extracted_batch
+        except Exception as error:
+            raise RuntimeError(f"Compilation failed: {error}")
+    def compile_document(self, chunks: List[Dict[str, Any]]) -> List[IRBatch]:
+        """
+        Compiles a list of chunks sequentially. 
+        Note: Parallelization is typically handled at the caller level (e.g., main.py).
+        """
+        compiled_results: List[IRBatch] = []
+        for index, chunk in enumerate(chunks):
+            text = chunk.get("text", "")
+            if text:
+                result = self.compile_chunk(text)
+                compiled_results.append(result)
+        return compiled_results
+    def query(self, search_text: str) -> Dict[str, Any]:
+        """
+        Executes hybrid retrieval combining vector similarity and graph context.
+        """
+        try:
+            expanded_results = self.vector_store.semantic_expand(
+                query=search_text,
+                graph_store=self.graph_store,
+                top_k=5
+            )
+            return expanded_results or {"message": "No structured results found."}
+        except Exception as error:
+            self.logger.error(f"Query execution failed: {error}")
+            raise
+
+// FILE: ir/schema.py
+from __future__ import annotations
+from typing import List, Optional, Literal, Union
+from pydantic import BaseModel, Field
+# -----------------------------
+# Base Node
+# -----------------------------
+class BaseNode(BaseModel):
+    id: str
+    type: str
+    confidence: float = Field(ge=0.0, le=1.0, default=1.0)
+# -----------------------------
+# Evidence Node
+# -----------------------------
+class EvidenceNode(BaseNode):
+    type: Literal["evidence"] = "evidence"
+    source: str
+    page: Optional[int] = None
+    text_span: str
+# -----------------------------
+# Concept Node
+# -----------------------------
+class ConceptNode(BaseNode):
+    type: Literal["concept"] = "concept"
+    name: str
+    description: str
+    aliases: List[str] = []
+    domain: List[str] = []
+    importance: float = Field(default=0.5, ge=0.0, le=1.0)
+# -----------------------------
+# Pattern Node
+# -----------------------------
+class PatternNode(BaseNode):
+    type: Literal["pattern"] = "pattern"
+    name: str
+    problem: str
+    solution: str
+    when_to_use: str
+    tradeoffs: List[str] = []
+    code_snippet: Optional[str] = None
+# -----------------------------
+# Failure Node
+# -----------------------------
+class FailureNode(BaseNode):
+    type: Literal["failure"] = "failure"
+    name: str
+    symptoms: List[str]
+    root_causes: List[str]
+    fixes: List[str]
+    related_concepts: List[str] = []
+# -----------------------------
+# Relation Edge
+# -----------------------------
+RelationType = Literal[
+    "causes",
+    "depends_on",
+    "used_in",
+    "fixes",
+    "contradicts",
+    "part_of",
+    "similar_to",
+    "implements",
+]
+class RelationEdge(BaseModel):
+    id: str
+    type: Literal["relation"] = "relation"
+    source: str
+    target: str
+    relation: RelationType
+    confidence: float = Field(default=1.0, ge=0.0, le=1.0)
+    evidence_ids: List[str] = []
+# -----------------------------
+# Union Type (for validation pipelines)
+# -----------------------------
+KnowledgeNode = Union[
+    ConceptNode,
+    PatternNode,
+    FailureNode,
+    EvidenceNode,
+    RelationEdge,
+]
+# -----------------------------
+# Optional: Batch container (LLM output wrapper)
+# -----------------------------
+class IRBatch(BaseModel):
+    concepts: List[ConceptNode] = []
+    patterns: List[PatternNode] = []
+    failures: List[FailureNode] = []
+    evidence: List[EvidenceNode] = []
+    relations: List[RelationEdge] = []
+
+// FILE: vector/embeddings.py
+"""
+Ollama-based embedding client with VRAM-optimized context and keep-alive settings.
+Ensures stable multi-model swapping on limited hardware by enforcing an 8k context limit.
+"""
+import requests
+from typing import List, Dict, Any
+class OllamaEmbeddingError(Exception):
+    """Exception raised for failures within the Ollama embedding API."""
+    pass
+class OllamaEmbeddingModel:
+    def __init__(self, model_name: str) -> None:
+        self.model = model_name
+        self.base_url = "http://localhost:11434/api/embed"
+        self.context_size = 4096
+    def encode(self, text: str) -> List[float]:
+        """
+        Encodes a single text input into a high-dimensional vector.
+        Utilizes a 5-minute keep-alive to maintain model warmth while managing VRAM.
+        """
+        try:
+            payload = {
+                "model": self.model,
+                "input": [text],
+                "keep_alive": "5m",
+                "options": {
+                    "num_ctx": self.context_size
+                }
+            }
+            response = requests.post(self.base_url, json=payload, timeout=60)
+            if response.status_code != 200:
+                error_detail = response.text
+                try:
+                    error_detail = response.json().get("error", response.text)
+                except (ValueError, KeyError):
+                    pass
+                raise OllamaEmbeddingError(f"Ollama API {response.status_code}: {error_detail}")
+            data = response.json()
+            embeddings = data.get("embeddings", [])
+            return embeddings[0] if embeddings else []
+        except requests.exceptions.RequestException as error:
+            raise OllamaEmbeddingError(f"Network failure during embedding: {error}") from error
+        except Exception as error:
+            raise OllamaEmbeddingError(f"Unexpected encoding failure: {error}") from error
+    def encode_batch(self, texts: List[str]) -> List[List[float]]:
+        """
+        Processes multiple text inputs in a single request for optimized throughput.
+        """
+        if not texts:
+            return []
+        try:
+            payload = {
+                "model": self.model,
+                "input": texts,
+                "keep_alive": "5m",
+                "options": {
+                    "num_ctx": self.context_size
+                }
+            }
+            response = requests.post(self.base_url, json=payload, timeout=180)
+            response.raise_for_status()
+            data = response.json()
+            return data.get("embeddings", [])
+        except requests.exceptions.RequestException as error:
+            raise OllamaEmbeddingError(f"Network failure during batch embedding: {error}") from error
+        except Exception as error:
+            raise OllamaEmbeddingError(f"Unexpected batch encoding failure: {error}") from error
+
+// FILE: vector/qdrant_store.py
+"""
+Persistent vector database using Qdrant with deterministic UUID mapping.
+Manages semantic search and graph expansion using the Ollama-based embedding client.
+"""
+import uuid
+from typing import List, Dict, Any, Optional
+from qdrant_client import QdrantClient
+from qdrant_client.models import Distance, VectorParams, PointStruct
+from ir.schema import ConceptNode, PatternNode, FailureNode
+from vector.embeddings import OllamaEmbeddingModel
+class VectorStorageError(Exception):
+    """Exception for failures in the vector persistence layer."""
+    pass
+class QdrantVectorStore:
+    def __init__(self, embedding_model: OllamaEmbeddingModel, storage_path: str = "./qdrant_data") -> None:
+        self.embedding_model = embedding_model
+        self.collection_name = "knowledge_nodes"
+        self.client = QdrantClient(path=storage_path)
+        self.namespace = uuid.NAMESPACE_OID
+        self._initialize_collection()
+    def _initialize_collection(self) -> None:
+        try:
+            collections = self.client.get_collections().collections
+            if not any(c.name == self.collection_name for c in collections):
+                # Sample encoding to determine vector dimension dynamically
+                sample_vector = self.embedding_model.encode("initialization probe")
+                self.client.create_collection(
+                    collection_name=self.collection_name,
+                    vectors_config=VectorParams(size=len(sample_vector), distance=Distance.COSINE),
+                )
+        except Exception as error:
+            raise VectorStorageError(f"Qdrant collection initialization failed: {error}") from error
+    def _get_stable_uuid(self, node_id: str) -> str:
+        """Generates deterministic UUIDs from node IDs to maintain referential integrity."""
+        return str(uuid.uuid5(self.namespace, node_id))
+    def _upsert_node(self, node_id: str, text: str, metadata: Dict[str, Any]) -> None:
+        try:
+            vector = self.embedding_model.encode(text)
+            point_id = self._get_stable_uuid(node_id)
+            self.client.upsert(
+                collection_name=self.collection_name,
+                points=[
+                    PointStruct(
+                        id=point_id,
+                        vector=vector,
+                        payload=metadata
+                    )
+                ]
+            )
+        except Exception as error:
+            raise VectorStorageError(f"Failed to upsert node {node_id}: {error}") from error
+    def add_concept(self, node: ConceptNode) -> None:
+        content = f"{node.name} {node.description}"
+        self._upsert_node(node.id, content, node.model_dump())
+    def add_pattern(self, node: PatternNode) -> None:
+        content = f"{node.name} {node.problem} {node.solution}"
+        self._upsert_node(node.id, content, node.model_dump())
+    def add_failure(self, node: FailureNode) -> None:
+        content = f"{node.name} {' '.join(node.symptoms)} {' '.join(node.root_causes)}"
+        self._upsert_node(node.id, content, node.model_dump())
+    def search(self, query: str, top_k: int = 5) -> List[Dict[str, Any]]:
+        """Executes a semantic similarity search against indexed nodes."""
+        try:
+            query_vector = self.embedding_model.encode(query)
+            response = self.client.query_points(
+                collection_name=self.collection_name,
+                query=query_vector,
+                limit=top_k,
+                with_payload=True
+            )
+            return [
+                {
+                    "id": hit.payload.get("id", str(hit.id)) if hit.payload else str(hit.id),
+                    "score": hit.score,
+                    "metadata": hit.payload or {}
+                }
+                for hit in response.points
+            ]
+        except Exception as error:
+            raise VectorStorageError(f"Semantic search failed: {error}") from error
+    def semantic_expand(self, query: str, graph_store: Any, top_k: int = 3) -> List[Dict[str, Any]]:
+        """Expands a natural language query into multi-hop graph paths."""
+        hits = self.search(query=query, top_k=top_k)
+        expanded_context = []
+        for hit in hits:
+            node_id = hit.get("id")
+            node_data = graph_store.get_concept_context(node_id)
+            if not node_data:
+                continue
+            # Depth 3 traversal for bridging asynchronous clock domain islands
+            paths = graph_store.find_paths(node_id, max_depth=3)
+            expanded_context.append({
+                "entry_node": node_data.get("node", {}),
+                "paths": paths,
+                "score": hit.get("score", 0.0)
+            })
+        return expanded_context
+
+// FILE: vector/store.py
+from __future__ import annotations
+from typing import Dict, List, Optional, Any
+import numpy as np
+from ir.schema import ConceptNode, PatternNode, FailureNode
+# -----------------------------
+# Embedding interface (pluggable)
+# -----------------------------
+class EmbeddingModel:
+    """
+    Abstract embedding interface.
+    Replace with:
+    - sentence-transformers
+    - OpenAI embeddings
+    - bge models (recommended locally)
+    """
+    def encode(self, text: str) -> List[float]:
+        raise NotImplementedError
+# -----------------------------
+# Vector Store
+# -----------------------------
+class VectorStore:
+    """
+    Simple in-memory vector store (FAISS/Qdrant-ready design).
+    """
+    def __init__(self, embedding_model: EmbeddingModel):
+        self.embedding_model = embedding_model
+        # storage
+        self.vectors: Dict[str, np.ndarray] = {}
+        self.metadata: Dict[str, Dict[str, Any]] = {}
+    # -----------------------------
+    # Insert nodes
+    # -----------------------------
+    def add_concept(self, node: ConceptNode):
+        self._add(node.id, node.name + " " + node.description, node.dict())
+    def add_pattern(self, node: PatternNode):
+        self._add(node.id, node.name + " " + node.problem + " " + node.solution, node.dict())
+    def add_failure(self, node: FailureNode):
+        text = node.name + " " + " ".join(node.symptoms + node.root_causes)
+        self._add(node.id, text, node.dict())
+    # -----------------------------
+    # Core insertion
+    # -----------------------------
+    def _add(self, node_id: str, text: str, metadata: dict):
+        embedding = np.array(self.embedding_model.encode(text), dtype=np.float32)
+        self.vectors[node_id] = embedding
+        self.metadata[node_id] = metadata
+    # -----------------------------
+    # Search
+    # -----------------------------
+    def search(self, query: str, top_k: int = 5) -> List[dict]:
+        """
+        Semantic similarity search over stored nodes.
+        """
+        query_vec = np.array(
+            self.embedding_model.encode(query),
+            dtype=np.float32
+        )
+        results = []
+        for node_id, vec in self.vectors.items():
+            score = self._cosine_similarity(query_vec, vec)
+            results.append({
+                "id": node_id,
+                "score": float(score),
+                "metadata": self.metadata[node_id]
+            })
+        results.sort(key=lambda x: x["score"], reverse=True)
+        return results[:top_k]
+    # -----------------------------
+    # Utility
+    # -----------------------------
+    def _cosine_similarity(self, a: np.ndarray, b: np.ndarray) -> float:
+        denom = (np.linalg.norm(a) * np.linalg.norm(b))
+        if denom == 0:
+            return 0.0
+        return float(np.dot(a, b) / denom)
+    # -----------------------------
+    # Hybrid helper (IMPORTANT)
+    # -----------------------------
+    def semantic_expand(self, query: str, graph_store, top_k: int = 5):
+        """
+        Hybrid retrieval:
+        1. vector search → seed nodes
+        2. graph expansion → related reasoning context
+        """
+        seeds = self.search(query, top_k=top_k)
+        expanded = {}
+        for item in seeds:
+            node_id = item["id"]
+            expanded[node_id] = {
+                "semantic_score": item["score"],
+                "graph_context": graph_store.get_concept_context(node_id)
+            }
+        return expanded

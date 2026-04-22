@@ -18,12 +18,10 @@ from llm_client import get_llm
 from extraction.extractor import KnowledgeExtractor
 from pipeline.compile import KnowledgeCompiler
 from reasoner import ReasoningEngine
-
 from graph.sqlite_store import SQLiteGraphStore
 from vector.qdrant_store import QdrantVectorStore
 from vector.embeddings import OllamaEmbeddingModel
 from graph.resolver import ConceptResolver
-
 from ingestion.chunker import SemanticChunker
 from ingestion.pdf_loader import PDFLoader
 from ingestion.md_loader import MarkdownLoader
@@ -32,13 +30,12 @@ os.environ["TOKENIZERS_PARALLELISM"] = "false"
 
 
 def check_and_pull_model(model_name: str) -> None:
-    """Verifies if the model exists in Ollama and pulls it with streaming progress if missing."""
     base_url = "http://localhost:11434"
     try:
         tags_response = requests.get(f"{base_url}/api/tags", timeout=10)
         tags_response.raise_for_status()
         local_models = [m["name"] for m in tags_response.json().get("models", [])]
-
+        
         if model_name in local_models or f"{model_name}:latest" in local_models:
             return
 
@@ -54,12 +51,11 @@ def check_and_pull_model(model_name: str) -> None:
                     elif "status" in status:
                         print(f"\r[STATUS] {status['status']}...", end="")
         print("\n[OK] Model ready.")
-    except Exception as e:
-        print(f"\n[WARNING] Model verification failed for '{model_name}': {e}")
+    except Exception as error:
+        print(f"\n[WARNING] Model verification failed for '{model_name}': {error}")
 
 
 def calculate_file_hash(file_path: str) -> str:
-    """Computes MD5 hash to detect file changes for incremental ingestion."""
     hash_md5 = hashlib.md5()
     with open(file_path, "rb") as f:
         for chunk in iter(lambda: f.read(4096), b""):
@@ -68,7 +64,6 @@ def calculate_file_hash(file_path: str) -> str:
 
 
 def get_document_paths(path: str) -> List[str]:
-    """Resolves a directory or file path into a list of supported document paths."""
     import glob
     if not path:
         return []
@@ -90,7 +85,6 @@ def process_ingestion_queue(
     graph_store: SQLiteGraphStore, 
     workers: int
 ) -> None:
-    """Executes the ingestion pipeline: Load -> Chunk -> Extract -> Resolve -> Store."""
     for doc_path in paths:
         current_hash = calculate_file_hash(doc_path)
         if graph_store.get_file_hash(doc_path) == current_hash:
@@ -111,12 +105,11 @@ def process_ingestion_queue(
                     print(f"    [OK] Segment {idx + 1}/{len(chunks)} merged.")
 
             graph_store.update_file_record(doc_path, current_hash)
-        except Exception as e:
-            print(f"  [ERROR] Failed processing {doc_path}: {e}")
+        except Exception as error:
+            print(f"  [ERROR] Failed processing {doc_path}: {error}")
 
 
 def run_batch_queries(reasoner: ReasoningEngine, query_file: str) -> None:
-    """Automated reasoning mode: runs questions from a file and outputs logical paths."""
     if not os.path.exists(query_file):
         print(f"[ERROR] Query file '{query_file}' not found.")
         return
@@ -133,17 +126,18 @@ def run_batch_queries(reasoner: ReasoningEngine, query_file: str) -> None:
 
 
 def run_interactive_loop(reasoner: ReasoningEngine) -> None:
-    """Interactive reasoning mode: real-time terminal interface for graph queries."""
     print("\n" + "="*40 + "\n INTERACTIVE REASONING MODE \n" + "="*40)
     while True:
         try:
             question = input("\n[?] Ask a question (or 'quit'): ").strip()
             if question.lower() in ["exit", "quit", "q"]: break
             if not question: continue
+            
             start = time.perf_counter()
             answer = reasoner.ask(question)
             print(f"\n[!] ANSWER ({time.perf_counter() - start:.2f}s):\n{answer}")
-        except KeyboardInterrupt: break
+        except KeyboardInterrupt: 
+            break
 
 
 def main() -> None:
@@ -155,8 +149,9 @@ def main() -> None:
     parser.add_argument("--embedding", type=str, default="fervent_mcclintock/Qwen3-VL-Embedding-2B:Q8_0", help="Ollama model for text embeddings")
     parser.add_argument("--workers", type=int, default=1, help="Parallel extraction workers")
     parser.add_argument("--rebuild", action="store_true", help="Delete and rebuild databases")
+    parser.add_argument("--threshold", type=float, default=0.70, help="Semantic similarity threshold for node deduplication")
+    
     args = parser.parse_args()
-
     sqlite_path, qdrant_path = "knowledge_compiler.db", "./qdrant_data"
 
     if args.rebuild:
@@ -171,11 +166,9 @@ def main() -> None:
     embedding_model = OllamaEmbeddingModel(model_name=args.embedding)
     graph_store = SQLiteGraphStore(database_path=sqlite_path)
     vector_store = QdrantVectorStore(embedding_model=embedding_model, storage_path=qdrant_path)
-    resolver = ConceptResolver(vector_store=vector_store, semantic_threshold=0.80)
-    
+    resolver = ConceptResolver(vector_store=vector_store, semantic_threshold=args.threshold)
     compiler = KnowledgeCompiler(KnowledgeExtractor(llm), graph_store, vector_store, resolver)
     reasoner = ReasoningEngine(llm_client=llm, compiler=compiler)
-    
     loader_pdf, loader_md, chunker = PDFLoader(), MarkdownLoader(), SemanticChunker(max_chars=1500)
 
     if args.glossary:

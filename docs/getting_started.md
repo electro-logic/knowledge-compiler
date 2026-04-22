@@ -5,9 +5,7 @@ source .venv/bin/activate
 pip install --upgrade pip
 pip install -r requirements.txt
 curl -fsSL https://ollama.com/install.sh | sh
-python main.py --input dataset1 --model gemma4:e4b --embedding bge-m3 --workers 1 --rebuild --queries questions.txt --glossary glossary1/0_glossary.md
-
-
+python main.py --input dataset1 --model gemma4:e4b --embedding nomic-embed-text --threshold 0.70 --workers 1 --rebuild --queries questions.txt --glossary glossary1/0_glossary.md
 
 echo Install OLLAMA
 irm https://ollama.com/install.ps1 | iex
@@ -21,6 +19,13 @@ qwen3.5:9b
 gemma4:e4b
 qwen3.5:9b
 
+nomic-embed-text
+bge-m3
 
 python export.py
 python viewer.py
+
+sudo systemctl stop ollama
+OLLAMA_MODELS=/media/leonardo/2886B77386B7405C/Users/Leonardo/.ollama/models ollama serve
+ollama pull nomic-embed-text
+sudo systemctl start ollama
