@@ -125,3 +125,40 @@ class SQLiteGraphStore:
             cursor.execute("SELECT COUNT(*) FROM edges")
             node_counts["edges"] = cursor.fetchone()[0]
             return node_counts
+
+    def find_paths(self, start_node_id: str, max_depth: int = 3) -> List[List[Dict[str, Any]]]:
+        """
+        Explores the graph starting from a node to find all paths up to max_depth.
+        Returns a list of paths, where each path is a list of relationship dictionaries.
+        """
+        paths = []
+        # Queue stores (current_node, current_path_so_far)
+        queue = [(start_node_id, [])]
+        visited = set()
+
+        with sqlite3.connect(self.db_path) as conn:
+            cursor = conn.cursor()
+            
+            while queue:
+                current_node, path = queue.pop(0)
+                
+                if len(path) >= max_depth:
+                    continue
+                
+                # Fetch all outgoing edges
+                cursor.execute("""
+                    SELECT target, relation, data FROM edges WHERE source = ?
+                """, (current_node,))
+                
+                for target, relation, data_json in cursor.fetchall():
+                    edge_data = json.loads(data_json)
+                    new_path = path + [{"source": current_node, "target": target, "relation": relation}]
+                    paths.append(new_path)
+                    
+                    # Prevent infinite loops in cyclic graphs
+                    state = (target, tuple(sorted([e['relation'] for e in new_path])))
+                    if state not in visited:
+                        visited.add(state)
+                        queue.append((target, new_path))
+                        
+        return paths

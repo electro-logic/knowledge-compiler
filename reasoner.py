@@ -1,42 +1,45 @@
-"""
-Synthesizes structured graph context into human-readable answers.
-Acts as the final intelligence layer, querying the compiler and prompting the LLM.
-"""
-
-import json
-from typing import Dict, Any
-
-from llm_client import LLMClient
-from pipeline.compile import KnowledgeCompiler
-
-
-class ReasoningError(Exception):
-    """Custom exception for failures within the reasoning engine."""
-    pass
-
-
 class ReasoningEngine:
-    def __init__(self, llm_client: LLMClient, compiler: KnowledgeCompiler) -> None:
+    def __init__(self, llm_client: Any, compiler: Any) -> None:
         self.llm = llm_client
         self.compiler = compiler
 
-    def ask(self, user_question: str) -> str:
-        """
-        Retrieves graph context for a question and generates an LLM-synthesized answer.
-        """
-        try:
-            retrieval_results = self.compiler.query(user_question)
+    def _format_context(self, context: List[Dict[str, Any]]) -> str:
+        formatted = []
+        for item in context:
+            node_name = item["entry_node"].get("name", "Unknown")
+            formatted.append(f"Primary Concept: {node_name}")
             
-            if not isinstance(retrieval_results, dict) or "message" in retrieval_results:
-                return "I do not have enough structured knowledge to answer this question."
+            for path in item.get("paths", []):
+                # Format path as: [Node A] --relation--> [Node B]
+                chain = " -> ".join([f"[{e['source']}] --{e['relation']}--> [{e['target']}]" for e in path])
+                formatted.append(f"  Reasoning Path: {chain}")
+        return "\n".join(formatted)
 
-            context_payload = self._format_context(retrieval_results)
-            prompt = self._build_prompt(user_question, context_payload)
+    def ask(self, question: str) -> str:
+        # Retrieve multi-hop graph context
+        context_data = self.compiler.vector_store.semantic_expand(
+            query=question, 
+            graph_store=self.compiler.graph_store
+        )
+        
+        context_str = self._format_context(context_data)
+        
+        prompt = f"""
+            You are a Hardware Engineering Reasoning Engine. 
+            Use the following logical paths from the Knowledge Graph to answer the user question.
             
-            return self.llm.generate(prompt)
+            Knowledge Graph Paths:
+            {context_str}
             
-        except Exception as error:
-            raise ReasoningError(f"Failed to generate reasoning response: {error}") from error
+            Question: {question}
+            
+            Instructions:
+            1. Trace the logical paths provided to form your answer.
+            2. If a path explains a 'cause' or a 'fix', emphasize that relationship.
+            3. Cite the node IDs in brackets, e.g., [concept_metastability].
+            4. If the provided paths do not contain the answer, say you don't know.
+        """
+        return self.llm.generate(prompt)
 
     def _format_context(self, raw_results: Dict[str, Any]) -> str:
         """
