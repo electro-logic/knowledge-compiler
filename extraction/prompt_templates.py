@@ -1,6 +1,6 @@
 """
 Defines the instruction set and few-shot examples for the LLM extraction engine.
-Provides templates for raw IR extraction and malformed JSON repair.
+v3.2: Fully synchronized with the expanded engineering schema and domain strings.
 """
 
 import json
@@ -10,7 +10,7 @@ from textwrap import dedent
 class IRPrompts:
     @staticmethod
     def extract_ir_chunk(chunk_text: str) -> str:
-        # Example 1: Hardware Concept & Failure
+        # Example 1: Updated to match singular FailureNode schema and domain strings
         ex1_input = "Metastability occurs when setup and hold times are violated in flip-flops."
         ex1_output = {
             "concepts": [
@@ -18,71 +18,69 @@ class IRPrompts:
                     "id": "concept_metastability",
                     "name": "Metastability",
                     "description": "A condition where a signal fails to settle into a stable state.",
-                    "importance": 0.9
+                    "domain": "digital_logic"
                 },
                 {
                     "id": "concept_timing_constraints",
                     "name": "Setup and Hold Times",
                     "description": "Timing parameters required for stable flip-flop operation.",
-                    "importance": 0.8
+                    "domain": "digital_logic"
                 }
             ],
             "failures": [
                 {
                     "id": "fail_timing_violation",
                     "name": "Timing Violation",
-                    "symptoms": ["Unpredictable logic states", "System hang"],
-                    "root_causes": ["Setup/hold time violation"],
-                    "fixes": ["Two flip-flop synchronizer"]
+                    "symptom": "Unpredictable logic states and system hangs.",
+                    "root_cause": "Violating setup/hold time requirements at a flip-flop input.",
+                    "fix": "Implement a two flip-flop synchronizer or increase clock period."
                 }
             ],
             "relations": [
                 {
-                    "source": "fail_timing_violation",
+                    "source": "concept_timing_constraints",
                     "target": "concept_metastability",
-                    "relation": "causes"
+                    "relation": "causes",
+                    "confidence": 1.0
                 }
             ]
         }
 
-        # Example 2: Design Pattern (Now featuring explicit flat-string tradeoffs)
-        ex2_input = "The two-process method uses a combinational process for logic and a sequential process for registers, though it increases code verbosity."
+        # Example 2: Design Pattern tradeoffs sync
+        ex2_input = "Pipelining inserts registers to fix negative slack but increases latency."
         ex2_output = {
             "patterns": [
                 {
-                    "id": "pattern_two_process",
-                    "name": "Two-Process Method",
-                    "problem": "Unstructured dataflow VHDL is difficult to maintain.",
-                    "solution": "Split entity into one combinational and one sequential process.",
-                    "when_to_use": "Synchronous single-clock designs.",
+                    "id": "pattern_pipelining",
+                    "name": "Pipelining",
+                    "problem": "Negative slack in long combinational paths.",
+                    "solution": "Insert intermediate registers to break the path.",
                     "tradeoffs": [
-                        "Increases overall code verbosity.",
-                        "Requires careful signal mapping between processes."
+                        "Increases overall system latency.",
+                        "Consumes more flip-flop resources."
                     ]
                 }
             ],
             "relations": [
                 {
-                    "source": "pattern_two_process",
-                    "target": "concept_vhdl_design",
-                    "relation": "implements"
+                    "source": "pattern_pipelining",
+                    "target": "concept_negative_slack",
+                    "relation": "fixes",
+                    "confidence": 1.0
                 }
             ]
         }
 
         return dedent(f"""
-            Task: Extract a Knowledge Intermediate Representation (IR) from the provided hardware engineering text.
+            Task: Extract a Hardware Engineering Knowledge IR from the provided text.
             
             Strict Guidelines:
-            1. Output ONLY valid JSON. No conversational filler.
-            2. Follow the Pydantic schema precisely.
-            3. Relation types must be: causes, depends_on, used_in, fixes, contradicts, part_of, similar_to, implements.
-            4. USE EXACT IDs: Every 'source' and 'target' in your relations MUST exactly match an 'id' you defined in the concepts, patterns, or failures arrays. DO NOT invent new IDs or use abbreviations. Use descriptive, unabbreviated IDs (e.g., 'concept_clock_domain_crossing', not 'concept_cdc').
-            5. DIRECTIONALITY (CRITICAL): The 'source' node acts upon the 'target' node. 
-               - If A causes B: "source": "A", "target": "B", "relation": "causes"
-               - If A fixes B: "source": "A", "target": "B", "relation": "fixes"
-               DO NOT flip the source and target.
-            6. FLAT ARRAYS ONLY (CRITICAL): Fields like 'tradeoffs', 'symptoms', 'root_causes', and 'fixes' MUST be flat lists of strings. DO NOT output nested dictionaries or objects (e.g., {{"positive": "..."}}) inside these lists.
+            1. Output ONLY valid JSON.
+            2. "domain" MUST be a single string (e.g., "digital_logic"). NEVER a list.
+            3. Relation types: causes, depends_on, used_in, fixes, contradicts, part_of, similar_to, implements, prevents, mitigates, increases, decreases, trades_off.
+            4. For Failures: "symptom", "root_cause", and "fix" must be single STRINGS, not lists.
+            5. USE EXACT IDs: Relations 'source' and 'target' must match defined 'id' fields exactly.
+            6. DIRECTIONALITY: Source acts upon Target (e.g., Pattern --fixes--> Failure).
             
             ---
             Example 1:
@@ -103,9 +101,11 @@ class IRPrompts:
     @staticmethod
     def repair_json_prompt(broken_json: str) -> str:
         return dedent(f"""
-            The following JSON is malformed or violates the schema for a Knowledge IRBatch.
-            Fix the JSON formatting and ensure all required fields are present.
-            Pay special attention to arrays like 'tradeoffs', 'symptoms', and 'fixes' — they MUST be flat lists of strings, NOT lists of dictionaries.
+            The following JSON violates the Hardware IR schema. 
+            Fix formatting and ensure:
+            - "domain" is a STRING.
+            - "symptom", "root_cause", "fix" are STRINGS.
+            - "tradeoffs" is a LIST of strings.
             
             Broken Input:
             {broken_json}

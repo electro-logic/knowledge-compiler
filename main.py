@@ -24,6 +24,38 @@ from ingestion.chunker import SemanticChunker
 from ingestion.pdf_loader import PDFLoader
 from ingestion.md_loader import MarkdownLoader
 
+import json
+from datetime import datetime
+
+def export_integrity_report(stats: Dict[str, Any], output_path: str = "report.json") -> None:
+    """
+    Saves a snapshot of graph health to a JSON file for longitudinal tracking.
+    Point 3 of v3.2 Strategy.
+    """
+    report_entry = {
+        "timestamp": datetime.now().isoformat(),
+        "metrics": {
+            "total_nodes": stats["total_nodes"],
+            "total_edges": stats["total_edges"],
+            "isolated_nodes": stats["isolated_count"],
+            "graph_density": round(stats["density"], 6),
+            "connectivity_ratio": round(stats["connected_count"] / stats["total_nodes"], 4) if stats["total_nodes"] > 0 else 0
+        }
+    }
+
+    # Append to existing history or create new
+    history = []
+    if os.path.exists(output_path):
+        try:
+            with open(output_path, "r") as f:
+                history = json.load(f)
+                if not isinstance(history, list): history = []
+        except: pass
+
+    history.append(report_entry)
+    with open(output_path, "w") as f:
+        json.dump(history, f, indent=2)
+    print(f"[REPORT] Integrity snapshot saved to {output_path}")
 
 def calculate_file_hash(file_path: str) -> str:
     """Computes MD5 hash to detect file changes for incremental ingestion."""
@@ -115,7 +147,6 @@ def print_graph_stats(graph_store: SQLiteGraphStore) -> None:
             print(f"  ... and {stats['isolated_count'] - 10} more.")
     print("="*40 + "\n")
 
-
 def main() -> None:
     parser = argparse.ArgumentParser(description="Knowledge Compiler CLI - Unified Mode")
     parser.add_argument("--path", type=str, required=True, help="Path to folder containing glossary.md, questions.md, and dataset")
@@ -158,6 +189,8 @@ def main() -> None:
         process_ingestion_queue(dataset_paths, loader_pdf, loader_md, chunker, compiler, graph_store, args.workers)
 
     print_graph_stats(graph_store)
+    stats = graph_store.get_connectivity_stats()
+    export_integrity_report(stats)
 
     if args.self_heal:
         # Placeholder for Self-Healing Module implementation

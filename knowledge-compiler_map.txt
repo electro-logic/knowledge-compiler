@@ -89,7 +89,8 @@ To maintain its focus as a tool for innovation, this project is released under a
 > The Knowledge Compiler treats the LLM as a compiler backend for human thought, transforming flat data into a navigable reasoning network.
 
 ### main.py
-def calculate_file_hash(file_path
+def export_integrity_report(stats
+  def calculate_file_hash(file_path
   def process_ingestion_queue(
   def run_batch_queries(reasoner
   def run_interactive_loop(reasoner
@@ -117,8 +118,8 @@ class ProjectMerger
 ### reasoner.py
 class ReasoningEngine
   def __init__(self, llm_client
-  def _format_context(self, context
   def ask(self, question
+  def _format_context_v31(self, context_list
 
 ### viewer.py
 class GraphViewer
@@ -150,7 +151,7 @@ class IRPrompts
 ### extraction/extractor.py
 class KnowledgeExtractor
   def __init__(self, llm_client
-  def extract(self, chunk_text
+  def extract(self, text
   def _try_parse(self, text
   def _clean_json_string(self, text
   def _force_string_list(self, val
@@ -194,9 +195,10 @@ class SQLiteGraphStore
 
 ### graph/resolver.py
 class ConceptResolver
-  def __init__(
-  def _jaccard_similarity(self, str1
-  def resolve(self, new_node
+  def __init__(self, vector_store
+  def resolve_batch(self, batch
+  def _resolve_node(self, node_id
+  def _is_logical_relation(self, edge
 
 ### ingestion/chunker.py
 class SemanticChunker
@@ -217,44 +219,36 @@ class MarkdownLoader
 ### pipeline/compile.py
 class KnowledgeCompiler
   def __init__(
-  def _is_logical_relation(self, relation
-  def compile_chunk(self, chunk_text
-  def compile_document(self, chunks
-  def query(self, search_text
+  def compile_chunk(self, text
 
 ### pipeline/self_healing.py
 class SelfHealingEngine
   def __init__(self, llm_client
   def heal(self) -> None
-  def _bridge_island(self, node_id
-  def _infer_relations(self, source
+  def _bridge_node(self, node_id
+  def _sync_vector(self, node_id
+  def _infer_expert_relations(self, source
 
 ### ir/schema.py
-class BaseNode(BaseModel)
-class EvidenceNode(BaseNode)
-class ConceptNode(BaseNode)
-class PatternNode(BaseNode)
-class FailureNode(BaseNode)
+class ConceptNode(BaseModel)
+class PatternNode(BaseModel)
+class FailureNode(BaseModel)
+class EvidenceNode(BaseModel)
 class RelationEdge(BaseModel)
 class IRBatch(BaseModel)
 
 ### vector/embeddings.py
-class OllamaEmbeddingError(Exception)
 class OllamaEmbeddingModel
-  def __init__(self, model_name
+  def __init__(
   def encode(self, text
   def encode_batch(self, texts
+  def _request_with_retry(self, payload
 
 ### vector/qdrant_store.py
-class VectorStorageError(Exception)
 class QdrantVectorStore
-  def __init__(self, embedding_model
-  def _initialize_collection(self) -> None
-  def _get_stable_uuid(self, node_id
-  def _upsert_node(self, node_id
-  def add_concept(self, node
-  def add_pattern(self, node
-  def add_failure(self, node
+  def __init__(
+  def _ensure_collection(self) -> None
+  def upsert_node(self, node_id
   def search(self, query
   def semantic_expand(self, query
 

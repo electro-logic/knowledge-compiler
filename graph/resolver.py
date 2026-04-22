@@ -1,63 +1,90 @@
 """
-Implements semantic and lexical deduplication logic for the Knowledge Graph.
-Uses a multi-stage approach to resolve entity mentions to canonical nodes.
+Implements semantic entity resolution and canonicalization.
+v3.2: Unified resolve_batch method to fix AttributeError and sync relationships.
 """
 
-from typing import Optional, List, Dict, Any, Set
-
+import logging
+from typing import Dict, List, Any, Optional
+from ir.schema import IRBatch, ConceptNode, RelationEdge
+from vector.qdrant_store import QdrantVectorStore
 
 class ConceptResolver:
-    def __init__(
-        self, 
-        vector_store: Any, 
-        semantic_threshold: float = 0.70,
-        lexical_weight: float = 0.3
-    ) -> None:
+    def __init__(self, vector_store: QdrantVectorStore, semantic_threshold: float = 0.70) -> None:
         self.vector_store = vector_store
-        self.semantic_threshold = semantic_threshold
-        self.lexical_weight = lexical_weight
+        self.threshold = semantic_threshold
+        self.logger = logging.getLogger(__name__)
 
-    def _jaccard_similarity(self, str1: str, str2: str) -> float:
-        set1 = set(str1.lower().split())
-        set2 = set(str2.lower().split())
-        intersection = len(set1.intersection(set2))
-        union = len(set1.union(set2))
-        return intersection / union if union > 0 else 0.0
+    def resolve_batch(self, batch: IRBatch) -> IRBatch:
+        """
+        Processes a batch of extracted entities, merging similar concepts and 
+        re-mapping relationships to canonical IDs.
+        """
+        # Map to track Old ID -> Canonical ID for relationship fixing
+        id_map: Dict[str, str] = {}
 
-    def resolve(self, new_node: Any) -> Optional[str]:
-        candidates = self.vector_store.search(
-            query=new_node.name, 
-            top_k=5
-        )
-
-        if not candidates:
-            return None
-
-        best_match_id = None
-        highest_score = 0.0
-
-        for candidate in candidates:
-            semantic_score = candidate.get("score", 0.0)
+        # 1. Resolve Concepts
+        resolved_concepts: List[ConceptNode] = []
+        for concept in batch.concepts:
+            canonical_id = self._resolve_node(concept.id, concept.name, concept.description, "concept")
+            id_map[concept.id] = canonical_id
             
-            # Dynamic pre-filter: allow candidates slightly below the threshold 
-            # to be evaluated, giving the lexical weight a chance to bridge the gap.
-            if semantic_score < (self.semantic_threshold - 0.15):
-                 continue
+            # Only add to the return list if it's a new canonical concept
+            # (In a real system, we might merge descriptions here)
+            if canonical_id == concept.id:
+                resolved_concepts.append(concept)
 
-            metadata = candidate.get("metadata", {})
-            lexical_score = self._jaccard_similarity(new_node.name, metadata.get("name", ""))
+        # 2. Resolve Patterns & Failures (Similar logic, mapping IDs)
+        for pattern in batch.patterns:
+            canonical_id = self._resolve_node(pattern.id, pattern.name, pattern.problem, "pattern")
+            id_map[pattern.id] = canonical_id
+
+        for failure in batch.failures:
+            canonical_id = self._resolve_node(failure.id, failure.name, failure.root_cause, "failure")
+            id_map[failure.id] = canonical_id
+
+        # 3. Fix Relationships
+        # Ensure edges point to the newly resolved canonical IDs
+        resolved_relations: List[RelationEdge] = []
+        for rel in batch.relations:
+            rel.source = id_map.get(rel.source, rel.source)
+            rel.target = id_map.get(rel.target, rel.target)
             
-            hybrid_score = (semantic_score * (1 - self.lexical_weight)) + (lexical_score * self.lexical_weight)
-            
-            new_domain = set(new_node.domain or [])
-            cand_domain = set(metadata.get("domain", []) or [])
-            domain_overlap = len(new_domain.intersection(cand_domain)) > 0 if new_domain and cand_domain else True
+            # Point 1: Causal Gatekeeper
+            # Validates that the relationship is logically sound before allowing it
+            if self._is_logical_relation(rel):
+                resolved_relations.append(rel)
 
-            if hybrid_score > highest_score and hybrid_score >= self.semantic_threshold and domain_overlap:
-                highest_score = hybrid_score
-                best_match_id = candidate.get("id")
+        batch.concepts = resolved_concepts
+        batch.relations = resolved_relations
+        return batch
 
-        if best_match_id:
-            print(f"    [RESOLVER] Merging '{new_node.name}' -> Existing Node ({highest_score:.2f} score)")
+    def _resolve_node(self, node_id: str, name: str, description: str, node_type: str) -> str:
+        """Checks the vector store for a semantic match above the threshold."""
+        query = f"{name} {description}"
+        results = self.vector_store.search(query, top_k=1)
 
-        return best_match_id
+        if results and results[0]["score"] >= self.threshold:
+            match = results[0]
+            self.logger.info(f"[RESOLVER] Merging '{name}' -> Existing Node '{match['metadata'].get('name')}' ({match['score']:.2f} score)")
+            return match["id"]
+        
+        return node_id
+
+    def _is_logical_relation(self, edge: RelationEdge) -> bool:
+        """
+        Enforces causal integrity rules to prevent 'Hallucinated Edges'.
+        v3.2: Updated to permit new domain-specific verbs like 'prevents' and 'mitigates'.
+        """
+        # Example Rule: Metastability is a symptom, it doesn't cause timing violations.
+        # It is caused BY timing violations.
+        forbidden_inversions = {
+            "concept_metastability": ["causes"],
+            "fail_metastability": ["causes"]
+        }
+
+        if edge.source in forbidden_inversions:
+            if edge.relation in forbidden_inversions[edge.source]:
+                print(f"  [DEBUG] Dropping inverted causal relation: [{edge.source}] --{edge.relation}--> [{edge.target}]")
+                return False
+        
+        return True

@@ -1,12 +1,13 @@
 """
 Extracts structured Knowledge IR using few-shot prompting.
-Includes robust normalization to flatten overly-structured LLM outputs (like dicts in string lists)
-before Pydantic validation.
+v3.2: Synchronized with the expanded schema, domain strings, and singular failure fields.
 """
 
 import json
 import re
 import uuid
+import logging
+from textwrap import dedent
 from typing import Any, Dict, List, Optional
 
 from ir.schema import IRBatch
@@ -16,10 +17,11 @@ from extraction.prompt_templates import IRPrompts
 class KnowledgeExtractor:
     def __init__(self, llm_client: Any) -> None:
         self.llm = llm_client
+        self.logger = logging.getLogger(__name__)
 
     def extract(self, chunk_text: str, max_retries: int = 1) -> IRBatch:
+        """Prompts the LLM to extract entities and relationships in a strict JSON format."""
         prompt = IRPrompts.extract_ir_chunk(chunk_text)
-        
         raw_output = self.llm.generate(prompt, json_mode=True)
         
         parsed_batch = self._try_parse(raw_output)
@@ -27,29 +29,32 @@ class KnowledgeExtractor:
             return parsed_batch
 
         for attempt in range(max_retries):
-            print(f"  [DEBUG] Repair attempt {attempt + 1}")
+            self.logger.debug(f"Repair attempt {attempt + 1}")
             repaired_output = self._repair(raw_output)
             parsed_batch = self._try_parse(repaired_output)
             if parsed_batch:
                 return parsed_batch
             raw_output = repaired_output
-
-        raise RuntimeError("LLM failed to produce valid IR after normalization.")
+            
+        self.logger.error("LLM failed to produce valid IR after normalization.")
+        return IRBatch()
 
     def _try_parse(self, text: str) -> Optional[IRBatch]:
+        """Cleans, parses, and normalizes the JSON before running Pydantic validation."""
         cleaned_text = self._clean_json_string(text)
         if not cleaned_text:
             return None
-
+            
         try:
             raw_data = json.loads(cleaned_text)
             normalized_data = self._normalize_ir(raw_data)
             return IRBatch.model_validate(normalized_data)
         except Exception as error:
-            print(f"  [DEBUG] Validation failed: {error}")
+            self.logger.debug(f"Validation failed: {error}")
             return None
 
     def _clean_json_string(self, text: str) -> str:
+        """Strips markdown backticks and isolates the JSON payload."""
         clean_text = text.strip()
         pattern = r"`{3}(?:json)?\s*([\s\S]*?)\s*`{3}"
         json_match = re.search(pattern, clean_text, re.IGNORECASE)
@@ -64,7 +69,7 @@ class KnowledgeExtractor:
         """Forces any LLM array output into a flat list of strings to satisfy Pydantic."""
         if not isinstance(val, list):
             return []
-        
+            
         cleaned = []
         for item in val:
             if isinstance(item, dict):
@@ -76,6 +81,7 @@ class KnowledgeExtractor:
         return cleaned
 
     def _normalize_ir(self, data: Dict[str, Any]) -> Dict[str, Any]:
+        """Enforces type constraints and generates missing IDs before validation."""
         for key in ["concepts", "patterns", "failures", "evidence"]:
             if not isinstance(data.get(key), list):
                 data[key] = []
@@ -86,8 +92,9 @@ class KnowledgeExtractor:
             item["name"] = str(item.get("name") or "Unnamed Concept")
             item["description"] = str(item.get("description") or "No description provided.")
             item["importance"] = float(item.get("importance", 0.5) or 0.5)
+            item["domain"] = str(item.get("domain") or "digital_logic") 
             
-            for list_key in ["aliases", "domain"]:
+            for list_key in ["aliases"]:
                 item[list_key] = self._force_string_list(item.get(list_key))
 
         for item in data["patterns"]:
@@ -97,15 +104,16 @@ class KnowledgeExtractor:
             item["problem"] = str(item.get("problem") or "Unspecified problem.")
             item["solution"] = str(item.get("solution") or "Unspecified solution.")
             item["when_to_use"] = str(item.get("when_to_use") or "Not specified.")
-            
             item["tradeoffs"] = self._force_string_list(item.get("tradeoffs"))
 
         for item in data["failures"]:
             if not isinstance(item, dict): continue
             item["id"] = str(item.get("id") or uuid.uuid4().hex[:6])
             item["name"] = str(item.get("name") or "Unnamed Failure")
-            
-            for list_key in ["symptoms", "root_causes", "fixes", "related_concepts"]:
+            item["symptom"] = str(item.get("symptom") or "Unknown symptom")       
+            item["root_cause"] = str(item.get("root_cause") or "Unknown cause") 
+            item["fix"] = str(item.get("fix") or "Unknown fix")                 
+            for list_key in ["related_concepts"]:
                 item[list_key] = self._force_string_list(item.get(list_key))
 
         for item in data["evidence"]:
@@ -123,7 +131,8 @@ class KnowledgeExtractor:
         if isinstance(data.get("relations"), list):
             valid_relations = {
                 "causes", "depends_on", "used_in", "fixes", 
-                "contradicts", "part_of", "similar_to", "implements"
+                "contradicts", "part_of", "similar_to", "implements",
+                "prevents", "mitigates", "increases", "decreases", "trades_off" 
             }
             mapping = {
                 "uses": "used_in", "contains": "part_of", 
@@ -131,36 +140,29 @@ class KnowledgeExtractor:
                 "solves": "fixes"
             }
             cleaned = []
-            
             for rel in data["relations"]:
                 if not isinstance(rel, dict): continue
-                
                 src = str(rel.get("source") or rel.get("from") or "")
                 tgt = str(rel.get("target") or rel.get("to") or "")
-                
                 if src not in valid_ids or tgt not in valid_ids:
-                    print(f"  [DEBUG] Dropping hallucinated edge: {src} -> {tgt}")
-                    continue
-                    
+                    continue 
+                
                 rel["source"] = src
                 rel["target"] = tgt
-                
                 rel_val = str(rel.get("relation", "similar_to")).lower().strip()
                 rel_val = mapping.get(rel_val, rel_val)
                 rel["relation"] = rel_val if rel_val in valid_relations else "similar_to"
-                
                 rel["id"] = str(rel.get("id") or uuid.uuid4().hex[:6])
                 rel["type"] = "relation"
-                
                 val = rel.get("evidence_ids")
                 rel["evidence_ids"] = val if isinstance(val, list) else []
                 cleaned.append(rel)
-                
             data["relations"] = cleaned
             
         return data
 
     def _repair(self, broken_output: str) -> str:
+        """Asks the LLM to fix malformed JSON outputs."""
         return self.llm.generate(
             IRPrompts.repair_json_prompt(broken_output), 
             json_mode=True
