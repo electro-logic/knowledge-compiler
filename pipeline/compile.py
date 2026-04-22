@@ -1,14 +1,14 @@
 """
-Orchestrates the extraction and storage of knowledge representations.
-Includes granular performance profiling for extraction, resolution, and persistence.
+Orchestrates the extraction, resolution, and storage of hardware knowledge.
+Supports threaded execution and detailed profiling for the compilation pipeline.
 """
 
 import time
-from typing import List, Any, Dict, Optional
+import logging
+from typing import List, Dict, Any, Optional
 
 from extraction.extractor import KnowledgeExtractor
 from ir.schema import IRBatch
-
 
 class KnowledgeCompiler:
     def __init__(
@@ -22,64 +22,74 @@ class KnowledgeCompiler:
         self.graph_store = graph_store
         self.vector_store = vector_store
         self.resolver = resolver
+        self.logger = logging.getLogger(__name__)
 
     def compile_chunk(self, chunk_text: str) -> IRBatch:
+        """
+        Processes a single text chunk: extracts IR, resolves concepts, and persists data.
+        Designed to be thread-safe for parallel execution in the main pipeline.
+        """
         try:
-            # 1. Extraction Phase
+            # Step 1: LLM Extraction
+            # This handles mapping hardware concepts like "Two-Process" [cite: 73] 
+            # and failures like "Latch Inference"[cite: 512].
             extract_start = time.perf_counter()
             extracted_batch: IRBatch = self.extractor.extract(chunk_text)
             extract_time = time.perf_counter() - extract_start
 
-            # 2. Resolution and Storage Phase
+            # Step 2: Semantic Resolution & Persistence
+            # Concepts are resolved via vector similarity[cite: 487].
             process_start = time.perf_counter()
             
+            # Resolve and add Concepts
             for concept in extracted_batch.concepts:
                 existing_id = self.resolver.resolve(concept)
-                if existing_id:
-                    continue
-                self.graph_store.add_concept(concept)
-                self.vector_store.add_concept(concept)
+                if not existing_id:
+                    self.graph_store.add_concept(concept)
+                    self.vector_store.add_concept(concept)
 
+            # Add Patterns (e.g., Synchronizer Chains for Metastability [cite: 88, 562])
             for pattern in extracted_batch.patterns:
                 self.graph_store.add_pattern(pattern)
                 self.vector_store.add_pattern(pattern)
 
+            # Add Failures (e.g., Incomplete Sensitivity Lists )
             for failure in extracted_batch.failures:
                 self.graph_store.add_failure(failure)
                 self.vector_store.add_failure(failure)
 
+            # Add Evidence (Traceable text spans from source documents [cite: 1, 473])
             for evidence in extracted_batch.evidence:
                 self.graph_store.add_evidence(evidence)
 
+            # Add Relations (Causal and structural links in the KG)
             for relation in extracted_batch.relations:
                 self.graph_store.add_relation(relation)
             
             process_time = time.perf_counter() - process_start
-            print(f"  [CHUNK PROFILE] Extraction: {extract_time:.2f}s | Resolve/Store: {process_time:.2f}s")
+            
+            # Per-chunk profiling feedback for the CLI
+            print(f"    [CHUNK INFO] Extracted: {len(extracted_batch.concepts)} concepts, "
+                  f"{len(extracted_batch.relations)} relations | "
+                  f"LLM: {extract_time:.2f}s | Store: {process_time:.2f}s")
 
             return extracted_batch
 
         except Exception as error:
-            raise RuntimeError(f"Compilation step failed: {error}") from error
+            self.logger.error(f"Failed to compile chunk: {error}")
+            raise
 
     def compile_document(self, chunks: List[Dict[str, Any]]) -> List[IRBatch]:
+        """
+        Compiles a list of chunks sequentially. 
+        Note: Parallelization is typically handled at the caller level (e.g., main.py).
+        """
         compiled_results: List[IRBatch] = []
-        doc_start = time.perf_counter()
-        
         for index, chunk in enumerate(chunks):
-            print(f"[KnowledgeCompiler] Processing chunk {index + 1}/{len(chunks)}")
-            try:
-                chunk_text = chunk.get("text", "")
-                if not chunk_text:
-                    continue
-                    
-                batch_result = self.compile_chunk(chunk_text)
-                compiled_results.append(batch_result)
-            except Exception as error:
-                print(f"  [ERROR] Chunk {index + 1} failed: {error}")
-                
-        total_time = time.perf_counter() - doc_start
-        print(f"[KnowledgeCompiler] Document complete. Total compilation time: {total_time:.2f}s")
+            text = chunk.get("text", "")
+            if text:
+                result = self.compile_chunk(text)
+                compiled_results.append(result)
         return compiled_results
 
     def query(self, search_text: str) -> Dict[str, Any]:
@@ -92,10 +102,7 @@ class KnowledgeCompiler:
                 graph_store=self.graph_store,
                 top_k=5
             )
-            
-            if expanded_results:
-                return expanded_results
-                
-            return {"message": "No structured results found in the knowledge graph."}
+            return expanded_results or {"message": "No structured results found."}
         except Exception as error:
-            raise RuntimeError(f"Query execution failed: {error}") from error
+            self.logger.error(f"Query execution failed: {error}")
+            raise

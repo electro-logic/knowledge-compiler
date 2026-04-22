@@ -1,97 +1,103 @@
+"""
+Defines the instruction set and few-shot examples for the LLM extraction engine.
+Provides templates for raw IR extraction and malformed JSON repair.
+"""
+
+import json
 from textwrap import dedent
 
 class IRPrompts:
     @staticmethod
     def extract_ir_chunk(chunk_text: str) -> str:
+        # Example 1: Hardware Concept & Failure (based on fpga_test.pdf)
+        ex1_input = "Metastability occurs when setup and hold times are violated in flip-flops."
+        ex1_output = {
+            "concepts": [
+                {
+                    "id": "concept_metastability",
+                    "name": "Metastability",
+                    "description": "A condition where a signal fails to settle into a stable state.",
+                    "importance": 0.9
+                },
+                {
+                    "id": "concept_timing_constraints",
+                    "name": "Setup and Hold Times",
+                    "description": "Timing parameters required for stable flip-flop operation.",
+                    "importance": 0.8
+                }
+            ],
+            "failures": [
+                {
+                    "id": "fail_metastability_trigger",
+                    "name": "Timing Violation",
+                    "symptoms": ["Unpredictable logic states", "System hang"],
+                    "root_causes": ["Setup/hold time violation"],
+                    "fixes": ["Two flip-flop synchronizer"]
+                }
+            ],
+            "relations": [
+                {
+                    "source": "fail_metastability_trigger",
+                    "target": "concept_metastability",
+                    "relation": "causes"
+                }
+            ]
+        }
+
+        # Example 2: Design Pattern (based on A structured VHDL design method.pdf)
+        ex2_input = "The two-process method uses a combinational process for logic and a sequential process for registers."
+        ex2_output = {
+            "patterns": [
+                {
+                    "id": "pattern_two_process",
+                    "name": "Two-Process Method",
+                    "problem": "Unstructured dataflow VHDL is difficult to maintain.",
+                    "solution": "Split entity into one combinational and one sequential process.",
+                    "when_to_use": "Synchronous single-clock designs."
+                }
+            ],
+            "relations": [
+                {
+                    "source": "pattern_two_process",
+                    "target": "concept_vhdl_design",
+                    "relation": "implements"
+                }
+            ]
+        }
+
         return dedent(f"""
-        You are a Knowledge Compiler. Extract structured knowledge from the text below.
-        Output ONLY valid, raw JSON. Do not include markdown formatting, explanations, or conversational text.
-        Your output must be a single JSON object matching this EXACT schema:
-        {{
-          "concepts": [
-            {{
-              "id": "unique_string_id",
-              "type": "concept",
-              "name": "Concept Name",
-              "description": "Clear definition",
-              "aliases": [],
-              "domain": [],
-              "importance": 0.5,
-              "confidence": 0.9
-            }}
-          ],
-          "patterns": [
-            {{
-              "id": "unique_string_id",
-              "type": "pattern",
-              "name": "Pattern Name",
-              "problem": "What problem does it solve?",
-              "solution": "How it works",
-              "when_to_use": "Conditions for applicability",
-              "tradeoffs": [],
-              "code_snippet": null,
-              "confidence": 0.9
-            }}
-          ],
-          "failures": [
-            {{
-              "id": "unique_string_id",
-              "type": "failure",
-              "name": "Failure Name",
-              "symptoms": ["observable symptom 1"],
-              "root_causes": ["underlying cause"],
-              "fixes": ["mitigation or solution"],
-              "related_concepts": [],
-              "confidence": 0.9
-            }}
-          ],
-          "evidence": [
-            {{
-              "id": "unique_string_id",
-              "type": "evidence",
-              "source": "input_text",
-              "page": null,
-              "text_span": "exact quote from input"
-            }}
-          ],
-          "relations": [
-            {{
-              "id": "unique_string_id",
-              "type": "relation",
-              "source": "concept_id_from_above",
-              "target": "another_concept_id",
-              "relation": "causes",
-              "confidence": 0.9,
-              "evidence_ids": []
-            }}
-          ]
-        }}
+            Task: Extract a Knowledge Intermediate Representation (IR) from the provided hardware engineering text.
+            
+            Strict Guidelines:
+            1. Output ONLY valid JSON. No conversational filler.
+            2. Follow the Pydantic schema precisely.
+            3. Relation types must be: causes, depends_on, used_in, fixes, contradicts, part_of, similar_to, implements.
+            4. Use lowercase, underscore-separated IDs (e.g., 'concept_clock_skew').
 
-        IMPORTANT RULES:
-        - Use ONLY the relation types: "causes", "depends_on", "used_in", "fixes", "contradicts", "part_of", "similar_to", "implements".
-        - Every node must have a unique 'id' (e.g., "concept_metastability").
-        - Evidence nodes must contain an exact text span from the input.
-        - Do NOT output strings in place of objects. Always use the full object structure.
-        - Do NOT include markdown code fences (```json). Output raw JSON only.
+            ---
+            Example 1:
+            Input: "{ex1_input}"
+            Output: {json.dumps(ex1_output, indent=2)}
 
-        Now extract from the following text:
+            ---
+            Example 2:
+            Input: "{ex2_input}"
+            Output: {json.dumps(ex2_output, indent=2)}
 
-        {chunk_text}
+            ---
+            Now, process the following text:
+            Input: "{chunk_text}"
+            Output:
         """)
 
     @staticmethod
     def repair_json_prompt(broken_json: str) -> str:
         return dedent(f"""
-        You are a JSON repair system. Fix the following text so it becomes valid JSON that matches the Knowledge IR schema.
+            The following JSON is malformed or violates the schema for a Knowledge IRBatch.
+            Fix the JSON formatting and ensure all required fields are present.
+            
+            Broken Input:
+            {broken_json}
 
-        Schema reminder:
-        - concepts, patterns, failures, evidence must be arrays of objects with the fields described earlier.
-        - If you see arrays of strings (e.g., "concepts": ["metastability"]), convert each string into a proper object: {{"id": "concept_...", "type": "concept", "name": "...", "description": "..."}}.
-
-        Return ONLY the corrected JSON object.
-
-        BROKEN OUTPUT:
-        {broken_json}
-
-        FIXED JSON:
+            Fixed Output (JSON only):
         """)
