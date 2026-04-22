@@ -7,3 +7,4 @@ knowledge_compiler.db
 knowledge_graph.html
 graph_export.json
 qdrant_data/
+*.pyc
