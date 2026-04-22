@@ -1,9 +1,11 @@
 """
-Persistent vector database using Qdrant (local disk mode).
-Handles semantic search and hybrid graph expansion for knowledge retrieval.
+Persistent vector database using Qdrant with local disk persistence.
+Ensures ID compatibility via deterministic UUID mapping and provides semantic retrieval.
 """
 
-from typing import List, Dict, Any
+import uuid
+from typing import List, Dict, Any, Optional
+
 from qdrant_client import QdrantClient
 from qdrant_client.models import Distance, VectorParams, PointStruct
 
@@ -12,43 +14,44 @@ from vector.embeddings import BGEEmbeddingModel
 
 
 class VectorStorageError(Exception):
-    """Custom exception for vector store operations."""
+    """Base exception for vector storage failures."""
     pass
 
 
 class QdrantVectorStore:
-    def __init__(self, embedding_model: BGEEmbeddingModel, storage_path: str = "./qdrant_data"):
+    def __init__(self, embedding_model: BGEEmbeddingModel, storage_path: str = "./qdrant_data") -> None:
         self.embedding_model = embedding_model
         self.collection_name = "knowledge_nodes"
-        # Local disk persistence
         self.client = QdrantClient(path=storage_path)
+        self.namespace = uuid.NAMESPACE_OID
         self._initialize_collection()
 
     def _initialize_collection(self) -> None:
         try:
             collections = self.client.get_collections().collections
-            exists = any(c.name == self.collection_name for c in collections)
-
-            if not exists:
-                # Get dimension from model
-                sample_vec = self.embedding_model.encode("dim check")
-                vector_size = len(sample_vec)
-
+            if not any(c.name == self.collection_name for c in collections):
+                vector_size = len(self.embedding_model.encode("initialization check"))
                 self.client.create_collection(
                     collection_name=self.collection_name,
                     vectors_config=VectorParams(size=vector_size, distance=Distance.COSINE),
                 )
         except Exception as error:
-            raise VectorStorageError(f"Failed to initialize Qdrant: {error}") from error
+            raise VectorStorageError(f"Qdrant collection initialization failed: {error}") from error
 
-    def _upsert_node(self, node_id: str, text_representation: str, metadata: dict) -> None:
+    def _get_stable_uuid(self, node_id: str) -> str:
+        """Converts arbitrary string IDs into valid, deterministic UUIDs for Qdrant compatibility."""
+        return str(uuid.uuid5(self.namespace, node_id))
+
+    def _upsert_node(self, node_id: str, text: str, metadata: Dict[str, Any]) -> None:
         try:
-            vector = self.embedding_model.encode(text_representation)
+            vector = self.embedding_model.encode(text)
+            point_id = self._get_stable_uuid(node_id)
+            
             self.client.upsert(
                 collection_name=self.collection_name,
                 points=[
                     PointStruct(
-                        id=node_id,
+                        id=point_id,
                         vector=vector,
                         payload=metadata
                     )
@@ -70,48 +73,38 @@ class QdrantVectorStore:
         self._upsert_node(node.id, text, node.model_dump())
 
     def search(self, query: str, top_k: int = 5) -> List[Dict[str, Any]]:
-        """
-        Executes semantic search. 
-        Uses the 'query_points' method which is the modern standard for QdrantClient.
-        """
+        """Performs semantic similarity search using modern Qdrant query API."""
         try:
             query_vector = self.embedding_model.encode(query)
             
-            # Using query_points is more robust in newer Qdrant versions
-            hits = self.client.query_points(
+            response = self.client.query_points(
                 collection_name=self.collection_name,
                 query=query_vector,
-                limit=top_k
-            ).points
+                limit=top_k,
+                with_payload=True
+            )
 
             return [
                 {
-                    "id": str(hit.id),
+                    "id": hit.payload.get("id", str(hit.id)) if hit.payload else str(hit.id),
                     "score": hit.score,
-                    "metadata": hit.payload
+                    "metadata": hit.payload or {}
                 }
-                for hit in hits
+                for hit in response.points
             ]
         except Exception as error:
-            # Fallback to legacy search if query_points isn't supported by your local version
-            try:
-                hits = self.client.search(
-                    collection_name=self.collection_name,
-                    query_vector=query_vector,
-                    limit=top_k
-                )
-                return [{"id": str(h.id), "score": h.score, "metadata": h.payload} for h in hits]
-            except:
-                raise VectorStorageError(f"Semantic search failed: {error}") from error
+            raise VectorStorageError(f"Semantic search failed: {error}") from error
 
     def semantic_expand(self, query: str, graph_store: Any, top_k: int = 5) -> Dict[str, Any]:
-        seeds = self.search(query, top_k=top_k)
-        expanded = {}
+        """Seeds retrieval with vector similarity and expands context via graph traversal."""
+        search_hits = self.search(query, top_k=top_k)
+        results: Dict[str, Any] = {}
 
-        for item in seeds:
-            node_id = item["id"]
-            expanded[node_id] = {
-                "semantic_score": item["score"],
+        for hit in search_hits:
+            node_id = hit["id"]
+            results[node_id] = {
+                "semantic_score": hit["score"],
                 "graph_context": graph_store.get_concept_context(node_id)
             }
-        return expanded
+            
+        return results

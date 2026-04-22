@@ -1,3 +1,0 @@
-Metastability occurs when setup and hold times are violated in flip-flops.
-A common solution is the use of two flip-flop synchronizers.
-FIFO buffers can fail in clock domain crossing scenarios.

@@ -1,0 +1,80 @@
+"""
+Generates an interactive HTML visualization of the Knowledge Graph.
+Extracts nodes and edges from SQLite and renders them using PyVis.
+"""
+
+import sqlite3
+import json
+import webbrowser
+import os
+from typing import Dict, Any, Tuple
+from pyvis.network import Network
+
+
+class GraphViewer:
+    def __init__(self, db_path: str = "knowledge_compiler.db") -> None:
+        self.db_path = db_path
+        self.net = Network(
+            directed=True, 
+            height="100vh", 
+            width="100%", 
+            bgcolor="#121212", 
+            font_color="#e0e0e0", 
+            select_menu=True,
+            filter_menu=True
+        )
+        self.net.barnes_hut(gravity=-8000, central_gravity=0.3, spring_length=150)
+
+    def _get_node_styling(self, node_type: str) -> Tuple[str, int]:
+        styles = {
+            "concept": ("#3498db", 25),
+            "pattern": ("#2ecc71", 30),
+            "failure": ("#e74c3c", 30),
+            "evidence": ("#f1c40f", 15)
+        }
+        return styles.get(node_type, ("#95a5a6", 20))
+
+    def load_data(self) -> None:
+        try:
+            with sqlite3.connect(self.db_path) as connection:
+                cursor = connection.cursor()
+
+                cursor.execute("SELECT id, type, data FROM nodes")
+                for row in cursor.fetchall():
+                    node_id, node_type, raw_data = row
+                    data: Dict[str, Any] = json.loads(raw_data)
+                    
+                    label = data.get("name", node_id)
+                    color, size = self._get_node_styling(node_type)
+                    
+                    description = data.get("description", "") or data.get("problem", "")
+                    title_tooltip = f"Type: {node_type}\nID: {node_id}\n\n{description}"
+                    
+                    self.net.add_node(
+                        node_id, 
+                        label=label, 
+                        color=color, 
+                        size=size, 
+                        title=title_tooltip.strip()
+                    )
+
+                cursor.execute("SELECT source, target, relation FROM edges")
+                for row in cursor.fetchall():
+                    source, target, relation = row
+                    self.net.add_edge(source, target, title=relation, label=relation, color="#7f8c8d")
+                    
+        except sqlite3.Error as error:
+            raise RuntimeError(f"Database read failed: {error}") from error
+
+    def render(self, output_file: str = "knowledge_graph.html") -> None:
+        self.load_data()
+        self.net.write_html(output_file)
+        
+        absolute_path = f"file://{os.path.abspath(output_file)}"
+        print(f"[INFO] Graph generated successfully. Opening: {absolute_path}")
+        webbrowser.open(absolute_path)
+
+
+if __name__ == "__main__":
+    viewer = GraphViewer()
+    viewer.render()

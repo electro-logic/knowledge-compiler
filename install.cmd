@@ -1,5 +1,5 @@
 echo Install Python dependencies
-pip install qdrant-client sentence-transformers pydantic pdfplumber requests numpy
+pip install qdrant-client sentence-transformers pydantic pdfplumber requests numpy networkx pyvis
 echo Install OLLAMA
 irm https://ollama.com/install.ps1 | iex
 ollama serve
