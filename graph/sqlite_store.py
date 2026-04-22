@@ -1,11 +1,11 @@
 """
 Handles persistent storage for the knowledge graph using SQLite.
-Includes tracking for processed file hashes to support incremental ingestion.
+Includes metrics for node connectivity, isolated node detection, and incremental hashing.
 """
 
 import sqlite3
 import json
-from typing import Dict, List, Any, Optional
+from typing import Dict, List, Any, Optional, Set
 
 
 class SQLiteGraphStore:
@@ -59,6 +59,13 @@ class SQLiteGraphStore:
             """, (file_path, file_hash))
             conn.commit()
 
+    def _upsert_node(self, node_id: str, node_type: str, data_json: str) -> None:
+        with sqlite3.connect(self.db_path) as conn:
+            cursor = conn.cursor()
+            cursor.execute("INSERT OR REPLACE INTO nodes (id, type, data) VALUES (?, ?, ?)", 
+                           (node_id, node_type, data_json))
+            conn.commit()
+
     def add_concept(self, node: Any) -> None:
         self._upsert_node(node.id, "concept", node.model_dump_json())
 
@@ -77,23 +84,53 @@ class SQLiteGraphStore:
             cursor.execute("""
                 INSERT OR REPLACE INTO edges (id, source, target, relation, data)
                 VALUES (?, ?, ?, ?, ?)
-            """, (
-                relation.id,
-                relation.source,
-                relation.target,
-                relation.relation,
-                relation.model_dump_json()
-            ))
+            """, (relation.id, relation.source, relation.target, relation.relation, relation.model_dump_json()))
             conn.commit()
 
-    def _upsert_node(self, node_id: str, node_type: str, data_json: str) -> None:
+    def find_paths(self, start_node_id: str, max_depth: int = 3) -> List[List[Dict[str, Any]]]:
+        paths = []
+        queue = [(start_node_id, [])]
+        visited = set()
         with sqlite3.connect(self.db_path) as conn:
             cursor = conn.cursor()
-            cursor.execute("""
-                INSERT OR REPLACE INTO nodes (id, type, data)
-                VALUES (?, ?, ?)
-            """, (node_id, node_type, data_json))
-            conn.commit()
+            while queue:
+                current_node, path = queue.pop(0)
+                if len(path) >= max_depth:
+                    continue
+                cursor.execute("SELECT target, relation FROM edges WHERE source = ?", (current_node,))
+                for target, relation in cursor.fetchall():
+                    new_path = path + [{"source": current_node, "target": target, "relation": relation}]
+                    paths.append(new_path)
+                    state = (target, tuple(sorted([e['relation'] for e in new_path])))
+                    if state not in visited:
+                        visited.add(state)
+                        queue.append((target, new_path))
+        return paths
+
+    def get_connectivity_stats(self) -> Dict[str, Any]:
+        """Calculates graph topology metrics including isolated vs connected node sets."""
+        with sqlite3.connect(self.db_path) as conn:
+            cursor = conn.cursor()
+            cursor.execute("SELECT id FROM nodes")
+            all_nodes = {row[0] for row in cursor.fetchall()}
+            
+            cursor.execute("SELECT source, target FROM edges")
+            edges = cursor.fetchall()
+            connected_nodes = {node for edge in edges for node in edge}
+            isolated_nodes = all_nodes - connected_nodes
+
+            cursor.execute("SELECT type, COUNT(*) FROM nodes GROUP BY type")
+            type_counts = {row[0]: row[1] for row in cursor.fetchall()}
+
+            return {
+                "total_nodes": len(all_nodes),
+                "total_edges": len(edges),
+                "connected_count": len(connected_nodes),
+                "isolated_count": len(isolated_nodes),
+                "isolated_node_ids": list(isolated_nodes),
+                "node_types": type_counts,
+                "density": (len(edges) / (len(all_nodes) * (len(all_nodes) - 1))) if len(all_nodes) > 1 else 0
+            }
 
     def get_concept_context(self, node_id: str) -> Dict[str, Any]:
         with sqlite3.connect(self.db_path) as conn:
@@ -102,63 +139,6 @@ class SQLiteGraphStore:
             node_row = cursor.fetchone()
             if not node_row:
                 return {}
-
-            cursor.execute("""
-                SELECT target, relation, data FROM edges WHERE source = ?
-            """, (node_id,))
-            neighbors = [
-                {"target": r[0], "relation": r[1], "data": json.loads(r[2])}
-                for r in cursor.fetchall()
-            ]
-
-            return {
-                "node": json.loads(node_row[1]),
-                "type": node_row[0],
-                "relationships": neighbors
-            }
-
-    def stats(self) -> Dict[str, int]:
-        with sqlite3.connect(self.db_path) as conn:
-            cursor = conn.cursor()
-            cursor.execute("SELECT type, COUNT(*) FROM nodes GROUP BY type")
-            node_counts = {row[0]: row[1] for row in cursor.fetchall()}
-            cursor.execute("SELECT COUNT(*) FROM edges")
-            node_counts["edges"] = cursor.fetchone()[0]
-            return node_counts
-
-    def find_paths(self, start_node_id: str, max_depth: int = 3) -> List[List[Dict[str, Any]]]:
-        """
-        Explores the graph starting from a node to find all paths up to max_depth.
-        Returns a list of paths, where each path is a list of relationship dictionaries.
-        """
-        paths = []
-        # Queue stores (current_node, current_path_so_far)
-        queue = [(start_node_id, [])]
-        visited = set()
-
-        with sqlite3.connect(self.db_path) as conn:
-            cursor = conn.cursor()
-            
-            while queue:
-                current_node, path = queue.pop(0)
-                
-                if len(path) >= max_depth:
-                    continue
-                
-                # Fetch all outgoing edges
-                cursor.execute("""
-                    SELECT target, relation, data FROM edges WHERE source = ?
-                """, (current_node,))
-                
-                for target, relation, data_json in cursor.fetchall():
-                    edge_data = json.loads(data_json)
-                    new_path = path + [{"source": current_node, "target": target, "relation": relation}]
-                    paths.append(new_path)
-                    
-                    # Prevent infinite loops in cyclic graphs
-                    state = (target, tuple(sorted([e['relation'] for e in new_path])))
-                    if state not in visited:
-                        visited.add(state)
-                        queue.append((target, new_path))
-                        
-        return paths
+            cursor.execute("SELECT target, relation, data FROM edges WHERE source = ?", (node_id,))
+            neighbors = [{"target": r[0], "relation": r[1], "data": json.loads(r[2])} for r in cursor.fetchall()]
+            return {"node": json.loads(node_row[1]), "type": node_row[0], "relationships": neighbors}

@@ -1,11 +1,10 @@
 """
 Main orchestrator for the Knowledge Compiler.
-Handles CLI arguments, multi-phase ingestion, and reasoning execution with dynamic embedding support.
+Supports unified folder ingestion, incremental updates, and graph self-healing hooks.
 """
 
 import argparse
 import hashlib
-import json
 import os
 import shutil
 import time
@@ -13,7 +12,6 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import List, Dict, Any, Optional
 
 import requests
-
 from llm_client import get_llm
 from extraction.extractor import KnowledgeExtractor
 from pipeline.compile import KnowledgeCompiler
@@ -26,54 +24,14 @@ from ingestion.chunker import SemanticChunker
 from ingestion.pdf_loader import PDFLoader
 from ingestion.md_loader import MarkdownLoader
 
-os.environ["TOKENIZERS_PARALLELISM"] = "false"
-
-
-def check_and_pull_model(model_name: str) -> None:
-    base_url = "http://localhost:11434"
-    try:
-        tags_response = requests.get(f"{base_url}/api/tags", timeout=10)
-        tags_response.raise_for_status()
-        local_models = [m["name"] for m in tags_response.json().get("models", [])]
-        
-        if model_name in local_models or f"{model_name}:latest" in local_models:
-            return
-
-        print(f"[INFO] Model '{model_name}' not found. Pulling from Ollama...")
-        with requests.post(f"{base_url}/api/pull", json={"name": model_name}, stream=True) as response:
-            response.raise_for_status()
-            for line in response.iter_lines():
-                if line:
-                    status = json.loads(line)
-                    if "completed" in status and "total" in status:
-                        pct = (status["completed"] / status["total"]) * 100
-                        print(f"\r[DOWNLOAD] {model_name}: {pct:.2f}%", end="")
-                    elif "status" in status:
-                        print(f"\r[STATUS] {status['status']}...", end="")
-        print("\n[OK] Model ready.")
-    except Exception as error:
-        print(f"\n[WARNING] Model verification failed for '{model_name}': {error}")
-
 
 def calculate_file_hash(file_path: str) -> str:
+    """Computes MD5 hash to detect file changes for incremental ingestion."""
     hash_md5 = hashlib.md5()
     with open(file_path, "rb") as f:
         for chunk in iter(lambda: f.read(4096), b""):
             hash_md5.update(chunk)
     return hash_md5.hexdigest()
-
-
-def get_document_paths(path: str) -> List[str]:
-    import glob
-    if not path:
-        return []
-    if os.path.isfile(path):
-        return [path]
-    if os.path.isdir(path):
-        pdfs = glob.glob(os.path.join(path, "*.pdf"))
-        mds = glob.glob(os.path.join(path, "*.md"))
-        return sorted(pdfs + mds)
-    return []
 
 
 def process_ingestion_queue(
@@ -85,6 +43,7 @@ def process_ingestion_queue(
     graph_store: SQLiteGraphStore, 
     workers: int
 ) -> None:
+    """Executes the ingestion pipeline: Load -> Chunk -> Extract -> Resolve -> Store."""
     for doc_path in paths:
         current_hash = calculate_file_hash(doc_path)
         if graph_store.get_file_hash(doc_path) == current_hash:
@@ -96,27 +55,25 @@ def process_ingestion_queue(
             pages = loader_pdf.load(doc_path) if doc_path.lower().endswith(".pdf") else loader_md.load(doc_path)
             chunks = chunker.chunk_pages(pages)
             print(f"  [CHUNK] Created {len(chunks)} segments.")
-
+            
             with ThreadPoolExecutor(max_workers=workers) as executor:
-                futures = {executor.submit(compiler.compile_chunk, c['text']): i for i, c in enumerate(chunks)}
-                for future in as_completed(futures):
-                    idx = futures[future]
+                futures = [executor.submit(compiler.compile_chunk, c['text']) for c in chunks]
+                for i, future in enumerate(as_completed(futures)):
                     future.result()
-                    print(f"    [OK] Segment {idx + 1}/{len(chunks)} merged.")
-
+                    print(f"    [OK] Segment {i + 1}/{len(chunks)} merged.")
+            
             graph_store.update_file_record(doc_path, current_hash)
-        except Exception as error:
-            print(f"  [ERROR] Failed processing {doc_path}: {error}")
+        except Exception as e:
+            print(f"  [ERROR] Failed processing {doc_path}: {e}")
 
 
 def run_batch_queries(reasoner: ReasoningEngine, query_file: str) -> None:
+    """Automated reasoning mode: runs questions from a file and outputs logical paths."""
     if not os.path.exists(query_file):
         print(f"[ERROR] Query file '{query_file}' not found.")
         return
-
     with open(query_file, "r", encoding="utf-8") as f:
         queries = [line.strip() for line in f if line.strip() and not line.startswith("#")]
-
     print("\n" + "="*40 + "\n BATCH REASONING MODE \n" + "="*40)
     for i, question in enumerate(queries):
         print(f"\n[?] Question {i+1}/{len(queries)}: {question}")
@@ -126,41 +83,55 @@ def run_batch_queries(reasoner: ReasoningEngine, query_file: str) -> None:
 
 
 def run_interactive_loop(reasoner: ReasoningEngine) -> None:
+    """Interactive reasoning mode: real-time terminal interface for graph queries."""
     print("\n" + "="*40 + "\n INTERACTIVE REASONING MODE \n" + "="*40)
     while True:
         try:
             question = input("\n[?] Ask a question (or 'quit'): ").strip()
             if question.lower() in ["exit", "quit", "q"]: break
             if not question: continue
-            
             start = time.perf_counter()
             answer = reasoner.ask(question)
             print(f"\n[!] ANSWER ({time.perf_counter() - start:.2f}s):\n{answer}")
-        except KeyboardInterrupt: 
-            break
+        except KeyboardInterrupt: break
+
+
+def print_graph_stats(graph_store: SQLiteGraphStore) -> None:
+    """Displays knowledge integration metrics including isolated node detection."""
+    stats = graph_store.get_connectivity_stats()
+    print("\n" + "="*40 + "\n       KNOWLEDGE INTEGRATION STATS\n" + "="*40)
+    print(f"Total Nodes:      {stats['total_nodes']}")
+    print(f"Total Edges:      {stats['total_edges']}")
+    print(f"Graph Density:    {stats['density']:.4f}")
+    print("-" * 40)
+    print(f"Connected Nodes:  {stats['connected_count']}")
+    print(f"Isolated Nodes:   {stats['isolated_count']}")
+    
+    if stats['isolated_count'] > 0:
+        print("\n[!] Isolated Concept IDs (Potential Islands):")
+        for node_id in stats['isolated_node_ids'][:10]:
+            print(f"  - {node_id}")
+        if stats['isolated_count'] > 10:
+            print(f"  ... and {stats['isolated_count'] - 10} more.")
+    print("="*40 + "\n")
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Knowledge Compiler CLI")
-    parser.add_argument("--input", type=str, help="Primary dataset folder or file")
-    parser.add_argument("--glossary", type=str, help="Glossary folder or file (processed first)")
-    parser.add_argument("--queries", type=str, help="Path to batch questions text file")
-    parser.add_argument("--model", type=str, default="mistral-nemo:12b", help="LLM for knowledge extraction")
-    parser.add_argument("--embedding", type=str, default="fervent_mcclintock/Qwen3-VL-Embedding-2B:Q8_0", help="Ollama model for text embeddings")
+    parser = argparse.ArgumentParser(description="Knowledge Compiler CLI - Unified Mode")
+    parser.add_argument("--path", type=str, required=True, help="Path to folder containing glossary.md, questions.md, and dataset")
+    parser.add_argument("--model", type=str, default="qwen2.5-coder:7b", help="Extraction LLM")
+    parser.add_argument("--embedding", type=str, default="nomic-embed-text", help="Embedding model")
+    parser.add_argument("--threshold", type=float, default=0.70, help="Semantic resolver threshold")
     parser.add_argument("--workers", type=int, default=1, help="Parallel extraction workers")
     parser.add_argument("--rebuild", action="store_true", help="Delete and rebuild databases")
-    parser.add_argument("--threshold", type=float, default=0.70, help="Semantic similarity threshold for node deduplication")
-    
+    parser.add_argument("--self-heal", action="store_true", help="Attempt to bridge isolated knowledge islands")
     args = parser.parse_args()
-    sqlite_path, qdrant_path = "knowledge_compiler.db", "./qdrant_data"
 
+    sqlite_path, qdrant_path = "knowledge_compiler.db", "./qdrant_data"
     if args.rebuild:
         if os.path.exists(sqlite_path): os.remove(sqlite_path)
         if os.path.isdir(qdrant_path): shutil.rmtree(qdrant_path)
-        print("[INFO] Database reset.")
-
-    check_and_pull_model(args.model)
-    check_and_pull_model(args.embedding)
+        print("[INFO] Databases reset.")
 
     llm = get_llm(provider="ollama", model=args.model)
     embedding_model = OllamaEmbeddingModel(model_name=args.embedding)
@@ -169,18 +140,34 @@ def main() -> None:
     resolver = ConceptResolver(vector_store=vector_store, semantic_threshold=args.threshold)
     compiler = KnowledgeCompiler(KnowledgeExtractor(llm), graph_store, vector_store, resolver)
     reasoner = ReasoningEngine(llm_client=llm, compiler=compiler)
+    
     loader_pdf, loader_md, chunker = PDFLoader(), MarkdownLoader(), SemanticChunker(max_chars=1500)
 
-    if args.glossary:
-        print("\n--- Phase 1: Glossary Ingestion (Anchors) ---")
-        process_ingestion_queue(get_document_paths(args.glossary), loader_pdf, loader_md, chunker, compiler, graph_store, args.workers)
+    # Unified Path Resolution
+    files = [os.path.join(args.path, f) for f in os.listdir(args.path) if os.path.isfile(os.path.join(args.path, f))]
+    glossary_path = next((f for f in files if f.lower().endswith("glossary.md")), None)
+    questions_path = next((f for f in files if f.lower().endswith("questions.md")), None)
+    dataset_paths = [f for f in files if f not in [glossary_path, questions_path] and f.lower().endswith((".md", ".pdf"))]
 
-    if args.input:
+    if glossary_path:
+        print("\n--- Phase 1: Glossary Ingestion ---")
+        process_ingestion_queue([glossary_path], loader_pdf, loader_md, chunker, compiler, graph_store, args.workers)
+
+    if dataset_paths:
         print("\n--- Phase 2: Dataset Ingestion ---")
-        process_ingestion_queue(get_document_paths(args.input), loader_pdf, loader_md, chunker, compiler, graph_store, args.workers)
+        process_ingestion_queue(dataset_paths, loader_pdf, loader_md, chunker, compiler, graph_store, args.workers)
 
-    if args.queries:
-        run_batch_queries(reasoner, args.queries)
+    print_graph_stats(graph_store)
+
+    if args.self_heal:
+        # Placeholder for Self-Healing Module implementation
+        from pipeline.self_healing import SelfHealingEngine
+        healer = SelfHealingEngine(llm, compiler, graph_store)
+        healer.heal()
+        print_graph_stats(graph_store)
+
+    if questions_path:
+        run_batch_queries(reasoner, questions_path)
     else:
         run_interactive_loop(reasoner)
 

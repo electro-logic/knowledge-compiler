@@ -2,24 +2,32 @@
 
 A modular, autonomous, local-first system that transforms raw engineering documents into structured, queryable knowledge graphs. It moves beyond traditional RAG by compiling text into a **Knowledge Intermediate Representation (KIR)** that captures concepts, causal relationships, and design patterns.
 
-## 🚀 Key Innovations
+## 🌟 Why Knowledge Compiler?
 
-### ⚡ Parallel Extraction & Pipeline Performance
-The ingestion engine utilizes a `ThreadPoolExecutor` to handle multiple document chunks concurrently. On hardware like an **RTX 3060 12GB**, this maximizes GPU throughput and significantly reduces the bottleneck of sequential inference.
+### Solving the "Black Box" of RAG
 
-### 🛡️ Self-Healing Normalization & Pydantic Shielding
-The extraction layer employs aggressive normalization and few-shot prompting to anchor the LLM to a strict schema. It automatically detects and flattens overly-clever LLM outputs (like nested dictionaries) into valid strings, ensuring 100% Pydantic validation success without falling into infinite repair loops.
+Traditional Retrieval-Augmented Generation (RAG) often suffers from "stochastic noise"—it retrieves text chunks that *look* relevant but frequently lack the structural logic required for complex engineering. The Knowledge Compiler moves beyond simple retrieval by transforming your documentation into a **causal reasoning network**. It doesn't just find text; it understands the hierarchy of concepts and the directional flow of failures and fixes.
 
-### 🧠 Causal Logic Gatekeeper
-To prevent "LLM Dyslexia" (reversed causality) and logical paradoxes, the compiler actively filters relations before they hit the database. It enforces strict hardware hierarchy rules and checks for depth-2 cyclic loops, ensuring the Reasoning Engine traverses a mathematically sound graph.
+### Built for Engineers, by Engineers
 
-### ⛓️ Multi-Hop Reasoning Chains
-Unlike standard vector search, the query engine performs BFS-based pathfinding over the graph. By dynamically expanding the vector search radius (`top_k=10`), it effectively bridges isolated knowledge islands, providing a logical "trace" of its reasoning (e.g., *Feature X -> enables -> Requirement Y -> prevents -> Failure Z*).
+  * **Causal Integrity**: Our "Causal Logic Gatekeeper" actively prevents the LLM from hallucinating reversed relationships (e.g., ensuring the system knows that Clock Domain Crossing *causes* Metastability, not the other way around).
+  * **Traceable Reasoning**: Every answer provided by the engine includes a multi-hop logical path. You can visually trace how the system arrived at a conclusion across multiple documents.
+  * **Deterministic Reliability**: Through Pydantic Shielding and aggressive normalization, we've eliminated the common "parsing loops" that plague smaller 7B and 8B models, ensuring 100% validation success on local hardware.
 
-### 🔄 Incremental Ingestion & Change Detection
-A hashing layer computes MD5 signatures for all input files. The system automatically skips already-processed documents and detects modifications, ensuring the knowledge graph evolves without redundant computation.
+### Local-First Privacy & Zero Latency
 
----
+Built to run on a standard **NVIDIA RTX 3060 (12GB)**, this project brings state-of-the-art knowledge extraction to your local machine.
+
+  * **No API Costs**: Scale your knowledge base to thousands of pages without worrying about token costs.
+  * **Total Privacy**: Your proprietary engineering data never leaves your local environment.
+  * **Ollama Native**: Seamless integration with the Ollama runtime for easy model swapping.
+
+## 🚦 Getting Started
+
+Ready to transform your technical docs into a navigable reasoning engine?
+
+1.  **Quick Start**: Follow our [Getting Started Guide](docs/getting_started.md) to set up your environment in under 5 minutes.
+2.  **Academic Foundation**: Explore the [Bibliography](docs/bibliography.md) to see the canonical hardware literature and AI research that powers our architecture.
 
 ## 🏗️ Technical Architecture
 
@@ -44,8 +52,6 @@ A multi-metric resolver identifies equivalent concepts across documents using:
 - **SQLite**: Persistence for the adjacency list (edges), node metadata, and file processing records.
 - **Qdrant**: High-dimensional indexing for semantic retrieval, entity resolution, and subgraph context windowing.
 
----
-
 ## 💻 Hardware & Software Requirements
 
 - **GPU**: NVIDIA RTX 3060 12GB (Recommended Baseline) or equivalent.
@@ -55,44 +61,6 @@ A multi-metric resolver identifies equivalent concepts across documents using:
   - Extraction: `qwen2.5-coder:7b` (Gold standard for JSON logic) or `llama3.1:8b`.
   - Embeddings: `nomic-embed-text` (Extremely lightweight, prevents VRAM fragmentation).
 
----
-
-## 🛠️ Operational Guide
-
-### Initial Setup
-```bash
-pip install -r requirements.txt
-```
-
-### Compile Knowledge (Full Pipeline)
-To process a primary dataset, using a glossary to establish anchor nodes, and utilizing the optimized model stack:
-```bash
-python main.py --input ./dataset1 --glossary ./glossary1/0_glossary.md --model qwen2.5-coder:7b --embedding nomic-embed-text --threshold 0.70 --workers 1
-```
-
-### Incremental Updates
-Run the same command; the system will detect new or changed files and only process the difference.
-
-### Batch Reasoning
-To test the graph's logic against a suite of predefined questions, append the `--queries` flag:
-```bash
-python main.py --input ./dataset1 --queries questions.txt
-```
-
-### Interactive Reasoning
-Query the graph in a terminal chat loop using the persistent database:
-```bash
-python main.py --input ./dataset1
-```
-
-### Graph Visualization
-Generate a searchable, interactive HTML map of your knowledge:
-```bash
-python viewer.py
-```
-
----
-
 ## 🧭 Project Roadmap
 
 - [x] **Phase 1: Foundation** (Parallel Extraction, PDF Ingestion, Profiling).
@@ -101,7 +69,13 @@ python viewer.py
 - [ ] **Phase 4: Optimization** (Batch vector upserts, UI visualization refactoring).
 - [ ] **Phase 5: Adapters** (YouTube transcript ingestion, Web-crawling adapters).
 
----
+## 🤖 Built with AI: A New Paradigm in Engineering
+
+The Knowledge Compiler serves as a definitive showcase of the **transformative power of AI-assisted development**. By architecting this system through a deep, iterative collaboration with an AI partner, we have demonstrated that sophisticated engineering challenges—such as the creation of **Self-Healing Normalization** and **Causal Logic Gatekeepers**—can be solved with high-fidelity precision and architectural rigor. This project proves that modern AI is no longer just a tool for simple snippets, but a powerful engine capable of co-authoring complex **Knowledge Intermediate Representations (KIR)** and entire reasoning pipelines. It marks a shift towards a future where human innovation and AI efficiency unite to compile raw data into structured, actionable intelligence.
+
+## 📜 License and Usage Terms
+
+To maintain its focus as a tool for innovation, this project is released under a **Strict Non-Commercial and Research-Only License**. The Knowledge Compiler is intended exclusively for **academic exploration and non-profit research purposes**; any commercial exploitation, for-profit implementation, or corporate redistribution of this codebase is strictly forbidden. Furthermore, a **mandatory mention and citation** of this project is required for any derivative works, published research, or public demonstrations.
 
 ## 🤝 Philosophy
 > **Knowledge is not text. Knowledge is structure.**

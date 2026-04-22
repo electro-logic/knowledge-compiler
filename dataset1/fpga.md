@@ -147,3 +147,23 @@ Recovery time is the minimum time a reset signal must be de-asserted before the 
 Modern FPGAs often integrate hard processor cores, creating a System-on-Chip (SoC). The primary method for communicating between the processor and the FPGA fabric is the AXI Bus. 
 
 The AXI Bus relies entirely on a sophisticated Handshake Protocol (using VALID and READY signals) to safely transfer data. Because the processor and the FPGA fabric operate on completely different frequencies, the AXI interconnect acts as a massive Clock Domain Crossing (CDC) interface. To prevent data loss across this boundary, the AXI interconnect implements complex Asynchronous FIFOs under the hood, ensuring that high-bandwidth data streams remain synchronized and immune to Metastability.
+
+# The Relationship Between LUTs, Registers, and Latches
+In a standard FPGA Architecture, the primary building blocks are Look-Up Tables (LUTs) and Registers. While LUTs implement combinational logic, Registers provide the necessary sequential storage to synchronize signals. 
+
+A major failure occurs when a designer uses the Two-Process VHDL Method but fails to define all possible output states in a combinational block. This leads to Unintended Latch Inference. Unlike a Register, which updates on a clock edge, a Latch is transparent and asynchronous, which introduces severe timing glitches. To fix Unintended Latch Inference, designers must ensure every IF or CASE branch is closed, effectively forcing the synthesizer to use LUTs and Registers instead of inferred Latches.
+
+# Advanced Timing Physics: Recovery and Removal
+Just as data signals must obey Setup Time and Hold Time to avoid Metastability, reset signals are governed by Recovery Time and Removal Time. 
+
+Recovery Time is the minimum period an asynchronous reset must be de-asserted before the next active clock edge arrives at the Register. Removal Time is the minimum period the reset must remain active after a clock edge. A violation of either parameter results in a Reset Timing Violation, which triggers Metastability across the entire system. The Reset Synchronizer pattern specifically fixes these violations by using a chain of Registers to align the reset de-assertion with the local clock domain.
+
+# Solving Negative Slack with Pipelining
+Static Timing Analysis (STA) identifies timing failures by reporting Negative Slack. Negative Slack occurs when the combined delay of a combinational path and the Setup Time requirement exceeds the clock period. 
+
+To resolve Negative Slack and achieve timing closure, engineers implement the Pipelining pattern. By inserting intermediate Registers into the logic path, Pipelining breaks down long combinational chains, effectively reducing the path delay and converting Negative Slack into positive timing margin.
+
+# Synchronous Control with Clock Enables
+When dealing with Asynchronous signals that do not have a fixed timing relationship to the system clock, engineers must avoid "Clock Gating" to save power. 
+
+Instead of gating the clock, the recommended alternative is to use Clock Enables. A Clock Enable is a synchronous control signal that allows a Register to maintain its state until a specific condition is met. This ensures that even when the system logic is Asynchronous in nature, the physical transitions remain perfectly aligned with the clock tree, preventing Metastability and Unpredictable Logic States.
