@@ -1,0 +1,9 @@
+# Python Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+knowledge_compiler.db
+knowledge_graph.html
+graph_export.json
+qdrant_data/

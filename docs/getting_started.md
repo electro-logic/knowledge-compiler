@@ -1,0 +1,1 @@
+python main.py --input dataset1 --model mistral-nemo:12b --workers 1 --rebuild --queries questions.txt

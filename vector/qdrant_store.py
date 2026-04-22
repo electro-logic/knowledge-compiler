@@ -46,7 +46,6 @@ class QdrantVectorStore:
         try:
             vector = self.embedding_model.encode(text)
             point_id = self._get_stable_uuid(node_id)
-            
             self.client.upsert(
                 collection_name=self.collection_name,
                 points=[
@@ -76,14 +75,12 @@ class QdrantVectorStore:
         """Performs semantic similarity search using modern Qdrant query API."""
         try:
             query_vector = self.embedding_model.encode(query)
-            
             response = self.client.query_points(
                 collection_name=self.collection_name,
                 query=query_vector,
                 limit=top_k,
                 with_payload=True
             )
-
             return [
                 {
                     "id": hit.payload.get("id", str(hit.id)) if hit.payload else str(hit.id),
@@ -96,7 +93,7 @@ class QdrantVectorStore:
             raise VectorStorageError(f"Semantic search failed: {error}") from error
 
     def semantic_expand(self, query: str, graph_store: Any, top_k: int = 3) -> List[Dict[str, Any]]:
-        # 1. Search for entry-point nodes (FIXED KWARGS)
+        # 1. Search for entry-point nodes
         hits = self.search(query=query, top_k=top_k)
         
         expanded_context = []
@@ -108,8 +105,8 @@ class QdrantVectorStore:
             if not node_data:
                 continue
                 
-            # 2. Extract multi-hop reasoning paths
-            paths = graph_store.find_paths(node_id, max_depth=2)
+            # 2. Extract multi-hop reasoning paths (Depth increased to 3)
+            paths = graph_store.find_paths(node_id, max_depth=3)
             
             expanded_context.append({
                 "entry_node": node_data.get("node", {}),

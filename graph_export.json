@@ -1,7 +1,7 @@
 {
   "metadata": {
-    "node_count": 9,
-    "edge_count": 7
+    "node_count": 28,
+    "edge_count": 25
   },
   "nodes": [
     {
@@ -42,15 +42,194 @@
       "_node_type": "failure"
     },
     {
-      "id": "concept_clock_domain_crossing",
+      "id": "fail_data_loss",
+      "type": "failure",
+      "confidence": 1.0,
+      "name": "Data Loss due to CDC",
+      "symptoms": [
+        "Irregular data transmission",
+        "System instability"
+      ],
+      "root_causes": [
+        "Setup/hold time violation due to CDC"
+      ],
+      "fixes": [],
+      "related_concepts": [],
+      "_node_type": "failure"
+    },
+    {
+      "id": "concept_asynchronous_clock_domains",
       "type": "concept",
       "confidence": 1.0,
-      "name": "Clock Domain Crossing (CDC)",
-      "description": "Transfer of a data signal from one clock-driven system to another with an asynchronous clock.",
+      "name": "Asynchronous Clock Domains",
+      "description": "Multiple clock domains with no fixed phase relationship.",
+      "aliases": [],
+      "domain": [],
+      "importance": 0.8,
+      "_node_type": "concept"
+    },
+    {
+      "id": "concept_async_fifos",
+      "type": "concept",
+      "confidence": 1.0,
+      "name": "Asynchronous FIFOs",
+      "description": "A buffer used to transfer data across asynchronous clocks.",
       "aliases": [],
       "domain": [],
       "importance": 0.9,
       "_node_type": "concept"
+    },
+    {
+      "id": "concept_gray_code_pointers",
+      "type": "concept",
+      "confidence": 1.0,
+      "name": "Gray Code Read/Write Pointers",
+      "description": "Pointers that increment or decrement one bit at a time to prevent data loss due to simultaneous transitions.",
+      "aliases": [],
+      "domain": [],
+      "importance": 0.7,
+      "_node_type": "concept"
+    },
+    {
+      "id": "pattern_async_fifo",
+      "type": "pattern",
+      "confidence": 1.0,
+      "name": "Asynchronous FIFO Method",
+      "problem": "Data loss due to CDC.",
+      "solution": "Store data in memory and use Gray code pointers with Two-Flip-Flop Synchronizers.",
+      "when_to_use": "Multi-bit bus transfer across asynchronous clocks.",
+      "tradeoffs": [],
+      "code_snippet": null,
+      "_node_type": "pattern"
+    },
+    {
+      "id": "fail_data_loss_cdc",
+      "type": "failure",
+      "confidence": 1.0,
+      "name": "Data Loss due to CDC",
+      "symptoms": [
+        "Data corruption",
+        "System instability"
+      ],
+      "root_causes": [
+        "Out-of-sync data bits"
+      ],
+      "fixes": [],
+      "related_concepts": [],
+      "_node_type": "failure"
+    },
+    {
+      "id": "concept_mtbf",
+      "type": "concept",
+      "confidence": 1.0,
+      "name": "Mean Time Between Failures (MTBF)",
+      "description": "A statistical metric used to measure the reliability of a digital circuit.",
+      "aliases": [],
+      "domain": [],
+      "importance": 0.9,
+      "_node_type": "concept"
+    },
+    {
+      "id": "concept_metastability",
+      "type": "concept",
+      "confidence": 1.0,
+      "name": "Metastability",
+      "description": "A dangerous condition in digital circuits where a signal fails to settle into a stable logical state. | A condition where a signal fails to settle into a stable state.",
+      "aliases": [],
+      "domain": [],
+      "importance": 0.9,
+      "_node_type": "concept"
+    },
+    {
+      "id": "failure_unpredictable_states",
+      "type": "concept",
+      "confidence": 1.0,
+      "name": "Unpredictable Logic States",
+      "description": "An unstable state of logic in a digital circuit.",
+      "aliases": [],
+      "domain": [],
+      "importance": 0.7,
+      "_node_type": "concept"
+    },
+    {
+      "id": "pattern_two_ff_synchronizer",
+      "type": "pattern",
+      "confidence": 1.0,
+      "name": "Two-Flip-Flop Synchronizer",
+      "problem": "Metastability leading to system crashes and unpredictable logic states.",
+      "solution": "Significantly increases MTBF, reducing the probability of Unpredictable Logic States.",
+      "when_to_use": "Synchronous digital circuits.",
+      "tradeoffs": [],
+      "code_snippet": null,
+      "_node_type": "pattern"
+    },
+    {
+      "id": "concept_clock_skew",
+      "type": "concept",
+      "confidence": 1.0,
+      "name": "Clock Skew",
+      "description": "Difference in arrival times of the same clock signal at different flip-flops.",
+      "aliases": [],
+      "domain": [],
+      "importance": 0.9,
+      "_node_type": "concept"
+    },
+    {
+      "id": "concept_setup_hold_violation",
+      "type": "concept",
+      "confidence": 1.0,
+      "name": "Setup and Hold Time Violations",
+      "description": "Timing violations where data arrives too early (setup) or remains too late (hold) relative to the clock edge.",
+      "aliases": [],
+      "domain": [],
+      "importance": 0.8,
+      "_node_type": "concept"
+    },
+    {
+      "id": "pattern_low_skew_clock",
+      "type": "pattern",
+      "confidence": 1.0,
+      "name": "Dedicated Low-Skew Clock Routing Networks",
+      "problem": "Clock Skew causing Setup and Hold Time Violations.",
+      "solution": "Utilize dedicated low-skew clock routing networks inside the FPGA.",
+      "when_to_use": "Not specified.",
+      "tradeoffs": [],
+      "code_snippet": null,
+      "_node_type": "pattern"
+    },
+    {
+      "id": "concept_pipelining",
+      "type": "concept",
+      "confidence": 1.0,
+      "name": "Pipelining",
+      "description": "A design pattern that improves performance by breaking a task into stages.",
+      "aliases": [],
+      "domain": [],
+      "importance": 0.9,
+      "_node_type": "concept"
+    },
+    {
+      "id": "concept_setup_time_violation",
+      "type": "concept",
+      "confidence": 1.0,
+      "name": "Setup Time Violation",
+      "description": "When data arrives at the flip-flop too late for stable operation.",
+      "aliases": [],
+      "domain": [],
+      "importance": 0.8,
+      "_node_type": "concept"
+    },
+    {
+      "id": "pattern_pipelining",
+      "type": "pattern",
+      "confidence": 1.0,
+      "name": "Pipelining Pattern",
+      "problem": "Excessive delay through combinational logic causing setup time violations.",
+      "solution": "Insert intermediate flip-flops to divide task into smaller stages.",
+      "when_to_use": "Not specified.",
+      "tradeoffs": [],
+      "code_snippet": null,
+      "_node_type": "pattern"
     },
     {
       "id": "concept_setup_hold_time",
@@ -60,101 +239,148 @@
       "description": "Timing parameters required for stable flip-flop operation.",
       "aliases": [],
       "domain": [],
-      "importance": 0.8,
+      "importance": 0.9,
       "_node_type": "concept"
     },
     {
-      "id": "fail_setup_hold_time_violation",
-      "type": "failure",
-      "confidence": 1.0,
-      "name": "Setup and Hold Time Violation",
-      "symptoms": [
-        "System failures",
-        "Data loss"
-      ],
-      "root_causes": [],
-      "fixes": [],
-      "related_concepts": [],
-      "_node_type": "failure"
-    },
-    {
-      "id": "concept_clock_domain",
+      "id": "concept_cdc",
       "type": "concept",
       "confidence": 1.0,
-      "name": "Clock Domain",
-      "description": "A group of sequential logic elements operating on a common clock signal.",
+      "name": "Clock Domain Crossing (CDC)",
+      "description": "Transfer of a data signal between systems driven by different, asynchronous clocks. | Transfer of signals between two clock domains with different frequencies or phases. | A point where two different clock domains interact.",
       "aliases": [],
       "domain": [],
-      "importance": 0.8,
+      "importance": 0.9,
       "_node_type": "concept"
     },
     {
-      "id": "concept_metastability",
-      "type": "concept",
-      "confidence": 1.0,
-      "name": "Metastability",
-      "description": "A dangerous condition in digital circuits where a signal fails to settle into a stable logical state. | A condition where a flip-flop fails to settle into a stable state due to an asynchronous input change.",
-      "aliases": [],
-      "domain": [],
-      "importance": 1.0,
-      "_node_type": "concept"
-    },
-    {
-      "id": "pattern_two_ff_synchronizer",
+      "id": "pattern_false_path_constraint",
       "type": "pattern",
       "confidence": 1.0,
-      "name": "Two-Flip-Flop Synchronizer",
-      "problem": "Metastability caused by signals from different clock domains.",
-      "solution": "Chain two flip-flops together on the receiving clock domain to mitigate metastability.",
-      "when_to_use": "Not specified.",
+      "name": "False Path Constraint",
+      "problem": "Synthesizer failing to build due to Setup and Hold Time violations in asynchronous clock domains.",
+      "solution": "Instruct synthesizer to ignore Setup and Hold Times on the specific CDC.",
+      "when_to_use": "Asynchronous clock domain crossings.",
       "tradeoffs": [],
       "code_snippet": null,
       "_node_type": "pattern"
+    },
+    {
+      "id": "concept_vhdl_dataflow",
+      "type": "concept",
+      "confidence": 1.0,
+      "name": "Dataflow Design Style in VHDL",
+      "description": "Complex sequential devices are written using dataflow style.",
+      "aliases": [],
+      "domain": [],
+      "importance": 0.6,
+      "_node_type": "concept"
+    },
+    {
+      "id": "concept_sequential_process",
+      "type": "concept",
+      "confidence": 1.0,
+      "name": "Purely Sequential Process",
+      "description": "A process that updates flip-flop registers based on clock signals.",
+      "aliases": [],
+      "domain": [],
+      "importance": 0.5,
+      "_node_type": "concept"
+    },
+    {
+      "id": "pattern_two_process_vhdl",
+      "type": "pattern",
+      "confidence": 1.0,
+      "name": "Two-Process Method in VHDL",
+      "problem": "Unreadable and unmaintainable code with Dataflow style.",
+      "solution": "Separate code into combinational and sequential processes.",
+      "when_to_use": "Complex sequential devices in VHDL.",
+      "tradeoffs": [],
+      "code_snippet": null,
+      "_node_type": "pattern"
+    },
+    {
+      "id": "concept_vhdl_design",
+      "type": "concept",
+      "confidence": 1.0,
+      "name": "VHDL Design",
+      "description": "Digital hardware design using VHDL.",
+      "aliases": [],
+      "domain": [],
+      "importance": 0.6,
+      "_node_type": "concept"
+    },
+    {
+      "id": "concept_combinational_process",
+      "type": "concept",
+      "confidence": 1.0,
+      "name": "Combinational Process",
+      "description": "A process in VHDL that contains only combinational logic.",
+      "aliases": [],
+      "domain": [],
+      "importance": 0.5,
+      "_node_type": "concept"
+    },
+    {
+      "id": "fail_unintended_latch_inference",
+      "type": "failure",
+      "confidence": 1.0,
+      "name": "Unintended Latch Inference",
+      "symptoms": [
+        "Unpredictable Logic States",
+        "Timing Glitches"
+      ],
+      "root_causes": [
+        "Missing 'else' branch in IF or CASE statement"
+      ],
+      "fixes": [],
+      "related_concepts": [],
+      "_node_type": "failure"
     }
   ],
   "edges": [
     {
-      "id": "688beb",
-      "source": "fail_unpredictable_logic_state",
-      "target": "concept_metastability",
+      "id": "3543f3",
+      "source": "concept_metastability",
+      "target": "fail_unpredictable_logic_state",
       "relation": "causes",
       "confidence": 1.0,
       "evidence_ids": []
     },
     {
-      "id": "6a140a",
-      "source": "concept_metastability",
+      "id": "904822",
+      "source": "fail_unpredictable_logic_state",
       "target": "concept_setup_time",
       "relation": "depends_on",
       "confidence": 1.0,
       "evidence_ids": []
     },
     {
-      "id": "b2b6ee",
-      "source": "concept_metastability",
+      "id": "ac7b6f",
+      "source": "fail_unpredictable_logic_state",
       "target": "concept_hold_time",
       "relation": "depends_on",
       "confidence": 1.0,
       "evidence_ids": []
     },
     {
-      "id": "b890d4",
-      "source": "concept_clock_domain_crossing",
-      "target": "fail_setup_hold_time_violation",
+      "id": "42130b",
+      "source": "concept_cdc",
+      "target": "fail_data_loss",
       "relation": "causes",
       "confidence": 1.0,
       "evidence_ids": []
     },
     {
-      "id": "1a3077",
-      "source": "concept_clock_domain_crossing",
+      "id": "213336",
+      "source": "fail_data_loss",
       "target": "concept_setup_hold_time",
       "relation": "depends_on",
       "confidence": 1.0,
       "evidence_ids": []
     },
     {
-      "id": "af9295",
+      "id": "f2a301",
       "source": "pattern_two_ff_synchronizer",
       "target": "concept_metastability",
       "relation": "fixes",
@@ -162,10 +388,154 @@
       "evidence_ids": []
     },
     {
-      "id": "ebae48",
+      "id": "8f482f",
       "source": "pattern_two_ff_synchronizer",
-      "target": "concept_clock_domain",
+      "target": "concept_asynchronous_clock_domains",
       "relation": "used_in",
+      "confidence": 1.0,
+      "evidence_ids": []
+    },
+    {
+      "id": "d52937",
+      "source": "fail_data_loss_cdc",
+      "target": "concept_async_fifos",
+      "relation": "fixes",
+      "confidence": 1.0,
+      "evidence_ids": []
+    },
+    {
+      "id": "e0f622",
+      "source": "pattern_async_fifo",
+      "target": "concept_async_fifos",
+      "relation": "implements",
+      "confidence": 1.0,
+      "evidence_ids": []
+    },
+    {
+      "id": "978d6e",
+      "source": "concept_async_fifos",
+      "target": "fail_data_loss_cdc",
+      "relation": "depends_on",
+      "confidence": 1.0,
+      "evidence_ids": []
+    },
+    {
+      "id": "7cc0b9",
+      "source": "pattern_async_fifo",
+      "target": "concept_gray_code_pointers",
+      "relation": "used_in",
+      "confidence": 1.0,
+      "evidence_ids": []
+    },
+    {
+      "id": "ddc6a8",
+      "source": "pattern_async_fifo",
+      "target": "concept_two_ff_synchronizer",
+      "relation": "used_in",
+      "confidence": 1.0,
+      "evidence_ids": []
+    },
+    {
+      "id": "65d856",
+      "source": "concept_metastability",
+      "target": "failure_unpredictable_states",
+      "relation": "causes",
+      "confidence": 1.0,
+      "evidence_ids": []
+    },
+    {
+      "id": "4e46ff",
+      "source": "pattern_two_ff_synchronizer",
+      "target": "concept_mtbf",
+      "relation": "fixes",
+      "confidence": 1.0,
+      "evidence_ids": []
+    },
+    {
+      "id": "73e10b",
+      "source": "concept_clock_skew",
+      "target": "concept_setup_hold_violation",
+      "relation": "causes",
+      "confidence": 1.0,
+      "evidence_ids": []
+    },
+    {
+      "id": "4ff9b8",
+      "source": "pattern_low_skew_clock",
+      "target": "concept_clock_skew",
+      "relation": "fixes",
+      "confidence": 1.0,
+      "evidence_ids": []
+    },
+    {
+      "id": "776029",
+      "source": "concept_setup_time_violation",
+      "target": "pattern_pipelining",
+      "relation": "fixes",
+      "confidence": 1.0,
+      "evidence_ids": []
+    },
+    {
+      "id": "076cfe",
+      "source": "pattern_pipelining",
+      "target": "concept_pipelining",
+      "relation": "implements",
+      "confidence": 1.0,
+      "evidence_ids": []
+    },
+    {
+      "id": "fcfac1",
+      "source": "pattern_false_path_constraint",
+      "target": "concept_setup_hold_times",
+      "relation": "fixes",
+      "confidence": 1.0,
+      "evidence_ids": []
+    },
+    {
+      "id": "7e9e14",
+      "source": "pattern_false_path_constraint",
+      "target": "concept_clock_domain_crossing",
+      "relation": "used_in",
+      "confidence": 1.0,
+      "evidence_ids": []
+    },
+    {
+      "id": "e84524",
+      "source": "pattern_two_process_vhdl",
+      "target": "concept_vhdl_dataflow",
+      "relation": "fixes",
+      "confidence": 1.0,
+      "evidence_ids": []
+    },
+    {
+      "id": "74d2ba",
+      "source": "pattern_two_process_vhdl",
+      "target": "concept_combinational_process",
+      "relation": "used_in",
+      "confidence": 1.0,
+      "evidence_ids": []
+    },
+    {
+      "id": "5cc143",
+      "source": "pattern_two_process_vhdl",
+      "target": "concept_sequential_process",
+      "relation": "used_in",
+      "confidence": 1.0,
+      "evidence_ids": []
+    },
+    {
+      "id": "3c5d72",
+      "source": "fail_unintended_latch_inference",
+      "target": "concept_vhdl_design",
+      "relation": "depends_on",
+      "confidence": 1.0,
+      "evidence_ids": []
+    },
+    {
+      "id": "79bdbb",
+      "source": "fail_unintended_latch_inference",
+      "target": "concept_combinational_process",
+      "relation": "causes",
       "confidence": 1.0,
       "evidence_ids": []
     }
