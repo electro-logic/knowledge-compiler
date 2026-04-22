@@ -16,7 +16,7 @@ class OllamaEmbeddingModel:
     def __init__(self, model_name: str) -> None:
         self.model = model_name
         self.base_url = "http://localhost:11434/api/embed"
-        self.context_size = 4096
+        self.context_size = 8192
 
     def encode(self, text: str) -> List[float]:
         """

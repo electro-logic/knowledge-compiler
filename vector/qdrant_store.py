@@ -47,6 +47,7 @@ class QdrantVectorStore:
         try:
             vector = self.embedding_model.encode(text)
             point_id = self._get_stable_uuid(node_id)
+            
             self.client.upsert(
                 collection_name=self.collection_name,
                 points=[
@@ -76,12 +77,14 @@ class QdrantVectorStore:
         """Executes a semantic similarity search against indexed nodes."""
         try:
             query_vector = self.embedding_model.encode(query)
+            
             response = self.client.query_points(
                 collection_name=self.collection_name,
                 query=query_vector,
                 limit=top_k,
                 with_payload=True
             )
+            
             return [
                 {
                     "id": hit.payload.get("id", str(hit.id)) if hit.payload else str(hit.id),
@@ -93,11 +96,12 @@ class QdrantVectorStore:
         except Exception as error:
             raise VectorStorageError(f"Semantic search failed: {error}") from error
 
-    def semantic_expand(self, query: str, graph_store: Any, top_k: int = 3) -> List[Dict[str, Any]]:
+    def semantic_expand(self, query: str, graph_store: Any, top_k: int = 10) -> List[Dict[str, Any]]:
         """Expands a natural language query into multi-hop graph paths."""
+        # Increased top_k from 3 to 10 to widen the vector retrieval net and prevent reasoning starvation
         hits = self.search(query=query, top_k=top_k)
-        
         expanded_context = []
+        
         for hit in hits:
             node_id = hit.get("id")
             node_data = graph_store.get_concept_context(node_id)

@@ -61,6 +61,80 @@ if __name__ == "__main__":
     args = parser.parse_args()
     export_graph(args.db, args.out)
 
+// FILE: README.MD
+# 🧠 Knowledge Compiler (v3.0)
+A modular, local-first system that transforms raw engineering documents into structured, queryable knowledge graphs. It moves beyond traditional RAG by compiling text into a **Knowledge Intermediate Representation (KIR)** that captures concepts, causal relationships, and design patterns.
+## 🚀 Key Innovations
+### ⚡ Parallel Extraction & Pipeline Performance
+The ingestion engine utilizes a `ThreadPoolExecutor` to handle multiple document chunks concurrently. On hardware like an **RTX 3060 12GB**, this maximizes GPU throughput and significantly reduces the bottleneck of sequential inference.
+### 🔄 Incremental Ingestion & Change Detection
+A hashing layer computes MD5 signatures for all input files. The system automatically skips already-processed documents and detects modifications, ensuring the knowledge graph evolves without redundant computation.
+### 🛡️ Self-Healing Normalization
+The extraction layer employs aggressive normalization and few-shot prompting to anchor the LLM to a strict schema. It automatically corrects common hallucinations—such as invalid relation types or missing fields—before they reach the storage layer.
+### ⛓️ Multi-Hop Reasoning Chains
+Unlike standard vector search, the query engine performs BFS-based pathfinding over the graph. It can explain complex relationships like *Feature X -> enables -> Requirement Y -> prevents -> Failure Z*, providing a logical "trace" of its reasoning.
+---
+## 🏗️ Technical Architecture
+### 📂 1. Ingestion Layer
+- **PDF Loader**: High-fidelity text extraction with metadata preservation.
+- **Semantic Chunker**: Breaks text into "atomic ideas" (approx. 1500 chars) instead of arbitrary token counts.
+### 🔍 2. Knowledge Extraction
+Each chunk is mapped to a structured **IRBatch** containing:
+- **ConceptNodes**: Definitions and domains.
+- **PatternNodes**: Problems and verified solutions.
+- **FailureNodes**: Symptoms, root causes, and fixes.
+- **EvidenceNodes**: Direct links to the source text.
+### ⚖️ 3. Canonicalization & Deduplication
+A multi-metric resolver identifies equivalent concepts across documents using:
+- **Semantic Similarity**: Vector-based meaning.
+- **Lexical Overlap**: Jaccard similarity of names.
+- **Domain Guardrails**: Prevents accidental merging of distinct technical fields.
+### 🗄️ 4. Hybrid Storage Store
+- **SQLite**: Persistence for the adjacency list (edges), node metadata, and file processing records.
+- **Qdrant**: High-dimensional indexing for semantic retrieval and entity resolution.
+---
+## 💻 Hardware & Software Requirements
+- **GPU**: NVIDIA RTX 3060 12GB (Recommended Baseline) or equivalent.
+- **RAM**: 16GB Minimum.
+- **Local Runtime**: [Ollama](https://ollama.ai/) must be running locally.
+- **Models**: 
+  - Extraction: `mistral-nemo:12b` or `llama3.1:8b`.
+  - Embeddings: `BAAI/bge-large-en-v1.5` (automatically managed).
+---
+## 🛠️ Operational Guide
+### Initial Setup
+```bash
+pip install -r requirements.txt
+```
+### Compile Knowledge
+To process a directory of documents:
+```bash
+python main.py --input ./dataset --model mistral-nemo:12b
+```
+### Incremental Updates
+Run the same command; the system will detect new or changed files and only process the difference.
+### Interactive Reasoning
+Query the graph using the persistent database:
+```bash
+python main.py --input ./dataset
+```
+### Graph Visualization
+Generate a searchable, interactive HTML map of your knowledge:
+```bash
+python viewer.py
+```
+---
+## 🧭 Project Roadmap
+- [x] **Phase 1: Foundation** (Parallel Extraction, PDF Ingestion, Profiling).
+- [x] **Phase 2: Structure** (Hybrid Store, Multi-Metric Resolution, Normalization).
+- [x] **Phase 3: Logic** (Multi-Hop Traversal, Reasoning Paths, Canonicalization).
+- [ ] **Phase 4: Optimization** (Batch vector upserts, Set-based LLM decoding).
+- [ ] **Phase 5: Adapters** (YouTube transcript ingestion, Web-crawling adapters).
+---
+## 🤝 Philosophy
+> **Knowledge is not text. Knowledge is structure.**
+The Knowledge Compiler treats the LLM as a compiler backend for human thought, transforming flat data into a navigable reasoning network.
+
 // FILE: main.py
 """
 Main orchestrator for the Knowledge Compiler.
@@ -88,7 +162,6 @@ from ingestion.pdf_loader import PDFLoader
 from ingestion.md_loader import MarkdownLoader
 os.environ["TOKENIZERS_PARALLELISM"] = "false"
 def check_and_pull_model(model_name: str) -> None:
-    """Verifies if the model exists in Ollama and pulls it with streaming progress if missing."""
     base_url = "http://localhost:11434"
     try:
         tags_response = requests.get(f"{base_url}/api/tags", timeout=10)
@@ -108,17 +181,15 @@ def check_and_pull_model(model_name: str) -> None:
                     elif "status" in status:
                         print(f"\r[STATUS] {status['status']}...", end="")
         print("\n[OK] Model ready.")
-    except Exception as e:
-        print(f"\n[WARNING] Model verification failed for '{model_name}': {e}")
+    except Exception as error:
+        print(f"\n[WARNING] Model verification failed for '{model_name}': {error}")
 def calculate_file_hash(file_path: str) -> str:
-    """Computes MD5 hash to detect file changes for incremental ingestion."""
     hash_md5 = hashlib.md5()
     with open(file_path, "rb") as f:
         for chunk in iter(lambda: f.read(4096), b""):
             hash_md5.update(chunk)
     return hash_md5.hexdigest()
 def get_document_paths(path: str) -> List[str]:
-    """Resolves a directory or file path into a list of supported document paths."""
     import glob
     if not path:
         return []
@@ -138,7 +209,6 @@ def process_ingestion_queue(
     graph_store: SQLiteGraphStore, 
     workers: int
 ) -> None:
-    """Executes the ingestion pipeline: Load -> Chunk -> Extract -> Resolve -> Store."""
     for doc_path in paths:
         current_hash = calculate_file_hash(doc_path)
         if graph_store.get_file_hash(doc_path) == current_hash:
@@ -156,10 +226,9 @@ def process_ingestion_queue(
                     future.result()
                     print(f"    [OK] Segment {idx + 1}/{len(chunks)} merged.")
             graph_store.update_file_record(doc_path, current_hash)
-        except Exception as e:
-            print(f"  [ERROR] Failed processing {doc_path}: {e}")
+        except Exception as error:
+            print(f"  [ERROR] Failed processing {doc_path}: {error}")
 def run_batch_queries(reasoner: ReasoningEngine, query_file: str) -> None:
-    """Automated reasoning mode: runs questions from a file and outputs logical paths."""
     if not os.path.exists(query_file):
         print(f"[ERROR] Query file '{query_file}' not found.")
         return
@@ -172,7 +241,6 @@ def run_batch_queries(reasoner: ReasoningEngine, query_file: str) -> None:
         answer = reasoner.ask(question)
         print(f"[!] ANSWER ({time.perf_counter() - start:.2f}s):\n{answer}")
 def run_interactive_loop(reasoner: ReasoningEngine) -> None:
-    """Interactive reasoning mode: real-time terminal interface for graph queries."""
     print("\n" + "="*40 + "\n INTERACTIVE REASONING MODE \n" + "="*40)
     while True:
         try:
@@ -182,7 +250,8 @@ def run_interactive_loop(reasoner: ReasoningEngine) -> None:
             start = time.perf_counter()
             answer = reasoner.ask(question)
             print(f"\n[!] ANSWER ({time.perf_counter() - start:.2f}s):\n{answer}")
-        except KeyboardInterrupt: break
+        except KeyboardInterrupt: 
+            break
 def main() -> None:
     parser = argparse.ArgumentParser(description="Knowledge Compiler CLI")
     parser.add_argument("--input", type=str, help="Primary dataset folder or file")
@@ -192,6 +261,7 @@ def main() -> None:
     parser.add_argument("--embedding", type=str, default="fervent_mcclintock/Qwen3-VL-Embedding-2B:Q8_0", help="Ollama model for text embeddings")
     parser.add_argument("--workers", type=int, default=1, help="Parallel extraction workers")
     parser.add_argument("--rebuild", action="store_true", help="Delete and rebuild databases")
+    parser.add_argument("--threshold", type=float, default=0.70, help="Semantic similarity threshold for node deduplication")
     args = parser.parse_args()
     sqlite_path, qdrant_path = "knowledge_compiler.db", "./qdrant_data"
     if args.rebuild:
@@ -204,7 +274,7 @@ def main() -> None:
     embedding_model = OllamaEmbeddingModel(model_name=args.embedding)
     graph_store = SQLiteGraphStore(database_path=sqlite_path)
     vector_store = QdrantVectorStore(embedding_model=embedding_model, storage_path=qdrant_path)
-    resolver = ConceptResolver(vector_store=vector_store, semantic_threshold=0.80)
+    resolver = ConceptResolver(vector_store=vector_store, semantic_threshold=args.threshold)
     compiler = KnowledgeCompiler(KnowledgeExtractor(llm), graph_store, vector_store, resolver)
     reasoner = ReasoningEngine(llm_client=llm, compiler=compiler)
     loader_pdf, loader_md, chunker = PDFLoader(), MarkdownLoader(), SemanticChunker(max_chars=1500)
@@ -376,6 +446,1044 @@ def main():
 if __name__ == "__main__":
     main()
 
+// FILE: graph_export.json
+{
+  "metadata": {
+    "node_count": 57,
+    "edge_count": 38
+  },
+  "nodes": [
+    {
+      "id": "concept_fpga",
+      "type": "concept",
+      "confidence": 1.0,
+      "name": "FPGA (Field Programmable Gate Array)",
+      "description": "A semiconductor device containing programmable logic blocks and interconnects that can be configured by a designer after manufacturing.",
+      "aliases": [],
+      "domain": [],
+      "importance": 0.9,
+      "_node_type": "concept"
+    },
+    {
+      "id": "concept_vhdl",
+      "type": "concept",
+      "confidence": 1.0,
+      "name": "VHDL (VHSIC Hardware Description Language)",
+      "description": "A programming language used to model, simulate, and design digital hardware systems.",
+      "aliases": [],
+      "domain": [],
+      "importance": 0.8,
+      "_node_type": "concept"
+    },
+    {
+      "id": "concept_register_flip_flop",
+      "type": "concept",
+      "confidence": 1.0,
+      "name": "Register (Flip-Flop)",
+      "description": "The basic memory element in an FPGA that stores one bit of data, typically updating its state on the active edge of a clock signal.",
+      "aliases": [],
+      "domain": [],
+      "importance": 0.7,
+      "_node_type": "concept"
+    },
+    {
+      "id": "concept_combinational_logic",
+      "type": "concept",
+      "confidence": 1.0,
+      "name": "Combinational Logic",
+      "description": "Logic gates (AND, OR, NOT) where the output depends solely on the current inputs, without memory or clocking.",
+      "aliases": [],
+      "domain": [],
+      "importance": 0.6,
+      "_node_type": "concept"
+    },
+    {
+      "id": "concept_sequential_logic",
+      "type": "concept",
+      "confidence": 1.0,
+      "name": "Sequential Logic",
+      "description": "Logic where the output depends on both current inputs and previous states (memory), synchronized by a clock.",
+      "aliases": [],
+      "domain": [],
+      "importance": 0.5,
+      "_node_type": "concept"
+    },
+    {
+      "id": "concept_clock_domain",
+      "type": "concept",
+      "confidence": 1.0,
+      "name": "Clock Domain",
+      "description": "A group of logic elements all driven by the same clock signal.",
+      "aliases": [],
+      "domain": [],
+      "importance": 0.9,
+      "_node_type": "concept"
+    },
+    {
+      "id": "concept_asynchronous",
+      "type": "concept",
+      "confidence": 1.0,
+      "name": "Asynchronous",
+      "description": "Signals or events that occur without a synchronized timing relationship to a specific clock.",
+      "aliases": [],
+      "domain": [],
+      "importance": 0.75,
+      "_node_type": "concept"
+    },
+    {
+      "id": "concept_setup_time",
+      "type": "concept",
+      "confidence": 1.0,
+      "name": "Setup Time",
+      "description": "The minimum time a data signal must be stable before the clock edge arrives at a register.",
+      "aliases": [],
+      "domain": [],
+      "importance": 0.9,
+      "_node_type": "concept"
+    },
+    {
+      "id": "concept_hold_time",
+      "type": "concept",
+      "confidence": 1.0,
+      "name": "Hold Time",
+      "description": "The minimum time a data signal must remain stable after the clock edge has arrived at a register.",
+      "aliases": [],
+      "domain": [],
+      "importance": 0.85,
+      "_node_type": "concept"
+    },
+    {
+      "id": "concept_setup_hold_violation",
+      "type": "concept",
+      "confidence": 1.0,
+      "name": "Setup/Hold Violation",
+      "description": "A failure to meet timing requirements, leading to metastability and unpredictable logic states.",
+      "aliases": [],
+      "domain": [],
+      "importance": 0.8,
+      "_node_type": "concept"
+    },
+    {
+      "id": "concept_mtbf",
+      "type": "concept",
+      "confidence": 1.0,
+      "name": "MTBF (Mean Time Between Failures)",
+      "description": "A statistical reliability metric; in FPGAs, it often refers to the expected time between metastability-induced system failures.",
+      "aliases": [],
+      "domain": [],
+      "importance": 0.6,
+      "_node_type": "concept"
+    },
+    {
+      "id": "concept_false_path",
+      "type": "concept",
+      "confidence": 1.0,
+      "name": "False Path",
+      "description": "A timing constraint that tells the synthesizer to ignore specific paths that are mathematically impossible or handled via synchronization.",
+      "aliases": [],
+      "domain": [],
+      "importance": 0.55,
+      "_node_type": "concept"
+    },
+    {
+      "id": "failure_setup_hold_violation",
+      "type": "failure",
+      "confidence": 1.0,
+      "name": "Setup/Hold Violation",
+      "symptoms": [
+        "Metastability",
+        "Unpredictable logic states"
+      ],
+      "root_causes": [
+        "Violation of setup time or hold time"
+      ],
+      "fixes": [
+        "Clock domain crossing synchronizers",
+        "Adding hold time margin"
+      ],
+      "related_concepts": [],
+      "_node_type": "failure"
+    },
+    {
+      "id": "concept_synchronizer",
+      "type": "concept",
+      "confidence": 1.0,
+      "name": "Synchronizer",
+      "description": "A circuit used to safely capture asynchronous signals and resolve metastability.",
+      "aliases": [],
+      "domain": [],
+      "importance": 0.9,
+      "_node_type": "concept"
+    },
+    {
+      "id": "pattern_synchronizer",
+      "type": "pattern",
+      "confidence": 1.0,
+      "name": "Synchronizer",
+      "problem": "Unspecified problem.",
+      "solution": "A circuit (usually a chain of flip-flops) used to safely capture asynchronous signals and resolve metastability.",
+      "when_to_use": "Not specified.",
+      "tradeoffs": [],
+      "code_snippet": null,
+      "_node_type": "pattern"
+    },
+    {
+      "id": "pattern_fifo",
+      "type": "pattern",
+      "confidence": 1.0,
+      "name": "FIFO (First-In-First-Out)",
+      "problem": "Unspecified problem.",
+      "solution": "A buffer used to transfer multi-bit data between clock domains safely, often utilizing Gray coding for pointers.",
+      "when_to_use": "Not specified.",
+      "tradeoffs": [],
+      "code_snippet": null,
+      "_node_type": "pattern"
+    },
+    {
+      "id": "pattern_fsm",
+      "type": "pattern",
+      "confidence": 1.0,
+      "name": "FSM (Finite State Machine)",
+      "problem": "Unspecified problem.",
+      "solution": "A control logic structure that moves through discrete states based on defined inputs and transitions.",
+      "when_to_use": "Not specified.",
+      "tradeoffs": [],
+      "code_snippet": null,
+      "_node_type": "pattern"
+    },
+    {
+      "id": "concept_setup_hold_times",
+      "type": "concept",
+      "confidence": 1.0,
+      "name": "Setup and Hold Times",
+      "description": "Timing parameters required for stable flip-flop operation.",
+      "aliases": [],
+      "domain": [],
+      "importance": 0.8,
+      "_node_type": "concept"
+    },
+    {
+      "id": "concept_asynchronous_fifo",
+      "type": "concept",
+      "confidence": 1.0,
+      "name": "Asynchronous FIFO",
+      "description": "A buffer that safely transfers multi-bit data buses across asynchronous clocks by storing data in memory and using Gray code pointers.",
+      "aliases": [],
+      "domain": [],
+      "importance": 0.7,
+      "_node_type": "concept"
+    },
+    {
+      "id": "concept_cdc",
+      "type": "concept",
+      "confidence": 1.0,
+      "name": "Clock Domain Crossing (CDC)",
+      "description": "The process of passing a signal from one clock domain to another asynchronous domain. | A situation where a data signal is transferred between systems with different, asynchronous clocks. | The transition of a signal from one clock domain to another, which can cause data corruption if bits arrive out of sync.",
+      "aliases": [],
+      "domain": [],
+      "importance": 0.85,
+      "_node_type": "concept"
+    },
+    {
+      "id": "concept_mean_time_between_failures",
+      "type": "concept",
+      "confidence": 1.0,
+      "name": "Mean Time Between Failures (MTBF)",
+      "description": "A statistical metric used to measure the reliability of a digital circuit, representing the average time until failure.",
+      "aliases": [],
+      "domain": [],
+      "importance": 0.5,
+      "_node_type": "concept"
+    },
+    {
+      "id": "pattern_two_flip_flop_synchronizer",
+      "type": "pattern",
+      "confidence": 1.0,
+      "name": "Two-Flip-Flop Synchronizer",
+      "problem": "Metastability caused by signals from different clock domains.",
+      "solution": "Chain two flip-flops together on the receiving clock domain to fix metastability.",
+      "when_to_use": "Clock Domain Crossing situations.",
+      "tradeoffs": [
+        "None explicitly mentioned"
+      ],
+      "code_snippet": null,
+      "_node_type": "pattern"
+    },
+    {
+      "id": "pattern_asynchronous_fifo",
+      "type": "pattern",
+      "confidence": 1.0,
+      "name": "Asynchronous FIFO",
+      "problem": "Data corruption during Clock Domain Crossing.",
+      "solution": "Use an Asynchronous FIFO with Two-Flip-Flop Synchronizers to safely transfer data across asynchronous clocks.",
+      "when_to_use": "When dealing with multi-bit data buses across different clock domains.",
+      "tradeoffs": [
+        "Increased latency due to memory storage and pointer management"
+      ],
+      "code_snippet": null,
+      "_node_type": "pattern"
+    },
+    {
+      "id": "fail_data_loss",
+      "type": "failure",
+      "confidence": 1.0,
+      "name": "Data Loss During Clock Domain Crossing",
+      "symptoms": [
+        "Massive data corruption"
+      ],
+      "root_causes": [
+        "Asynchronous FIFO not used during CDC"
+      ],
+      "fixes": [
+        "Asynchronous FIFO with Two-Flip-Flop Synchronizers"
+      ],
+      "related_concepts": [],
+      "_node_type": "failure"
+    },
+    {
+      "id": "concept_clock_skew",
+      "type": "concept",
+      "confidence": 1.0,
+      "name": "Clock Skew",
+      "description": "The difference in arrival times of clock signals at different parts of a digital circuit.",
+      "aliases": [],
+      "domain": [],
+      "importance": 0.9,
+      "_node_type": "concept"
+    },
+    {
+      "id": "concept_setup_and_hold_times",
+      "type": "concept",
+      "confidence": 1.0,
+      "name": "Setup and Hold Times",
+      "description": "Timing parameters required for stable flip-flop operation.",
+      "aliases": [],
+      "domain": [],
+      "importance": 0.8,
+      "_node_type": "concept"
+    },
+    {
+      "id": "concept_false_path_constraint",
+      "type": "concept",
+      "confidence": 1.0,
+      "name": "False Path Constraint",
+      "description": "A constraint used during the synthesis of digital devices to ignore Setup and Hold Times on specific clock domain crossings.",
+      "aliases": [],
+      "domain": [],
+      "importance": 0.7,
+      "_node_type": "concept"
+    },
+    {
+      "id": "concept_pipelining",
+      "type": "concept",
+      "confidence": 1.0,
+      "name": "Pipelining",
+      "description": "A design pattern that breaks down a complex calculation into smaller, sequential stages to improve processing time and throughput.",
+      "aliases": [],
+      "domain": [],
+      "importance": 0.6,
+      "_node_type": "concept"
+    },
+    {
+      "id": "concept_two_process_vhdl_method",
+      "type": "concept",
+      "confidence": 1.0,
+      "name": "Two-Process VHDL Method",
+      "description": "A method for structuring VHDL designs by separating combinational logic into one process and sequential logic into another.",
+      "aliases": [],
+      "domain": [],
+      "importance": 0.5,
+      "_node_type": "concept"
+    },
+    {
+      "id": "failure_setup_time_violation",
+      "type": "failure",
+      "confidence": 1.0,
+      "name": "Setup Time Violation",
+      "symptoms": [
+        "Logic state errors at destination flip-flop"
+      ],
+      "root_causes": [
+        "Long calculation delay in a single clock cycle"
+      ],
+      "fixes": [
+        "Pipelining pattern"
+      ],
+      "related_concepts": [],
+      "_node_type": "failure"
+    },
+    {
+      "id": "failure_false_path_constraint",
+      "type": "failure",
+      "confidence": 1.0,
+      "name": "False Path Constraint",
+      "symptoms": [
+        "Synthesis failure due to Setup and Hold Time violations across asynchronous clocks"
+      ],
+      "root_causes": [
+        "Asynchronous clock domains"
+      ],
+      "fixes": [
+        "Applying False Path constraints"
+      ],
+      "related_concepts": [],
+      "_node_type": "failure"
+    },
+    {
+      "id": "pattern_two_process",
+      "type": "pattern",
+      "confidence": 1.0,
+      "name": "Two-Process Method",
+      "problem": "Maintainability issues in Dataflow style VHDL designs.",
+      "solution": "Separate the code into a purely combinational process for calculating next-states and a purely sequential process for updating flip-flop registers.",
+      "when_to_use": "Synchronous single-clock designs.",
+      "tradeoffs": [
+        "Increases overall code verbosity.",
+        "Requires careful signal mapping between processes."
+      ],
+      "code_snippet": null,
+      "_node_type": "pattern"
+    },
+    {
+      "id": "concept_fsm",
+      "type": "concept",
+      "confidence": 1.0,
+      "name": "Finite State Machine",
+      "description": "A model of computation used to implement a digital circuit.",
+      "aliases": [],
+      "domain": [],
+      "importance": 0.9,
+      "_node_type": "concept"
+    },
+    {
+      "id": "concept_two_process_method",
+      "type": "concept",
+      "confidence": 1.0,
+      "name": "Two-Process Method",
+      "description": "A VHDL design pattern that separates logic and state handling into distinct processes.",
+      "aliases": [],
+      "domain": [],
+      "importance": 0.8,
+      "_node_type": "concept"
+    },
+    {
+      "id": "concept_unintended_latch_inference",
+      "type": "concept",
+      "confidence": 1.0,
+      "name": "Unintended Latch Inference",
+      "description": "A condition where a latch is inferred in the design when it should not be, leading to system hangs.",
+      "aliases": [],
+      "domain": [],
+      "importance": 0.7,
+      "_node_type": "concept"
+    },
+    {
+      "id": "concept_gray_coding",
+      "type": "concept",
+      "confidence": 1.0,
+      "name": "Gray Coding",
+      "description": "A binary numeral system where only one bit changes at a time.",
+      "aliases": [],
+      "domain": [],
+      "importance": 0.6,
+      "_node_type": "concept"
+    },
+    {
+      "id": "pattern_two_process_method",
+      "type": "pattern",
+      "confidence": 1.0,
+      "name": "Two-Process Method",
+      "problem": "Unstructured dataflow VHDL is difficult to maintain.",
+      "solution": "Split entity into one combinational and one sequential process.",
+      "when_to_use": "Synchronous single-clock designs.",
+      "tradeoffs": [
+        "Increases overall code verbosity.",
+        "Requires careful signal mapping between processes."
+      ],
+      "code_snippet": null,
+      "_node_type": "pattern"
+    },
+    {
+      "id": "failure_unintended_latch_inference",
+      "type": "failure",
+      "confidence": 1.0,
+      "name": "Unintended Latch Inference",
+      "symptoms": [
+        "System hangs"
+      ],
+      "root_causes": [
+        "Improperly defined FSMs with missing default transitions"
+      ],
+      "fixes": [
+        "Using the Two-Process Method"
+      ],
+      "related_concepts": [],
+      "_node_type": "failure"
+    },
+    {
+      "id": "concept_sta",
+      "type": "concept",
+      "confidence": 1.0,
+      "name": "Static Timing Analysis (STA)",
+      "description": "A process for verifying timing constraints in digital designs.",
+      "aliases": [],
+      "domain": [],
+      "importance": 0.9,
+      "_node_type": "concept"
+    },
+    {
+      "id": "concept_false_path_constraints",
+      "type": "concept",
+      "confidence": 1.0,
+      "name": "False Path Constraints",
+      "description": "Special timing constraints used to tell STA tools not to consider certain paths for timing analysis.",
+      "aliases": [],
+      "domain": [],
+      "importance": 0.6,
+      "_node_type": "concept"
+    },
+    {
+      "id": "concept_handshake_protocol",
+      "type": "concept",
+      "confidence": 1.0,
+      "name": "Handshake Protocol",
+      "description": "A protocol for managing data transfers between asynchronous clock domains.",
+      "aliases": [],
+      "domain": [],
+      "importance": 0.8,
+      "_node_type": "concept"
+    },
+    {
+      "id": "concept_clock_domain_crossing",
+      "type": "concept",
+      "confidence": 1.0,
+      "name": "Clock Domain Crossing",
+      "description": "The transfer of data between different clock domains, which can cause metastability.",
+      "aliases": [],
+      "domain": [],
+      "importance": 0.6,
+      "_node_type": "concept"
+    },
+    {
+      "id": "concept_reset_synchronization",
+      "type": "concept",
+      "confidence": 1.0,
+      "name": "Reset Synchronization",
+      "description": "A technique used to ensure that reset signals are synchronized with the local clock domain, preventing metastability.",
+      "aliases": [],
+      "domain": [],
+      "importance": 0.8,
+      "_node_type": "concept"
+    },
+    {
+      "id": "pattern_handshake_protocol",
+      "type": "pattern",
+      "confidence": 1.0,
+      "name": "Handshake Protocol",
+      "problem": "Asynchronous FIFOs are resource-intensive for data transfers.",
+      "solution": "Use a protocol that manages the transfer of control signals across clock domains.",
+      "when_to_use": "Data transfers between asynchronous clock domains.",
+      "tradeoffs": [
+        "Increased latency",
+        "Complex implementation"
+      ],
+      "code_snippet": null,
+      "_node_type": "pattern"
+    },
+    {
+      "id": "pattern_reset_synchronizer",
+      "type": "pattern",
+      "confidence": 1.0,
+      "name": "Reset Synchronizer",
+      "problem": "Asynchronous resets can cause metastability in all flip-flops simultaneously.",
+      "solution": "Use a pattern that aligns the de-assertion of an asynchronous reset to the local clock domain.",
+      "when_to_use": "Designs with asynchronous resets.",
+      "tradeoffs": [
+        "Increased complexity",
+        "Potential timing issues during reset process"
+      ],
+      "code_snippet": null,
+      "_node_type": "pattern"
+    },
+    {
+      "id": "failure_timing_violation",
+      "type": "failure",
+      "confidence": 1.0,
+      "name": "Timing Violation",
+      "symptoms": [
+        "Metastability",
+        "System hang"
+      ],
+      "root_causes": [
+        "Setup time violation",
+        "Reset signal de-assertion on clock edge",
+        "Clock Domain Crossing without proper synchronization"
+      ],
+      "fixes": [
+        "Implement Pipelining Pattern",
+        "Apply False Path Constraints",
+        "Use Handshake Protocol",
+        "Implement Reset Synchronizer"
+      ],
+      "related_concepts": [],
+      "_node_type": "failure"
+    },
+    {
+      "id": "concept_metastability",
+      "type": "concept",
+      "confidence": 1.0,
+      "name": "Metastability",
+      "description": "A condition where a signal fails to settle into a stable state.",
+      "aliases": [],
+      "domain": [],
+      "importance": 0.9,
+      "_node_type": "concept"
+    },
+    {
+      "id": "concept_debouncing",
+      "type": "concept",
+      "confidence": 1.0,
+      "name": "Debouncing",
+      "description": "A design pattern that filters multiple rapid transitions from mechanical switches and buttons.",
+      "aliases": [],
+      "domain": [],
+      "importance": 0.8,
+      "_node_type": "concept"
+    },
+    {
+      "id": "concept_two_flip_flop_synchronizer",
+      "type": "concept",
+      "confidence": 1.0,
+      "name": "Two-Flip-Flop Synchronizer",
+      "description": "A circuit used to synchronize signals between two clock domains.",
+      "aliases": [],
+      "domain": [],
+      "importance": 0.7,
+      "_node_type": "concept"
+    },
+    {
+      "id": "concept_lut",
+      "type": "concept",
+      "confidence": 1.0,
+      "name": "Look-Up Table (LUT)",
+      "description": "A basic logic element in FPGA architecture.",
+      "aliases": [],
+      "domain": [],
+      "importance": 0.6,
+      "_node_type": "concept"
+    },
+    {
+      "id": "concept_register",
+      "type": "concept",
+      "confidence": 1.0,
+      "name": "Register",
+      "description": "A storage element used to hold data or control signals in digital systems.",
+      "aliases": [],
+      "domain": [],
+      "importance": 0.5,
+      "_node_type": "concept"
+    },
+    {
+      "id": "concept_setup_time_violation",
+      "type": "concept",
+      "confidence": 1.0,
+      "name": "Setup Time Violation",
+      "description": "When a signal is applied too late relative to the clock edge, leading to metastability or logic errors.",
+      "aliases": [],
+      "domain": [],
+      "importance": 0.4,
+      "_node_type": "concept"
+    },
+    {
+      "id": "concept_pipelining_pattern",
+      "type": "concept",
+      "confidence": 1.0,
+      "name": "Pipelining Pattern",
+      "description": "A design technique used to increase processing speed by breaking a task into smaller steps and overlapping their execution with the next cycle.",
+      "aliases": [],
+      "domain": [],
+      "importance": 0.3,
+      "_node_type": "concept"
+    },
+    {
+      "id": "pattern_debouncing",
+      "type": "pattern",
+      "confidence": 1.0,
+      "name": "Debouncing",
+      "problem": "Mechanical switches and buttons generate multiple rapid transitions.",
+      "solution": "Filtering these transitions using a Two-Flip-Flop Synchronizer.",
+      "when_to_use": "High-speed digital logic with mechanical switches or buttons.",
+      "tradeoffs": [
+        "Increased hardware complexity",
+        "Potential signal delay"
+      ],
+      "code_snippet": null,
+      "_node_type": "pattern"
+    },
+    {
+      "id": "pattern_pipelining",
+      "type": "pattern",
+      "confidence": 1.0,
+      "name": "Pipelining Pattern",
+      "problem": "Heavy combinational logic between registers causes Setup Time Violations.",
+      "solution": "Breaking the task into smaller steps and overlapping their execution with the next cycle.",
+      "when_to_use": "High-frequency digital designs requiring fast processing.",
+      "tradeoffs": [
+        "Increased resource utilization (registers)",
+        "Potential increase in design complexity"
+      ],
+      "code_snippet": null,
+      "_node_type": "pattern"
+    },
+    {
+      "id": "fail_metastability",
+      "type": "failure",
+      "confidence": 1.0,
+      "name": "Metastability",
+      "symptoms": [
+        "Unpredictable logic states",
+        "System hang"
+      ],
+      "root_causes": [
+        "Mechanical switch bounce",
+        "Rapid signal transitions"
+      ],
+      "fixes": [
+        "Debouncing logic",
+        "Two-Flip-Flop Synchronizer"
+      ],
+      "related_concepts": [],
+      "_node_type": "failure"
+    },
+    {
+      "id": "fail_setup_time_violation",
+      "type": "failure",
+      "confidence": 1.0,
+      "name": "Setup Time Violation",
+      "symptoms": [
+        "Logic errors during clock edges",
+        "Increased system jitter"
+      ],
+      "root_causes": [
+        "Heavy combinational logic between registers",
+        "Data path delay"
+      ],
+      "fixes": [
+        "Pipelining Pattern",
+        "Optimizing LUT and Register usage"
+      ],
+      "related_concepts": [],
+      "_node_type": "failure"
+    }
+  ],
+  "edges": [
+    {
+      "id": "80c015",
+      "source": "concept_fpga",
+      "target": "concept_vhdl",
+      "relation": "used_in",
+      "confidence": 1.0,
+      "evidence_ids": []
+    },
+    {
+      "id": "4cfa89",
+      "source": "concept_register_flip_flop",
+      "target": "concept_fpga",
+      "relation": "part_of",
+      "confidence": 1.0,
+      "evidence_ids": []
+    },
+    {
+      "id": "26e697",
+      "source": "concept_combinational_logic",
+      "target": "concept_fpga",
+      "relation": "part_of",
+      "confidence": 1.0,
+      "evidence_ids": []
+    },
+    {
+      "id": "1adb32",
+      "source": "concept_sequential_logic",
+      "target": "concept_fpga",
+      "relation": "part_of",
+      "confidence": 1.0,
+      "evidence_ids": []
+    },
+    {
+      "id": "3cc33f",
+      "source": "concept_cdc",
+      "target": "concept_clock_domain",
+      "relation": "part_of",
+      "confidence": 1.0,
+      "evidence_ids": []
+    },
+    {
+      "id": "d43fb1",
+      "source": "concept_setup_hold_violation",
+      "target": "concept_metastability",
+      "relation": "causes",
+      "confidence": 1.0,
+      "evidence_ids": []
+    },
+    {
+      "id": "bd89ab",
+      "source": "failure_setup_hold_violation",
+      "target": "concept_setup_hold_violation",
+      "relation": "fixes",
+      "confidence": 1.0,
+      "evidence_ids": []
+    },
+    {
+      "id": "d10936",
+      "source": "failure_unintended_latch_inference",
+      "target": "concept_unintended_latch_inference",
+      "relation": "fixes",
+      "confidence": 1.0,
+      "evidence_ids": []
+    },
+    {
+      "id": "2d6209",
+      "source": "pattern_synchronizer",
+      "target": "concept_synchronizer",
+      "relation": "implements",
+      "confidence": 1.0,
+      "evidence_ids": []
+    },
+    {
+      "id": "e7d1cd",
+      "source": "pattern_two_process_method",
+      "target": "pattern_two_process_method",
+      "relation": "part_of",
+      "confidence": 1.0,
+      "evidence_ids": []
+    },
+    {
+      "id": "2e8ddc",
+      "source": "pattern_pipelining",
+      "target": "concept_pipelining",
+      "relation": "implements",
+      "confidence": 1.0,
+      "evidence_ids": []
+    },
+    {
+      "id": "d5ab73",
+      "source": "pattern_fifo",
+      "target": "pattern_fifo",
+      "relation": "part_of",
+      "confidence": 1.0,
+      "evidence_ids": []
+    },
+    {
+      "id": "03a902",
+      "source": "pattern_fsm",
+      "target": "concept_fsm",
+      "relation": "implements",
+      "confidence": 1.0,
+      "evidence_ids": []
+    },
+    {
+      "id": "db103f",
+      "source": "fail_metastability",
+      "target": "concept_metastability",
+      "relation": "causes",
+      "confidence": 1.0,
+      "evidence_ids": []
+    },
+    {
+      "id": "2dad3a",
+      "source": "concept_clock_domain_crossing",
+      "target": "fail_metastability",
+      "relation": "causes",
+      "confidence": 1.0,
+      "evidence_ids": []
+    },
+    {
+      "id": "82853f",
+      "source": "pattern_two_flip_flop_synchronizer",
+      "target": "fail_metastability",
+      "relation": "fixes",
+      "confidence": 1.0,
+      "evidence_ids": []
+    },
+    {
+      "id": "945365",
+      "source": "fail_metastability",
+      "target": "concept_two_flip_flop_synchronizer",
+      "relation": "fixes",
+      "confidence": 1.0,
+      "evidence_ids": []
+    },
+    {
+      "id": "c49df8",
+      "source": "fail_data_loss",
+      "target": "concept_asynchronous_fifo",
+      "relation": "fixes",
+      "confidence": 1.0,
+      "evidence_ids": []
+    },
+    {
+      "id": "fc3566",
+      "source": "pattern_two_flip_flop_synchronizer",
+      "target": "concept_metastability",
+      "relation": "implements",
+      "confidence": 1.0,
+      "evidence_ids": []
+    },
+    {
+      "id": "21e91f",
+      "source": "pattern_asynchronous_fifo",
+      "target": "concept_asynchronous_fifo",
+      "relation": "implements",
+      "confidence": 1.0,
+      "evidence_ids": []
+    },
+    {
+      "id": "189c4d",
+      "source": "pattern_two_flip_flop_synchronizer",
+      "target": "fail_metastability",
+      "relation": "causes",
+      "confidence": 1.0,
+      "evidence_ids": []
+    },
+    {
+      "id": "351647",
+      "source": "pattern_asynchronous_fifo",
+      "target": "fail_data_loss",
+      "relation": "causes",
+      "confidence": 1.0,
+      "evidence_ids": []
+    },
+    {
+      "id": "8ad9ae",
+      "source": "concept_clock_skew",
+      "target": "failure_setup_time_violation",
+      "relation": "causes",
+      "confidence": 1.0,
+      "evidence_ids": []
+    },
+    {
+      "id": "e53f8b",
+      "source": "concept_pipelining",
+      "target": "failure_setup_time_violation",
+      "relation": "fixes",
+      "confidence": 1.0,
+      "evidence_ids": []
+    },
+    {
+      "id": "b8757b",
+      "source": "concept_false_path_constraint",
+      "target": "failure_false_path_constraint",
+      "relation": "causes",
+      "confidence": 1.0,
+      "evidence_ids": []
+    },
+    {
+      "id": "d54dc8",
+      "source": "concept_false_path_constraint",
+      "target": "failure_setup_time_violation",
+      "relation": "fixes",
+      "confidence": 1.0,
+      "evidence_ids": []
+    },
+    {
+      "id": "e82052",
+      "source": "concept_fsm",
+      "target": "pattern_two_process_method",
+      "relation": "implements",
+      "confidence": 1.0,
+      "evidence_ids": []
+    },
+    {
+      "id": "f3e2ff",
+      "source": "failure_unintended_latch_inference",
+      "target": "concept_unintended_latch_inference",
+      "relation": "causes",
+      "confidence": 1.0,
+      "evidence_ids": []
+    },
+    {
+      "id": "b7b20c",
+      "source": "failure_unintended_latch_inference",
+      "target": "pattern_two_process_method",
+      "relation": "fixes",
+      "confidence": 1.0,
+      "evidence_ids": []
+    },
+    {
+      "id": "84f404",
+      "source": "concept_gray_coding",
+      "target": "concept_two_flip_flop_synchronizer",
+      "relation": "used_in",
+      "confidence": 1.0,
+      "evidence_ids": []
+    },
+    {
+      "id": "dccd52",
+      "source": "concept_clock_domain_crossing",
+      "target": "concept_gray_coding",
+      "relation": "causes",
+      "confidence": 1.0,
+      "evidence_ids": []
+    },
+    {
+      "id": "523ebe",
+      "source": "failure_timing_violation",
+      "target": "concept_setup_time_violation",
+      "relation": "causes",
+      "confidence": 1.0,
+      "evidence_ids": []
+    },
+    {
+      "id": "a152ef",
+      "source": "failure_timing_violation",
+      "target": "concept_clock_domain_crossing",
+      "relation": "causes",
+      "confidence": 1.0,
+      "evidence_ids": []
+    },
+    {
+      "id": "1eefd4",
+      "source": "pattern_pipelining",
+      "target": "concept_sta",
+      "relation": "implements",
+      "confidence": 1.0,
+      "evidence_ids": []
+    },
+    {
+      "id": "2dcf1d",
+      "source": "pattern_handshake_protocol",
+      "target": "concept_sta",
+      "relation": "implements",
+      "confidence": 1.0,
+      "evidence_ids": []
+    },
+    {
+      "id": "8c2160",
+      "source": "pattern_reset_synchronizer",
+      "target": "concept_sta",
+      "relation": "implements",
+      "confidence": 1.0,
+      "evidence_ids": []
+    },
+    {
+      "id": "dda8b0",
+      "source": "fail_metastability",
+      "target": "concept_metastability",
+      "relation": "causes",
+      "confidence": 1.0,
+      "evidence_ids": []
+    },
+    {
+      "id": "480e7f",
+      "source": "fail_setup_time_violation",
+      "target": "concept_setup_time_violation",
+      "relation": "causes",
+      "confidence": 1.0,
+      "evidence_ids": []
+    }
+  ]
+}
+
 // FILE: reasoner.py
 """
 Reasoning Engine that uses Multi-Hop Graph Traversal to answer complex queries.
@@ -497,13 +1605,13 @@ if __name__ == "__main__":
 // FILE: llm_client.py
 """
 Handles LLM provider logic and client instantiation.
-Includes automatic model retrieval and toggleable JSON/Text modes.
+Includes automatic model retrieval and toggleable JSON/Text modes with Structured Output support.
 """
 import json
 import requests
 from typing import Any, Dict, Protocol, Optional
 class LLMClient(Protocol):
-    def generate(self, prompt: str, json_mode: bool = True) -> str:
+    def generate(self, prompt: str, json_mode: bool = True, schema: Optional[Dict[str, Any]] = None) -> str:
         ...
 class OllamaClient:
     def __init__(self, model: str) -> None:
@@ -513,7 +1621,7 @@ class OllamaClient:
     def _ensure_model_exists(self) -> None:
         """Checks if the model is available locally; pulls it from Ollama registry if missing."""
         try:
-            check_response = requests.get(f"{self.base_url}/api/tags")
+            check_response = requests.get(f"{self.base_url}/api/tags", timeout=5)
             if check_response.status_code != 200:
                 return
             local_models = [m["name"] for m in check_response.json().get("models", [])]
@@ -523,7 +1631,8 @@ class OllamaClient:
             pull_response = requests.post(
                 f"{self.base_url}/api/pull",
                 json={"name": self.model},
-                stream=True
+                stream=True,
+                timeout=300
             )
             for line in pull_response.iter_lines():
                 if line:
@@ -533,14 +1642,16 @@ class OllamaClient:
             print(f"\n[OLLAMA] Model '{self.model}' successfully downloaded.")
         except Exception as error:
             print(f"[WARNING] Could not verify/pull model automatically: {error}")
-    def generate(self, prompt: str, json_mode: bool = True) -> str:
+    def generate(self, prompt: str, json_mode: bool = True, schema: Optional[Dict[str, Any]] = None) -> str:
         payload = {
             "model": self.model,
             "prompt": prompt,
             "stream": False,
         }
-        # Only enforce JSON if explicitly requested
-        if json_mode:
+        # Enforce strict schema constraints if provided, otherwise fallback to standard JSON mode
+        if schema:
+            payload["format"] = schema
+        elif json_mode:
             payload["format"] = "json"
         try:
             response = requests.post(
@@ -557,12 +1668,12 @@ class OpenAIClient:
         from openai import OpenAI
         self.client = OpenAI()
         self.model = model
-    def generate(self, prompt: str, json_mode: bool = True) -> str:
+    def generate(self, prompt: str, json_mode: bool = True, schema: Optional[Dict[str, Any]] = None) -> str:
         kwargs = {
             "model": self.model,
             "messages": [{"role": "user", "content": prompt}]
         }
-        if json_mode:
+        if json_mode or schema:
             kwargs["response_format"] = {"type": "json_object"}
         try:
             response = self.client.chat.completions.create(**kwargs)
@@ -624,8 +1735,8 @@ class IRPrompts:
                 }
             ]
         }
-        # Example 2: Design Pattern
-        ex2_input = "The two-process method uses a combinational process for logic and a sequential process for registers."
+        # Example 2: Design Pattern (Now featuring explicit flat-string tradeoffs)
+        ex2_input = "The two-process method uses a combinational process for logic and a sequential process for registers, though it increases code verbosity."
         ex2_output = {
             "patterns": [
                 {
@@ -634,7 +1745,10 @@ class IRPrompts:
                     "problem": "Unstructured dataflow VHDL is difficult to maintain.",
                     "solution": "Split entity into one combinational and one sequential process.",
                     "when_to_use": "Synchronous single-clock designs.",
-                    "tradeoffs": []
+                    "tradeoffs": [
+                        "Increases overall code verbosity.",
+                        "Requires careful signal mapping between processes."
+                    ]
                 }
             ],
             "relations": [
@@ -656,6 +1770,7 @@ class IRPrompts:
                - If A causes B: "source": "A", "target": "B", "relation": "causes"
                - If A fixes B: "source": "A", "target": "B", "relation": "fixes"
                DO NOT flip the source and target.
+            6. FLAT ARRAYS ONLY (CRITICAL): Fields like 'tradeoffs', 'symptoms', 'root_causes', and 'fixes' MUST be flat lists of strings. DO NOT output nested dictionaries or objects (e.g., {{"positive": "..."}}) inside these lists.
             ---
             Example 1:
             Input: "{ex1_input}"
@@ -674,6 +1789,7 @@ class IRPrompts:
         return dedent(f"""
             The following JSON is malformed or violates the schema for a Knowledge IRBatch.
             Fix the JSON formatting and ensure all required fields are present.
+            Pay special attention to arrays like 'tradeoffs', 'symptoms', and 'fixes' — they MUST be flat lists of strings, NOT lists of dictionaries.
             Broken Input:
             {broken_json}
             Fixed Output (JSON only):
@@ -681,13 +1797,14 @@ class IRPrompts:
 
 // FILE: extraction/extractor.py
 """
-Extracts structured Knowledge IR with aggressive normalization.
-Provides deterministic fallbacks for missing schema fields to prevent Pydantic validation crashes.
+Extracts structured Knowledge IR using few-shot prompting.
+Includes robust normalization to flatten overly-structured LLM outputs (like dicts in string lists)
+before Pydantic validation.
 """
 import json
 import re
 import uuid
-from typing import Any, Dict, Optional
+from typing import Any, Dict, List, Optional
 from ir.schema import IRBatch
 from extraction.prompt_templates import IRPrompts
 class KnowledgeExtractor:
@@ -717,7 +1834,7 @@ class KnowledgeExtractor:
             return IRBatch.model_validate(normalized_data)
         except Exception as error:
             print(f"  [DEBUG] Validation failed: {error}")
-        return None
+            return None
     def _clean_json_string(self, text: str) -> str:
         clean_text = text.strip()
         pattern = r"`{3}(?:json)?\s*([\s\S]*?)\s*`{3}"
@@ -726,13 +1843,23 @@ class KnowledgeExtractor:
             return json_match.group(1).strip()
         start, end = clean_text.find('{'), clean_text.rfind('}')
         return clean_text[start:end + 1].strip() if start != -1 and end != -1 else clean_text
+    def _force_string_list(self, val: Any) -> List[str]:
+        """Forces any LLM array output into a flat list of strings to satisfy Pydantic."""
+        if not isinstance(val, list):
+            return []
+        cleaned = []
+        for item in val:
+            if isinstance(item, dict):
+                # If the LLM generated a dict (e.g., {'positive': '...', 'negative': '...'}), flatten it.
+                flattened = " | ".join([f"{str(k).capitalize()}: {v}" for k, v in item.items()])
+                cleaned.append(flattened)
+            else:
+                cleaned.append(str(item))
+        return cleaned
     def _normalize_ir(self, data: Dict[str, Any]) -> Dict[str, Any]:
-        """Strictly enforces Pydantic schema by injecting defaults for missing fields."""
-        # Ensure top-level arrays exist
         for key in ["concepts", "patterns", "failures", "evidence"]:
             if not isinstance(data.get(key), list):
                 data[key] = []
-        # Normalize Concepts
         for item in data["concepts"]:
             if not isinstance(item, dict): continue
             item["id"] = str(item.get("id") or uuid.uuid4().hex[:6])
@@ -740,9 +1867,7 @@ class KnowledgeExtractor:
             item["description"] = str(item.get("description") or "No description provided.")
             item["importance"] = float(item.get("importance", 0.5) or 0.5)
             for list_key in ["aliases", "domain"]:
-                val = item.get(list_key)
-                item[list_key] = val if isinstance(val, list) else []
-        # Normalize Patterns
+                item[list_key] = self._force_string_list(item.get(list_key))
         for item in data["patterns"]:
             if not isinstance(item, dict): continue
             item["id"] = str(item.get("id") or uuid.uuid4().hex[:6])
@@ -750,38 +1875,38 @@ class KnowledgeExtractor:
             item["problem"] = str(item.get("problem") or "Unspecified problem.")
             item["solution"] = str(item.get("solution") or "Unspecified solution.")
             item["when_to_use"] = str(item.get("when_to_use") or "Not specified.")
-            val = item.get("tradeoffs")
-            item["tradeoffs"] = val if isinstance(val, list) else []
-        # Normalize Failures
+            item["tradeoffs"] = self._force_string_list(item.get("tradeoffs"))
         for item in data["failures"]:
             if not isinstance(item, dict): continue
             item["id"] = str(item.get("id") or uuid.uuid4().hex[:6])
             item["name"] = str(item.get("name") or "Unnamed Failure")
             for list_key in ["symptoms", "root_causes", "fixes", "related_concepts"]:
-                val = item.get(list_key)
-                item[list_key] = val if isinstance(val, list) else []
-        # Normalize Evidence
+                item[list_key] = self._force_string_list(item.get(list_key))
         for item in data["evidence"]:
             if not isinstance(item, dict): continue
             item["id"] = str(item.get("id") or uuid.uuid4().hex[:6])
             item["source"] = str(item.get("source") or "Unknown source")
             item["text_span"] = str(item.get("text_span") or "Unknown text")
-        # Collect all valid IDs extracted in this specific batch
         valid_ids = set()
         for key in ["concepts", "patterns", "failures", "evidence"]:
             for item in data.get(key, []):
                 if isinstance(item, dict) and "id" in item:
                     valid_ids.add(item["id"])
-        # Specialized Relation Normalization
         if isinstance(data.get("relations"), list):
-            valid_relations = {"causes", "depends_on", "used_in", "fixes", "contradicts", "part_of", "similar_to", "implements"}
-            mapping = {"uses": "used_in", "contains": "part_of", "belongs_to": "part_of", "leads_to": "causes", "solves": "fixes"}
+            valid_relations = {
+                "causes", "depends_on", "used_in", "fixes", 
+                "contradicts", "part_of", "similar_to", "implements"
+            }
+            mapping = {
+                "uses": "used_in", "contains": "part_of", 
+                "belongs_to": "part_of", "leads_to": "causes", 
+                "solves": "fixes"
+            }
             cleaned = []
             for rel in data["relations"]:
                 if not isinstance(rel, dict): continue
                 src = str(rel.get("source") or rel.get("from") or "")
                 tgt = str(rel.get("target") or rel.get("to") or "")
-                # CRITICAL FIX: Drop the relation if it references a phantom ID
                 if src not in valid_ids or tgt not in valid_ids:
                     print(f"  [DEBUG] Dropping hallucinated edge: {src} -> {tgt}")
                     continue
@@ -798,7 +1923,10 @@ class KnowledgeExtractor:
             data["relations"] = cleaned
         return data
     def _repair(self, broken_output: str) -> str:
-        return self.llm.generate(IRPrompts.repair_json_prompt(broken_output), json_mode=True)
+        return self.llm.generate(
+            IRPrompts.repair_json_prompt(broken_output), 
+            json_mode=True
+        )
 
 // FILE: graph/store.py
 from __future__ import annotations
@@ -1097,28 +2225,19 @@ class ConceptResolver:
     def __init__(
         self, 
         vector_store: Any, 
-        semantic_threshold: float = 0.90,
+        semantic_threshold: float = 0.70,
         lexical_weight: float = 0.3
     ) -> None:
         self.vector_store = vector_store
         self.semantic_threshold = semantic_threshold
         self.lexical_weight = lexical_weight
     def _jaccard_similarity(self, str1: str, str2: str) -> float:
-        """
-        Calculates lexical overlap between two strings.
-        """
         set1 = set(str1.lower().split())
         set2 = set(str2.lower().split())
         intersection = len(set1.intersection(set2))
         union = len(set1.union(set2))
         return intersection / union if union > 0 else 0.0
     def resolve(self, new_node: Any) -> Optional[str]:
-        """
-        Attempts to resolve a new node to an existing node ID.
-        Returns the ID of the existing node if found, otherwise None.
-        """
-        # Stage 1: Vector-based candidate retrieval
-        # Aligning with QdrantVectorStore signature
         candidates = self.vector_store.search(
             query=new_node.name, 
             top_k=5
@@ -1128,16 +2247,14 @@ class ConceptResolver:
         best_match_id = None
         highest_score = 0.0
         for candidate in candidates:
-            # Safely handle Qdrant dictionary returns
             semantic_score = candidate.get("score", 0.0)
-            # Re-implementing the score threshold check here
-            if semantic_score < 0.70:
-                continue
+            # Dynamic pre-filter: allow candidates slightly below the threshold 
+            # to be evaluated, giving the lexical weight a chance to bridge the gap.
+            if semantic_score < (self.semantic_threshold - 0.15):
+                 continue
             metadata = candidate.get("metadata", {})
             lexical_score = self._jaccard_similarity(new_node.name, metadata.get("name", ""))
-            # Weighted Hybrid Score calculation
             hybrid_score = (semantic_score * (1 - self.lexical_weight)) + (lexical_score * self.lexical_weight)
-            # Stage 3: Domain Isolation Check
             new_domain = set(new_node.domain or [])
             cand_domain = set(metadata.get("domain", []) or [])
             domain_overlap = len(new_domain.intersection(cand_domain)) > 0 if new_domain and cand_domain else True
@@ -1251,6 +2368,7 @@ class MarkdownLoader:
 // FILE: pipeline/compile.py
 """
 Orchestrates knowledge extraction and incremental learning via canonicalization.
+Includes active cycle detection and causal hierarchy enforcement to prevent LLM dyslexia.
 """
 import time
 from typing import List, Dict, Any
@@ -1270,45 +2388,53 @@ class KnowledgeCompiler:
         self.vector_store = vector_store
         self.resolver = resolver
         self.canonicalizer = Canonicalizer(graph_store, vector_store)
+    def _is_logical_relation(self, relation: Any) -> bool:
+        src = relation.source.lower()
+        tgt = relation.target.lower()
+        rel_type = relation.relation.lower()
+        # Enforce Hardware Causal Hierarchy
+        if rel_type == "causes":
+            if "metastability" in src and any(term in tgt for term in ["cdc", "clock", "setup", "hold"]):
+                print(f"    [DEBUG] Dropping inverted causal relation: [{src}] --causes--> [{tgt}]")
+                return False
+        # Cycle and Paradox Detection
+        existing_paths = self.graph_store.find_paths(relation.target, max_depth=2)
+        for path in existing_paths:
+            for edge in path:
+                if edge["target"] == relation.source:
+                    print(f"    [DEBUG] Dropping cyclical paradox: [{relation.source}] -> [{relation.target}]")
+                    return False
+        return True
     def compile_chunk(self, chunk_text: str) -> IRBatch:
         try:
-            # 1. Extraction
             extract_start = time.perf_counter()
             extracted_batch: IRBatch = self.extractor.extract(chunk_text)
             extract_time = time.perf_counter() - extract_start
-            # 2. Resolution & Incremental Storage
             process_start = time.perf_counter()
             for concept in extracted_batch.concepts:
                 existing_id = self.resolver.resolve(concept)
                 if existing_id:
-                    # Enrich instead of skip
                     self.canonicalizer.merge_nodes(existing_id, concept)
                 else:
                     self.graph_store.add_concept(concept)
                     self.vector_store.add_concept(concept)
-            # Standard addition for other node types
             for pattern in extracted_batch.patterns:
                 self.graph_store.add_pattern(pattern)
                 self.vector_store.add_pattern(pattern)
             for failure in extracted_batch.failures:
-                # Failures like 'Unintended Latch Inference' [cite: 512, 527]
-                # could also be canonicalized in the future.
                 self.graph_store.add_failure(failure)
                 self.vector_store.add_failure(failure)
             for evidence in extracted_batch.evidence:
                 self.graph_store.add_evidence(evidence)
             for relation in extracted_batch.relations:
-                self.graph_store.add_relation(relation)
+                if self._is_logical_relation(relation):
+                    self.graph_store.add_relation(relation)
             process_time = time.perf_counter() - process_start
             print(f"    [CHUNK INFO] Extracted: {len(extracted_batch.concepts)} concepts | LLM: {extract_time:.2f}s | Store: {process_time:.2f}s")
             return extracted_batch
         except Exception as error:
             raise RuntimeError(f"Compilation failed: {error}")
     def compile_document(self, chunks: List[Dict[str, Any]]) -> List[IRBatch]:
-        """
-        Compiles a list of chunks sequentially. 
-        Note: Parallelization is typically handled at the caller level (e.g., main.py).
-        """
         compiled_results: List[IRBatch] = []
         for index, chunk in enumerate(chunks):
             text = chunk.get("text", "")
@@ -1317,9 +2443,6 @@ class KnowledgeCompiler:
                 compiled_results.append(result)
         return compiled_results
     def query(self, search_text: str) -> Dict[str, Any]:
-        """
-        Executes hybrid retrieval combining vector similarity and graph context.
-        """
         try:
             expanded_results = self.vector_store.semantic_expand(
                 query=search_text,
@@ -1328,7 +2451,7 @@ class KnowledgeCompiler:
             )
             return expanded_results or {"message": "No structured results found."}
         except Exception as error:
-            self.logger.error(f"Query execution failed: {error}")
+            print(f"[ERROR] Query execution failed: {error}")
             raise
 
 // FILE: ir/schema.py
@@ -1436,7 +2559,7 @@ class OllamaEmbeddingModel:
     def __init__(self, model_name: str) -> None:
         self.model = model_name
         self.base_url = "http://localhost:11434/api/embed"
-        self.context_size = 4096
+        self.context_size = 8192
     def encode(self, text: str) -> List[float]:
         """
         Encodes a single text input into a high-dimensional vector.
@@ -1571,8 +2694,9 @@ class QdrantVectorStore:
             ]
         except Exception as error:
             raise VectorStorageError(f"Semantic search failed: {error}") from error
-    def semantic_expand(self, query: str, graph_store: Any, top_k: int = 3) -> List[Dict[str, Any]]:
+    def semantic_expand(self, query: str, graph_store: Any, top_k: int = 10) -> List[Dict[str, Any]]:
         """Expands a natural language query into multi-hop graph paths."""
+        # Increased top_k from 3 to 10 to widen the vector retrieval net and prevent reasoning starvation
         hits = self.search(query=query, top_k=top_k)
         expanded_context = []
         for hit in hits:

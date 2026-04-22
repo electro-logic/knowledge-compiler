@@ -45,8 +45,8 @@ class IRPrompts:
             ]
         }
 
-        # Example 2: Design Pattern
-        ex2_input = "The two-process method uses a combinational process for logic and a sequential process for registers."
+        # Example 2: Design Pattern (Now featuring explicit flat-string tradeoffs)
+        ex2_input = "The two-process method uses a combinational process for logic and a sequential process for registers, though it increases code verbosity."
         ex2_output = {
             "patterns": [
                 {
@@ -55,7 +55,10 @@ class IRPrompts:
                     "problem": "Unstructured dataflow VHDL is difficult to maintain.",
                     "solution": "Split entity into one combinational and one sequential process.",
                     "when_to_use": "Synchronous single-clock designs.",
-                    "tradeoffs": []
+                    "tradeoffs": [
+                        "Increases overall code verbosity.",
+                        "Requires careful signal mapping between processes."
+                    ]
                 }
             ],
             "relations": [
@@ -79,6 +82,7 @@ class IRPrompts:
                - If A causes B: "source": "A", "target": "B", "relation": "causes"
                - If A fixes B: "source": "A", "target": "B", "relation": "fixes"
                DO NOT flip the source and target.
+            6. FLAT ARRAYS ONLY (CRITICAL): Fields like 'tradeoffs', 'symptoms', 'root_causes', and 'fixes' MUST be flat lists of strings. DO NOT output nested dictionaries or objects (e.g., {{"positive": "..."}}) inside these lists.
             
             ---
             Example 1:
@@ -101,6 +105,7 @@ class IRPrompts:
         return dedent(f"""
             The following JSON is malformed or violates the schema for a Knowledge IRBatch.
             Fix the JSON formatting and ensure all required fields are present.
+            Pay special attention to arrays like 'tradeoffs', 'symptoms', and 'fixes' — they MUST be flat lists of strings, NOT lists of dictionaries.
             
             Broken Input:
             {broken_json}

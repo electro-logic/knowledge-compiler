@@ -1,6 +1,6 @@
 """
 Handles LLM provider logic and client instantiation.
-Includes automatic model retrieval and toggleable JSON/Text modes.
+Includes automatic model retrieval and toggleable JSON/Text modes with Structured Output support.
 """
 
 import json
@@ -9,7 +9,7 @@ from typing import Any, Dict, Protocol, Optional
 
 
 class LLMClient(Protocol):
-    def generate(self, prompt: str, json_mode: bool = True) -> str:
+    def generate(self, prompt: str, json_mode: bool = True, schema: Optional[Dict[str, Any]] = None) -> str:
         ...
 
 
@@ -22,10 +22,10 @@ class OllamaClient:
     def _ensure_model_exists(self) -> None:
         """Checks if the model is available locally; pulls it from Ollama registry if missing."""
         try:
-            check_response = requests.get(f"{self.base_url}/api/tags")
+            check_response = requests.get(f"{self.base_url}/api/tags", timeout=5)
             if check_response.status_code != 200:
                 return
-
+                
             local_models = [m["name"] for m in check_response.json().get("models", [])]
             if self.model in local_models or f"{self.model}:latest" in local_models:
                 return
@@ -34,29 +34,29 @@ class OllamaClient:
             pull_response = requests.post(
                 f"{self.base_url}/api/pull",
                 json={"name": self.model},
-                stream=True
+                stream=True,
+                timeout=300
             )
-            
             for line in pull_response.iter_lines():
                 if line:
                     status = json.loads(line)
                     if "status" in status and "completed" not in status["status"]:
                         print(f"\r[OLLAMA] {status['status']}...", end="", flush=True)
-            
             print(f"\n[OLLAMA] Model '{self.model}' successfully downloaded.")
-            
         except Exception as error:
             print(f"[WARNING] Could not verify/pull model automatically: {error}")
 
-    def generate(self, prompt: str, json_mode: bool = True) -> str:
+    def generate(self, prompt: str, json_mode: bool = True, schema: Optional[Dict[str, Any]] = None) -> str:
         payload = {
             "model": self.model,
             "prompt": prompt,
             "stream": False,
         }
-        
-        # Only enforce JSON if explicitly requested
-        if json_mode:
+
+        # Enforce strict schema constraints if provided, otherwise fallback to standard JSON mode
+        if schema:
+            payload["format"] = schema
+        elif json_mode:
             payload["format"] = "json"
 
         try:
@@ -77,13 +77,13 @@ class OpenAIClient:
         self.client = OpenAI()
         self.model = model
 
-    def generate(self, prompt: str, json_mode: bool = True) -> str:
+    def generate(self, prompt: str, json_mode: bool = True, schema: Optional[Dict[str, Any]] = None) -> str:
         kwargs = {
             "model": self.model,
             "messages": [{"role": "user", "content": prompt}]
         }
         
-        if json_mode:
+        if json_mode or schema:
             kwargs["response_format"] = {"type": "json_object"}
 
         try:
