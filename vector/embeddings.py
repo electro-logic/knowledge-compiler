@@ -3,12 +3,14 @@ Semantic embedding adapter for the BAAI/bge-small model.
 Provides normalized vector embeddings for nodes and suppresses upstream architecture warnings.
 """
 
+import os
 import logging
 from typing import List
 from sentence_transformers import SentenceTransformer
 
+# Suppress Transformers/Accelerate warnings
+os.environ["TRANSFORMERS_VERBOSITY"] = "error"
 logging.getLogger("transformers.modeling_utils").setLevel(logging.ERROR)
-
 
 class BGEEmbeddingModel:
     def __init__(self, model_name: str = "BAAI/bge-large-en-v1.5") -> None:
