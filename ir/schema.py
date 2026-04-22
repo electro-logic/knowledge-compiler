@@ -1,13 +1,11 @@
 """
 Defines the Knowledge Intermediate Representation (KIR) schema.
-v3.2: Expanded with domain-specific engineering relations for FPGA/ASIC logic.
+Provides strict Pydantic models for concepts, patterns, failures, and relations.
 """
 
-from typing import List, Optional, Literal, Dict, Any
+from typing import List, Literal
 from pydantic import BaseModel, Field
 
-# Point 1: Domain-Specific Verbs
-# Expanded to include nuanced engineering relationships.
 RelationType = Literal[
     "causes", "depends_on", "used_in", "fixes", 
     "contradicts", "part_of", "similar_to", "implements",
@@ -22,6 +20,7 @@ class PatternNode(BaseModel):
     tradeoffs: List[str]
 
 class ConceptNode(BaseModel):
+    id: str
     type: Literal["concept"] = "concept"
     name: str
     description: str
@@ -30,11 +29,12 @@ class ConceptNode(BaseModel):
     importance: float = Field(default=0.5, ge=0.0, le=1.0)
 
 class FailureNode(BaseModel):
+    id: str
     type: Literal["failure"] = "failure"
     name: str
-    symptom: str     # FIXED: Singular string
-    root_cause: str  # FIXED: Singular string
-    fix: str         # FIXED: Singular string
+    symptom: str
+    root_cause: str
+    fix: str
     related_concepts: List[str] = []
 
 class EvidenceNode(BaseModel):
@@ -51,7 +51,6 @@ class RelationEdge(BaseModel):
     evidence_ids: List[str] = []
 
 class IRBatch(BaseModel):
-    """A collection of extracted knowledge units from a single text chunk."""
     concepts: List[ConceptNode] = Field(default_factory=list)
     patterns: List[PatternNode] = Field(default_factory=list)
     failures: List[FailureNode] = Field(default_factory=list)
