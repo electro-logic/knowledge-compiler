@@ -23,6 +23,7 @@ from graph.resolver import ConceptResolver
 
 from ingestion.chunker import SemanticChunker
 from ingestion.pdf_loader import PDFLoader
+from ingestion.md_loader import MarkdownLoader
 
 os.environ["TOKENIZERS_PARALLELISM"] = "false"
 os.environ["TRANSFORMERS_VERBOSITY"] = "error"
@@ -46,15 +47,17 @@ def clear_database_state(sqlite_path: str, qdrant_path: str) -> None:
     print("\n[INFO] Cleaned previous database state (--rebuild).")
 
 
-def get_pdf_files(input_path: str) -> List[str]:
-    """Retrieves PDF paths from a file or directory."""
+# In main.py, update the file fetching function:
+def get_documents(input_path: str) -> List[str]:
+    """Retrieves PDF and Markdown paths from a file or directory."""
     import glob
     if os.path.isfile(input_path):
         return [input_path]
     if os.path.isdir(input_path):
-        return glob.glob(os.path.join(input_path, "*.pdf"))
+        pdfs = glob.glob(os.path.join(input_path, "*.pdf"))
+        mds = glob.glob(os.path.join(input_path, "*.md"))
+        return pdfs + mds
     return []
-
 
 def run_interactive_loop(reasoner: ReasoningEngine) -> None:
     """Main terminal interface for querying the knowledge graph."""
@@ -111,16 +114,17 @@ def main() -> None:
     print(f"[PROFILE] Services initialized in {time.perf_counter() - init_start:.2f}s")
 
     if args.input:
-        pdf_files = get_pdf_files(args.input)
-        if not pdf_files:
-            print(f"\n[ERROR] No PDF files found in {args.input}")
+        documents = get_documents(args.input)
+        if not documents:
+            print(f"\n[ERROR] No valid documents found in {args.input}")
             return
 
-        loader = PDFLoader()
+        pdf_loader = PDFLoader()
+        md_loader = MarkdownLoader()
         chunker = SemanticChunker(max_chars=1500)
         total_ingest_start = time.perf_counter()
 
-        for pdf_path in pdf_files:
+        for pdf_path in documents:
             hash_start = time.perf_counter()
             current_hash = calculate_file_hash(pdf_path)
             stored_hash = graph_store.get_file_hash(pdf_path)
@@ -132,7 +136,15 @@ def main() -> None:
             print(f"\n[INFO] Processing {pdf_path}...")
             try:
                 load_start = time.perf_counter()
-                pages = loader.load(pdf_path)
+                
+                # Dynamically choose the loader
+                if pdf_path.lower().endswith(".pdf"):
+                    pages = pdf_loader.load(pdf_path)
+                elif pdf_path.lower().endswith(".md"):
+                    pages = md_loader.load(pdf_path)
+                else:
+                    continue 
+
                 load_time = time.perf_counter() - load_start
                 
                 chunk_start = time.perf_counter()

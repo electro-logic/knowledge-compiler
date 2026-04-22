@@ -1,6 +1,5 @@
 """
 Defines the instruction set and few-shot examples for the LLM extraction engine.
-Provides templates for raw IR extraction and malformed JSON repair.
 """
 
 import json
@@ -9,7 +8,7 @@ from textwrap import dedent
 class IRPrompts:
     @staticmethod
     def extract_ir_chunk(chunk_text: str) -> str:
-        # Example 1: Hardware Concept & Failure (based on fpga_test.pdf)
+        # Example 1: Hardware Concept & Failure
         ex1_input = "Metastability occurs when setup and hold times are violated in flip-flops."
         ex1_output = {
             "concepts": [
@@ -28,7 +27,7 @@ class IRPrompts:
             ],
             "failures": [
                 {
-                    "id": "fail_metastability_trigger",
+                    "id": "fail_timing_violation",
                     "name": "Timing Violation",
                     "symptoms": ["Unpredictable logic states", "System hang"],
                     "root_causes": ["Setup/hold time violation"],
@@ -37,16 +36,24 @@ class IRPrompts:
             ],
             "relations": [
                 {
-                    "source": "fail_metastability_trigger",
+                    "source": "fail_timing_violation",
                     "target": "concept_metastability",
                     "relation": "causes"
                 }
             ]
         }
 
-        # Example 2: Design Pattern (based on A structured VHDL design method.pdf)
+        # Example 2: Design Pattern
         ex2_input = "The two-process method uses a combinational process for logic and a sequential process for registers."
         ex2_output = {
+            "concepts": [
+                {
+                    "id": "concept_vhdl_design",
+                    "name": "VHDL Design",
+                    "description": "Digital hardware design using VHDL.",
+                    "importance": 0.5
+                }
+            ],
             "patterns": [
                 {
                     "id": "pattern_two_process",
@@ -69,11 +76,15 @@ class IRPrompts:
             Task: Extract a Knowledge Intermediate Representation (IR) from the provided hardware engineering text.
             
             Strict Guidelines:
-            1. Output ONLY valid JSON. No conversational filler.
+            1. Output ONLY valid JSON.
             2. Follow the Pydantic schema precisely.
             3. Relation types must be: causes, depends_on, used_in, fixes, contradicts, part_of, similar_to, implements.
-            4. Use lowercase, underscore-separated IDs (e.g., 'concept_clock_skew').
-
+            4. USE EXACT IDs: Every 'source' and 'target' in your relations MUST exactly match an 'id' you defined in the concepts, patterns, or failures arrays. DO NOT invent new IDs in the relations.
+            5. DIRECTIONALITY (CRITICAL): The 'source' node acts upon the 'target' node. 
+               - If A causes B: "source": "A", "target": "B", "relation": "causes"
+               - If A fixes B: "source": "A", "target": "B", "relation": "fixes"
+               DO NOT flip the source and target.
+            
             ---
             Example 1:
             Input: "{ex1_input}"

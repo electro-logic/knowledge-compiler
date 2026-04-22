@@ -1,6 +1,6 @@
 """
 Extracts structured Knowledge IR with aggressive normalization.
-Handles NoneType values and maps LLM synonyms to strict Pydantic Literals.
+Provides deterministic fallbacks for missing schema fields to prevent Pydantic validation crashes.
 """
 
 import json
@@ -17,9 +17,8 @@ class KnowledgeExtractor:
         self.llm = llm_client
 
     def extract(self, chunk_text: str, max_retries: int = 1) -> IRBatch:
-        """Reduced max_retries to 1; if normalization fails, we want to fail fast or move on."""
         prompt = IRPrompts.extract_ir_chunk(chunk_text)
-        raw_output = self.llm.generate(prompt)
+        raw_output = self.llm.generate(prompt, json_mode=True)
 
         parsed_batch = self._try_parse(raw_output)
         if parsed_batch:
@@ -59,48 +58,95 @@ class KnowledgeExtractor:
         return clean_text[start:end + 1].strip() if start != -1 and end != -1 else clean_text
 
     def _normalize_ir(self, data: Dict[str, Any]) -> Dict[str, Any]:
-        """Strictly enforces Pydantic types by cleaning None values and mapping synonyms."""
-        # Normalize core entities
+        """Strictly enforces Pydantic schema by injecting defaults for missing fields."""
+        
+        # Ensure top-level arrays exist
         for key in ["concepts", "patterns", "failures", "evidence"]:
             if not isinstance(data.get(key), list):
                 data[key] = []
+
+        # Normalize Concepts
+        for item in data["concepts"]:
+            if not isinstance(item, dict): continue
+            item["id"] = str(item.get("id") or uuid.uuid4().hex[:6])
+            item["name"] = str(item.get("name") or "Unnamed Concept")
+            item["description"] = str(item.get("description") or "No description provided.")
+            item["importance"] = float(item.get("importance", 0.5) or 0.5)
             
-            for item in data[key]:
-                if not isinstance(item, dict): continue
-                # Force ID to string and ensure it's not None
-                item["id"] = str(item.get("id") or uuid.uuid4().hex[:6])
-                # Ensure symptoms/causes/fixes are lists, never None
-                for list_key in ["aliases", "domain", "symptoms", "root_causes", "fixes"]:
-                    if list_key in item and (item[list_key] is None or not isinstance(item[list_key], list)):
-                        item[list_key] = []
+            for list_key in ["aliases", "domain"]:
+                val = item.get(list_key)
+                item[list_key] = val if isinstance(val, list) else []
+
+        # Normalize Patterns
+        for item in data["patterns"]:
+            if not isinstance(item, dict): continue
+            item["id"] = str(item.get("id") or uuid.uuid4().hex[:6])
+            item["name"] = str(item.get("name") or "Unnamed Pattern")
+            item["problem"] = str(item.get("problem") or "Unspecified problem.")
+            item["solution"] = str(item.get("solution") or "Unspecified solution.")
+            item["when_to_use"] = str(item.get("when_to_use") or "Not specified.")
+            
+            val = item.get("tradeoffs")
+            item["tradeoffs"] = val if isinstance(val, list) else []
+
+        # Normalize Failures
+        for item in data["failures"]:
+            if not isinstance(item, dict): continue
+            item["id"] = str(item.get("id") or uuid.uuid4().hex[:6])
+            item["name"] = str(item.get("name") or "Unnamed Failure")
+            
+            for list_key in ["symptoms", "root_causes", "fixes", "related_concepts"]:
+                val = item.get(list_key)
+                item[list_key] = val if isinstance(val, list) else []
+
+        # Normalize Evidence
+        for item in data["evidence"]:
+            if not isinstance(item, dict): continue
+            item["id"] = str(item.get("id") or uuid.uuid4().hex[:6])
+            item["source"] = str(item.get("source") or "Unknown source")
+            item["text_span"] = str(item.get("text_span") or "Unknown text")
+
+        # Collect all valid IDs extracted in this specific batch
+        valid_ids = set()
+        for key in ["concepts", "patterns", "failures", "evidence"]:
+            for item in data.get(key, []):
+                if isinstance(item, dict) and "id" in item:
+                    valid_ids.add(item["id"])
 
         # Specialized Relation Normalization
         if isinstance(data.get("relations"), list):
             valid_relations = {"causes", "depends_on", "used_in", "fixes", "contradicts", "part_of", "similar_to", "implements"}
-            # Map common LLM hallucinations to valid literals
             mapping = {"uses": "used_in", "contains": "part_of", "belongs_to": "part_of", "leads_to": "causes", "solves": "fixes"}
             
             cleaned = []
             for rel in data["relations"]:
                 if not isinstance(rel, dict): continue
                 
-                # Fix Source/Target (Must be strings, never None)
-                src = rel.get("source") or rel.get("from")
-                tgt = rel.get("target") or rel.get("to")
-                rel["source"] = str(src) if src else "unknown_src"
-                rel["target"] = str(tgt) if tgt else "unknown_tgt"
+                src = str(rel.get("source") or rel.get("from") or "")
+                tgt = str(rel.get("target") or rel.get("to") or "")
                 
-                # Fix Relation Type
+                # CRITICAL FIX: Drop the relation if it references a phantom ID
+                if src not in valid_ids or tgt not in valid_ids:
+                    print(f"  [DEBUG] Dropping hallucinated edge: {src} -> {tgt}")
+                    continue
+                
+                rel["source"] = src
+                rel["target"] = tgt
+                
                 rel_val = str(rel.get("relation", "similar_to")).lower().strip()
                 rel_val = mapping.get(rel_val, rel_val)
                 rel["relation"] = rel_val if rel_val in valid_relations else "similar_to"
                 
                 rel["id"] = str(rel.get("id") or uuid.uuid4().hex[:6])
                 rel["type"] = "relation"
+                
+                val = rel.get("evidence_ids")
+                rel["evidence_ids"] = val if isinstance(val, list) else []
+                
                 cleaned.append(rel)
             data["relations"] = cleaned
 
         return data
 
     def _repair(self, broken_output: str) -> str:
-        return self.llm.generate(IRPrompts.repair_json_prompt(broken_output))
+        return self.llm.generate(IRPrompts.repair_json_prompt(broken_output), json_mode=True)

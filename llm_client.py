@@ -1,6 +1,6 @@
 """
 Handles LLM provider logic and client instantiation.
-Includes automatic model retrieval (pulling) for Ollama providers.
+Includes automatic model retrieval and toggleable JSON/Text modes.
 """
 
 import json
@@ -9,7 +9,7 @@ from typing import Any, Dict, Protocol, Optional
 
 
 class LLMClient(Protocol):
-    def generate(self, prompt: str) -> str:
+    def generate(self, prompt: str, json_mode: bool = True) -> str:
         ...
 
 
@@ -48,17 +48,22 @@ class OllamaClient:
         except Exception as error:
             print(f"[WARNING] Could not verify/pull model automatically: {error}")
 
-    def generate(self, prompt: str) -> str:
+    def generate(self, prompt: str, json_mode: bool = True) -> str:
+        payload = {
+            "model": self.model,
+            "prompt": prompt,
+            "stream": False,
+        }
+        
+        # Only enforce JSON if explicitly requested
+        if json_mode:
+            payload["format"] = "json"
+
         try:
             response = requests.post(
                 f"{self.base_url}/api/generate",
-                json={
-                    "model": self.model,
-                    "prompt": prompt,
-                    "stream": False,
-                    "format": "json"
-                },
-                timeout=60
+                json=payload,
+                timeout=300 
             )
             response.raise_for_status()
             return response.json().get("response", "")
@@ -72,13 +77,17 @@ class OpenAIClient:
         self.client = OpenAI()
         self.model = model
 
-    def generate(self, prompt: str) -> str:
+    def generate(self, prompt: str, json_mode: bool = True) -> str:
+        kwargs = {
+            "model": self.model,
+            "messages": [{"role": "user", "content": prompt}]
+        }
+        
+        if json_mode:
+            kwargs["response_format"] = {"type": "json_object"}
+
         try:
-            response = self.client.chat.completions.create(
-                model=self.model,
-                messages=[{"role": "user", "content": prompt}],
-                response_format={"type": "json_object"}
-            )
+            response = self.client.chat.completions.create(**kwargs)
             return response.choices[0].message.content or ""
         except Exception as error:
             raise RuntimeError(f"OpenAI generation failed: {error}") from error

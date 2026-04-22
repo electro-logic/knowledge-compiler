@@ -96,21 +96,25 @@ class QdrantVectorStore:
             raise VectorStorageError(f"Semantic search failed: {error}") from error
 
     def semantic_expand(self, query: str, graph_store: Any, top_k: int = 3) -> List[Dict[str, Any]]:
-        # 1. Search for entry-point nodes
-        hits = self.search(text=query, limit=top_k)
+        # 1. Search for entry-point nodes (FIXED KWARGS)
+        hits = self.search(query=query, top_k=top_k)
         
         expanded_context = []
         for hit in hits:
-            node_id = hit.id
+            node_id = hit.get("id")
             node_data = graph_store.get_concept_context(node_id)
             
+            # Skip if no node data was found
+            if not node_data:
+                continue
+                
             # 2. Extract multi-hop reasoning paths
             paths = graph_store.find_paths(node_id, max_depth=2)
             
             expanded_context.append({
-                "entry_node": node_data["node"],
+                "entry_node": node_data.get("node", {}),
                 "paths": paths,
-                "score": hit.score
+                "score": hit.get("score", 0.0)
             })
             
         return expanded_context

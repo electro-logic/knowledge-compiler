@@ -20,7 +20,7 @@ class KnowledgeCompiler:
         self.graph_store = graph_store
         self.vector_store = vector_store
         self.resolver = resolver
-        self.canonicalizer = Canonicalizer(graph_store) # New dependency
+        self.canonicalizer = Canonicalizer(graph_store, vector_store)
 
     def compile_chunk(self, chunk_text: str) -> IRBatch:
         try:
