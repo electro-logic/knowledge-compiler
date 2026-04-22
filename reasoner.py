@@ -1,6 +1,6 @@
 """
 Logic-driven reasoning engine that performs multi-hop graph traversal.
-Streamlined in v3.1 to use concise path-based context for improved token efficiency.
+Streamlined in v3.3 to fix JSON Bleed and improve path synthesis.
 """
 
 from typing import Any, List, Dict
@@ -15,7 +15,6 @@ class ReasoningEngine:
     def ask(self, question: str) -> str:
         """Performs semantic expansion and generates an answer grounded in graph paths."""
         # 1. Retrieve the multi-hop context from the graph
-        # Uses top_k=10 for broader semantic reach as per v3.0 logic
         context_data = self.compiler.vector_store.semantic_expand(question, top_k=10)
         
         if not context_data:
@@ -24,29 +23,30 @@ class ReasoningEngine:
         # 2. Format the context into a concise path-based representation
         formatted_context = self._format_context_v31(context_data)
 
-        # 3. Generate the response using a streamlined prompt
+        # 3. Generate the response using a synthesis-friendly prompt
         prompt = dedent(f"""
-            Task: Answer the engineering question using the provided Knowledge Graph paths.
+            Task: Answer the hardware engineering question using the provided Knowledge Graph paths as your absolute foundation.
             
-            Contextual Paths:
+            Contextual Graph Paths:
             {formatted_context}
             
             Question: {question}
             
             Instructions:
-            1. Use ONLY the provided paths. Do not hallucinate outside the graph.
-            2. Start your response by explicitly listing the "Path utilized" in [A] --relation--> [B] format.
-            3. If the paths do not contain the answer, state "I cannot answer this based on the current graph."
-            4. Keep the explanation technical and concise.
+            1. Start your response by explicitly listing the "Paths utilized" in [A] --relation--> [B] format.
+            2. Synthesize an explanation using the graph concepts. You may use your internal hardware engineering knowledge to explain *how* these nodes interact, but you MUST NOT contradict the provided paths.
+            3. If the paths are completely irrelevant, state "I cannot answer this based on the current graph."
+            4. Keep the explanation technical, authoritative, and concise.
+            5. CRITICAL: Output your final response in plain text paragraphs ONLY. DO NOT output JSON. Do not include brackets like {{}} around your answer.
             
             Response:
         """)
 
-        return self.llm.generate(prompt)
+        # FIXED: Explicitly disable json_mode which defaults to True in llm_client.py
+        return self.llm.generate(prompt, json_mode=False)
 
     def _format_context_v31(self, context_list: List[Dict[str, Any]]) -> str:
         """
-        Refined context formatter for v3.1.
         Transforms graph data into concise [Source] --relation--> [Target] strings.
         """
         path_strings = []
@@ -55,15 +55,11 @@ class ReasoningEngine:
             node_name = node.get("name", "Unknown")
             node_desc = node.get("description", "")
             
-            # Add the primary node definition
             path_strings.append(f"CONCEPT: [{node_name}] - {node_desc}")
             
-            # Add its relationships in concise format
-            relationships = item.get("relationships", [])
-            for rel in relationships:
+            for rel in item.get("relationships", []):
                 target = rel.get("target", "Unknown")
                 relation = rel.get("relation", "relates_to")
                 path_strings.append(f"PATH: [{node_name}] --{relation}--> [{target}]")
         
-        # Remove duplicates while preserving order
         return "\n".join(dict.fromkeys(path_strings))

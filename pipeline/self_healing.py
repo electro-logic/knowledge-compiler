@@ -1,6 +1,6 @@
 """
 Orchestrates the logical bridging of isolated nodes with domain-specific awareness.
-v3.2: Implements Causal Seeded Healing and expanded engineering verbs.
+v3.2: Implements Causal Seeded Healing, expanded engineering verbs, and strict JSON formatting.
 """
 
 import json
@@ -50,13 +50,38 @@ class SelfHealingEngine:
         if not anchors:
             return
 
-        # 2. Seeded Inference (v3.2 Strategy Point 2)
+        # 2. Seeded Inference
         proposed_links = self._infer_expert_relations(source_node, anchors)
+        
+        # Add this mapping dictionary inside the method
+        verb_mapping = {
+            "uses": "used_in", "contains": "part_of", 
+            "belongs_to": "part_of", "leads_to": "causes", 
+            "solves": "fixes"
+        }
+        valid_relations = {
+            "causes", "depends_on", "used_in", "fixes", 
+            "contradicts", "part_of", "similar_to", "implements",
+            "prevents", "mitigates", "increases", "decreases", "trades_off"
+        }
         
         for link in proposed_links:
             try:
-                rel_type: RelationType = link.get("relation", "similar_to")
+                if not isinstance(link, dict):
+                    continue
+                    
+                raw_rel = link.get("relation", "similar_to").lower().strip()
+                # Translate invalid verbs
+                rel_type: RelationType = verb_mapping.get(raw_rel, raw_rel)
+                
+                # Fallback to similar_to if the LLM completely hallucinates a word
+                if rel_type not in valid_relations:
+                    rel_type = "similar_to"
+                    
                 target_id: str = link.get("target_id")
+                
+                if not target_id:
+                    continue
                 
                 # 3. Create Edge
                 new_edge = RelationEdge(
@@ -70,7 +95,7 @@ class SelfHealingEngine:
                 self.graph_store.add_relation(new_edge)
                 print(f"    [BRIDGE] {source_node.get('name')} --{rel_type}--> {target_id}")
 
-                # 4. Persistence Sync (v3.1 fix)
+                # 4. Persistence Sync
                 self._sync_vector(node_id)
                 self._sync_vector(target_id)
                 
@@ -91,7 +116,7 @@ class SelfHealingEngine:
             for c in candidates
         ])
 
-        # Point 2: Causal Seeded Healing
+        # FIXED: Added a strict 'Example Output' block so the LLM outputs dicts instead of strings
         prompt = dedent(f"""
             Task: Establish logical hardware engineering relations for an isolated concept.
             
@@ -111,7 +136,13 @@ class SelfHealingEngine:
             Instructions:
             1. Use engineering first principles to infer relationships.
             2. Allowed RelationTypes: causes, depends_on, used_in, fixes, prevents, mitigates, increases, decreases, trades_off.
-            3. Output ONLY a JSON list of objects.
+            3. Output ONLY a JSON list of objects containing "target_id" and "relation".
+            
+            Example Output:
+            [
+              {{"target_id": "concept_clock_skew", "relation": "causes"}},
+              {{"target_id": "pattern_pipelining", "relation": "mitigates"}}
+            ]
             
             Output:
         """)
@@ -119,6 +150,16 @@ class SelfHealingEngine:
         response = self.llm.generate(prompt, json_mode=True)
         try:
             clean_json = response.strip().strip("`").replace("json", "").strip()
-            return json.loads(clean_json)
+            parsed_data = json.loads(clean_json)
+            
+            # Defensive extraction in case the LLM wraps the list in an object
+            if isinstance(parsed_data, dict):
+                for val in parsed_data.values():
+                    if isinstance(val, list):
+                        return val
+                return [parsed_data]
+            elif isinstance(parsed_data, list):
+                return parsed_data
+            return []
         except (json.JSONDecodeError, ValueError):
             return []
