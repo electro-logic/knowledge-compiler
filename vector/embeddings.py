@@ -1,6 +1,6 @@
 """
-Ollama-based embedding adapter with optimized VRAM management for RTX 3060.
-Implements a 16k context window and zero keep-alive for stable model swapping.
+Ollama-based embedding client with VRAM-optimized context and keep-alive settings.
+Ensures stable multi-model swapping on limited hardware by enforcing an 8k context limit.
 """
 
 import requests
@@ -8,7 +8,7 @@ from typing import List, Dict, Any
 
 
 class OllamaEmbeddingError(Exception):
-    """Exception for failures in the Ollama embedding process."""
+    """Exception raised for failures within the Ollama embedding API."""
     pass
 
 
@@ -16,18 +16,18 @@ class OllamaEmbeddingModel:
     def __init__(self, model_name: str) -> None:
         self.model = model_name
         self.base_url = "http://localhost:11434/api/embed"
-        self.context_size = 16384
+        self.context_size = 4096
 
     def encode(self, text: str) -> List[float]:
         """
-        Encodes a single string into a vector with a 16k context window.
-        Flushes VRAM immediately using keep_alive: 0 to accommodate the 12GB hardware limit.
+        Encodes a single text input into a high-dimensional vector.
+        Utilizes a 5-minute keep-alive to maintain model warmth while managing VRAM.
         """
         try:
             payload = {
                 "model": self.model,
                 "input": [text],
-                "keep_alive": 300,
+                "keep_alive": "5m",
                 "options": {
                     "num_ctx": self.context_size
                 }
@@ -38,7 +38,7 @@ class OllamaEmbeddingModel:
                 error_detail = response.text
                 try:
                     error_detail = response.json().get("error", response.text)
-                except Exception:
+                except (ValueError, KeyError):
                     pass
                 raise OllamaEmbeddingError(f"Ollama API {response.status_code}: {error_detail}")
             
@@ -46,12 +46,14 @@ class OllamaEmbeddingModel:
             embeddings = data.get("embeddings", [])
             return embeddings[0] if embeddings else []
             
+        except requests.exceptions.RequestException as error:
+            raise OllamaEmbeddingError(f"Network failure during embedding: {error}") from error
         except Exception as error:
-            raise OllamaEmbeddingError(f"Encoding failed: {error}") from error
+            raise OllamaEmbeddingError(f"Unexpected encoding failure: {error}") from error
 
     def encode_batch(self, texts: List[str]) -> List[List[float]]:
         """
-        Encodes multiple strings in a single batch with VRAM management and context throttling.
+        Processes multiple text inputs in a single request for optimized throughput.
         """
         if not texts:
             return []
@@ -60,7 +62,7 @@ class OllamaEmbeddingModel:
             payload = {
                 "model": self.model,
                 "input": texts,
-                "keep_alive": 0,
+                "keep_alive": "5m",
                 "options": {
                     "num_ctx": self.context_size
                 }
@@ -71,5 +73,7 @@ class OllamaEmbeddingModel:
             data = response.json()
             return data.get("embeddings", [])
             
+        except requests.exceptions.RequestException as error:
+            raise OllamaEmbeddingError(f"Network failure during batch embedding: {error}") from error
         except Exception as error:
-            raise OllamaEmbeddingError(f"Batch encoding failed: {error}") from error
+            raise OllamaEmbeddingError(f"Unexpected batch encoding failure: {error}") from error

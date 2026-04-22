@@ -1,1 +1,21 @@
-pip install qdrant-client sentence-transformers pydantic pdfplumber requests numpy networkx pyvis
+# Knowledge Compiler - Core Project Dependencies
+# Optimized for Ubuntu 24.04 and Python 3.12+
+
+# --- Orchestration & API ---
+requests>=2.32.0          # Communicates with Ollama API
+tqdm>=4.66.0              # Progress bars for batch ingestion
+
+# --- Extraction & Data Loading ---
+pydantic>=2.7.0           # IR Schema validation
+pypdf>=4.2.0              # PDF parsing (preferred for technical docs)
+pdfplumber>=0.11.0        # Alternative PDF parsing for complex tables
+markdown>=3.6             # Documentation source loading
+
+# --- Vector & Semantic Search ---
+qdrant-client>=1.10.0     # Vector DB for concept anchoring
+numpy>=1.26.0             # Array operations for similarity math
+sentence-transformers>=3.0.0  # Optional: Local embedding fallback
+
+# --- Graph & Visualization ---
+networkx>=3.3             # Graph theory structures and pathfinding
+pyvis>=0.3.2              # Generates the knowledge_graph.html
