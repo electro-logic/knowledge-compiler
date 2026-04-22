@@ -1,6 +1,7 @@
 """
 CLI entry point for the Knowledge Compiler.
-Implements parallel chunk extraction, file hashing, and performance profiling.
+Implements parallel chunk extraction, file hashing, performance profiling,
+and both interactive and batch reasoning modes.
 """
 
 import argparse
@@ -47,7 +48,6 @@ def clear_database_state(sqlite_path: str, qdrant_path: str) -> None:
     print("\n[INFO] Cleaned previous database state (--rebuild).")
 
 
-# In main.py, update the file fetching function:
 def get_documents(input_path: str) -> List[str]:
     """Retrieves PDF and Markdown paths from a file or directory."""
     import glob
@@ -58,6 +58,35 @@ def get_documents(input_path: str) -> List[str]:
         mds = glob.glob(os.path.join(input_path, "*.md"))
         return pdfs + mds
     return []
+
+
+def run_batch_queries(reasoner: ReasoningEngine, query_file: str) -> None:
+    """Automated testing mode: reads questions from a file and runs them."""
+    if not os.path.exists(query_file):
+        print(f"\n[ERROR] Query file '{query_file}' not found.")
+        return
+
+    print("\n" + "="*40)
+    print("      BATCH REASONING MODE      ")
+    print("="*40)
+
+    with open(query_file, "r", encoding="utf-8") as f:
+        queries = [line.strip() for line in f if line.strip() and not line.startswith("#")]
+
+    total_start = time.perf_counter()
+    for i, question in enumerate(queries):
+        print(f"\n[?] Question {i+1}/{len(queries)}: {question}")
+        start_time = time.perf_counter()
+        
+        try:
+            answer = reasoner.ask(question)
+            latency = time.perf_counter() - start_time
+            print(f"[!] ANSWER ({latency:.2f}s):\n{answer}")
+        except Exception as error:
+            print(f"[ERROR] Reasoning failed: {error}")
+            
+    print(f"\n===== BATCH COMPLETE ({time.perf_counter() - total_start:.2f}s) =====")
+
 
 def run_interactive_loop(reasoner: ReasoningEngine) -> None:
     """Main terminal interface for querying the knowledge graph."""
@@ -87,11 +116,12 @@ def run_interactive_loop(reasoner: ReasoningEngine) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Knowledge Compiler Pipeline")
-    parser.add_argument("--input", type=str, help="Path to input PDF or directory")
+    parser.add_argument("--input", type=str, help="Path to input PDF/MD or directory")
     parser.add_argument("--provider", type=str, default="ollama", help="LLM provider")
     parser.add_argument("--model", type=str, default="mistral-nemo:12b", help="Model name")
     parser.add_argument("--workers", type=int, default=3, help="Parallel extraction workers")
     parser.add_argument("--rebuild", action="store_true", help="Force database rebuild")
+    parser.add_argument("--queries", type=str, help="Path to a text file with questions for batch testing")
     args = parser.parse_args()
 
     sqlite_db_path = "knowledge_compiler.db"
@@ -107,7 +137,9 @@ def main() -> None:
     embedding_model = BGEEmbeddingModel()
     graph_store = SQLiteGraphStore(database_path=sqlite_db_path)
     vector_store = QdrantVectorStore(embedding_model=embedding_model, storage_path=qdrant_db_path)
-    resolver = ConceptResolver(vector_store=vector_store, semantic_threshold=0.93)
+    
+    # THRESHOLD LOWERED TO 0.80 TO FIX THE 'ISLAND' PROBLEM
+    resolver = ConceptResolver(vector_store=vector_store, semantic_threshold=0.80)
 
     compiler = KnowledgeCompiler(extractor, graph_store, vector_store, resolver)
     reasoner = ReasoningEngine(llm_client=llm, compiler=compiler)
@@ -116,7 +148,7 @@ def main() -> None:
     if args.input:
         documents = get_documents(args.input)
         if not documents:
-            print(f"\n[ERROR] No valid documents found in {args.input}")
+            print(f"\n[ERROR] No documents found in {args.input}")
             return
 
         pdf_loader = PDFLoader()
@@ -124,26 +156,25 @@ def main() -> None:
         chunker = SemanticChunker(max_chars=1500)
         total_ingest_start = time.perf_counter()
 
-        for pdf_path in documents:
+        for doc_path in documents:
             hash_start = time.perf_counter()
-            current_hash = calculate_file_hash(pdf_path)
-            stored_hash = graph_store.get_file_hash(pdf_path)
+            current_hash = calculate_file_hash(doc_path)
+            stored_hash = graph_store.get_file_hash(doc_path)
             
             if current_hash == stored_hash:
-                print(f"[SKIP] {pdf_path} (Hash check: {time.perf_counter() - hash_start:.4f}s)")
+                print(f"[SKIP] {doc_path} (Hash check: {time.perf_counter() - hash_start:.4f}s)")
                 continue
 
-            print(f"\n[INFO] Processing {pdf_path}...")
+            print(f"\n[INFO] Processing {doc_path}...")
             try:
                 load_start = time.perf_counter()
                 
-                # Dynamically choose the loader
-                if pdf_path.lower().endswith(".pdf"):
-                    pages = pdf_loader.load(pdf_path)
-                elif pdf_path.lower().endswith(".md"):
-                    pages = md_loader.load(pdf_path)
+                if doc_path.lower().endswith(".pdf"):
+                    pages = pdf_loader.load(doc_path)
+                elif doc_path.lower().endswith(".md"):
+                    pages = md_loader.load(doc_path)
                 else:
-                    continue 
+                    continue
 
                 load_time = time.perf_counter() - load_start
                 
@@ -168,9 +199,9 @@ def main() -> None:
                 comp_time = time.perf_counter() - comp_start
                 print(f"[PROFILE] Total Compilation: {comp_time:.2f}s")
                 
-                graph_store.update_file_record(pdf_path, current_hash)
+                graph_store.update_file_record(doc_path, current_hash)
             except Exception as error:
-                print(f"[ERROR] Failed to process {pdf_path}: {error}")
+                print(f"[ERROR] Failed to process {doc_path}: {error}")
         
         print(f"\n===== INGESTION COMPLETE ({time.perf_counter() - total_ingest_start:.2f}s) =====")
     else:
@@ -180,7 +211,12 @@ def main() -> None:
         print("\n[INFO] No input provided. Using existing database.")
 
     print(f"Graph Status: {graph_store.stats()}")
-    run_interactive_loop(reasoner)
+    
+    # Switch between batch and interactive mode
+    if args.queries:
+        run_batch_queries(reasoner, args.queries)
+    else:
+        run_interactive_loop(reasoner)
 
 
 if __name__ == "__main__":

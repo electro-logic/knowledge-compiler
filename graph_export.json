@@ -1,0 +1,173 @@
+{
+  "metadata": {
+    "node_count": 9,
+    "edge_count": 7
+  },
+  "nodes": [
+    {
+      "id": "concept_setup_time",
+      "type": "concept",
+      "confidence": 1.0,
+      "name": "Setup Time",
+      "description": "The minimum time data must be stable before the clock edge.",
+      "aliases": [],
+      "domain": [],
+      "importance": 0.8,
+      "_node_type": "concept"
+    },
+    {
+      "id": "concept_hold_time",
+      "type": "concept",
+      "confidence": 1.0,
+      "name": "Hold Time",
+      "description": "The minimum time data must remain stable after the clock edge.",
+      "aliases": [],
+      "domain": [],
+      "importance": 0.8,
+      "_node_type": "concept"
+    },
+    {
+      "id": "fail_unpredictable_logic_state",
+      "type": "failure",
+      "confidence": 1.0,
+      "name": "Unpredictable Logic State",
+      "symptoms": [
+        "System reads unpredictable logic values"
+      ],
+      "root_causes": [
+        "Metastability"
+      ],
+      "fixes": [],
+      "related_concepts": [],
+      "_node_type": "failure"
+    },
+    {
+      "id": "concept_clock_domain_crossing",
+      "type": "concept",
+      "confidence": 1.0,
+      "name": "Clock Domain Crossing (CDC)",
+      "description": "Transfer of a data signal from one clock-driven system to another with an asynchronous clock.",
+      "aliases": [],
+      "domain": [],
+      "importance": 0.9,
+      "_node_type": "concept"
+    },
+    {
+      "id": "concept_setup_hold_time",
+      "type": "concept",
+      "confidence": 1.0,
+      "name": "Setup and Hold Times",
+      "description": "Timing parameters required for stable flip-flop operation.",
+      "aliases": [],
+      "domain": [],
+      "importance": 0.8,
+      "_node_type": "concept"
+    },
+    {
+      "id": "fail_setup_hold_time_violation",
+      "type": "failure",
+      "confidence": 1.0,
+      "name": "Setup and Hold Time Violation",
+      "symptoms": [
+        "System failures",
+        "Data loss"
+      ],
+      "root_causes": [],
+      "fixes": [],
+      "related_concepts": [],
+      "_node_type": "failure"
+    },
+    {
+      "id": "concept_clock_domain",
+      "type": "concept",
+      "confidence": 1.0,
+      "name": "Clock Domain",
+      "description": "A group of sequential logic elements operating on a common clock signal.",
+      "aliases": [],
+      "domain": [],
+      "importance": 0.8,
+      "_node_type": "concept"
+    },
+    {
+      "id": "concept_metastability",
+      "type": "concept",
+      "confidence": 1.0,
+      "name": "Metastability",
+      "description": "A dangerous condition in digital circuits where a signal fails to settle into a stable logical state. | A condition where a flip-flop fails to settle into a stable state due to an asynchronous input change.",
+      "aliases": [],
+      "domain": [],
+      "importance": 1.0,
+      "_node_type": "concept"
+    },
+    {
+      "id": "pattern_two_ff_synchronizer",
+      "type": "pattern",
+      "confidence": 1.0,
+      "name": "Two-Flip-Flop Synchronizer",
+      "problem": "Metastability caused by signals from different clock domains.",
+      "solution": "Chain two flip-flops together on the receiving clock domain to mitigate metastability.",
+      "when_to_use": "Not specified.",
+      "tradeoffs": [],
+      "code_snippet": null,
+      "_node_type": "pattern"
+    }
+  ],
+  "edges": [
+    {
+      "id": "688beb",
+      "source": "fail_unpredictable_logic_state",
+      "target": "concept_metastability",
+      "relation": "causes",
+      "confidence": 1.0,
+      "evidence_ids": []
+    },
+    {
+      "id": "6a140a",
+      "source": "concept_metastability",
+      "target": "concept_setup_time",
+      "relation": "depends_on",
+      "confidence": 1.0,
+      "evidence_ids": []
+    },
+    {
+      "id": "b2b6ee",
+      "source": "concept_metastability",
+      "target": "concept_hold_time",
+      "relation": "depends_on",
+      "confidence": 1.0,
+      "evidence_ids": []
+    },
+    {
+      "id": "b890d4",
+      "source": "concept_clock_domain_crossing",
+      "target": "fail_setup_hold_time_violation",
+      "relation": "causes",
+      "confidence": 1.0,
+      "evidence_ids": []
+    },
+    {
+      "id": "1a3077",
+      "source": "concept_clock_domain_crossing",
+      "target": "concept_setup_hold_time",
+      "relation": "depends_on",
+      "confidence": 1.0,
+      "evidence_ids": []
+    },
+    {
+      "id": "af9295",
+      "source": "pattern_two_ff_synchronizer",
+      "target": "concept_metastability",
+      "relation": "fixes",
+      "confidence": 1.0,
+      "evidence_ids": []
+    },
+    {
+      "id": "ebae48",
+      "source": "pattern_two_ff_synchronizer",
+      "target": "concept_clock_domain",
+      "relation": "used_in",
+      "confidence": 1.0,
+      "evidence_ids": []
+    }
+  ]
+}

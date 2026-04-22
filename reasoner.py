@@ -40,10 +40,9 @@ class ReasoningEngine:
             Question: {question}
             
             Instructions:
-            1. Trace the logical paths provided to form your answer.
-            2. STRICT REQUIREMENT: Base your answer STRICTLY on the provided Knowledge Graph Paths. DO NOT use external pre-trained knowledge. DO NOT invent acronyms (like ACLK/SCLK) unless they are in the context.
-            3. Cite the node IDs in brackets, e.g., [concept_metastability].
-            4. If the provided paths do not contain the answer, explicitly state: "I cannot answer this based on the current graph."
+            1. STRICT REQUIREMENT: Base your answer STRICTLY on the provided Knowledge Graph Paths. DO NOT use external pre-trained knowledge.
+            2. Format your answer by first explicitly writing the path you are using, like this: "Path utilized: [Node A] -> [Node B]"
+            3. If the provided paths do not physically connect the concepts in the question, explicitly state: "I cannot answer this based on the current graph."            
         """
         # Turn OFF json_mode so the model can write natural paragraphs
         return self.llm.generate(prompt, json_mode=False)
