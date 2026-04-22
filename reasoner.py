@@ -1,48 +1,69 @@
 """
-Reasoning Engine that uses Multi-Hop Graph Traversal to answer complex queries.
+Logic-driven reasoning engine that performs multi-hop graph traversal.
+Streamlined in v3.1 to use concise path-based context for improved token efficiency.
 """
 
 from typing import Any, List, Dict
+from textwrap import dedent
+
 
 class ReasoningEngine:
     def __init__(self, llm_client: Any, compiler: Any) -> None:
         self.llm = llm_client
         self.compiler = compiler
 
-    def _format_context(self, context: List[Dict[str, Any]]) -> str:
-        formatted = []
-        for item in context:
-            node_name = item["entry_node"].get("name", "Unknown")
-            formatted.append(f"Primary Concept: {node_name}")
-            
-            for path in item.get("paths", []):
-                # Format path as: [Node A] --relation--> [Node B]
-                chain = " -> ".join([f"[{e['source']}] --{e['relation']}--> [{e['target']}]" for e in path])
-                formatted.append(f"  Reasoning Path: {chain}")
-        return "\n".join(formatted)
-
     def ask(self, question: str) -> str:
-        # Retrieve multi-hop graph context
-        context_data = self.compiler.vector_store.semantic_expand(
-            query=question, 
-            graph_store=self.compiler.graph_store
-        )
+        """Performs semantic expansion and generates an answer grounded in graph paths."""
+        # 1. Retrieve the multi-hop context from the graph
+        # Uses top_k=10 for broader semantic reach as per v3.0 logic
+        context_data = self.compiler.vector_store.semantic_expand(question, top_k=10)
         
-        context_str = self._format_context(context_data)
-        
-        prompt = f"""
-            You are a Hardware Engineering Reasoning Engine. 
-            Use the following logical paths from the Knowledge Graph to answer the user question.
+        if not context_data:
+            return "I cannot answer this based on the current graph."
+
+        # 2. Format the context into a concise path-based representation
+        formatted_context = self._format_context_v31(context_data)
+
+        # 3. Generate the response using a streamlined prompt
+        prompt = dedent(f"""
+            Task: Answer the engineering question using the provided Knowledge Graph paths.
             
-            Knowledge Graph Paths:
-            {context_str}
+            Contextual Paths:
+            {formatted_context}
             
             Question: {question}
             
             Instructions:
-            1. STRICT REQUIREMENT: Base your answer STRICTLY on the provided Knowledge Graph Paths. DO NOT use external pre-trained knowledge.
-            2. Format your answer by first explicitly writing the path you are using, like this: "Path utilized: [Node A] -> [Node B]"
-            3. If the provided paths do not physically connect the concepts in the question, explicitly state: "I cannot answer this based on the current graph."            
+            1. Use ONLY the provided paths. Do not hallucinate outside the graph.
+            2. Start your response by explicitly listing the "Path utilized" in [A] --relation--> [B] format.
+            3. If the paths do not contain the answer, state "I cannot answer this based on the current graph."
+            4. Keep the explanation technical and concise.
+            
+            Response:
+        """)
+
+        return self.llm.generate(prompt)
+
+    def _format_context_v31(self, context_list: List[Dict[str, Any]]) -> str:
         """
-        # Turn OFF json_mode so the model can write natural paragraphs
-        return self.llm.generate(prompt, json_mode=False)
+        Refined context formatter for v3.1.
+        Transforms graph data into concise [Source] --relation--> [Target] strings.
+        """
+        path_strings = []
+        for item in context_list:
+            node = item.get("node", {})
+            node_name = node.get("name", "Unknown")
+            node_desc = node.get("description", "")
+            
+            # Add the primary node definition
+            path_strings.append(f"CONCEPT: [{node_name}] - {node_desc}")
+            
+            # Add its relationships in concise format
+            relationships = item.get("relationships", [])
+            for rel in relationships:
+                target = rel.get("target", "Unknown")
+                relation = rel.get("relation", "relates_to")
+                path_strings.append(f"PATH: [{node_name}] --{relation}--> [{target}]")
+        
+        # Remove duplicates while preserving order
+        return "\n".join(dict.fromkeys(path_strings))

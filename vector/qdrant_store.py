@@ -1,121 +1,107 @@
 """
-Persistent vector database using Qdrant with deterministic UUID mapping.
-Manages semantic search and graph expansion using the Ollama-based embedding client.
+Interfaces with the Qdrant vector database for semantic retrieval and context expansion.
+Refined in v3.1 to include 'Failure-First Weighting' for improved diagnostic reasoning.
 """
 
-import uuid
-from typing import List, Dict, Any, Optional
-
+import logging
+from typing import Any, List, Dict, Optional
 from qdrant_client import QdrantClient
-from qdrant_client.models import Distance, VectorParams, PointStruct
-
-from ir.schema import ConceptNode, PatternNode, FailureNode
+from qdrant_client.http import models
 from vector.embeddings import OllamaEmbeddingModel
 
 
-class VectorStorageError(Exception):
-    """Exception for failures in the vector persistence layer."""
-    pass
-
-
 class QdrantVectorStore:
-    def __init__(self, embedding_model: OllamaEmbeddingModel, storage_path: str = "./qdrant_data") -> None:
+    def __init__(
+        self, 
+        embedding_model: OllamaEmbeddingModel, 
+        storage_path: str = "./qdrant_data",
+        collection_name: str = "knowledge_graph"
+    ) -> None:
         self.embedding_model = embedding_model
-        self.collection_name = "knowledge_nodes"
+        self.collection_name = collection_name
         self.client = QdrantClient(path=storage_path)
-        self.namespace = uuid.NAMESPACE_OID
-        self._initialize_collection()
+        self.logger = logging.getLogger(__name__)
+        self._ensure_collection()
 
-    def _initialize_collection(self) -> None:
-        try:
-            collections = self.client.get_collections().collections
-            if not any(c.name == self.collection_name for c in collections):
-                # Sample encoding to determine vector dimension dynamically
-                sample_vector = self.embedding_model.encode("initialization probe")
-                self.client.create_collection(
-                    collection_name=self.collection_name,
-                    vectors_config=VectorParams(size=len(sample_vector), distance=Distance.COSINE),
-                )
-        except Exception as error:
-            raise VectorStorageError(f"Qdrant collection initialization failed: {error}") from error
-
-    def _get_stable_uuid(self, node_id: str) -> str:
-        """Generates deterministic UUIDs from node IDs to maintain referential integrity."""
-        return str(uuid.uuid5(self.namespace, node_id))
-
-    def _upsert_node(self, node_id: str, text: str, metadata: Dict[str, Any]) -> None:
-        try:
-            vector = self.embedding_model.encode(text)
-            point_id = self._get_stable_uuid(node_id)
-            
-            self.client.upsert(
+    def _ensure_collection(self) -> None:
+        """Initializes the Qdrant collection if it does not exist."""
+        collections = self.client.get_collections().collections
+        exists = any(c.name == self.collection_name for c in collections)
+        
+        if not exists:
+            self.client.create_collection(
                 collection_name=self.collection_name,
-                points=[
-                    PointStruct(
-                        id=point_id,
-                        vector=vector,
-                        payload=metadata
-                    )
-                ]
+                vectors_config=models.VectorParams(size=4096, distance=models.Distance.COSINE)
             )
-        except Exception as error:
-            raise VectorStorageError(f"Failed to upsert node {node_id}: {error}") from error
 
-    def add_concept(self, node: ConceptNode) -> None:
-        content = f"{node.name} {node.description}"
-        self._upsert_node(node.id, content, node.model_dump())
-
-    def add_pattern(self, node: PatternNode) -> None:
-        content = f"{node.name} {node.problem} {node.solution}"
-        self._upsert_node(node.id, content, node.model_dump())
-
-    def add_failure(self, node: FailureNode) -> None:
-        content = f"{node.name} {' '.join(node.symptoms)} {' '.join(node.root_causes)}"
-        self._upsert_node(node.id, content, node.model_dump())
+    def upsert_node(self, node_id: str, metadata: Dict[str, Any], node_type: str) -> None:
+        """Indexes a node's semantic content into the vector store."""
+        content = f"{metadata.get('name', '')} {metadata.get('description', '')}"
+        vector = self.embedding_model.encode(content)
+        
+        self.client.upsert(
+            collection_name=self.collection_name,
+            points=[
+                models.PointStruct(
+                    id=node_id,
+                    vector=vector,
+                    payload={"metadata": metadata, "type": node_type}
+                )
+            ]
+        )
 
     def search(self, query: str, top_k: int = 5) -> List[Dict[str, Any]]:
-        """Executes a semantic similarity search against indexed nodes."""
-        try:
-            query_vector = self.embedding_model.encode(query)
-            
-            response = self.client.query_points(
-                collection_name=self.collection_name,
-                query=query_vector,
-                limit=top_k,
-                with_payload=True
-            )
-            
-            return [
-                {
-                    "id": hit.payload.get("id", str(hit.id)) if hit.payload else str(hit.id),
-                    "score": hit.score,
-                    "metadata": hit.payload or {}
-                }
-                for hit in response.points
-            ]
-        except Exception as error:
-            raise VectorStorageError(f"Semantic search failed: {error}") from error
+        """Performs a standard semantic search across all indexed nodes."""
+        query_vector = self.embedding_model.encode(query)
+        results = self.client.search(
+            collection_name=self.collection_name,
+            query_vector=query_vector,
+            limit=top_k
+        )
+        return [{"id": r.id, "score": r.score, "metadata": r.payload["metadata"]} for r in results]
 
-    def semantic_expand(self, query: str, graph_store: Any, top_k: int = 10) -> List[Dict[str, Any]]:
-        """Expands a natural language query into multi-hop graph paths."""
-        # Increased top_k from 3 to 10 to widen the vector retrieval net and prevent reasoning starvation
-        hits = self.search(query=query, top_k=top_k)
-        expanded_context = []
-        
-        for hit in hits:
-            node_id = hit.get("id")
-            node_data = graph_store.get_concept_context(node_id)
+    def semantic_expand(self, query: str, top_k: int = 10, failure_weight: float = 1.3) -> List[Dict[str, Any]]:
+        """
+        Retrieves semantically relevant nodes and their local graph neighborhoods.
+        Implements Failure-First Weighting to prioritize diagnostic data in engineering queries.
+        """
+        query_vector = self.embedding_model.encode(query)
+        raw_results = self.client.search(
+            collection_name=self.collection_name,
+            query_vector=query_vector,
+            limit=top_k
+        )
+
+        # 1. Apply Failure-First Weighting
+        # Failure nodes are prioritized as they often represent the root intent of engineering queries.
+        processed_hits = []
+        for hit in raw_results:
+            score = hit.score
+            node_type = hit.payload.get("type", "concept")
             
-            if not node_data:
-                continue
+            if node_type == "failure":
+                score *= failure_weight
                 
-            # Depth 3 traversal for bridging asynchronous clock domain islands
-            paths = graph_store.find_paths(node_id, max_depth=3)
-            
-            expanded_context.append({
-                "entry_node": node_data.get("node", {}),
-                "paths": paths,
-                "score": hit.get("score", 0.0)
+            processed_hits.append({
+                "id": hit.id,
+                "score": score,
+                "type": node_type,
+                "metadata": hit.payload.get("metadata", {})
             })
-            
+
+        # Re-sort based on boosted scores
+        sorted_hits = sorted(processed_hits, key=lambda x: x["score"], reverse=True)
+
+        # 2. Graph Context Expansion
+        # We must import the store here to avoid circular dependencies if necessary, 
+        # or assume it's injected via the compiler/reasoner flow.
+        from graph.sqlite_store import SQLiteGraphStore
+        db = SQLiteGraphStore()
+        
+        expanded_context = []
+        for hit in sorted_hits:
+            context = db.get_concept_context(hit["id"])
+            if context:
+                expanded_context.append(context)
+        
         return expanded_context
