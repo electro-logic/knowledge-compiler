@@ -118,10 +118,10 @@ class IRPrompts:
             vocab_instruction = f"8. CANONICAL VOCABULARY: Prefer the following standardized terms when extracting entities:\n{lexicon_context}"
 
         return dedent(f"""
-            Task: Extract a Hardware Engineering Knowledge IR from the provided text.
+            Task: Extract structured hardware engineering knowledge from the provided text. You must break the text down into four specific categories: Concepts, Design Patterns, Failures, and the Causal Relations between them.
 
             Strict Guidelines:
-            1. Output ONLY valid JSON.
+            1. Output ONLY valid JSON matching the exact schema shown in the examples.
             2. "domain" MUST be a single string (e.g., "digital_logic"). NEVER a list.
             3. Relation types: causes, depends_on, used_in, fixes, contradicts, part_of, similar_to, implements, prevents, mitigates, increases, decreases, trades_off.
             4. For Failures: "symptom", "root_cause", and "fix" must be single STRINGS, not lists.
