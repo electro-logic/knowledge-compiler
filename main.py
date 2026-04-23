@@ -32,10 +32,11 @@ def main() -> None:
     parser.add_argument("--embedding", type=str, default="nomic-embed-text", help="Embedding model")
     parser.add_argument("--threshold", type=float, default=0.70, help="Semantic resolver threshold")
     parser.add_argument("--workers", type=int, default=1, help="Parallel extraction workers")
+    parser.add_argument("--ctx", type=int, default=6144, help="LLM Context Window size") # <-- ADD THIS LINE
     parser.add_argument("--rebuild", action="store_true", help="Delete and rebuild databases")
     parser.add_argument("--self-heal", action="store_true", help="Attempt to bridge isolated knowledge islands")
     
-    args = parser.parse_args()
+    args = parser.parse_args()    
 
     # 1. Setup Isolated Data Directory
     os.makedirs(args.db, exist_ok=True)
@@ -51,7 +52,7 @@ def main() -> None:
         print("[INFO] Databases reset.")
 
     # 2. Initialize Core Components
-    llm = get_llm(provider="ollama", model=args.model)
+    llm = get_llm(provider="ollama", model=args.model, context_window=args.ctx) 
     embedding_model = OllamaEmbeddingModel(model_name=args.embedding)
     graph_store = SQLiteGraphStore(database_path=sqlite_path)
     vector_store = QdrantVectorStore(embedding_model=embedding_model, storage_path=qdrant_path)
@@ -107,9 +108,9 @@ def main() -> None:
         cli_runner.print_graph_stats(graph_store)
 
     if questions_path:
-        cli_runner.run_batch_queries(reasoner, questions_path)
+        cli_runner.run_batch_queries(reasoner, questions_path, lexicon=lexicon_string)
     else:
-        cli_runner.run_interactive_loop(reasoner)
+        cli_runner.run_interactive_loop(reasoner, lexicon=lexicon_string)
 
 
 if __name__ == "__main__":

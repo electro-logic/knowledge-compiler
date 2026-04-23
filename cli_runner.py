@@ -90,7 +90,7 @@ def process_ingestion_queue(
             print(f"  [ERROR] Failed processing {doc_path}: {error}")
 
 
-def run_batch_queries(reasoner: ReasoningEngine, query_file: str) -> None:
+def run_batch_queries(reasoner: ReasoningEngine, query_file: str, lexicon: str = "") -> None:
     if not os.path.exists(query_file):
         print(f"[ERROR] Query file '{query_file}' not found.")
         return
@@ -102,11 +102,11 @@ def run_batch_queries(reasoner: ReasoningEngine, query_file: str) -> None:
     for i, question in enumerate(queries):
         print(f"\n[?] Question {i+1}/{len(queries)}: {question}")
         start = time.perf_counter()
-        answer = reasoner.ask(question)
+        answer = reasoner.ask(question, lexicon=lexicon)
         print(f"[!] ANSWER ({time.perf_counter() - start:.2f}s):\n{answer}")
 
 
-def run_interactive_loop(reasoner: ReasoningEngine) -> None:
+def run_interactive_loop(reasoner: ReasoningEngine, lexicon: str = "") -> None:
     print("\n" + "="*40 + "\n INTERACTIVE REASONING MODE \n" + "="*40)
     while True:
         try:
@@ -117,7 +117,7 @@ def run_interactive_loop(reasoner: ReasoningEngine) -> None:
                 continue
                 
             start = time.perf_counter()
-            answer = reasoner.ask(question)
+            answer = reasoner.ask(question, lexicon=lexicon) # Pass lexicon to ask()
             print(f"\n[!] ANSWER ({time.perf_counter() - start:.2f}s):\n{answer}")
         except KeyboardInterrupt: 
             break
