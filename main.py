@@ -52,7 +52,7 @@ def main() -> None:
     # 2. Initialize Core Components
     llm = get_llm(provider="ollama", model=args.model)
     embedding_model = OllamaEmbeddingModel(model_name=args.embedding)
-    graph_store = SQLiteGraphStore(db_path=sqlite_path)
+    graph_store = SQLiteGraphStore(database_path=sqlite_path)
     vector_store = QdrantVectorStore(embedding_model=embedding_model, storage_path=qdrant_path)
     resolver = ConceptResolver(vector_store=vector_store, semantic_threshold=args.threshold)
     
