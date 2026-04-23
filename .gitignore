@@ -7,8 +7,5 @@ __pycache__/
 .venv/
 
 # Local data and exports
-knowledge_compiler.db
-knowledge_graph.html
-graph_export.json
-qdrant_data/
-report.json
+package/
+data/

@@ -53,7 +53,7 @@ The compiler now supports a **Unified Folder Structure**. For optimal results, p
 Run the main orchestrator to ingest your data. This command uses the **Expert Stack** (`qwen2.5-coder:7b` + `nomic-embed-text`) which is optimized for 12GB VRAM logic and structural integrity.
 
 ```bash
-python main.py --path ./my_dataset --model qwen2.5-coder:7b --embedding nomic-embed-text --threshold 0.70 --workers 1 --rebuild
+python main.py --path ./my_dataset --model qwen2.5-coder:7b --embedding nomic-embed-text --threshold 0.70 --workers 1 --rebuild --db ./data
 ```
 
 **Key Flags Explained:**
@@ -66,10 +66,10 @@ After ingestion, the system automatically prints **Knowledge Integration Stats**
 
 ```bash
 # Generate and open the interactive HTML map
-python viewer.py
+python viewer.py --db ./data
 
 # Export graph to JSON for debugging or sharing
-python export.py
+python export.py --db ./data
 ```
 
 ---
