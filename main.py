@@ -73,11 +73,17 @@ def main() -> None:
     # 4. Ingestion Phases
     if glossary_path:
         print("\n--- Phase 1: Glossary Ingestion ---")
-        cli_runner.process_ingestion_queue([glossary_path], loader_pdf, loader_md, chunker, compiler, graph_store, args.workers)
+        cli_runner.process_ingestion_queue(
+            [glossary_path], loader_pdf, loader_md, chunker, compiler, graph_store, args.workers, 
+            source="glossary"  # TAG AS GLOSSARY
+        )
 
     if dataset_paths:
         print("\n--- Phase 2: Dataset Ingestion ---")
-        cli_runner.process_ingestion_queue(dataset_paths, loader_pdf, loader_md, chunker, compiler, graph_store, args.workers)
+        cli_runner.process_ingestion_queue(
+            dataset_paths, loader_pdf, loader_md, chunker, compiler, graph_store, args.workers, 
+            source="dataset"   # TAG AS DATASET
+        )
 
     cli_runner.print_graph_stats(graph_store)
     

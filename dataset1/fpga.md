@@ -8,15 +8,24 @@ A Clock Domain Crossing occurs when a data signal is transferred from a system d
 
 Because the two clocks are not synchronized, it is very common for the data signal to transition exactly during the active edge of the receiving clock. Therefore, Clock Domain Crossing directly causes Setup and Hold Time violations. This leads to system failures and data loss.
 
+To clarify: There is no design pattern called "Clock Synchronization." The correct patterns for fixing CDC issues are:
+- **Two-Flip-Flop Synchronizer** (for single-bit signals)
+- **Asynchronous FIFO** (for multi-bit data buses)
+- **Handshake Protocol** (for low-bandwidth transfers without FIFOs)
+
 # The Two-Flip-Flop Synchronizer Pattern
 To safely pass single-bit signals between asynchronous clock domains, engineers use a design pattern known as the Two-Flip-Flop Synchronizer. 
 
 The problem is that a signal from a different clock domain might cause the first receiving flip-flop to become metastable. The solution is to chain two flip-flops together on the receiving clock domain. The first flip-flop might go metastable, but it will almost always settle to a stable state before the second clock edge hits the second flip-flop. The Two-Flip-Flop Synchronizer fixes metastability.
 
+In summary, the Two-Flip-Flop Synchronizer **fixes** Metastability caused by Clock Domain Crossing.
+
 # Asynchronous FIFOs
 When dealing with multi-bit data buses, a Clock Domain Crossing (CDC) causes massive data corruption if bits arrive out of sync. 
 
 To safely transfer multi-bit buses across asynchronous clocks, engineers use an Asynchronous FIFO. An Asynchronous FIFO fixes data loss during a Clock Domain Crossing. It works by storing data in memory and using Gray code read and write pointers, which are safely passed between domains using Two-Flip-Flop Synchronizers.
+
+Thus, the Asynchronous FIFO **fixes** data loss and data corruption during a Clock Domain Crossing.
 
 # Mean Time Between Failures (MTBF)
 Mean Time Between Failures (MTBF) is a statistical metric used to measure the reliability of a digital circuit. 
@@ -73,10 +82,14 @@ Resets are often asynchronous to the system clock, meaning the de-assertion of a
 
 To prevent this, designers use a Reset Synchronizer. A Reset Synchronizer is a design pattern that uses a Two-Flip-Flop Synchronizer to align the de-assertion of an asynchronous reset to the local clock domain. This ensures all registers exit the reset state at the same time, preventing timing glitches and unpredictable logic states during system initialization.
 
+Note: Reset Synchronizers **prevent** Metastability during system initialization. They do **not** cause metastability. Metastability is caused by setup/hold violations or asynchronous reset de-assertion without synchronization.
+
 # Debouncing Logic
 Mechanical switches and buttons are inherently asynchronous and "noisy," generating multiple rapid transitions when pressed. These transitions cause Metastability and multiple false trigger events in high-speed digital logic.
 
 Debouncing is a design pattern that filters these transitions. It works by passing the raw input through a Two-Flip-Flop Synchronizer to settle metastability, followed by a digital counter that only registers a "stable" state change after the signal has remained constant for several milliseconds.
+
+When interfacing with an internal FSM, **Debouncing Logic** filters mechanical noise, while **Input Synchronizers** (such as the Two-Flip-Flop Synchronizer) ensure that the filtered signal is safely passed across any asynchronous boundary into the FSM's clock domain. Both are required for robust operation.
 
 # Resource Optimization (LUTs and Registers)
 In FPGA architecture, logic is implemented in Look-Up Tables (LUTs) and state is stored in Registers. The balance between these determines the maximum clock frequency (Fmax).
@@ -103,6 +116,11 @@ To properly handle Clock Domain Crossing (CDC) at the system level, FPGAs utiliz
 
 A PLL generates highly stable, synchronized clock signals from a single reference oscillator. By actively compensating for routing delays across the silicon footprint, a PLL drastically reduces Clock Skew. Minimizing Clock Skew prevents Setup and Hold Time Violations before the signals even reach the logic blocks. Furthermore, when two clock domains are derived from the same PLL, Static Timing Analysis (STA) can accurately calculate the phase relationship, eliminating the need for False Path Constraints.
 
+To summarize the causal chain:
+- Phase-Locked Loops (PLLs) actively **reduce** Clock Skew.
+- Reduced Clock Skew directly **prevents** Setup and Hold Time Violations.
+- Therefore, PLLs are a critical tool for **preventing** metastability and **increasing** MTBF in large FPGA designs.
+
 # Shift Registers and Data Pipelines
 The Pipelining Pattern is frequently implemented using Shift Registers. A Shift Register is a sequential chain of Flip-Flops that delays a data signal by a precise number of clock cycles. 
 
@@ -123,15 +141,21 @@ In FPGA architecture, memory is divided into Block RAM (BRAM) and Distributed RA
 
 Because BRAM is a dedicated hardware block, it is the primary component used to physically implement an Asynchronous FIFO. Attempting to build a deep Asynchronous FIFO using Distributed RAM consumes too many LUTs and introduces severe routing delays. These routing delays drastically increase the probability of Setup Time Violations during high-frequency read/write operations. 
 
+Therefore, Block RAM (BRAM) is **preferred over** Distributed RAM for implementing deep Asynchronous FIFOs because BRAM **prevents** Setup Time Violations caused by excessive routing delays.
+
 # Advanced Timing Closure: Register Retiming
 When Static Timing Analysis (STA) reports negative slack and the standard Pipelining Pattern is not enough, senior engineers utilize Register Retiming. 
 
 Register Retiming is an advanced compiler optimization that automatically moves Registers (Flip-Flops) backward or forward through Combinational Logic without changing the circuit's functionality. By rebalancing the logic delay between flip-flops, Register Retiming fixes Setup Time Violations. It acts as an automated extension of the Pipelining Pattern, allowing the design to achieve a higher maximum clock frequency (Fmax) without manual code rewrites.
 
+Unlike standard Pipelining, which requires the designer to manually insert Registers, Register Retiming is performed **automatically** by the synthesis tool. Both techniques **fix** Setup Time Violations and **increase** maximum clock frequency (Fmax). Register Retiming is an **automated extension** of the Pipelining pattern.
+
 # Clock Gating Hazards and Clock Enables
 To save power, ASIC designers frequently use Clock Gating, which physically shuts off the clock signal to unused logic using Combinational Logic gates. 
 
 In an FPGA, implementing Clock Gating is a catastrophic anti-pattern. Passing a clock signal through standard Combinational Logic introduces massive Clock Skew and Glitch Propagation onto the clock network. These glitches cause false clock edges, leading immediately to Unpredictable Logic States and Metastability. Instead of Clock Gating, FPGA engineers implement Clock Enables. A Clock Enable is a synchronous control signal fed into the dedicated enable pin of a Register, which safely prevents the flip-flop from updating without corrupting the physical clock tree.
+
+Therefore, the synchronous alternative to Clock Gating is the **Clock Enable** signal. Clock Enable **prevents** Metastability by keeping all state changes aligned with the clock tree, whereas Clock Gating **causes** Clock Skew and Glitch Propagation.
 
 # Digital Signal Processing (DSP) Slices
 For heavy mathematical computations, FPGAs contain dedicated hardware known as DSP Slices. These blocks perform high-speed Multiply-Accumulate (MAC) operations. 

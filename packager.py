@@ -166,7 +166,7 @@ class ProjectMerger:
         return "\n".join(summary).strip()
 
 def main():
-    version = "2.1.4 (Strict MD & Token Patch)"
+    version = "2.1.4"
     print(f"ProjectPackager v{version}\n")
 
     parser = argparse.ArgumentParser(description="Merge project files and generate AI-optimized repository maps.")

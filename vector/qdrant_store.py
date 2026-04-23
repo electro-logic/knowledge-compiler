@@ -45,6 +45,15 @@ class QdrantVectorStore:
         return str(uuid.uuid5(uuid.NAMESPACE_DNS, node_id))
 
     def upsert_node(self, node_id: str, metadata: Dict[str, Any], node_type: str) -> None:
+        qdrant_id = self._get_qdrant_id(node_id)
+        
+        # --- ABSOLUTE GLOSSARY PRIORITY CHECK ---
+        existing = self.client.retrieve(collection_name=self.collection_name, ids=[qdrant_id])
+        if existing:
+            existing_source = existing[0].payload.get("metadata", {}).get("source")
+            if existing_source == "glossary" and metadata.get("source") != "glossary":
+                return # Protect the glossary embedding
+
         """Indexes a node's semantic content into the vector store using Dense Indexing."""
         # v3.4: Dense Vector Indexing
         content_parts = [metadata.get('name', ''), metadata.get('description', '')]
@@ -119,9 +128,15 @@ class QdrantVectorStore:
             score = hit.score
             node_type = hit.payload.get("type", "concept")
             original_id = hit.payload.get("original_id", hit.payload.get("metadata", {}).get("id"))
+            source_tag = hit.payload.get("metadata", {}).get("source")
             
+            # Apply Domain Weightings
             if node_type == "failure":
                 score *= failure_weight
+            
+            # THE GLOSSARY MULTIPLIER: Prioritize core definitions
+            if source_tag == "glossary":
+                score *= 1.5 
                 
             processed_hits.append({
                 "id": original_id,

@@ -60,11 +60,33 @@ class SQLiteGraphStore:
             conn.commit()
 
     def _upsert_node(self, node_id: str, node_type: str, data_json: str) -> None:
+        # FIXED: Replaced missing self._get_connection() with sqlite3.connect
         with sqlite3.connect(self.db_path) as conn:
             cursor = conn.cursor()
-            cursor.execute("INSERT OR REPLACE INTO nodes (id, type, data) VALUES (?, ?, ?)", 
-                           (node_id, node_type, data_json))
+            
+            # Parse the incoming JSON string so we can check its source tag
+            incoming_data = json.loads(data_json)
+            
+            # --- ABSOLUTE GLOSSARY PRIORITY CHECK ---
+            cursor.execute("SELECT data FROM nodes WHERE id = ?", (node_id,))
+            row = cursor.fetchone()
+            if row:
+                existing_data = json.loads(row[0])
+                if existing_data.get("source") == "glossary" and incoming_data.get("source") != "glossary":
+                    # Silently drop the update to protect the glossary definition
+                    return
+            # ----------------------------------------
+            
+            # Use the original data_json string for the insert
+            cursor.execute(
+                "INSERT OR REPLACE INTO nodes (id, type, data) VALUES (?, ?, ?)",
+                (node_id, node_type, data_json)
+            )
             conn.commit()
+
+    # NEW: Added add_node so compile.py can pass dictionaries directly
+    def add_node(self, node_id: str, node_type: str, data: Dict[str, Any]) -> None:
+        self._upsert_node(node_id, node_type, json.dumps(data))
 
     def add_concept(self, node: Any) -> None:
         self._upsert_node(node.id, "concept", node.model_dump_json())
