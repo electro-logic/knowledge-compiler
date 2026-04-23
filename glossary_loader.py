@@ -22,8 +22,8 @@ class GlossaryLoader:
 
             # Remove HTML/Markdown comments
             if strip_comments:
-                content = re.sub(r'', '', content, flags=re.DOTALL)
-
+                content = re.sub(r'<!--.*?-->', '', content, flags=re.DOTALL)
+                
             compressed_lines = []
             for line in content.splitlines():
                 clean_line = line.strip()
