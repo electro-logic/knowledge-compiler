@@ -28,11 +28,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Knowledge Compiler CLI - Modular Mode")
     parser.add_argument("--path", type=str, required=True, help="Path to folder containing input documents")
     parser.add_argument("--db", type=str, default="./data", help="Directory to store databases and reports")
-    parser.add_argument("--model", type=str, default="qwen2.5-coder:7b", help="Extraction LLM")
-    parser.add_argument("--embedding", type=str, default="nomic-embed-text", help="Embedding model")
+    parser.add_argument("--model", type=str, default="phi4:14b", help="Extraction LLM (Strict JSON)")
+    parser.add_argument("--reasoner", type=str, default=None, help="Reasoning LLM (e.g., deepseek-r1:14b)") # <-- ADD THIS
+    parser.add_argument("--embedding", type=str, default="mxbai-embed-large", help="Embedding model")
     parser.add_argument("--threshold", type=float, default=0.70, help="Semantic resolver threshold")
     parser.add_argument("--workers", type=int, default=1, help="Parallel extraction workers")
-    parser.add_argument("--ctx", type=int, default=6144, help="LLM Context Window size") # <-- ADD THIS LINE
+    parser.add_argument("--ctx", type=int, default=6144, help="LLM Context Window size")
     parser.add_argument("--rebuild", action="store_true", help="Delete and rebuild databases")
     parser.add_argument("--self-heal", action="store_true", help="Attempt to bridge isolated knowledge islands")
     
@@ -54,16 +55,23 @@ def main() -> None:
             shutil.rmtree(llm_log_path)            
         print("[INFO] Databases reset.")
 
-    # 2. Initialize Core Components
-    llm = get_llm(provider="ollama", model=args.model, context_window=args.ctx, log_dir=llm_log_path)
+    # 2. Initialize Core Components (DUAL BRAIN SETUP)
+    # The primary LLM is strictly for JSON extraction and self-healing
+    extraction_llm = get_llm(provider="ollama", model=args.model, context_window=args.ctx, log_dir=llm_log_path)
+    
+    # If a reasoning model is provided, initialize it. Otherwise, fallback to the extraction model.
+    if args.reasoner:
+        reasoner_llm = get_llm(provider="ollama", model=args.reasoner, context_window=args.ctx, log_dir=llm_log_path)
+    else:
+        reasoner_llm = extraction_llm
+
     embedding_model = OllamaEmbeddingModel(model_name=args.embedding)
     graph_store = SQLiteGraphStore(database_path=sqlite_path)
     vector_store = QdrantVectorStore(embedding_model=embedding_model, storage_path=qdrant_path)
     resolver = ConceptResolver(vector_store=vector_store, semantic_threshold=args.threshold)
-    
-    extractor = KnowledgeExtractor(llm)
+    extractor = KnowledgeExtractor(extraction_llm)
     compiler = KnowledgeCompiler(extractor, graph_store, vector_store, resolver)
-    reasoner = ReasoningEngine(llm_client=llm, compiler=compiler)
+    reasoner = ReasoningEngine(llm_client=reasoner_llm, compiler=compiler)
     
     loader_pdf = PDFLoader()
     loader_md = MarkdownLoader()
@@ -106,7 +114,8 @@ def main() -> None:
 
     # 5. Graph Operations
     if args.self_heal:
-        healer = SelfHealingEngine(llm, compiler, graph_store)
+        # <-- Pass the EXTRACTION LLM here (it requires strict JSON output)
+        healer = SelfHealingEngine(extraction_llm, compiler, graph_store) 
         healer.heal()
         cli_runner.print_graph_stats(graph_store)
 

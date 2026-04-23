@@ -135,8 +135,11 @@ class KnowledgeExtractor:
                 "prevents", "mitigates", "increases", "decreases", "trades_off" 
             }
             mapping = {
-                "uses": "used_in", "contains": "part_of", 
-                "belongs_to": "part_of", "leads_to": "causes", 
+                "uses": "used_in", 
+                "uses_in": "used_in",
+                "contains": "part_of", 
+                "belongs_to": "part_of", 
+                "leads_to": "causes", 
                 "solves": "fixes"
             }
             cleaned = []

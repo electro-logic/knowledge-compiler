@@ -53,7 +53,9 @@ The compiler now supports a **Unified Folder Structure**. For optimal results, p
 Run the main orchestrator to ingest your data. This command uses the **Expert Stack** (`qwen2.5-coder:7b` + `nomic-embed-text`) which is optimized for 12GB VRAM logic and structural integrity.
 
 ```bash
-python main.py --path ./dataset1 --model phi4:14b --embedding mxbai-embed-large --threshold 0.70 --workers 1 --db ./data --rebuild
+# python main.py --path ./dataset1 --model phi4:14b --embedding mxbai-embed-large --threshold 0.70 --workers 1 --db ./data --ctx 6144 --rebuild
+
+python main.py --path ./dataset1 --model phi4:14b --reasoner deepseek-r1:14b --embedding mxbai-embed-large --threshold 0.70 --workers 1 --db ./data --ctx 6144 --rebuild
 ```
 
 **Key Flags Explained:**

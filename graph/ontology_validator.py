@@ -15,13 +15,11 @@ class OntologyValidator:
             ("pattern", "failure"): {"fixes", "prevents", "mitigates"},
             ("pattern", "concept"): {"implements", "used_in", "depends_on"},
             ("pattern", "pattern"): {"depends_on", "implements", "similar_to"},
-            
             ("failure", "failure"): {"causes", "increases", "similar_to"},
             ("failure", "concept"): {"affects", "causes", "violates"},
-            ("failure", "pattern"): set(), # A failure CANNOT affect a pattern. (Rejected entirely)
-            
-            ("concept", "concept"): {"depends_on", "part_of", "similar_to", "relates_to", "causes"},
-            ("concept", "failure"): {"causes", "prevents"}, # e.g., Clock Skew causes Metastability
+            ("failure", "pattern"): set(), 
+            ("concept", "concept"): {"depends_on", "part_of", "similar_to", "relates_to", "causes", "used_in", "implements", "contradicts"},
+            ("concept", "failure"): {"causes", "prevents"},
             ("concept", "pattern"): {"used_in"}
         }
 
