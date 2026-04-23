@@ -12,10 +12,14 @@ class ReasoningEngine:
         self.llm = llm_client
         self.compiler = compiler
 
-    def ask(self, question: str) -> str:
+def ask(self, question: str) -> str:
         """Performs semantic expansion and generates an answer grounded in graph paths."""
-        # 1. Retrieve the multi-hop context from the graph
-        context_data = self.compiler.vector_store.semantic_expand(question, top_k=10)
+        # FIXED: Explicitly pass the active graph_store from the compiler
+        context_data = self.compiler.vector_store.semantic_expand(
+            query=question, 
+            graph_store=self.compiler.graph_store, 
+            top_k=10
+        )
         
         if not context_data:
             return "I cannot answer this based on the current graph."

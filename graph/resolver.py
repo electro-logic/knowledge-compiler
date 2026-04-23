@@ -1,8 +1,7 @@
 """
 Implements semantic entity resolution and canonicalization.
-v3.2: Unified resolve_batch method to fix AttributeError and sync relationships.
+v3.6: Added ID prefix normalization and expanded domain-specific Causal Gatekeeper rules.
 """
-
 import logging
 from typing import Dict, List, Any, Optional
 from ir.schema import IRBatch, ConceptNode, RelationEdge
@@ -14,43 +13,42 @@ class ConceptResolver:
         self.threshold = semantic_threshold
         self.logger = logging.getLogger(__name__)
 
-    def resolve_batch(self, batch: IRBatch) -> IRBatch:
-        """
-        Processes a batch of extracted entities, merging similar concepts and 
-        re-mapping relationships to canonical IDs.
-        """
-        # Map to track Old ID -> Canonical ID for relationship fixing
-        id_map: Dict[str, str] = {}
+    def _normalize_prefix(self, node_id: str) -> str:
+        """Canonicalizes inconsistent LLM prefixes (e.g., failure_ vs fail_)."""
+        if node_id.startswith("failure_"):
+            return node_id.replace("failure_", "fail_", 1)
+        return node_id
 
-        # 1. Resolve Concepts
+    def resolve_batch(self, batch: IRBatch) -> IRBatch:
+        """Processes a batch of extracted entities, merging similar concepts."""
+        id_map: Dict[str, str] = {}
+        
         resolved_concepts: List[ConceptNode] = []
         for concept in batch.concepts:
-            canonical_id = self._resolve_node(concept.id, concept.name, concept.description, "concept")
+            norm_id = self._normalize_prefix(concept.id)
+            canonical_id = self._resolve_node(norm_id, concept.name, concept.description, "concept")
             id_map[concept.id] = canonical_id
-            
-            # Only add to the return list if it's a new canonical concept
-            # (In a real system, we might merge descriptions here)
-            if canonical_id == concept.id:
+            if canonical_id == norm_id:
+                concept.id = norm_id
                 resolved_concepts.append(concept)
-
-        # 2. Resolve Patterns & Failures (Similar logic, mapping IDs)
+                
         for pattern in batch.patterns:
-            canonical_id = self._resolve_node(pattern.id, pattern.name, pattern.problem, "pattern")
+            norm_id = self._normalize_prefix(pattern.id)
+            canonical_id = self._resolve_node(norm_id, pattern.name, pattern.problem, "pattern")
             id_map[pattern.id] = canonical_id
-
+            pattern.id = norm_id
+            
         for failure in batch.failures:
-            canonical_id = self._resolve_node(failure.id, failure.name, failure.root_cause, "failure")
+            norm_id = self._normalize_prefix(failure.id)
+            canonical_id = self._resolve_node(norm_id, failure.name, failure.root_cause, "failure")
             id_map[failure.id] = canonical_id
+            failure.id = norm_id
 
-        # 3. Fix Relationships
-        # Ensure edges point to the newly resolved canonical IDs
         resolved_relations: List[RelationEdge] = []
         for rel in batch.relations:
-            rel.source = id_map.get(rel.source, rel.source)
-            rel.target = id_map.get(rel.target, rel.target)
+            rel.source = id_map.get(rel.source, self._normalize_prefix(rel.source))
+            rel.target = id_map.get(rel.target, self._normalize_prefix(rel.target))
             
-            # Point 1: Causal Gatekeeper
-            # Validates that the relationship is logically sound before allowing it
             if self._is_logical_relation(rel):
                 resolved_relations.append(rel)
 
@@ -59,32 +57,30 @@ class ConceptResolver:
         return batch
 
     def _resolve_node(self, node_id: str, name: str, description: str, node_type: str) -> str:
-        """Checks the vector store for a semantic match above the threshold."""
         query = f"{name} {description}"
         results = self.vector_store.search(query, top_k=1)
-
         if results and results[0]["score"] >= self.threshold:
             match = results[0]
-            self.logger.info(f"[RESOLVER] Merging '{name}' -> Existing Node '{match['metadata'].get('name')}' ({match['score']:.2f} score)")
+            self.logger.info(f"[RESOLVER] Merging '{name}' -> Existing Node '{match['metadata'].get('name')}'")
             return match["id"]
-        
         return node_id
 
     def _is_logical_relation(self, edge: RelationEdge) -> bool:
-        """
-        Enforces causal integrity rules to prevent 'Hallucinated Edges'.
-        v3.2: Updated to permit new domain-specific verbs like 'prevents' and 'mitigates'.
-        """
-        # Example Rule: Metastability is a symptom, it doesn't cause timing violations.
-        # It is caused BY timing violations.
+        """Enforces causal integrity rules to prevent 'Hallucinated Edges'."""
+        
+        # Rule 1: Metastability is an outcome, not a root cause
         forbidden_inversions = {
             "concept_metastability": ["causes"],
             "fail_metastability": ["causes"]
         }
+        if edge.source in forbidden_inversions and edge.relation in forbidden_inversions[edge.source]:
+            print(f"  [DEBUG] Dropping inverted causal relation: [{edge.source}] --{edge.relation}--> [{edge.target}]")
+            return False
 
-        if edge.source in forbidden_inversions:
-            if edge.relation in forbidden_inversions[edge.source]:
-                print(f"  [DEBUG] Dropping inverted causal relation: [{edge.source}] --{edge.relation}--> [{edge.target}]")
+        # Rule 2: Synchronizers and FIFOs PREVENT/FIX issues, they do not CAUSE them
+        if edge.relation == "causes" and any(keyword in edge.source for keyword in ["synchronizer", "fifo", "pipelining", "clock_enable"]):
+            if any(bad_target in edge.target for bad_target in ["metastability", "violation", "data_loss", "skew"]):
+                print(f"  [DEBUG] Dropping illogical relation: [{edge.source}] prevents/fixes [{edge.target}], it does not cause it.")
                 return False
-        
+
         return True

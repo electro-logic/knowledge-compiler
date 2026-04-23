@@ -102,7 +102,7 @@ class QdrantVectorStore:
             "metadata": r.payload["metadata"]
         } for r in response.points]
 
-    def semantic_expand(self, query: str, top_k: int = 10, failure_weight: float = 1.3) -> List[Dict[str, Any]]:
+    def semantic_expand(self, query: str, graph_store: Any, top_k: int = 10, failure_weight: float = 1.3) -> List[Dict[str, Any]]:
         """
         Retrieves semantically relevant nodes and their local graph neighborhoods.
         """
@@ -120,7 +120,6 @@ class QdrantVectorStore:
             node_type = hit.payload.get("type", "concept")
             original_id = hit.payload.get("original_id", hit.payload.get("metadata", {}).get("id"))
             
-            # Apply Failure-First Weighting
             if node_type == "failure":
                 score *= failure_weight
                 
@@ -133,12 +132,11 @@ class QdrantVectorStore:
 
         sorted_hits = sorted(processed_hits, key=lambda x: x["score"], reverse=True)
 
-        from graph.sqlite_store import SQLiteGraphStore
-        db = SQLiteGraphStore()
-        
+        # FIXED: Removed the hardcoded SQLiteGraphStore instantiation. 
+        # We now use the graph_store passed into the function.
         expanded_context = []
         for hit in sorted_hits:
-            context = db.get_concept_context(hit["id"])
+            context = graph_store.get_concept_context(hit["id"])
             if context:
                 expanded_context.append(context)
         

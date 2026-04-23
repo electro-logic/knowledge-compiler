@@ -10,8 +10,8 @@ from textwrap import dedent
 class IRPrompts:
     @staticmethod
     def extract_ir_chunk(chunk_text: str) -> str:
-        # Example 1: Updated to match singular FailureNode schema and domain strings
-        ex1_input = "Metastability occurs when setup and hold times are violated in flip-flops."
+        # Example 1: Hardware Concept & Failure
+        ex1_input = "Metastability occurs when setup and hold times are violated. A Two-Flip-Flop Synchronizer prevents metastability during Clock Domain Crossing."
         ex1_output = {
             "concepts": [
                 {
@@ -27,25 +27,37 @@ class IRPrompts:
                     "domain": "digital_logic"
                 }
             ],
+            "patterns": [
+                {
+                    "id": "pattern_two_ff_synchronizer",
+                    "name": "Two-Flip-Flop Synchronizer",
+                    "problem": "Metastability during Clock Domain Crossing.",
+                    "solution": "Pass the asynchronous signal through two consecutive flip-flops.",
+                    "tradeoffs": ["Adds two clock cycles of latency."]
+                }
+            ],
             "failures": [
                 {
                     "id": "fail_timing_violation",
                     "name": "Timing Violation",
-                    "symptom": "Unpredictable logic states and system hangs.",
-                    "root_cause": "Violating setup/hold time requirements at a flip-flop input.",
-                    "fix": "Implement a two flip-flop synchronizer or increase clock period."
+                    "symptom": "Unpredictable logic states.",
+                    "root_cause": "Violating setup/hold time requirements.",
+                    "fix": "Increase clock period."
                 }
             ],
             "relations": [
                 {
                     "source": "concept_timing_constraints",
                     "target": "concept_metastability",
-                    "relation": "causes",
-                    "confidence": 1.0
+                    "relation": "causes"
+                },
+                {
+                    "source": "pattern_two_ff_synchronizer",
+                    "target": "concept_metastability",
+                    "relation": "prevents"
                 }
             ]
         }
-
         # Example 2: Design Pattern tradeoffs sync
         ex2_input = "Pipelining inserts registers to fix negative slack but increases latency."
         ex2_output = {
@@ -80,7 +92,10 @@ class IRPrompts:
             3. Relation types: causes, depends_on, used_in, fixes, contradicts, part_of, similar_to, implements, prevents, mitigates, increases, decreases, trades_off.
             4. For Failures: "symptom", "root_cause", and "fix" must be single STRINGS, not lists.
             5. USE EXACT IDs: Relations 'source' and 'target' must match defined 'id' fields exactly.
-            6. DIRECTIONALITY: Source acts upon Target (e.g., Pattern --fixes--> Failure).
+            6. DIRECTIONALITY (CRITICAL): The 'source' node acts upon the 'target' node. 
+               - If A causes B: "source": "A", "target": "B", "relation": "causes"
+               - If A fixes or prevents B: "source": "A", "target": "B", "relation": "prevents"
+               DO NOT flip the source and target.
             
             ---
             Example 1:
