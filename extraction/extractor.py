@@ -86,10 +86,18 @@ class KnowledgeExtractor:
             if not isinstance(data.get(key), list):
                 data[key] = []
 
+        valid_sub_types = {"component", "property", "phenomenon", "process", "principle"}
+
         for item in data["concepts"]:
             if not isinstance(item, dict): continue
             item["id"] = str(item.get("id") or uuid.uuid4().hex[:6])
             item["name"] = str(item.get("name") or "Unnamed Concept")
+            
+            # --- NEW: SUB-TYPE NORMALIZATION ---
+            raw_sub = str(item.get("sub_type", "principle")).lower().strip()
+            item["sub_type"] = raw_sub if raw_sub in valid_sub_types else "principle"
+            # -----------------------------------
+            
             item["description"] = str(item.get("description") or "No description provided.")
             item["importance"] = float(item.get("importance", 0.5) or 0.5)
             item["domain"] = str(item.get("domain") or "digital_logic") 

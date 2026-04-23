@@ -16,12 +16,14 @@ class IRPrompts:
                 {
                     "id": "concept_metastability",
                     "name": "Metastability",
+                    "sub_type": "phenomenon",
                     "description": "A condition where a signal fails to settle into a stable state.",
                     "domain": "digital_logic"
                 },
                 {
                     "id": "concept_timing_constraints",
                     "name": "Setup and Hold Times",
+                    "sub_type": "property",
                     "description": "Timing parameters required for stable flip-flop operation.",
                     "domain": "digital_logic"
                 }
@@ -127,10 +129,20 @@ class IRPrompts:
             4. For Failures: "symptom", "root_cause", and "fix" must be single STRINGS, not lists.
             5. USE EXACT IDs: Relations 'source' and 'target' must match defined 'id' fields exactly.
             6. DIRECTIONALITY (CRITICAL): The 'source' node acts upon the 'target' node. 
-               - If A causes B: "source": "A", "target": "B", "relation": "causes"
-               - If A fixes or prevents B: "source": "A", "target": "B", "relation": "prevents"
+                - If A causes B: "source": "A", "target": "B", "relation": "causes"
+                - If A fixes or prevents B: "source": "A", "target": "B", "relation": "prevents"
                DO NOT flip the source and target.
-            7. MARKDOWN TABLES: Treat each row of a table as a structured relationship. Extract the concepts and link them logically.
+            7. ONTOLOGY AND CAUSALITY: You must assign a "sub_type" to every Concept:
+                - "component" (Physical/logical objects: Gates, Wires, Registers)
+                - "property" (Static limits or metrics: Setup Time, Clock Period)
+                - "phenomenon" (Dynamic events or states: Clock Skew, Voltage Spikes)
+                - "process" (Operations: Clock Domain Crossing, Arithmetic)
+                - "principle" (Math/Laws: Boolean Logic, Truth Tables)
+                THE LAW OF CAUSALITY: A "property" or "principle" CANNOT exert causal force. 
+                - WRONG: [Setup Time] --causes--> [Timing Violation]
+                - RIGHT: [Clock Skew] --causes--> [Timing Violation]
+                Never use the "causes" relation if the source is a "property" or "principle".
+                      
             {vocab_instruction}
 
             ---

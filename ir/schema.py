@@ -19,9 +19,12 @@ class PatternNode(BaseModel):
     solution: str
     tradeoffs: List[str]
 
+ConceptSubType = Literal["component", "property", "phenomenon", "process", "principle"]
+
 class ConceptNode(BaseModel):
     id: str
     type: Literal["concept"] = "concept"
+    sub_type: ConceptSubType = "principle" # Default fallback
     name: str
     description: str
     aliases: List[str] = []

@@ -50,14 +50,13 @@ class KnowledgeCompiler:
             self.vector_store.upsert_node(failure.id, metadata, "failure")
 
         # 4. Validate and persist Edges (The Physics Filter)
-        # Convert RelationEdge objects to dictionaries for the validator
         raw_edges = [edge.model_dump() for edge in resolved_batch.relations]
-        valid_edges_data = self.ontology.validate_edges(raw_edges)
         
-        # Re-map valid dictionaries back to the graph store
+        # --- NEW: Pass the concepts list so the validator can check sub_types ---
+        valid_edges_data = self.ontology.validate_edges(raw_edges, resolved_batch.concepts)
+        # ------------------------------------------------------------------------
+        
         for edge_data in valid_edges_data:
-            # Re-instantiate as RelationEdge to ensure schema integrity if needed, 
-            # or pass dictionary if add_relation handles it.
             self.graph_store.add_relation(resolved_batch.relations[0].__class__(**edge_data))
 
     def compile_document(self, chunks: List[Dict[str, Any]]) -> None:

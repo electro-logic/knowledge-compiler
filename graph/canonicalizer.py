@@ -27,17 +27,17 @@ class Canonicalizer:
         # 2. Perform Intelligent Merging
         merged_desc = existing_data.get("description", "")
         new_desc = new_data.get("description", "")
-        
         if new_desc and new_desc not in merged_desc:
             merged_desc = f"{merged_desc} | {new_desc}".strip(" | ")
-
+            
         merged_aliases = list(set(existing_data.get("aliases", []) or []) | set(new_data.get("aliases", []) or []))
-        
-        # FIXED: Handle domain as a single string, not a list
         merged_domain = existing_data.get("domain") or new_data.get("domain") or "digital_logic"
         
-        merged_importance = max(existing_data.get("importance", 0.0), new_data.get("importance", 0.0))
+        merged_sub_type = existing_data.get("sub_type") or new_data.get("sub_type") or "principle"
+        existing_data["sub_type"] = merged_sub_type
 
+        merged_importance = max(existing_data.get("importance", 0.0), new_data.get("importance", 0.0))
+        
         # 3. Update the existing data structure
         existing_data["description"] = merged_desc
         existing_data["aliases"] = merged_aliases
