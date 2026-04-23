@@ -102,7 +102,7 @@ def run_batch_queries(reasoner: ReasoningEngine, query_file: str, lexicon: str =
     for i, question in enumerate(queries):
         print(f"\n[?] Question {i+1}/{len(queries)}: {question}")
         start = time.perf_counter()
-        answer = reasoner.ask(question, lexicon=lexicon)
+        answer = reasoner.ask(question, lexicon=lexicon, strict_mode=True)
         print(f"[!] ANSWER ({time.perf_counter() - start:.2f}s):\n{answer}")
 
 
@@ -117,7 +117,7 @@ def run_interactive_loop(reasoner: ReasoningEngine, lexicon: str = "") -> None:
                 continue
                 
             start = time.perf_counter()
-            answer = reasoner.ask(question, lexicon=lexicon) # Pass lexicon to ask()
+            answer = reasoner.ask(question, lexicon=lexicon, strict_mode=True)
             print(f"\n[!] ANSWER ({time.perf_counter() - start:.2f}s):\n{answer}")
         except KeyboardInterrupt: 
             break
