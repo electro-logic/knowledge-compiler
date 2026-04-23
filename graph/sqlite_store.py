@@ -157,10 +157,29 @@ class SQLiteGraphStore:
     def get_concept_context(self, node_id: str) -> Dict[str, Any]:
         with sqlite3.connect(self.db_path) as conn:
             cursor = conn.cursor()
+            
             cursor.execute("SELECT type, data FROM nodes WHERE id = ?", (node_id,))
             node_row = cursor.fetchone()
             if not node_row:
                 return {}
+                
             cursor.execute("SELECT target, relation, data FROM edges WHERE source = ?", (node_id,))
             neighbors = [{"target": r[0], "relation": r[1], "data": json.loads(r[2])} for r in cursor.fetchall()]
+            
+            # --- EDGE PRIORITIZATION & CONTEXT LIMITING ---
+            # Give high weights to causal/actionable relations
+            weights = {
+                "fixes": 10, "prevents": 10, "causes": 10, 
+                "mitigates": 9, "decreases": 8, "increases": 8, 
+                "depends_on": 7, "used_in": 6, "part_of": 5, 
+                "implements": 5, "contradicts": 4, "similar_to": 1
+            }
+            
+            # Sort neighbors so the most critical edges are at the top of the context
+            neighbors = sorted(neighbors, key=lambda x: weights.get(x["relation"], 0), reverse=True)
+            
+            # Cap the neighborhood size to protect the LLM Context Window (e.g., max 15 edges)
+            neighbors = neighbors[:15]
+            # ----------------------------------------------
+            
             return {"node": json.loads(node_row[1]), "type": node_row[0], "relationships": neighbors}

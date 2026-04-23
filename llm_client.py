@@ -1,22 +1,21 @@
 """
 Handles LLM provider logic and client instantiation.
-Includes automatic model retrieval and toggleable JSON/Text modes with Structured Output support.
+Includes automatic model retrieval, toggleable JSON modes, and Context Window Logging.
 """
-
 import json
+import logging
 import requests
 from typing import Any, Dict, Protocol, Optional
-
 
 class LLMClient(Protocol):
     def generate(self, prompt: str, json_mode: bool = True, schema: Optional[Dict[str, Any]] = None) -> str:
         ...
 
-
 class OllamaClient:
     def __init__(self, model: str) -> None:
         self.model = model
         self.base_url = "http://localhost:11434"
+        self.logger = logging.getLogger("OllamaClient")
         self._ensure_model_exists()
 
     def _ensure_model_exists(self) -> None:
@@ -51,6 +50,10 @@ class OllamaClient:
             "model": self.model,
             "prompt": prompt,
             "stream": False,
+            "options": {
+                "temperature": 0.0,
+                "top_p": 0.1
+            }
         }
 
         # Enforce strict schema constraints if provided, otherwise fallback to standard JSON mode
@@ -77,20 +80,43 @@ class OpenAIClient:
         self.client = OpenAI()
         self.model = model
 
-    def generate(self, prompt: str, json_mode: bool = True, schema: Optional[Dict[str, Any]] = None) -> str:
-        kwargs = {
+def generate(self, prompt: str, json_mode: bool = True, schema: Optional[Dict[str, Any]] = None) -> str:
+        payload = {
             "model": self.model,
-            "messages": [{"role": "user", "content": prompt}]
+            "prompt": prompt,
+            "stream": False,
+            "options": {
+                "temperature": 0.0,
+                "top_p": 0.1
+            }
         }
         
-        if json_mode or schema:
-            kwargs["response_format"] = {"type": "json_object"}
-
+        if schema:
+            payload["format"] = schema
+        elif json_mode:
+            payload["format"] = "json"
+            
         try:
-            response = self.client.chat.completions.create(**kwargs)
-            return response.choices[0].message.content or ""
+            response = requests.post(
+                f"{self.base_url}/api/generate",
+                json=payload,
+                timeout=300 
+            )
+            response.raise_for_status()
+            data = response.json()
+            
+            # --- CONTEXT WINDOW LOGGER ---
+            prompt_tokens = data.get("prompt_eval_count", 0)
+            gen_tokens = data.get("eval_count", 0)
+            total_tokens = prompt_tokens + gen_tokens
+            
+            # Log the exact token usage to the console
+            print(f"    [LLM STATS] Prompt: {prompt_tokens} tokens | Generated: {gen_tokens} tokens | Total Context: {total_tokens} tokens")
+            # -----------------------------
+            
+            return data.get("response", "")
         except Exception as error:
-            raise RuntimeError(f"OpenAI generation failed: {error}") from error
+            raise RuntimeError(f"Ollama generation failed: {error}") from error
 
 
 def get_llm(provider: str, model: str) -> LLMClient:

@@ -21,8 +21,8 @@ class KnowledgeCompiler:
         self.vector_store = vector_store
         self.resolver = resolver
 
-    def compile_chunk(self, chunk_text: str, source: str = "dataset") -> None:
-        batch = self.extractor.extract(chunk_text)
+    def compile_chunk(self, chunk_text: str, source: str = "dataset", lexicon: str = "") -> None:
+        batch = self.extractor.extract(chunk_text, lexicon)
         resolved_batch = self.resolver.resolve_batch(batch)
 
         # Apply the source tag to all nodes before saving

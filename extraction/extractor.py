@@ -19,11 +19,11 @@ class KnowledgeExtractor:
         self.llm = llm_client
         self.logger = logging.getLogger(__name__)
 
-    def extract(self, chunk_text: str, max_retries: int = 1) -> IRBatch:
+    def extract(self, chunk_text: str, lexicon: str = "", max_retries: int = 1) -> IRBatch:
         """Prompts the LLM to extract entities and relationships in a strict JSON format."""
-        prompt = IRPrompts.extract_ir_chunk(chunk_text)
+        prompt = IRPrompts.extract_ir_chunk(chunk_text, lexicon)
         raw_output = self.llm.generate(prompt, json_mode=True)
-        
+                
         parsed_batch = self._try_parse(raw_output)
         if parsed_batch:
             return parsed_batch

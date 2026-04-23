@@ -64,7 +64,8 @@ def process_ingestion_queue(
     compiler: KnowledgeCompiler, 
     graph_store: SQLiteGraphStore, 
     workers: int,
-    source: str = "dataset"  # NEW: Default to dataset
+    source: str = "dataset",
+    lexicon: str = ""
 ) -> None:
     for doc_path in paths:
         current_hash = calculate_file_hash(doc_path)
@@ -79,8 +80,7 @@ def process_ingestion_queue(
             print(f"  [CHUNK] Created {len(chunks)} segments.")
             
             with ThreadPoolExecutor(max_workers=workers) as executor:
-                # FIXED: Pass the source tag down to compile_chunk
-                futures = [executor.submit(compiler.compile_chunk, c['text'], source) for c in chunks]
+                futures = [executor.submit(compiler.compile_chunk, c['text'], source, lexicon) for c in chunks]
                 for i, future in enumerate(as_completed(futures)):
                     future.result()
                     print(f"    [OK] Segment {i + 1}/{len(chunks)} merged.")

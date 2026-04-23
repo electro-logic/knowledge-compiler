@@ -1,15 +1,14 @@
 """
 Defines the instruction set and few-shot examples for the LLM extraction engine.
-v3.2: Fully synchronized with the expanded engineering schema and domain strings.
+Accepts a dynamic lexicon string to enforce user-managed canonical vocabulary.
 """
 
 import json
 from textwrap import dedent
 
-
 class IRPrompts:
     @staticmethod
-    def extract_ir_chunk(chunk_text: str) -> str:
+    def extract_ir_chunk(chunk_text: str, lexicon_context: str = "") -> str:
         # Example 1: Hardware Concept & Failure
         ex1_input = "Metastability occurs when setup and hold times are violated. A Two-Flip-Flop Synchronizer prevents metastability during Clock Domain Crossing."
         ex1_output = {
@@ -58,34 +57,69 @@ class IRPrompts:
                 }
             ]
         }
-        # Example 2: Design Pattern tradeoffs sync
-        ex2_input = "Pipelining inserts registers to fix negative slack but increases latency."
+
+        # Example 2: Markdown Table Extraction
+        ex2_input = """
+        | Design Pattern | Problem Addressed | Tradeoffs |
+        |---|---|---|
+        | Asynchronous FIFO | Multi-bit data corruption in CDC | High logic utilization |
+        | Clock Enable | Glitches from clock gating | None |
+        """
         ex2_output = {
             "patterns": [
                 {
-                    "id": "pattern_pipelining",
-                    "name": "Pipelining",
-                    "problem": "Negative slack in long combinational paths.",
-                    "solution": "Insert intermediate registers to break the path.",
-                    "tradeoffs": [
-                        "Increases overall system latency.",
-                        "Consumes more flip-flop resources."
-                    ]
+                    "id": "pattern_asynchronous_fifo",
+                    "name": "Asynchronous FIFO",
+                    "problem": "Multi-bit data corruption in CDC.",
+                    "solution": "Utilize an asynchronous FIFO buffer.",
+                    "tradeoffs": ["High logic utilization."]
+                },
+                {
+                    "id": "pattern_clock_enable",
+                    "name": "Clock Enable",
+                    "problem": "Glitches from clock gating.",
+                    "solution": "Use clock enables instead of gating the clock tree.",
+                    "tradeoffs": ["None."]
+                }
+            ],
+            "failures": [
+                {
+                    "id": "fail_multi_bit_corruption",
+                    "name": "Multi-bit Data Corruption",
+                    "symptom": "Garbage data during transfer.",
+                    "root_cause": "Unsynchronized multi-bit CDC.",
+                    "fix": "Use an Asynchronous FIFO."
+                },
+                {
+                    "id": "fail_clock_glitches",
+                    "name": "Clock Glitches",
+                    "symptom": "False triggers in logic.",
+                    "root_cause": "Clock gating.",
+                    "fix": "Use Clock Enables."
                 }
             ],
             "relations": [
                 {
-                    "source": "pattern_pipelining",
-                    "target": "concept_negative_slack",
-                    "relation": "fixes",
-                    "confidence": 1.0
+                    "source": "pattern_asynchronous_fifo",
+                    "target": "fail_multi_bit_corruption",
+                    "relation": "fixes"
+                },
+                {
+                    "source": "pattern_clock_enable",
+                    "target": "fail_clock_glitches",
+                    "relation": "fixes"
                 }
             ]
         }
+        
+        # Inject the user's vocabulary if provided
+        vocab_instruction = ""
+        if lexicon_context:
+            vocab_instruction = f"8. CANONICAL VOCABULARY: Prefer the following standardized terms when extracting entities:\n{lexicon_context}"
 
         return dedent(f"""
             Task: Extract a Hardware Engineering Knowledge IR from the provided text.
-            
+
             Strict Guidelines:
             1. Output ONLY valid JSON.
             2. "domain" MUST be a single string (e.g., "digital_logic"). NEVER a list.
@@ -96,17 +130,19 @@ class IRPrompts:
                - If A causes B: "source": "A", "target": "B", "relation": "causes"
                - If A fixes or prevents B: "source": "A", "target": "B", "relation": "prevents"
                DO NOT flip the source and target.
-            
+            7. MARKDOWN TABLES: Treat each row of a table as a structured relationship. Extract the concepts and link them logically.
+            {vocab_instruction}
+
             ---
-            Example 1:
+            Example 1 (Standard Text):
             Input: "{ex1_input}"
             Output: {json.dumps(ex1_output, indent=2)}
-
+            
             ---
-            Example 2:
+            Example 2 (Markdown Tables):
             Input: "{ex2_input}"
             Output: {json.dumps(ex2_output, indent=2)}
-
+            
             ---
             Now, process the following text:
             Input: "{chunk_text}"
@@ -121,7 +157,7 @@ class IRPrompts:
             - "domain" is a STRING.
             - "symptom", "root_cause", "fix" are STRINGS.
             - "tradeoffs" is a LIST of strings.
-            
+
             Broken Input:
             {broken_json}
 

@@ -19,6 +19,7 @@ from ingestion.chunker import SemanticChunker
 from ingestion.pdf_loader import PDFLoader
 from ingestion.md_loader import MarkdownLoader
 from pipeline.self_healing import SelfHealingEngine
+from glossary_loader import GlossaryLoader
 
 import cli_runner
 
@@ -70,19 +71,28 @@ def main() -> None:
     questions_path = next((f for f in files if f.lower().endswith("questions.md")), None)
     dataset_paths = [f for f in files if f not in [glossary_path, questions_path] and f.lower().endswith((".md", ".pdf"))]
 
+    lexicon_string = ""
+    if glossary_path:
+        loader = GlossaryLoader(glossary_path)
+        # Flip terms_only=True later if you want to save tokens
+        lexicon_string = loader.load_lexicon(strip_comments=True, terms_only=False)
+        print(f"[INFO] Loaded User Glossary ({len(lexicon_string)} characters)")
+
     # 4. Ingestion Phases
     if glossary_path:
         print("\n--- Phase 1: Glossary Ingestion ---")
         cli_runner.process_ingestion_queue(
             [glossary_path], loader_pdf, loader_md, chunker, compiler, graph_store, args.workers, 
-            source="glossary"  # TAG AS GLOSSARY
+            source="glossary",
+            lexicon=lexicon_string 
         )
 
     if dataset_paths:
         print("\n--- Phase 2: Dataset Ingestion ---")
         cli_runner.process_ingestion_queue(
             dataset_paths, loader_pdf, loader_md, chunker, compiler, graph_store, args.workers, 
-            source="dataset"   # TAG AS DATASET
+            source="dataset",
+            lexicon=lexicon_string
         )
 
     cli_runner.print_graph_stats(graph_store)
