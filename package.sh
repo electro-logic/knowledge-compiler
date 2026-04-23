@@ -1,1 +1,1 @@
-python3 packager.py -noEmptyLines -map . package/knowledge-compiler.txt
+python3 packager.py --ignore data package -noEmptyLines -map . package/knowledge-compiler.txt

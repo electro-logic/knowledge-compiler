@@ -7,6 +7,7 @@ import time
 from typing import List, Dict, Any
 from extraction.extractor import KnowledgeExtractor
 from ir.schema import IRBatch
+from graph.ontology_validator import OntologyValidator
 
 class KnowledgeCompiler:
     def __init__(
@@ -20,6 +21,7 @@ class KnowledgeCompiler:
         self.graph_store = graph_store
         self.vector_store = vector_store
         self.resolver = resolver
+        self.ontology = OntologyValidator()
 
     def compile_chunk(self, chunk_text: str, source: str = "dataset", lexicon: str = "") -> None:
         batch = self.extractor.extract(chunk_text, lexicon)
