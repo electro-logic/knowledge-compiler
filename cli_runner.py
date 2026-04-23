@@ -1,6 +1,7 @@
 """
 Command-line runner utilities and orchestrator functions.
 Handles ingestion queues, interactive reasoning loops, and integrity reporting.
+v4.0: Added Multi-Pass Densification support and Hash Override.
 """
 
 import hashlib
@@ -65,13 +66,18 @@ def process_ingestion_queue(
     graph_store: SQLiteGraphStore, 
     workers: int,
     source: str = "dataset",
-    lexicon: str = ""
+    lexicon: str = "",
+    is_densify: bool = False  # <-- NEW: Densification Flag
 ) -> None:
     for doc_path in paths:
         current_hash = calculate_file_hash(doc_path)
-        if graph_store.get_file_hash(doc_path) == current_hash:
+        
+        # --- NEW: HASH OVERRIDE FOR DENSIFICATION ---
+        # If we are densifying, we WANT to re-process files we've already seen.
+        if not is_densify and graph_store.get_file_hash(doc_path) == current_hash:
             print(f"[SKIP] {doc_path} (No changes).")
             continue
+        # --------------------------------------------
             
         print(f"\n[INFO] Processing {doc_path}...")
         try:
@@ -80,12 +86,22 @@ def process_ingestion_queue(
             print(f"  [CHUNK] Created {len(chunks)} segments.")
             
             with ThreadPoolExecutor(max_workers=workers) as executor:
-                futures = [executor.submit(compiler.compile_chunk, c['text'], source, lexicon) for c in chunks]
+                # --- NEW: PASS DENSIFY FLAG TO COMPILER ---
+                futures = [
+                    executor.submit(compiler.compile_chunk, c['text'], source, lexicon, is_densify) 
+                    for c in chunks
+                ]
+                # ------------------------------------------
+                
                 for i, future in enumerate(as_completed(futures)):
                     future.result()
                     print(f"    [OK] Segment {i + 1}/{len(chunks)} merged.")
                     
-            graph_store.update_file_record(doc_path, current_hash)
+            # Only update the hash if we are doing a standard pass (Pass 1).
+            # We don't want a failed densification pass to corrupt the file state.
+            if not is_densify:
+                graph_store.update_file_record(doc_path, current_hash)
+                
         except Exception as error:
             print(f"  [ERROR] Failed processing {doc_path}: {error}")
 
