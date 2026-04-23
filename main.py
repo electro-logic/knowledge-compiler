@@ -43,16 +43,19 @@ def main() -> None:
     sqlite_path = os.path.join(args.db, "knowledge_compiler.db")
     qdrant_path = os.path.join(args.db, "qdrant_data")
     report_path = os.path.join(args.db, "report.json")
+    llm_log_path = os.path.join(args.db, "llm_logs")
 
     if args.rebuild:
         if os.path.exists(sqlite_path): 
             os.remove(sqlite_path)
         if os.path.exists(qdrant_path): 
             shutil.rmtree(qdrant_path)
+        if os.path.exists(llm_log_path):
+            shutil.rmtree(llm_log_path)            
         print("[INFO] Databases reset.")
 
     # 2. Initialize Core Components
-    llm = get_llm(provider="ollama", model=args.model, context_window=args.ctx) 
+    llm = get_llm(provider="ollama", model=args.model, context_window=args.ctx, log_dir=llm_log_path)
     embedding_model = OllamaEmbeddingModel(model_name=args.embedding)
     graph_store = SQLiteGraphStore(database_path=sqlite_path)
     vector_store = QdrantVectorStore(embedding_model=embedding_model, storage_path=qdrant_path)

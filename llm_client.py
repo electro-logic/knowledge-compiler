@@ -1,10 +1,12 @@
 """
 Handles LLM provider logic and client instantiation.
-Provides configurable context window limits to strictly manage VRAM consumption.
+v3.9.1: Includes context window limits, real-time logging, and raw chat file exports.
 """
+import os
 import json
 import logging
 import requests
+from datetime import datetime
 from typing import Any, Dict, Protocol, Optional
 
 class LLMClient(Protocol):
@@ -12,14 +14,20 @@ class LLMClient(Protocol):
         ...
 
 class OllamaClient:
-    def __init__(self, model: str, context_window: int = 4096) -> None:
+    def __init__(self, model: str, context_window: int = 4096, log_dir: Optional[str] = None) -> None:
         self.model = model
         self.context_window = context_window
         self.base_url = "http://localhost:11434"
         self.logger = logging.getLogger("OllamaClient")
+        self.log_dir = log_dir
+        
+        if self.log_dir:
+            os.makedirs(self.log_dir, exist_ok=True)
+            
         self._ensure_model_exists()
 
     def _ensure_model_exists(self) -> None:
+        """Verifies local model availability or triggers a pull from the registry."""
         try:
             check_response = requests.get(f"{self.base_url}/api/tags", timeout=5)
             if check_response.status_code != 200:
@@ -46,6 +54,7 @@ class OllamaClient:
             print(f"[WARNING] Could not verify or pull model automatically: {error}")
 
     def generate(self, prompt: str, json_mode: bool = True, schema: Optional[Dict[str, Any]] = None) -> str:
+        """Generates a response from Ollama and logs context window usage metrics."""
         payload = {
             "model": self.model,
             "prompt": prompt,
@@ -77,7 +86,18 @@ class OllamaClient:
             
             print(f"    [LLM STATS] Prompt: {prompt_tokens} tokens | Generated: {gen_tokens} tokens | Total Context: {total_tokens} tokens")
             
-            return data.get("response", "")
+            response_text = data.get("response", "")
+            
+            # --- LLM CHAT LOGGER ---
+            if self.log_dir:
+                timestamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+                log_file = os.path.join(self.log_dir, f"chat_{timestamp}.txt")
+                with open(log_file, "w", encoding="utf-8") as f:
+                    f.write(f"=== PROMPT ({prompt_tokens} tokens) ===\n{prompt}\n\n")
+                    f.write(f"=== RESPONSE ({gen_tokens} tokens) ===\n{response_text}\n")
+            # -----------------------
+            
+            return response_text
         except Exception as error:
             raise RuntimeError(f"Ollama generation failed: {error}") from error
 
@@ -103,9 +123,10 @@ class OpenAIClient:
         except Exception as error:
             raise RuntimeError(f"OpenAI generation failed: {error}") from error
 
-def get_llm(provider: str, model: str, context_window: int = 4096) -> LLMClient:
+def get_llm(provider: str, model: str, context_window: int = 4096, log_dir: Optional[str] = None) -> LLMClient:
+    """Factory function to retrieve the appropriate LLM client."""
     if provider.lower() == "ollama":
-        return OllamaClient(model=model, context_window=context_window)
+        return OllamaClient(model=model, context_window=context_window, log_dir=log_dir)
     if provider.lower() == "openai":
         return OpenAIClient(model=model)
     raise ValueError(f"Unsupported provider: {provider}")
