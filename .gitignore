@@ -1,7 +1,7 @@
 # Python compiled files
-__pycache__/
 **/*.py[cod]
 **/*$py.class
+**/__pycache__/
 
 # Environments
 .venv/
