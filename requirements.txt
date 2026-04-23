@@ -10,6 +10,7 @@ pydantic>=2.7.0           # IR Schema validation
 pypdf>=4.2.0              # PDF parsing (preferred for technical docs)
 pdfplumber>=0.11.0        # Alternative PDF parsing for complex tables
 markdown>=3.6             # Documentation source loading
+docling>=2.9.0            # Convert raw PDFs into high-fidelity Markdown
 
 # --- Vector & Semantic Search ---
 qdrant-client>=1.10.0     # Vector DB for concept anchoring

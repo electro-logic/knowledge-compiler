@@ -53,7 +53,7 @@ The compiler now supports a **Unified Folder Structure**. For optimal results, p
 Run the main orchestrator to ingest your data. This command uses the **Expert Stack** (`qwen2.5-coder:7b` + `nomic-embed-text`) which is optimized for 12GB VRAM logic and structural integrity.
 
 ```bash
-python main.py --path ./my_dataset --model qwen2.5-coder:7b --embedding nomic-embed-text --threshold 0.70 --workers 1 --rebuild --self-heal
+python main.py --path ./my_dataset --model qwen2.5-coder:7b --embedding nomic-embed-text --threshold 0.70 --workers 1 --rebuild
 ```
 
 **Key Flags Explained:**
