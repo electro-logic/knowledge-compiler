@@ -1,9 +1,9 @@
 """
 Logic-driven reasoning engine performing dynamic multi-hop graph traversal.
-Implements threshold-based retrieval and context-window bounding.
+v5.6: Programmatic chain injection to ensure UI consistency.
 """
 import re
-from typing import Any, List, Dict, Set
+from typing import Any, List, Dict, Set, Tuple
 from textwrap import dedent
 
 class ReasoningEngine:
@@ -13,10 +13,10 @@ class ReasoningEngine:
         self.max_chains_limit = 20
         self.similarity_threshold = 0.65
 
-    def ask(self, question: str, lexicon: str = "", strict_mode: bool = False) -> str:
+    def ask(self, question: str, lexicon: str = "", strict_mode: bool = False) -> Dict[str, Any]:
         search_results = self.compiler.vector_store.search(query=question, top_k=10)
         if not search_results:
-            return "I cannot answer this based on the current graph."
+            return {"answer": "I cannot answer this based on the current graph.", "nodes": [], "edges": [], "mentions": []}
 
         valid_hits = [hit for hit in search_results if hit.get("score", 0.0) >= self.similarity_threshold]
         if not valid_hits:
@@ -24,27 +24,79 @@ class ReasoningEngine:
 
         multi_hop_chains = []
         node_details = {}
+        node_ids_used: Set[str] = set()
+        edge_triples_used: Set[Tuple[str, str]] = set()
 
         for hit in valid_hits:
             start_id = hit["id"]
+            node_ids_used.add(start_id)
             context = self.compiler.graph_store.get_concept_context(start_id)
             if context and "node" in context:
                 node_details[start_id] = context
 
             paths = self.compiler.graph_store.find_paths(start_node_id=start_id, max_depth=3)
             multi_hop_chains.extend(paths)
+            for path in paths:
+                for link in path:
+                    node_ids_used.add(link['source'])
+                    node_ids_used.add(link['target'])
+                    edge_triples_used.add((link['source'], link['target']))
 
         if not multi_hop_chains and not node_details:
-            return "I cannot answer this based on the current graph."
+            return {"answer": "I cannot answer this based on the current graph.", "nodes": [], "edges": [], "mentions": []}
 
-        formatted_context = self._format_multi_hop_context(node_details, multi_hop_chains)
-        prompt = self._build_prompt(question, formatted_context, lexicon, strict_mode)
+        # 1. Format the chains for the LLM prompt (internal context)
+        # 2. Format a clean version specifically for the UI output
+        llm_context = self._format_multi_hop_context(node_details, multi_hop_chains)
+        ui_chains_display = self._format_ui_chains(multi_hop_chains)
+        
+        prompt = self._build_prompt(question, llm_context, lexicon, strict_mode)
 
         try:
-            raw_answer = self.llm.generate(prompt, json_mode=False)
-            return self._parse_thinking_output(raw_answer)
+            raw_output = self.llm.generate(prompt, json_mode=False)
+            
+            # Separate the <think> block from the response
+            think_content, final_response = self._split_thinking(raw_output)
+            
+            # Programmatically prepend the chains to the final answer
+            full_answer = f"### Causal Chains Utilized:\n{ui_chains_display}\n\n---\n\n{final_response}"
+            
+            if think_content:
+                full_answer = f"🤔 [INTERNAL THOUGHT PROCESS]\n{think_content}\n\n✅ [FINAL ANSWER]\n{full_answer}"
+
+            mentions = list(set(re.findall(r"\[(concept_[^\]]+|pattern_[^\]]+|fail_[^\]]+)\]", full_answer)))
+            
+            return {
+                "answer": full_answer,
+                "nodes": list(node_ids_used),
+                "edges": list(edge_triples_used),
+                "mentions": mentions
+            }
         except Exception as error:
-            return f"Reasoning failed: {str(error)}"
+            return {"answer": f"Reasoning failed: {str(error)}", "nodes": [], "edges": [], "mentions": []}
+
+    def _format_ui_chains(self, chains: List[List[Dict[str, Any]]]) -> str:
+        """Creates a clean, bulleted list of chains for the user to see."""
+        unique_chains: Set[str] = set()
+        for chain in chains:
+            if not chain: continue
+            # Format: [Source] --relation--> [Target]
+            chain_str = f"[{chain[0]['source']}]"
+            for link in chain:
+                chain_str += f" → [{link['target']}]"
+            unique_chains.add(chain_str)
+        
+        sorted_list = sorted(list(unique_chains))[:10] # Limit display to top 10
+        return "\n".join([f"- {c}" for c in sorted_list])
+
+    def _split_thinking(self, text: str) -> Tuple[str, str]:
+        """Extracts the <think> block and returns (thought, answer)."""
+        think_match = re.search(r'<think>(.*?)</think>', text, flags=re.DOTALL | re.IGNORECASE)
+        if think_match:
+            thought = think_match.group(1).strip()
+            answer = re.sub(r'<think>.*?</think>', '', text, flags=re.DOTALL | re.IGNORECASE).strip()
+            return thought, answer
+        return "", text
 
     def _format_multi_hop_context(self, node_details: Dict[str, Any], chains: List[List[Dict[str, Any]]]) -> str:
         output = ["--- NODE DEFINITIONS ---"]
@@ -62,22 +114,15 @@ class ReasoningEngine:
         output.append("\n--- MULTI-HOP CAUSAL CHAINS ---")
         unique_chains: Set[str] = set()
         for chain in chains:
-            if not chain:
-                continue
+            if not chain: continue
             chain_str = f"[{chain[0]['source']}]"
             for link in chain:
                 chain_str += f" --{link['relation']}--> [{link['target']}]"
             unique_chains.add(chain_str)
 
         sorted_chains = sorted(list(unique_chains))
-        bounded_chains = sorted_chains[:self.max_chains_limit]
-
-        for chain_str in bounded_chains:
+        for chain_str in sorted_chains[:self.max_chains_limit]:
             output.append(f"CHAIN: {chain_str}")
-
-        if len(sorted_chains) > self.max_chains_limit:
-            output.append(f"... (Truncated {len(sorted_chains) - self.max_chains_limit} lower-priority chains to maintain LLM focus)")
-
         return "\n".join(output)
 
     def _build_prompt(self, question: str, context: str, lexicon: str, strict_mode: bool) -> str:
@@ -85,15 +130,12 @@ class ReasoningEngine:
         strict_instructions = ""
         if strict_mode:
             strict_instructions = (
-                "\n6. STRICT PROVENANCE: Every single sentence in your final answer MUST end with a citation to the specific Node ID or Chain that provided the information.\n"
-                "   Format: (Source: [node_id]) or (Source: CHAIN).\n"
-                "   Example: Metastability occurs when timing constraints are violated (Source: [concept_metastability]).\n"
-                "   Any sentence without a citation is strictly forbidden."
+                "\n6. STRICT PROVENANCE: Every sentence MUST end with a citation to the specific Node ID or Chain.\n"
+                "   Format: (Source: [node_id]) or (Source: CHAIN)."
             )
 
         return dedent(f"""
             Task: Answer the hardware engineering question using ONLY the provided Knowledge Graph paths.
-
             {lexicon_instr}
             Contextual Multi-Hop Graph Chains & Node Definitions:
             {context}
@@ -102,17 +144,8 @@ class ReasoningEngine:
 
             Instructions:
             1. You are a strict Knowledge Graph reader. Your ONLY source of truth is the context above.
-            2. Start your response by listing the "Causal Chains utilized".
-            3. Do NOT use outside knowledge. If the provided chains do not physically connect the concepts, explicitly state: "I cannot answer this based on the current graph."
-            4. Follow the causal chains to answer the question logically.
-            5. Output plain text paragraphs ONLY.{strict_instructions}
+            2. Do NOT use outside knowledge. If paths do not exist, state: "I cannot answer this based on the current graph."
+            3. Follow causal logic step-by-step.
+            4. Output plain text paragraphs ONLY.{strict_instructions}
             Response:
         """)
-
-    def _parse_thinking_output(self, raw_answer: str) -> str:
-        think_match = re.search(r'<think>(.*?)</think>', raw_answer, flags=re.DOTALL | re.IGNORECASE)
-        if think_match:
-            think_content = think_match.group(1).strip()
-            final_answer = re.sub(r'<think>.*?</think>', '', raw_answer, flags=re.DOTALL | re.IGNORECASE).strip()
-            return f"🤔 [INTERNAL THOUGHT PROCESS]\n{think_content}\n\n✅ [FINAL ANSWER]\n{final_answer}"
-        return raw_answer
