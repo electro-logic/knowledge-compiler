@@ -142,7 +142,11 @@ class IRPrompts:
                 - WRONG: [Setup Time] --causes--> [Timing Violation]
                 - RIGHT: [Clock Skew] --causes--> [Timing Violation]
                 Never use the "causes" relation if the source is a "property" or "principle".
-                      
+                THE LAW OF AGENCY:
+                - Only "pattern" or "component" nodes can use the relations "prevents", "fixes", or "mitigates".
+                - A "property" (e.g., Setup Time) or "principle" is a static metric and CANNOT "prevent" anything. 
+                - WRONG: [concept_setup_time] --prevents--> [fail_metastability]
+                - RIGHT: [pattern_two_ff_synchronizer] --prevents--> [fail_metastability]                      
             {vocab_instruction}
 
             ---

@@ -56,6 +56,8 @@ Run the main orchestrator to ingest your data. This command uses the **Expert St
 # python main.py --path ./dataset1 --model phi4:14b --embedding mxbai-embed-large --threshold 0.70 --workers 1 --db ./data --ctx 6144 --rebuild
 
 python main.py --path ./dataset1 --model phi4:14b --reasoner deepseek-r1:14b --embedding mxbai-embed-large --threshold 0.70 --workers 1 --db ./data --ctx 6144 --rebuild
+
+streamlit run web_ui.py
 ```
 
 **Key Flags Explained:**

@@ -183,3 +183,12 @@ class SQLiteGraphStore:
             # ----------------------------------------------
             
             return {"node": json.loads(node_row[1]), "type": node_row[0], "relationships": neighbors}
+
+def relation_exists(self, source: str, target: str, relation: str) -> bool:
+        """Checks if a semantic triple (A, B, relation) already exists."""
+        cursor = self.conn.cursor()
+        cursor.execute(
+            "SELECT 1 FROM edges WHERE source = ? AND target = ? AND relation = ?",
+            (source, target, relation)
+        )
+        return cursor.fetchone() is not None        

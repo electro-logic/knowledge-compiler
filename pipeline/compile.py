@@ -74,7 +74,11 @@ class KnowledgeCompiler:
         # ----------------------------------------------------
         
         for edge_data in valid_edges_data:
-            self.graph_store.add_relation(resolved_batch.relations[0].__class__(**edge_data))
+            # DeepSeek's Fix: Prevent semantic duplication
+            if not self.graph_store.relation_exists(edge_data['source'], edge_data['target'], edge_data['relation']):
+                self.graph_store.add_relation(resolved_batch.relations[0].__class__(**edge_data))
+            else:
+                print(f"  [DEDUP] Skipped redundant edge: {edge_data['source']} --{edge_data['relation']}--> {edge_data['target']}")
 
     def compile_document(self, chunks: List[Dict[str, Any]], is_densify: bool = False) -> None:
         """Sequentially processes document chunks."""
