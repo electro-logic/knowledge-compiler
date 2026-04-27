@@ -1,12 +1,12 @@
 """
 Main orchestration entry point for the Knowledge Compiler.
-Wires dependencies for the Probabilistic Graph, Semantic Chunker, and Docling PDF Loader.
-v5.1: Added execution trigger for Graph Densification and Hygiene pruning pass.
+v5.3: Integrated modular domain schema support and restored telemetry return paths.
 """
 import argparse
 import os
 import sys
 import shutil
+import logging
 
 from llm_client import get_llm
 from extraction.extractor import KnowledgeExtractor
@@ -23,17 +23,18 @@ from glossary_loader import GlossaryLoader
 import cli_runner
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Knowledge Compiler CLI - Deterministic Multi-Pass Mode")
+    parser = argparse.ArgumentParser(description="Knowledge Compiler CLI - Modular Domain Mode")
     parser.add_argument("--path", type=str, required=True, help="Path to folder containing input documents")
     parser.add_argument("--db", type=str, default="./data", help="Directory to store databases and reports")
+    parser.add_argument("--schema", type=str, default="./domain_schema.json", help="Path to domain ontology rules")
     parser.add_argument("--model", type=str, default="phi4:14b", help="Extraction LLM (Strict JSON)")
-    parser.add_argument("--reasoner", type=str, default="deepseek-r1:14b", help="Reasoning LLM (e.g., deepseek-r1:14b)")
+    parser.add_argument("--reasoner", type=str, default="deepseek-r1:14b", help="Reasoning LLM")
     parser.add_argument("--embedding", type=str, default="mxbai-embed-large", help="Embedding model")
     parser.add_argument("--threshold", type=float, default=0.90, help="Semantic resolver threshold")
     parser.add_argument("--workers", type=int, default=1, help="Parallel extraction workers")
     parser.add_argument("--ctx", type=int, default=6144, help="LLM Context Window size")
     parser.add_argument("--rebuild", action="store_true", help="Delete and rebuild databases")
-    parser.add_argument("--densify", action="store_true", help="Run a densification pass to discover missing causal edges")
+    parser.add_argument("--densify", action="store_true", help="Run a densification pass")
     args = parser.parse_args()    
 
     os.makedirs(args.db, exist_ok=True)
@@ -44,14 +45,10 @@ def main() -> None:
     assets_path = os.path.join(args.db, "assets")
 
     if args.rebuild:
-        if os.path.exists(sqlite_path): 
-            os.remove(sqlite_path)
-        if os.path.exists(qdrant_path): 
-            shutil.rmtree(qdrant_path)
-        if os.path.exists(llm_log_path):
-            shutil.rmtree(llm_log_path)
-        if os.path.exists(assets_path):
-            shutil.rmtree(assets_path)            
+        for path in [sqlite_path, qdrant_path, llm_log_path, assets_path]:
+            if os.path.exists(path):
+                if os.path.isdir(path): shutil.rmtree(path)
+                else: os.remove(path)
         print("[INFO] Databases reset.")
 
     try:
@@ -61,20 +58,30 @@ def main() -> None:
         print(f"[ERROR] Failed to initialize LLMs: {error}")
         sys.exit(1)
 
+    # Initialize Core v5.3 Infrastructure [cite: 101-102]
     embedding_model = OllamaEmbeddingModel(model_name=args.embedding)
     graph_store = SQLiteGraphStore(database_path=sqlite_path)
     vector_store = QdrantVectorStore(embedding_model=embedding_model, storage_path=qdrant_path)
     resolver = ConceptResolver(vector_store=vector_store, semantic_threshold=args.threshold)
     
     extractor = KnowledgeExtractor(extraction_llm)
-    compiler = KnowledgeCompiler(extractor, graph_store, vector_store, resolver)
+    
+    # Inject modular schema path into the compiler [cite: 328-329]
+    compiler = KnowledgeCompiler(
+        extractor=extractor, 
+        graph_store=graph_store, 
+        vector_store=vector_store, 
+        resolver=resolver,
+        schema_path=args.schema
+    )
+    
     reasoner = ReasoningEngine(llm_client=reasoner_llm, compiler=compiler)
     
     loader_pdf = PDFLoader(assets_dir=assets_path)
     loader_md = MarkdownLoader()
     chunker = SemanticChunker(embedding_model=embedding_model, max_chars=1500)
 
-    # v4.7: Route all valid file extensions (including .json)
+    # File Routing Logic [cite: 102-103]
     files = [os.path.join(args.path, f) for f in os.listdir(args.path) if os.path.isfile(os.path.join(args.path, f))]
     glossary_path = next((f for f in files if f.lower().endswith("glossary.md")), None)
     questions_path = next((f for f in files if f.lower().endswith("questions.md")), None)
@@ -89,35 +96,20 @@ def main() -> None:
     if glossary_path and not args.densify:
         print("\n--- Phase 1: Glossary Ingestion ---")
         cli_runner.process_ingestion_queue(
-            paths=[glossary_path], 
-            loader_pdf=loader_pdf, 
-            loader_md=loader_md, 
-            chunker=chunker, 
-            compiler=compiler, 
-            graph_store=graph_store, 
-            workers=args.workers, 
-            source="glossary",
-            lexicon=lexicon_string,
-            is_densify=False
+            paths=[glossary_path], loader_pdf=loader_pdf, loader_md=loader_md, 
+            chunker=chunker, compiler=compiler, graph_store=graph_store, 
+            workers=args.workers, source="glossary", lexicon=lexicon_string, is_densify=False
         )
 
     if dataset_paths:
         phase_title = "Phase 3: Dataset Densification" if args.densify else "Phase 2: Dataset Ingestion"
         print(f"\n--- {phase_title} ---")
         cli_runner.process_ingestion_queue(
-            paths=dataset_paths, 
-            loader_pdf=loader_pdf, 
-            loader_md=loader_md, 
-            chunker=chunker, 
-            compiler=compiler, 
-            graph_store=graph_store, 
-            workers=args.workers, 
-            source="dataset",
-            lexicon=lexicon_string,
-            is_densify=args.densify
+            paths=dataset_paths, loader_pdf=loader_pdf, loader_md=loader_md, 
+            chunker=chunker, compiler=compiler, graph_store=graph_store, 
+            workers=args.workers, source="dataset", lexicon=lexicon_string, is_densify=args.densify
         )
 
-    # v5.1 Trigger: Execute the Densification and Graph Hygiene Pruning pass
     if args.densify:
         compiler.densify_graph()
 

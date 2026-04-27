@@ -1,6 +1,6 @@
 """
 Handles LLM provider logic and client instantiation.
-v4.0: Silenced verbose console stats to support clean CLI progress bars.
+v5.3: Defaulted to natural language (json_mode=False) to resolve reasoning format errors.
 """
 import os
 import json
@@ -10,7 +10,7 @@ from datetime import datetime
 from typing import Any, Dict, Protocol, Optional
 
 class LLMClient(Protocol):
-    def generate(self, prompt: str, json_mode: bool = True, schema: Optional[Dict[str, Any]] = None) -> str:
+    def generate(self, prompt: str, json_mode: bool = False, schema: Optional[Dict[str, Any]] = None) -> str:
         ...
 
 class OllamaClient:
@@ -20,23 +20,20 @@ class OllamaClient:
         self.base_url = "http://localhost:11434"
         self.logger = logging.getLogger("OllamaClient")
         self.log_dir = log_dir
-        
         if self.log_dir:
             os.makedirs(self.log_dir, exist_ok=True)
-            
         self._ensure_model_exists()
 
     def _ensure_model_exists(self) -> None:
-        """Verifies local model availability or triggers a pull from the registry."""
+        """Verifies local model availability or triggers a pull from the registry [cite: 161-162]."""
         try:
             check_response = requests.get(f"{self.base_url}/api/tags", timeout=5)
             if check_response.status_code != 200:
                 return
-                
             local_models = [m["name"] for m in check_response.json().get("models", [])]
             if self.model in local_models or f"{self.model}:latest" in local_models:
                 return
-
+            
             print(f"[OLLAMA] Model '{self.model}' not found. Downloading...")
             pull_response = requests.post(
                 f"{self.base_url}/api/pull",
@@ -49,12 +46,12 @@ class OllamaClient:
                     status = json.loads(line)
                     if "status" in status and "completed" not in status["status"]:
                         print(f"\r[OLLAMA] {status['status']}...", end="", flush=True)
-            print(f"\n[OLLAMA] Model '{self.model}' successfully downloaded.")
+            print(f"\n[OLLAMA] Model '{self.model}' successfully downloaded[cite: 164].")
         except Exception as error:
             print(f"[WARNING] Could not verify or pull model automatically: {error}")
 
-    def generate(self, prompt: str, json_mode: bool = True, schema: Optional[Dict[str, Any]] = None) -> str:
-        """Generates a response from Ollama and logs context window usage to file only."""
+    def generate(self, prompt: str, json_mode: bool = False, schema: Optional[Dict[str, Any]] = None) -> str:
+        """Generates a response from Ollama. Now defaults to natural language[cite: 165]."""
         payload = {
             "model": self.model,
             "prompt": prompt,
@@ -65,7 +62,8 @@ class OllamaClient:
                 "num_ctx": self.context_window
             }
         }
-
+        
+        # Only force JSON if explicitly requested or if a schema is provided [cite: 166-167]
         if schema:
             payload["format"] = schema
         elif json_mode:
@@ -80,10 +78,11 @@ class OllamaClient:
             response.raise_for_status()
             data = response.json()
             
+            # Extract usage metrics for telemetry Fix [cite: 168]
             prompt_tokens = data.get("prompt_eval_count", 0)
             gen_tokens = data.get("eval_count", 0)
             response_text = data.get("response", "")
-            
+
             # --- LLM CHAT LOGGER ---
             if self.log_dir:
                 timestamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
@@ -102,7 +101,8 @@ class OpenAIClient:
         self.client = OpenAI()
         self.model = model
 
-    def generate(self, prompt: str, json_mode: bool = True, schema: Optional[Dict[str, Any]] = None) -> str:
+    def generate(self, prompt: str, json_mode: bool = False, schema: Optional[Dict[str, Any]] = None) -> str:
+        """Generates a response from OpenAI. Now defaults to natural language [cite: 170-171]."""
         kwargs = {
             "model": self.model,
             "messages": [{"role": "user", "content": prompt}],
@@ -119,7 +119,7 @@ class OpenAIClient:
             raise RuntimeError(f"OpenAI generation failed: {error}") from error
 
 def get_llm(provider: str, model: str, context_window: int = 4096, log_dir: Optional[str] = None) -> LLMClient:
-    """Factory function to retrieve the appropriate LLM client."""
+    """Factory function to retrieve the appropriate LLM client[cite: 172]."""
     if provider.lower() == "ollama":
         return OllamaClient(model=model, context_window=context_window, log_dir=log_dir)
     if provider.lower() == "openai":

@@ -37,9 +37,10 @@ class SemanticChunker:
     def _extract_and_split(self, pages: List[Dict[str, Any]]) -> List[Tuple[str, int]]:
         sentences_with_meta: List[Tuple[str, int]] = []
         
-        # v5.1 Regex: Splits on .!? followed by whitespace and an Uppercase letter. 
-        # Safely ignores decimals (3.3V), abbreviations (e.g., i.e.), and file extensions.
-        split_pattern = re.compile(r'(?<!\b(?:e\.g|i\.e|vs|etc|fig))\.\s+(?=[A-Z])|(?<=[!?])\s+(?=[A-Z])')
+        # v5.1 Regex (Patched): Splits on Newlines OR .!? followed by whitespace and an Uppercase letter. 
+        split_pattern = re.compile(
+            r'\n+|(?<!\be\.g)(?<!\bi\.e)(?<!\bvs)(?<!\betc)(?<!\bfig)\.\s+(?=[A-Z])|(?<=[!?])\s+(?=[A-Z])'
+        )
         
         for page in pages:
             page_num = page.get("page", 1)
@@ -50,6 +51,7 @@ class SemanticChunker:
             raw_sentences = split_pattern.split(text)
             for sentence in raw_sentences:
                 clean_sentence = sentence.strip()
+                
                 # Ensure we don't lose the periods stripped by the regex split
                 if clean_sentence and not clean_sentence[-1] in ".!?":
                     clean_sentence += "."

@@ -177,3 +177,17 @@ class SQLiteGraphStore:
                 "isolated_node_ids": list(all_nodes - connected_nodes), "node_types": type_counts,
                 "density": density
             }
+    
+    def get_concept_context(self, node_id: str) -> Optional[Dict[str, Any]]:
+        """Retrieves raw metadata for a specific node for attribute merging."""
+        try:
+            with sqlite3.connect(self.db_path) as conn:
+                conn.row_factory = sqlite3.Row
+                cursor = conn.cursor()
+                cursor.execute("SELECT type, data FROM nodes WHERE id = ?", (node_id,))
+                row = cursor.fetchone()
+                if row:
+                    return {"type": row["type"], "node": json.loads(row["data"])}
+        except Exception as e:
+            self.logger.error(f"Failed to retrieve node context for {node_id}: {e}")
+        return None

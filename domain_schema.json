@@ -1,0 +1,82 @@
+{
+  "domain_name": "hardware_engineering_v5",
+  "version": "5.3",
+  "layers": {
+    "physics": 0,
+    "timing": 1,
+    "architecture": 2,
+    "logic_rtl": 3,
+    "tooling": 4
+  },
+  "allowed_matrix": [
+    {
+      "source_type": "pattern",
+      "target_type": "failure",
+      "verbs": ["fixes", "prevents", "mitigates"]
+    },
+    {
+      "source_type": "pattern",
+      "target_type": "concept",
+      "verbs": ["implements", "used_in", "depends_on", "enables"]
+    },
+    {
+      "source_type": "pattern",
+      "target_type": "pattern",
+      "verbs": ["depends_on", "implements", "similar_to", "contradicts"]
+    },
+    {
+      "source_type": "failure",
+      "target_type": "failure",
+      "verbs": ["causes", "increases", "similar_to", "correlates_with"]
+    },
+    {
+      "source_type": "failure",
+      "target_type": "concept",
+      "verbs": ["violates", "causes", "correlates_with"]
+    },
+    {
+      "source_type": "concept",
+      "target_type": "concept",
+      "verbs": ["depends_on", "part_of", "similar_to", "causes", "used_in", "implements", "contradicts", "enables"]
+    },
+    {
+      "source_type": "concept",
+      "target_type": "failure",
+      "verbs": ["causes", "prevents", "violates"]
+    },
+    {
+      "source_type": "concept",
+      "target_type": "pattern",
+      "verbs": ["used_in"]
+    }
+  ],
+  "rank_constraints": [
+    {
+      "verb": "causes",
+      "allow_jump": true,
+      "direction": "ascending",
+      "description": "Fundamental physical layers cannot be caused by higher-level design abstractions."
+    }
+  ],
+  "auto_corrections": [
+    {
+      "source_type": "failure",
+      "target_type": "pattern",
+      "verbs": ["fixes", "prevents", "mitigates"],
+      "action": "flip"
+    }
+  ],
+  "negative_constraints": [
+    {
+      "description": "Static components cannot physically cause phenomena.",
+      "source_sub_type": "component",
+      "relation": "causes",
+      "target_sub_type": "phenomenon"
+    },
+    {
+      "description": "Properties/Metrics are reactive and cannot be the source of a cause relation.",
+      "source_sub_type": "property",
+      "relation": "causes"
+    }
+  ]
+}
