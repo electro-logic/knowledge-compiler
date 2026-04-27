@@ -1,7 +1,6 @@
-# FILE: extraction/prompt_templates.py
 """
 Defines the instruction set and few-shot examples for the LLM extraction engine.
-v4.5: Aligned with Probabilistic Engine (Confidence weights and reasoning injection).
+v5.1: Aligned few-shot examples with Context Scopes and new schema verbs.
 """
 
 import json
@@ -11,7 +10,7 @@ class IRPrompts:
     @staticmethod
     def extract_ir_chunk(chunk_text: str, lexicon_context: str = "") -> str:
         # Example 1: Weighted Hardware Concept & Failure
-        ex1_input = "Metastability occurs when setup and hold times are violated. A Two-Flip-Flop Synchronizer prevents metastability during Clock Domain Crossing."
+        ex1_input = "Metastability occurs when setup and hold times are violated. A Two-Flip-Flop Synchronizer prevents metastability during Clock Domain Crossing in FPGAs."
         ex1_output = {
             "concepts": [
                 {
@@ -44,14 +43,16 @@ class IRPrompts:
                     "target": "concept_metastability",
                     "relation": "causes",
                     "confidence": 0.95,
-                    "reasoning": "Fundamental violation of flip-flop physics."
+                    "reasoning": "Fundamental violation of flip-flop physics.",
+                    "context_scope": "Universal"
                 },
                 {
                     "source": "pattern_two_ff_synchronizer",
                     "target": "concept_metastability",
                     "relation": "prevents",
                     "confidence": 0.90,
-                    "reasoning": "Standard industry synchronization pattern."
+                    "reasoning": "Standard industry synchronization pattern.",
+                    "context_scope": "FPGA Fabric"
                 }
             ]
         }
@@ -87,7 +88,8 @@ class IRPrompts:
                     "target": "fail_multi_bit_corruption",
                     "relation": "fixes",
                     "confidence": 1.0,
-                    "reasoning": "Direct design fix for multi-bit CDC hazards."
+                    "reasoning": "Direct design fix for multi-bit CDC hazards.",
+                    "context_scope": "Universal"
                 }
             ]
         }
@@ -103,7 +105,7 @@ class IRPrompts:
             1. Output ONLY valid JSON.
             2. Every relation MUST include a "confidence" (0.0-1.0) and "reasoning" string.
             3. "domain" MUST be a single string (e.g., "digital_logic").
-            4. Relation types: causes, depends_on, used_in, fixes, contradicts, part_of, similar_to, implements, prevents, mitigates, increases, decreases, trades_off, enables, violates.
+            4. Relation types: causes, depends_on, used_in, fixes, contradicts, part_of, similar_to, implements, prevents, mitigates, increases, decreases, trades_off, enables, violates, correlates_with.
             5. IDs: Use lowercase_snake_case.
             6. DIRECTIONALITY: 'source' acts upon 'target'. (e.g., [Synchronizer] --prevents--> [Metastability]).
             7. CONTEXT SCOPE: Include a "context_scope" string on relations if the rule is specific to an architecture (e.g., "FPGA Fabric", "Mobile ASIC"). Default to "Universal".
@@ -136,6 +138,7 @@ class IRPrompts:
             - "confidence" is a FLOAT between 0.0 and 1.0 for all relations.
             - "reasoning" is a STRING for all relations.
             - "domain" is a STRING.
+            - "context_scope" is a STRING (default to "Universal") for all relations.
 
             Broken Input:
             {broken_json}

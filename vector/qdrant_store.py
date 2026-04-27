@@ -1,7 +1,6 @@
-# FILE: vector/qdrant_store.py
 """
 Interfaces with Qdrant for semantic retrieval with Consensus Boosting.
-v4.3: Implemented Weighted Discovery Scoring and Glossary Prioritization.
+v5.1: Patched Null Payload crashes during batch retrieval.
 """
 import uuid
 import logging
@@ -23,7 +22,7 @@ class QdrantVectorStore:
         self.embedding_model = embedding_model
         self.collection_name = collection_name
         self.client = QdrantClient(path=storage_path)
-        self.logger = logging.getLogger(__name__)
+        self.logger = logging.getLogger("QdrantStore")
         self._ensure_collection()
 
     def _ensure_collection(self) -> None:
@@ -67,7 +66,12 @@ class QdrantVectorStore:
 
         # Bulk retrieve to check for existing protected glossary nodes
         existing_points = self.client.retrieve(collection_name=self.collection_name, ids=q_ids)
-        protected = {p.id for p in existing_points if p.payload.get("metadata", {}).get("source") == "glossary"}
+        
+        # v5.1 Fix: Safely check if p.payload exists before calling .get()
+        protected = {
+            p.id for p in existing_points 
+            if p.payload and p.payload.get("metadata", {}).get("source") == "glossary"
+        }
 
         points = []
         valid_payloads = []
@@ -82,6 +86,7 @@ class QdrantVectorStore:
 
         if not texts_to_encode: return
 
+        # This now triggers the massively faster GPU batching in embeddings.py
         vectors = self.embedding_model.encode_batch(texts_to_encode)
 
         for (q_id, n_id, meta, n_type), vector in zip(valid_payloads, vectors):
@@ -93,7 +98,6 @@ class QdrantVectorStore:
                         "metadata": meta, 
                         "type": n_type,
                         "original_id": n_id,
-                        # Store importance for search-time boosting
                         "importance": float(meta.get("importance", 0.5))
                     }
                 )
@@ -111,17 +115,18 @@ class QdrantVectorStore:
         hits = []
         for r in response.points:
             score = r.score
-            meta = r.payload.get("metadata", {})
+            # v5.1 Fix: Ensure payload exists before accessing metadata
+            meta = r.payload.get("metadata", {}) if r.payload else {}
             
             # ONLY apply multipliers if the flag is True
             if apply_boosting:
                 if meta.get("source") == "glossary":
                     score *= 1.25 
-                importance = float(r.payload.get("importance", 0.5))
+                importance = float(r.payload.get("importance", 0.5) if r.payload else 0.5)
                 score *= (1.0 + (importance * 0.5)) 
                 
             hits.append({
-                "id": r.payload.get("original_id", meta.get("id")), 
+                "id": r.payload.get("original_id", meta.get("id")) if r.payload else str(r.id), 
                 "score": score, 
                 "metadata": meta
             })

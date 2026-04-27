@@ -1,8 +1,7 @@
 """
 Extracts structured Knowledge IR using few-shot prompting.
-v4.5: Aligned with Probabilistic Engine (Captures confidence and reasoning).
+v5.1: Aligned normalization with Context Scopes and new Relation verbs.
 """
-
 import json
 import re
 import uuid
@@ -11,7 +10,6 @@ from typing import Any, Dict, List, Optional
 
 from ir.schema import IRBatch
 from extraction.prompt_templates import IRPrompts
-
 
 class KnowledgeExtractor:
     def __init__(self, llm_client: Any, context_limit: int = 6144) -> None:
@@ -32,11 +30,10 @@ class KnowledgeExtractor:
         # Telemetry Calculation: 1 token is approximately 4 characters in technical English
         estimated_tokens = len(prompt) // 4
         usage_pct = (estimated_tokens / self.context_limit) * 100
-        
+
         raw_output = self.llm.generate(prompt, json_mode=True)
-                
         parsed_batch = self._try_parse(raw_output)
-        
+
         if not parsed_batch:
             # Attempt self-healing repair if initial parsing fails
             for attempt in range(max_retries):
@@ -46,19 +43,18 @@ class KnowledgeExtractor:
                 if parsed_batch:
                     raw_output = repaired_output
                     break
-            
+
         if not parsed_batch:
             self.logger.error("LLM failed to produce valid IR after normalization.")
             return IRBatch(concepts=[], patterns=[], failures=[], relations=[])
 
         # Inject telemetry metadata into the batch
-        # This allows the CLI to show "Ctx: X%" and trigger warnings if > 95%
         parsed_batch.metadata = {
             "usage_pct": usage_pct,
             "is_danger": usage_pct > 95,
             "token_estimate": estimated_tokens
         }
-            
+
         return parsed_batch
 
     def _try_parse(self, text: str) -> Optional[IRBatch]:
@@ -80,7 +76,6 @@ class KnowledgeExtractor:
         clean_text = text.strip()
         pattern = r"`{3}(?:json)?\s*([\s\S]*?)\s*`{3}"
         json_match = re.search(pattern, clean_text, re.IGNORECASE)
-        
         if json_match:
             return json_match.group(1).strip()
             
@@ -122,7 +117,7 @@ class KnowledgeExtractor:
             item["sub_type"] = raw_sub if raw_sub in valid_sub_types else "principle"
             item["description"] = str(item.get("description") or "No description provided.")
             item["importance"] = float(item.get("importance", 0.5) or 0.5)
-            item["domain"] = str(item.get("domain") or "digital_logic") 
+            item["domain"] = str(item.get("domain") or "general_engineering") 
             item["aliases"] = self._force_string_list(item.get("aliases"))
 
         for item in data["patterns"]:
@@ -143,11 +138,12 @@ class KnowledgeExtractor:
             item["fix"] = str(item.get("fix") or "Unknown fix")                 
             item["related_concepts"] = self._force_string_list(item.get("related_concepts"))
 
-        # Normalize Probabilistic Relations
+        # Normalize Probabilistic Relations (v5.1 updates)
         valid_relations = {
             "causes", "depends_on", "used_in", "fixes", 
             "contradicts", "part_of", "similar_to", "implements",
-            "prevents", "mitigates", "increases", "decreases", "trades_off" 
+            "prevents", "mitigates", "increases", "decreases", "trades_off",
+            "enables", "violates", "correlates_with" # Added v5.0 Verbs
         }
         
         mapping = {
@@ -159,21 +155,23 @@ class KnowledgeExtractor:
         cleaned_rels = []
         for rel in data.get("relations", []):
             if not isinstance(rel, dict): continue
+            
             src = str(rel.get("source") or rel.get("from") or "")
             tgt = str(rel.get("target") or rel.get("to") or "")
             if not src or not tgt: continue 
             
             rel_val = str(rel.get("relation", "similar_to")).lower().strip()
             rel_val = mapping.get(rel_val, rel_val)
-            
-            # v4.5: Capture probabilistic weights and reasoning from LLM
+
+            # v5.1: Capture Context Scopes and new probabilistic data
             cleaned_rels.append({
                 "id": str(rel.get("id") or uuid.uuid4().hex[:6]),
                 "source": src,
                 "target": tgt,
                 "relation": rel_val if rel_val in valid_relations else "similar_to",
                 "confidence": float(rel.get("confidence", 0.8)),
-                "reasoning": str(rel.get("reasoning", "No extraction reasoning provided."))
+                "reasoning": str(rel.get("reasoning", "No extraction reasoning provided.")),
+                "context_scope": str(rel.get("context_scope", "Universal")) # CRITICAL: Map the new context scope
             })
             
         data["relations"] = cleaned_rels

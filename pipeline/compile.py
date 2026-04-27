@@ -90,7 +90,7 @@ class KnowledgeCompiler:
             node_type = getattr(node, "type", "pattern" if hasattr(node, "problem") else "unknown")
             
             # Resolve against existing graph (Returns ID if semantic match > 0.90)
-            existing_id = self.resolver.resolve_concept(node.name, node.description)
+            existing_id = self.resolver.resolve_node(node)
             
             if existing_id:
                 self.canonicalizer.merge_nodes(existing_id, node)
