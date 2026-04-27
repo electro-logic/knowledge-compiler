@@ -6,6 +6,28 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [5.4.0] - 2026-04-28
+### 🚀 Modular Domain Upgrade: Cross-Engineering Portability
+*This release decouples the compiler logic from hardcoded hardware physics, allowing the engine to synthesize knowledge for any technical domain (e.g., Aerospace, Software, Finance) via external schema configuration.*
+
+### Added
+- **External Domain Schemas:** Implemented `domain_schema.json` to define "Laws of the Land" (Layers, Allowed Verbs, and Negative Constraints) outside of the Python source code.
+- **Universal Node Parity:** Added `domain` and `sub_type` fields to all Pydantic models (`Concept`, `Pattern`, `Failure`) to ensure consistent provenance tracking and validation.
+- **Natural Language Synthesis:** Restored the LLM's ability to provide detailed engineering advice by disabling forced JSON mode during the final reasoning stage (resolving the "Reasoning Paradox").
+- **Enhanced Telemetry:** Restored `Ctx` percentage tracking in the CLI by updating `KnowledgeCompiler` return paths, allowing real-time context window profiling.
+
+### Changed
+- **Decoupled Architecture:** Removed hardcoded `KnowledgeLayer` and `RelationType` Enums. The system now utilizes dynamic string-based validation, resolving multiple `ImportError` blocks in the pipeline.
+- **Relational-First Sync:** Hardened the commit sequence to persist data to SQLite *before* updating the Qdrant vector store, eliminating race conditions where concurrent workers failed to find metadata during semantic merging.
+- **High-Performance Embedding Batching:** Upgraded the vector layer to utilize the modern Ollama `/api/embed` endpoint, enabling native GPU array processing and eliminating the sequential HTTP loop bottleneck.
+
+### Fixed
+- **The "Whitespace Trap":** Patched a critical `400 Bad Request` bug in the Ollama API by using a literal period `"."` to prevent the trimmer from sending empty strings to the embedding model.
+- **Hardware-Safe Chunking:** Updated the `SemanticChunker` regex to safely handle decimals (e.g., `1.2 V.`) and Markdown newlines, preventing glossary terms from blowing out the LLM context window.
+- **Pydantic/Dict Type Bridging:** Resolved "argument after ** must be a mapping" errors by implementing safe `model_dump()` checks for LLM-extracted batches.
+
+---
+
 ## [5.1.0] - 2026-04-27
 ### 🚀 Major Release: The Enterprise Scale Neuro-Symbolic Engine
 *This release transitions the system from a "smart vector RAG" prototype into a Physics-Aware, Probabilistic Knowledge Graph capable of resolving architectural contradictions and enforcing strict causal hierarchy.*

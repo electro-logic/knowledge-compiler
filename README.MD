@@ -1,6 +1,6 @@
-# 🧠 Knowledge Compiler (v5.1: Enterprise Scale)
+# 🧠 Knowledge Compiler (v5.4: Multi-Domain Enterprise)
 
-A modular, autonomous, local-first system that transforms raw engineering documents into structured, queryable knowledge graphs. It moves beyond traditional Vector RAG by acting as a **Probabilistic Neuro-Symbolic Consensus Engine**. It compiles text into a Knowledge Intermediate Representation (KIR) that enforces strict hardware physics, tracks weighted causal relationships, and mathematically arbitrates industry consensus.
+A modular, autonomous, local-first system that transforms raw engineering documents into structured, queryable knowledge graphs. It moves beyond traditional Vector RAG by acting as a **Probabilistic Neuro-Symbolic Consensus Engine**. It compiles text into a Knowledge Intermediate Representation (KIR) that enforces strict domain physics, tracks weighted causal relationships, and mathematically arbitrates industry consensus.
 
 ---
 
@@ -12,73 +12,70 @@ Imagine you feed your AI an ASIC manual from 2004 and a modern Xilinx FPGA manua
 > *"Clock gating is an effective way to reduce dynamic power consumption. However, it can also introduce clock skew. You should use it carefully."*
 *(Result: Conflicting, non-committal text snippets that mix architectural domains).*
 
-✅ **The Knowledge Compiler (v5.1):**
+✅ **The Knowledge Compiler (v5.4):**
 > *"**Do not use Clock Gating in an FPGA.** While ASIC literature recommends it for power optimization [Context: Mobile ASIC], gating the physical clock tree in an FPGA causes severe clock skew and metastability [Context: FPGA Fabric]. You should implement a synchronous **Clock Enable** pattern instead."*
-*(Result: Context-aware arbitration, backed by a weighted causal path and strict physics rules).*
+*(Result: Context-aware arbitration, backed by a weighted causal path and strict domain laws).*
 
 ---
 
-## 🚀 Core Architecture (The v5.1 Pillars)
+## 🚀 Core Architecture (The v5.4 Pillars)
 
-The v5.1 engine is built on four fundamental pillars that solve the "Context Collapse" and "Hallucinated Causality" problems of Generation 1 LLM systems.
-
-### 1. Structural Truth (The Physics Ontology)
-The engine does not treat all data as a flat web of text. It enforces a strict **Layered Causal Hierarchy** (`Physics` → `Timing` → `Architecture` → `Logic/RTL`). 
-* Higher-level logic artifacts (like Latch Inference) are mathematically forbidden from "causing" fundamental physics (like Metastability).
-* Edges contain **Context Scopes**, allowing rules to be explicitly valid in one domain (e.g., Aerospace) but invalid in another.
+### 1. Modular Truth (Domain Schemas)
+The engine is no longer hardcoded for hardware. It uses a `domain_schema.json` to define the "Laws of the Land."
+* **Layered Causal Hierarchy:** Define layers (e.g., `Physics` → `Architecture`) where high-level abstractions are mathematically forbidden from "causing" fundamental phenomena.
+* **Negative Constraints:** Define global restrictions (e.g., "Static Components cannot cause Phenomena").
+* **Verb Permissions:** Restrict specific relationship types between node categories (e.g., `Pattern` can `fix` a `Failure`, but a `Failure` cannot `implements` a `Concept`).
 
 ### 2. Traversal Intelligence (The Reasoner)
 The Reasoner orchestrates **Intent-Aware Directional BFS** over the SQLite graph.
-* **Precision Entry Points:** The LLM extracts exact core entities from the prompt to anchor the search, preventing highly connected nodes from dominating retrieval.
-* **Directional Walks:** If asked for a "root cause," the graph walks backward. If asked for a "mitigation," it walks forward. 
-* **DAG Constraints & Pruning:** Cycle-detection instantly breaks infinite loops, and mathematical Weight Decay safely prunes long, noisy tangential paths.
+* **Precision Entry Points:** The LLM extracts exact core entities from the prompt to anchor the search, preventing highly connected "super-nodes" from dominating retrieval.
+* **Directional Walks:** The system analyzes query intent to walk **backward** for root causes or **forward** for effects and mitigations.
+* **Decaying Relevance:** A hop-based decay multiplier (`0.85^depth`) prunes noisy tangential paths during multi-hop reasoning.
 
 ### 3. Graph Hygiene (The Canonicalizer)
-To prevent "Semantic Black Holes" (over-merging) and "Alias Fragmentation" (under-merging), the graph utilizes a **Canonical Root ID System**. 
-* Fragmented LLM extractions (e.g., `cdc` vs `clock_domain_crossing`) are hard-deduplicated.
-* Descriptions, tradeoffs, and citation counts are intelligently merged to create hyper-dense consensus nodes.
+To prevent "Semantic Black Holes" and fragmentation, the graph utilizes a **Canonical Root ID System**.
+* **Semantic Resolution:** Fragmented extractions (e.g., `cdc` vs `clock_domain_crossing`) are merged under a single root ID based on vector similarity (>0.90).
+* **Consensus Merging:** Descriptions, tradeoffs, and citation counts are intelligently unioned to create hyper-dense, high-importance nodes.
 
-### 4. White-Box UX (Auditable Transparency)
-Every answer generated by the engine includes a collapsible **Consensus Trace Matrix**. Engineers can visually inspect the Base Weights, Citation Counts, Context Scopes, and Traversal Intents that the system used to calculate the answer.
+### 4. High-Performance Vector Layer
+* **GPU Batching:** Upgraded to Ollama’s `/api/embed` endpoint for native array processing, eliminating sequential HTTP bottlenecks.
+* **Hardware-Safe Chunking:** The `SemanticChunker` uses specialized regex to handle decimals (e.g., `1.2 V.`) and Markdown technical layouts without shattering context.
 
 ---
 
 ## ⚙️ The Pipeline Flow
 
-1. **Ingestion & Extraction:** `PDFLoader` / `MarkdownLoader` → `SemanticChunker` → LLM generates structured `IRBatch` (JSON).
-2. **Canonicalization:** Extracted concepts are checked against the Qdrant vector database. Semantic matches (>0.90) are routed to the `Canonicalizer` to merge aliases and sync Root IDs.
-3. **Physics Gatekeeper:** Extracted edges are passed through the `OntologyValidator` to silently drop hallucinated physics (e.g., ensuring components don't "cause" principles).
-4. **Damped Persistence:** Validated edges are committed to `SQLiteStore`. If multiple LLMs agree on an edge, its `citation_count` increments and its `weight` undergoes damped accumulation.
-5. **Intent-Aware Reasoning:** The user queries the system. `Reasoner` extracts entities, infers direction, executes a decaying graph walk, and synthesizes a highly accurate, physics-compliant response.
+1.  **Ingestion:** `PDFLoader` (IBM Docling) / `MarkdownLoader` extracts text and layouts.
+2.  **Semantic Chunking:** `SemanticChunker` groups sentences by centroid-based topic drift.
+3.  **Extraction:** LLM generates structured `IRBatch` (JSON) with probabilistic metadata (confidence, reasoning).
+4.  **Canonicalization:** Concepts are deduplicated and merged in the SQLite and Qdrant stores.
+5.  **Ontology Gatekeeper:** Edges are validated against the `domain_schema.json` to drop hallucinated causality.
+6.  **Reasoning:** User queries trigger a decaying graph walk to synthesize a physics-compliant, natural language response.
 
 ---
 
-## 🛠️ Tech Stack & Requirements
-
-* **LLM Backend:** Ollama (Default: `deepseek-r1:14b` for reasoning, `mxbai-embed-large` for vectors).
+## 🛠️ Tech Stack
+* **LLM Backend:** Ollama (Default: `phi4:14b` for extraction, `deepseek-r1:14b` for reasoning).
+* **Embeddings:** `mxbai-embed-large` via Ollama GPU batching.
 * **Vector Store:** Qdrant (Local persistent storage).
 * **Graph Store:** SQLite3 (Native relational edge mapping with recursive querying).
 * **Dashboard:** Streamlit + PyVis (Interactive topological overlays).
-* **Schemas:** Pydantic (Strict typing for all KIR models).
 
 ---
 
 ## 🚦 Quick Start
 
-1. **Install Dependencies:**
-   ```bash
-   pip install -r requirements.txt
-   ```
-2. **Ensure Ollama is running** with the required models:
-   ```bash
-   ollama run deepseek-r1:14b
-   ollama pull mxbai-embed-large
-   ```
-3. **Compile a Dataset:**
-   ```bash
-   python main.py --path ./dataset_local --rebuild --densify
-   ```
-4. **Launch the Enterprise Dashboard:**
-   ```bash
-   streamlit run web_ui.py
-   ```
+1.  **Install Dependencies:**
+    ```bash
+    pip install -r requirements.txt
+    ```
+2.  **Ensure Ollama is running** with your chosen models.
+3.  **Define your Domain:** Create or edit `domain_schema.json` in your dataset folder.
+4.  **Compile and Build:**
+    ```bash
+    python main.py --path ./dataset_local --rebuild --schema ./dataset_local/domain_schema.json
+    ```
+5.  **Launch the Dashboard:**
+    ```bash
+    streamlit run web_ui.py
+    ```
