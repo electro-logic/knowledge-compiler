@@ -1,39 +1,53 @@
-# FILE: ir/schema.py
 """
 Defines the Knowledge Intermediate Representation (KIR) schema.
-v4.6: Added metadata to IRBatch and reasoning field to RelationEdge for white-box traceability.
+v5.0: Implemented structural layering, canonical ID mapping, and contextual edge scopes.
 """
-
-from typing import List, Literal, Dict, Any
+from enum import Enum
+from typing import List, Literal, Dict, Any, Optional
 from pydantic import BaseModel, Field
+
+class KnowledgeLayer(str, Enum):
+    """Engineering layers for hierarchical causality enforcement."""
+    PHYSICS = "physics"
+    TIMING = "timing"
+    ARCHITECTURE = "architecture"
+    LOGIC_RTL = "logic_rtl"
+    TOOLING = "tooling"
 
 RelationType = Literal[
     "causes", "depends_on", "used_in", "fixes", 
     "contradicts", "part_of", "similar_to", "implements",
-    "prevents", "mitigates", "increases", "decreases", "trades_off"
+    "prevents", "mitigates", "increases", "decreases", 
+    "trades_off", "enables", "violates", "correlates_with"
 ]
 
 class PatternNode(BaseModel):
     id: str
+    canonical_id: Optional[str] = None
+    layer: KnowledgeLayer = KnowledgeLayer.ARCHITECTURE
     name: str
     problem: str
     solution: str
-    tradeoffs: List[str]
+    tradeoffs: List[str] = []
 
 ConceptSubType = Literal["component", "property", "phenomenon", "process", "principle"]
 
 class ConceptNode(BaseModel):
     id: str
+    canonical_id: Optional[str] = None
+    layer: KnowledgeLayer = KnowledgeLayer.LOGIC_RTL
     type: Literal["concept"] = "concept"
     sub_type: ConceptSubType = "principle"
     name: str
     description: str
     aliases: List[str] = []
-    domain: str = "digital_logic"
+    domain: str = "general_engineering"
     importance: float = Field(default=0.5, ge=0.0, le=1.0)
 
 class FailureNode(BaseModel):
     id: str
+    canonical_id: Optional[str] = None
+    layer: KnowledgeLayer = KnowledgeLayer.PHYSICS
     type: Literal["failure"] = "failure"
     name: str
     symptom: str
@@ -53,15 +67,13 @@ class RelationEdge(BaseModel):
     relation: RelationType
     confidence: float = 1.0
     weight: float = 1.0
-    reasoning: str = ""  # v4.6: Added to support explanatory reasoning in the PKG
+    reasoning: str = ""
     citation_count: int = 1
     evidence_ids: List[str] = []
+    context_scope: str = "Universal"
 
 class IRBatch(BaseModel):
-    """
-    Container for a batch of extracted hardware knowledge.
-    Includes a metadata dictionary for telemetric data and context usage monitoring.
-    """
+    """Container for a batch of compiled knowledge with v5.0 metadata."""
     concepts: List[ConceptNode] = Field(default_factory=list)
     patterns: List[PatternNode] = Field(default_factory=list)
     failures: List[FailureNode] = Field(default_factory=list)

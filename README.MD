@@ -1,8 +1,6 @@
-# 🧠 Knowledge Compiler (v4.6)
+# 🧠 Knowledge Compiler (v5.1: Enterprise Scale)
 
-A modular, autonomous, local-first system that transforms raw engineering documents into structured, queryable knowledge graphs. It moves beyond traditional RAG by acting as a **Probabilistic Neuro-Symbolic Consensus Engine**, compiling text into a Knowledge Intermediate Representation (KIR) that captures concepts, weighted causal relationships, and industry consensus.
-
-
+A modular, autonomous, local-first system that transforms raw engineering documents into structured, queryable knowledge graphs. It moves beyond traditional Vector RAG by acting as a **Probabilistic Neuro-Symbolic Consensus Engine**. It compiles text into a Knowledge Intermediate Representation (KIR) that enforces strict hardware physics, tracks weighted causal relationships, and mathematically arbitrates industry consensus.
 
 ---
 
@@ -12,55 +10,75 @@ Imagine you feed your AI an ASIC manual from 2004 and a modern Xilinx FPGA manua
 
 ❌ **Standard RAG (Vector Search):**
 > *"Clock gating is an effective way to reduce dynamic power consumption. However, it can also introduce clock skew. You should use it carefully."*
-*(Result: Conflicting, non-committal text snippets).*
+*(Result: Conflicting, non-committal text snippets that mix architectural domains).*
 
-✅ **The Knowledge Compiler (v4.6):**
-> *"**Do not use Clock Gating in an FPGA.** While ASIC literature recommends it (Consensus Weight: 1.15), modern FPGA literature explicitly warns that it violates rigid clock tree physics (Consensus Weight: 2.30). For your architecture, the recommended pattern is using **Clock Enables**."*
-*(Result: A mathematically arbitrated engineering decision with traceable reasoning).*
-
----
-
-## 🌟 Core Differentiators
-
-### ⚖️ Weighted Neural Consensus
-Unlike traditional RAG, this engine calculates a **Consensus Weight** for every relationship. Using a **Damped Accumulation** model, the system mathematically favors engineering facts that appear across multiple independent sources.
-
-### 🛡️ Causal Logic Gatekeeper (The Physics Engine)
-The system enforces the **Fundamental Law of Causality** through a strict ontology matrix. It actively rejects "hallucinated physics," such as static properties (e.g., Setup Time) being cited as causal agents, and automatically repairs inverted LLM logic.
-
-### 🔍 White-Box Traceability
-Every causal link in the graph includes an explicit **Reasoning** field. This allows engineers to audit the "Neural Arbitration" behind any recommendation, seeing the specific logic used by the LLM to establish a connection.
-
-### 🚀 Layout-Aware Ingestion
-Utilizing **IBM Docling**, the compiler performs high-fidelity extraction of multi-column PDFs, Markdown tables, and technical schematics. Schematics are automatically Rip-and-Saved to a local assets folder for manual architectural review.
+✅ **The Knowledge Compiler (v5.1):**
+> *"**Do not use Clock Gating in an FPGA.** While ASIC literature recommends it for power optimization [Context: Mobile ASIC], gating the physical clock tree in an FPGA causes severe clock skew and metastability [Context: FPGA Fabric]. You should implement a synchronous **Clock Enable** pattern instead."*
+*(Result: Context-aware arbitration, backed by a weighted causal path and strict physics rules).*
 
 ---
 
-## 🏗️ Technical Architecture
+## 🚀 Core Architecture (The v5.1 Pillars)
 
-### 📂 1. Advanced Ingestion
-- **Docling PDF Loader**: Vision-based layout parsing and schematic asset extraction.
-- **Semantic Cosine Chunker**: Uses sentence-vector similarity to group "atomic ideas," preventing context fractures at chunk boundaries.
+The v5.1 engine is built on four fundamental pillars that solve the "Context Collapse" and "Hallucinated Causality" problems of Generation 1 LLM systems.
 
-### 🔍 2. Knowledge Extraction (KIR v4.6)
-Each chunk is mapped to a structured **IRBatch** containing:
-- **ConceptNodes**: Definitions with importance scoring and domain tagging.
-- **PatternNodes**: Verified solutions with explicit tradeoffs.
-- **FailureNodes**: Symptoms, root causes, and fixes.
-- **Probabilistic Relations**: Edges with confidence, weight, and reasoning.
+### 1. Structural Truth (The Physics Ontology)
+The engine does not treat all data as a flat web of text. It enforces a strict **Layered Causal Hierarchy** (`Physics` → `Timing` → `Architecture` → `Logic/RTL`). 
+* Higher-level logic artifacts (like Latch Inference) are mathematically forbidden from "causing" fundamental physics (like Metastability).
+* Edges contain **Context Scopes**, allowing rules to be explicitly valid in one domain (e.g., Aerospace) but invalid in another.
 
-### ⚖️ 3. Probabilistic Persistence
-- **SQLite Graph Store**: Atomic bulk transactions for adjacency lists and weighted consensus math.
-- **Qdrant Vector Store**: Persistent high-dimensional indexing with **Consensus Boosting** to prioritize authoritative sources.
+### 2. Traversal Intelligence (The Reasoner)
+The Reasoner orchestrates **Intent-Aware Directional BFS** over the SQLite graph.
+* **Precision Entry Points:** The LLM extracts exact core entities from the prompt to anchor the search, preventing highly connected nodes from dominating retrieval.
+* **Directional Walks:** If asked for a "root cause," the graph walks backward. If asked for a "mitigation," it walks forward. 
+* **DAG Constraints & Pruning:** Cycle-detection instantly breaks infinite loops, and mathematical Weight Decay safely prunes long, noisy tangential paths.
+
+### 3. Graph Hygiene (The Canonicalizer)
+To prevent "Semantic Black Holes" (over-merging) and "Alias Fragmentation" (under-merging), the graph utilizes a **Canonical Root ID System**. 
+* Fragmented LLM extractions (e.g., `cdc` vs `clock_domain_crossing`) are hard-deduplicated.
+* Descriptions, tradeoffs, and citation counts are intelligently merged to create hyper-dense consensus nodes.
+
+### 4. White-Box UX (Auditable Transparency)
+Every answer generated by the engine includes a collapsible **Consensus Trace Matrix**. Engineers can visually inspect the Base Weights, Citation Counts, Context Scopes, and Traversal Intents that the system used to calculate the answer.
 
 ---
 
-## 💻 System Requirements & Telemetry
-- **Hardware**: NVIDIA RTX 3060 12GB+ or Mac M-Series (16GB RAM Minimum).
-- **Telemetry**: The CLI provides a real-time **Ctx: X%** health indicator, monitoring LLM context window saturation to prevent data loss.
-- **Models**: `phi4:14b` (Extraction), `deepseek-r1:14b` (Reasoning), `nomic-embed-text` (Embeddings).
+## ⚙️ The Pipeline Flow
+
+1. **Ingestion & Extraction:** `PDFLoader` / `MarkdownLoader` → `SemanticChunker` → LLM generates structured `IRBatch` (JSON).
+2. **Canonicalization:** Extracted concepts are checked against the Qdrant vector database. Semantic matches (>0.90) are routed to the `Canonicalizer` to merge aliases and sync Root IDs.
+3. **Physics Gatekeeper:** Extracted edges are passed through the `OntologyValidator` to silently drop hallucinated physics (e.g., ensuring components don't "cause" principles).
+4. **Damped Persistence:** Validated edges are committed to `SQLiteStore`. If multiple LLMs agree on an edge, its `citation_count` increments and its `weight` undergoes damped accumulation.
+5. **Intent-Aware Reasoning:** The user queries the system. `Reasoner` extracts entities, infers direction, executes a decaying graph walk, and synthesizes a highly accurate, physics-compliant response.
 
 ---
 
-## 📜 License
-Released under a **Strict Non-Commercial and Research-Only License**. The Knowledge Compiler is intended exclusively for academic exploration and non-profit research purposes.
+## 🛠️ Tech Stack & Requirements
+
+* **LLM Backend:** Ollama (Default: `deepseek-r1:14b` for reasoning, `mxbai-embed-large` for vectors).
+* **Vector Store:** Qdrant (Local persistent storage).
+* **Graph Store:** SQLite3 (Native relational edge mapping with recursive querying).
+* **Dashboard:** Streamlit + PyVis (Interactive topological overlays).
+* **Schemas:** Pydantic (Strict typing for all KIR models).
+
+---
+
+## 🚦 Quick Start
+
+1. **Install Dependencies:**
+   ```bash
+   pip install -r requirements.txt
+   ```
+2. **Ensure Ollama is running** with the required models:
+   ```bash
+   ollama run deepseek-r1:14b
+   ollama pull mxbai-embed-large
+   ```
+3. **Compile a Dataset:**
+   ```bash
+   python main.py --path ./dataset_local --rebuild --densify
+   ```
+4. **Launch the Enterprise Dashboard:**
+   ```bash
+   streamlit run web_ui.py
+   ```

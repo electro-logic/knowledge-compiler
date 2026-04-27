@@ -1,6 +1,6 @@
 """
 Enterprise Dashboard for Knowledge Compiler.
-v4.9: Added interactive edge click events to visually inspect consensus provenance and model origins.
+v5.0: Implemented Top Concept Traces, Collapsible Auditing, and Context Scope Overlays.
 """
 import os
 import json
@@ -31,6 +31,8 @@ st.markdown("""
     .stApp { background-color: #0E1117; color: #E0E0E0; }
     .stChatMessage { border-radius: 12px; border: 1px solid #30363d; margin-bottom: 10px; }
     .stButton button { width: 100%; border-radius: 20px; }
+    .trace-header { color: #38bdf8; font-weight: bold; font-size: 0.9em; margin-bottom: 5px; }
+    .trace-item { font-size: 0.85em; color: #94a3b8; font-family: monospace; }
     </style>
 """, unsafe_allow_html=True)
 
@@ -48,7 +50,7 @@ def load_system() -> Tuple[SQLiteGraphStore, ReasoningEngine, str]:
             loader = GlossaryLoader(glossary_path)
             lexicon_string = loader.load_lexicon(strip_comments=True, terms_only=False)
 
-        llm = get_llm(provider="ollama", model=REASONER_MODEL, context_window=6144)
+        llm = get_llm(provider="ollama", model=REASONER_MODEL, context_window=8192)
         embedding = OllamaEmbeddingModel(model_name=EMBEDDING_MODEL)
         graph_store = SQLiteGraphStore(database_path=sqlite_path)
         
@@ -77,15 +79,19 @@ def build_provenance_html(rel: str, weight: float, citations: int, edge_data: di
     """Constructs the HTML payload for the interactive edge inspection overlay."""
     src_origin = src_meta.get("source", "Unknown")
     tgt_origin = tgt_meta.get("source", "Unknown")
+    context_scope = edge_data.get("context_scope", "Universal")
     reasoning = edge_data.get("reasoning", "No explicit mathematical reasoning recorded.")
     
     html = f"<div style='margin-bottom: 8px;'><strong>Relation:</strong> <span style='color:#facc15;'>{rel}</span></div>"
-    html += f"<div style='margin-bottom: 4px;'><strong>Consensus Weight:</strong> {weight:.2f}</div>"
-    html += f"<div style='margin-bottom: 12px;'><strong>Total Citations:</strong> {citations}</div>"
+    html += f"<div style='margin-bottom: 4px;'><strong>Base Weight:</strong> {weight:.2f} <em>(Decays per hop)</em></div>"
+    html += f"<div style='margin-bottom: 4px;'><strong>Total Citations:</strong> {citations}</div>"
+    html += f"<div style='margin-bottom: 12px;'><strong>Context Scope:</strong> <span style='color:#fb923c;'>{context_scope}</span></div>"
+    
     html += f"<div style='border-top: 1px dashed #475569; padding-top: 12px; margin-bottom: 12px;'>"
     html += f"<div style='color: #a7f3d0; margin-bottom: 4px;'><strong>Source Node Origin:</strong> {src_origin}</div>"
     html += f"<div style='color: #a7f3d0;'><strong>Target Node Origin:</strong> {tgt_origin}</div>"
     html += "</div>"
+    
     html += f"<div style='border-top: 1px dashed #475569; padding-top: 12px; color: #94a3b8; font-style: italic;'>"
     html += f"<strong>Reasoner Matrix:</strong> {reasoning}</div>"
     
@@ -97,6 +103,7 @@ if "messages" not in st.session_state: st.session_state.messages = []
 if "highlight_nodes" not in st.session_state: st.session_state.highlight_nodes = []
 if "highlight_edges" not in st.session_state: st.session_state.highlight_edges = []
 if "mentions" not in st.session_state: st.session_state.mentions = []
+if "intent" not in st.session_state: st.session_state.intent = None
 if "focus_target" not in st.session_state: st.session_state.focus_target = None
 
 with st.sidebar:
@@ -109,6 +116,7 @@ with st.sidebar:
         st.session_state.highlight_nodes = []
         st.session_state.highlight_edges = []
         st.session_state.mentions = []
+        st.session_state.intent = None
         st.session_state.focus_target = None
         st.rerun()
         
@@ -151,7 +159,7 @@ with col_graph:
             continue
             
         color = "#10b981" if n_type == "pattern" else ("#ef4444" if n_type == "failure" else "#3b82f6")
-        label = n_id.split('_', 1)[-1].replace('_', ' ').title()
+        label = meta.get("name", n_id.split('_', 1)[-1].replace('_', ' ').title())
         
         net.add_node(
             n_id, 
@@ -181,7 +189,6 @@ with col_graph:
             if is_active_edge:
                 calc_width += 4.0 
 
-            # We use the internal PyVis id parameter to ensure exact edge matching in JS
             net.add_edge(
                 src, tgt, 
                 id=e_id,
@@ -244,7 +251,7 @@ if not is_fullscreen:
         st.subheader("💬 Reasoning Engine")
         
         if st.session_state.mentions:
-            st.caption("📍 Causal Path Navigation")
+            st.caption("📍 Precision Entry Points (Extracted Core Concepts)")
             chip_cols = st.columns(min(len(st.session_state.mentions), 4))
             for i, node_id in enumerate(st.session_state.mentions[:4]):
                 label = node_id.split('_', 1)[-1].replace('_', ' ').title()
@@ -255,24 +262,47 @@ if not is_fullscreen:
         chat_box = st.container(height=520, border=True)
         with chat_box:
             if not st.session_state.messages:
-                st.info("System Grounded. Enter a query to observe probabilistic multi-hop traversal.")
+                st.info("System Grounded. Enter a query to observe intent-aware traversal.")
             for msg in st.session_state.messages:
-                st.chat_message(msg["role"]).markdown(msg["content"])
+                if msg["role"] == "user":
+                    st.chat_message("user").markdown(msg["content"])
+                else:
+                    with st.chat_message("assistant"):
+                        st.markdown(msg["content"])
+                        
+                        # Render Collapsible Trace for Assistant Responses
+                        if "trace" in msg and msg["trace"]["edges"]:
+                            with st.expander("🔍 System Auditing Trace"):
+                                st.markdown(f"<div class='trace-header'>Traversal Intent: {msg['trace']['intent'].upper()}</div>", unsafe_allow_html=True)
+                                st.markdown("<div class='trace-header'>Active Causal Pathways:</div>", unsafe_allow_html=True)
+                                for src, tgt in msg["trace"]["edges"]:
+                                    st.markdown(f"<div class='trace-item'>• {src} ➔ {tgt}</div>", unsafe_allow_html=True)
 
-        if prompt := st.chat_input("Query the knowledge graph..."):
+        if prompt := st.chat_input("Query the physics-aware graph..."):
             st.session_state.focus_target = None
             st.session_state.messages.append({"role": "user", "content": prompt})
-            chat_box.chat_message("user").markdown(prompt)
+            st.rerun()
             
+        # Handle Assistant Processing Phase
+        if st.session_state.messages and st.session_state.messages[-1]["role"] == "user":
+            prompt_to_process = st.session_state.messages[-1]["content"]
             with chat_box.chat_message("assistant"):
-                with st.spinner("Traversing probabilistic paths..."):
-                    result = reasoner.ask(prompt, lexicon=lexicon, strict_mode=True)
+                with st.spinner("Calculating causal matrices..."):
+                    result = reasoner.ask(prompt_to_process, lexicon=lexicon, strict_mode=True)
                     
                     st.session_state.highlight_nodes = result.get("nodes", [])
                     st.session_state.highlight_edges = result.get("edges", [])
                     st.session_state.mentions = result.get("mentions", [])
+                    st.session_state.intent = result.get("intent", "unknown")
                     
                     st.markdown(result["answer"])
                     
-            st.session_state.messages.append({"role": "assistant", "content": result["answer"]})
+            st.session_state.messages.append({
+                "role": "assistant", 
+                "content": result["answer"],
+                "trace": {
+                    "edges": result.get("edges", []),
+                    "intent": result.get("intent", "unknown")
+                }
+            })
             st.rerun()

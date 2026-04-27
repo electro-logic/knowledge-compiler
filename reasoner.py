@@ -1,161 +1,129 @@
-# FILE: reasoner.py
 """
-Logic-driven reasoning engine performing dynamic multi-hop graph traversal.
-v5.8: Implemented Consensus Pruning and Global Weighted Sorting for the PKG.
+Reasoning Engine for Knowledge Compiler.
+v5.1: Implemented Intent-Aware Extraction for Directional Causal Traversal.
 """
-import re
-from typing import Any, List, Dict, Set, Tuple
-from textwrap import dedent
+import json
+import logging
+from typing import Dict, Any, List, Set
 
 class ReasoningEngine:
     def __init__(self, llm_client: Any, compiler: Any) -> None:
-        self.llm = llm_client
+        self.llm_client = llm_client
         self.compiler = compiler
-        self.max_chains_limit = 25
-        self.similarity_threshold = 0.65
-        self.min_consensus_threshold = 0.8 # v5.8: Ignore weak or unverified connections
-
-    def ask(self, question: str, lexicon: str = "", strict_mode: bool = False) -> Dict[str, Any]:
-        """
-        Performs semantic search followed by weighted path traversal and consensus-based reasoning.
-        """
-        search_results = self.compiler.vector_store.search(query=question, top_k=12)
-        if not search_results:
-            return {"answer": "I cannot answer this based on the current graph.", "nodes": [], "edges": [], "mentions": []}
-
-        valid_hits = [hit for hit in search_results if hit.get("score", 0.0) >= self.similarity_threshold]
-        if not valid_hits: 
-            valid_hits = search_results[:3]
-
-        multi_hop_chains = []
-        node_details = {}
-        node_ids_used: Set[str] = set()
-        edge_triples_used: Set[Tuple[str, str]] = set()
-
-        for hit in valid_hits:
-            start_id = hit["id"]
-            node_ids_used.add(start_id)
-            context = self.compiler.graph_store.get_concept_context(start_id)
-            if context and "node" in context:
-                node_details[start_id] = context
-
-            # Utilize the new Best-First Search from SQLiteGraphStore
-            paths = self.compiler.graph_store.find_paths(start_node_id=start_id, max_depth=3)
-            
-            # --- CONSENSUS PRUNING ---
-            for path in paths:
-                # Calculate average confidence weight for the entire causal chain
-                avg_weight = sum(l['weight'] for l in path) / len(path)
-                if avg_weight >= self.min_consensus_threshold:
-                    multi_hop_chains.append(path)
-                    for link in path:
-                        node_ids_used.add(link['source'])
-                        node_ids_used.add(link['target'])
-                        edge_triples_used.add((link['source'], link['target']))
-
-        if not multi_hop_chains and not node_details:
-            return {"answer": "I cannot answer this based on the current graph.", "nodes": [], "edges": [], "mentions": []}
-
-        # Global weighted sort to ensure high-consensus evidence appears first in context
-        multi_hop_chains.sort(key=lambda p: (sum(l['weight'] for l in p) / len(p)), reverse=True)
-
-        llm_context = self._format_multi_hop_context(node_details, multi_hop_chains)
-        ui_chains_display = self._format_ui_chains(multi_hop_chains)
+        self.graph_store = compiler.graph_store
+        self.vector_store = compiler.vector_store
+        self.logger = logging.getLogger("ReasoningEngine")
         
-        prompt = self._build_prompt(question, llm_context, lexicon, strict_mode)
+        self.max_depth: int = 3
+        self.weight_decay: float = 0.80
 
+    def _analyze_query(self, query: str) -> Dict[str, Any]:
+        """Extracts precision entities and determines traversal intent (backward/forward/both)."""
+        prompt = (
+            "You are a hardware engineering query analyzer. Identify:\n"
+            "1. Core technical components/principles (entities).\n"
+            "2. Traversal intent: 'backward' (asking for causes/origins), 'forward' (asking for effects/fixes), "
+            "or 'both' (general explanation).\n\n"
+            "Output ONLY valid JSON. Example: {\"entities\": [\"metastability\"], \"intent\": \"backward\"}\n\n"
+            f"Query: {query}"
+        )
         try:
-            raw_output = self.llm.generate(prompt, json_mode=False)
-            think_content, final_response = self._split_thinking(raw_output)
-
-            # Build final UI response with weights for transparency
-            full_answer = f"### Consensus Chains Utilized:\n{ui_chains_display}\n\n---\n\n{final_response}"
-            if think_content:
-                full_answer = f"🤔 [NEURAL ARBITRATION]\n{think_content}\n\n✅ [FINAL ANSWER]\n{full_answer}"
-
-            mentions = list(set(re.findall(r"\[(concept_[^\]]+|pattern_[^\]]+|fail_[^\]]+)\]", full_answer)))
-
-            return {
-                "answer": full_answer,
-                "nodes": list(node_ids_used),
-                "edges": list(edge_triples_used),
-                "mentions": mentions
-            }
+            response_text = self.llm_client.generate(prompt).strip()
+            if response_text.startswith("```json"):
+                response_text = response_text[7:-3].strip()
+            elif response_text.startswith("```"):
+                response_text = response_text[3:-3].strip()
+                
+            data = json.loads(response_text)
+            self.logger.info(f"[REASONER] Query Metadata: {data}")
+            return data
         except Exception as error:
-            return {"answer": f"Reasoning failed: {str(error)}", "nodes": [], "edges": [], "mentions": []}
+            self.logger.warning(f"[REASONER] Analysis failed ({error}), falling back to defaults.")
+            return {"entities": [query], "intent": "both"}
 
-    def _format_ui_chains(self, chains: List[List[Dict[str, Any]]]) -> str:
-        """Renders the top weighted chains for the user interface."""
-        unique_chains: Set[str] = set()
-        for chain in chains:
-            if not chain: continue
-            chain_str = f"[{chain[0]['source']}]"
-            for link in chain:
-                # Add weights to the UI rendering for user audit
-                chain_str += f" → [{link['target']}] *(Wt: {link.get('weight', 1.0):.2f})*"
-            unique_chains.add(chain_str)
+    def ask(self, query: str, lexicon: str = "", strict_mode: bool = True) -> Dict[str, Any]:
+        self.logger.info(f"[REASONER] Executing query: {query}")
+        
+        # 1. Extract intent and precision entities to fix Entry Point Bias
+        analysis = self._analyze_query(query)
+        entities = analysis.get("entities", [query])
+        intent = analysis.get("intent", "both")
 
-        return "\n".join([f"- {c}" for c in sorted(list(unique_chains))[:12]])
+        # 2. Precision Entry Point Identification
+        entry_node_ids: Set[str] = set()
+        for entity in entities:
+            hits = self.vector_store.search(entity, top_k=2, apply_boosting=True)
+            for hit in hits:
+                entry_node_ids.add(hit["id"])
+                
+        if not entry_node_ids:
+            return {
+                "answer": "Insufficient knowledge base coverage to answer this query.",
+                "nodes": [], "edges": [], "mentions": []
+            }
 
-    def _split_thinking(self, text: str) -> Tuple[str, str]:
-        """Separates DeepSeek thinking blocks from the final generated answer."""
-        think_match = re.search(r'<think>(.*?)</think>', text, flags=re.DOTALL | re.IGNORECASE)
-        if think_match:
-            thought = think_match.group(1).strip()
-            answer = re.sub(r'<think>.*?</think>', '', text, flags=re.DOTALL | re.IGNORECASE).strip()
-            return thought, answer
-        return "", text
+        # 3. Orchestrate directional traversal (Requires sqlite_store.py v5.1 update)
+        subgraph = self.graph_store.get_decayed_subgraph(
+            start_node_ids=list(entry_node_ids),
+            max_depth=self.max_depth,
+            decay_factor=self.weight_decay,
+            direction=intent
+        )
+        
+        nodes = subgraph.get("nodes", [])
+        edges = subgraph.get("edges", [])
+        
+        if not nodes:
+            return {
+                "answer": "No causal pathways found connecting to the requested concepts.",
+                "nodes": list(entry_node_ids), "edges": [], "mentions": list(entry_node_ids)
+            }
 
-    def _format_multi_hop_context(self, node_details: Dict[str, Any], chains: List[List[Dict[str, Any]]]) -> str:
-        """Prepares the high-density context block for the LLM reasoner."""
-        output = ["--- NODE DEFINITIONS ---"]
-        for node_id, context in node_details.items():
-            node = context.get("node", {})
-            node_type = context.get("type", "concept")
-            node_name = node.get("name", node_id)
-            if node_type == "pattern":
-                output.append(f"PATTERN: [{node_id}] {node_name} - Prob: {node.get('problem')} | Sol: {node.get('solution')}")
-            elif node_type == "failure":
-                output.append(f"FAILURE: [{node_id}] {node_name} - Symptom: {node.get('symptom')} | Fix: {node.get('fix')}")
-            else:
-                output.append(f"CONCEPT: [{node_id}] {node_name} - {node.get('description', '')}")
-
-        output.append("\n--- MULTI-HOP CAUSAL CHAINS (WITH CONSENSUS WEIGHTS) ---")
-        unique_chains: Set[str] = set()
-        for chain in chains:
-            if not chain: continue
-            chain_str = f"[{chain[0]['source']}]"
-            for link in chain:
-                # Inject weights and citations into the LLM context
-                weight = link.get('weight', 1.0)
-                cites = link.get('citation_count', 1)
-                chain_str += f" --{link['relation']} (Wt: {weight:.2f}, Cites: {cites})--> [{link['target']}]"
-            unique_chains.add(chain_str)
-
-        for chain_str in sorted(list(unique_chains))[:self.max_chains_limit]:
-            output.append(f"CHAIN: {chain_str}")
-
-        return "\n".join(output)
-
-    def _build_prompt(self, question: str, context: str, lexicon: str, strict_mode: bool) -> str:
-        """Constructs the instruction set for neuro-symbolic arbitration."""
-        lexicon_instr = f"\nStandard Terminology:\n{lexicon}\n" if lexicon else ""
-        strict_instructions = "\n6. STRICT PROVENANCE: Every sentence MUST end with a citation to the specific Node ID.\n" if strict_mode else ""
-
-        return dedent(f"""
-            Task: Answer the hardware engineering question using ONLY the provided Knowledge Graph paths.
-            {lexicon_instr}
-
-            Contextual Multi-Hop Graph Chains & Node Definitions:
-            {context}
-
-            Question: {question}
-
-            Instructions:
-            1. Your ONLY source of truth is the context above.
-            2. Follow causal logic step-by-step.
-            3. NEURAL CONSENSUS: You will see (Wt: X, Cites: Y) on edges. Higher weights indicate strong industry consensus. 
-            4. You MUST favor paths with higher weights and explicitly explain conflicts (e.g., ASIC vs. FPGA) based on these weights.{strict_instructions}
-
-            Response:
-        """)
+        # 4. Filtered Context Assembly
+        context_block = self._format_context(nodes, edges)
+        reasoning_prompt = (
+            "You are an expert hardware engineering assistant. Answer the user's query using ONLY "
+            "the provided knowledge graph context. The context contains nodes and weighted causal edges.\n\n"
+            f"User Query: {query}\n\n"
+            f"Knowledge Graph Context:\n{context_block}\n\n"
+            "Instructions:\n"
+            "1. Base your answer strictly on the provided context.\n"
+            "2. Explicitly cite the consensus chains used to form your answer.\n"
+            "3. Acknowledge and resolve any contradictions based on the edge context scopes.\n"
+            "4. If the graph lacks sufficient data, state that explicitly."
+        )
+        
+        answer = self.llm_client.generate(reasoning_prompt)
+        
+        return {
+            "answer": answer,
+            "nodes": [n["id"] for n in nodes],
+            "edges": [[e["source"], e["target"]] for e in edges],
+            "mentions": list(entry_node_ids),
+            "intent": intent
+        }
+        
+    def _format_context(self, nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]]) -> str:
+        """Serializes the multi-hop neighborhood into a structured text block for LLM reasoning."""
+        context_lines = ["--- ENTITIES ---"]
+        node_map = {}
+        for node in nodes:
+            n_id = node.get("id", "")
+            name = node.get("name", n_id)
+            desc = node.get("description", "")
+            node_map[n_id] = name
+            context_lines.append(f"[{n_id}] {name}: {desc}")
+            
+        context_lines.append("\n--- CAUSAL PATHWAYS ---")
+        for edge in edges:
+            src = node_map.get(edge.get("source"), edge.get("source"))
+            tgt = node_map.get(edge.get("target"), edge.get("target"))
+            rel = edge.get("relation", "related_to")
+            wt = edge.get("decayed_weight", edge.get("weight", 1.0))
+            ctx = edge.get("metadata", {}).get("context_scope", "Universal")
+            
+            context_lines.append(
+                f"({src}) --[{rel}]--> ({tgt}) | Confidence Weight: {wt:.2f} | Context Scope: {ctx}"
+            )
+            
+        return "\n".join(context_lines)
