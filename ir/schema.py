@@ -1,9 +1,9 @@
 """
 Defines the Knowledge Intermediate Representation (KIR) schema.
-Provides strict Pydantic models for concepts, patterns, failures, and relations.
+v4.6: Added metadata to IRBatch and reasoning field to RelationEdge for white-box traceability.
 """
 
-from typing import List, Literal
+from typing import List, Literal, Dict, Any
 from pydantic import BaseModel, Field
 
 RelationType = Literal[
@@ -24,7 +24,7 @@ ConceptSubType = Literal["component", "property", "phenomenon", "process", "prin
 class ConceptNode(BaseModel):
     id: str
     type: Literal["concept"] = "concept"
-    sub_type: ConceptSubType = "principle" # Default fallback
+    sub_type: ConceptSubType = "principle"
     name: str
     description: str
     aliases: List[str] = []
@@ -52,12 +52,18 @@ class RelationEdge(BaseModel):
     relation: RelationType
     confidence: float = 1.0
     weight: float = 1.0
+    reasoning: str = ""  # v4.6: Added to support explanatory reasoning in the PKG
     citation_count: int = 1
     evidence_ids: List[str] = []
 
 class IRBatch(BaseModel):
+    """
+    Container for a batch of extracted hardware knowledge.
+    Includes a metadata dictionary for telemetric data and context usage monitoring.
+    """
     concepts: List[ConceptNode] = Field(default_factory=list)
     patterns: List[PatternNode] = Field(default_factory=list)
     failures: List[FailureNode] = Field(default_factory=list)
     relations: List[RelationEdge] = Field(default_factory=list)
     evidence: List[EvidenceNode] = Field(default_factory=list)
+    metadata: Dict[str, Any] = Field(default_factory=dict)

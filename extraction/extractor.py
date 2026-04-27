@@ -1,13 +1,12 @@
 """
 Extracts structured Knowledge IR using few-shot prompting.
-v3.2: Synchronized with the expanded schema, domain strings, and singular failure fields.
+v4.5: Aligned with Probabilistic Engine (Captures confidence and reasoning).
 """
 
 import json
 import re
 import uuid
 import logging
-from textwrap import dedent
 from typing import Any, Dict, List, Optional
 
 from ir.schema import IRBatch
@@ -15,29 +14,52 @@ from extraction.prompt_templates import IRPrompts
 
 
 class KnowledgeExtractor:
-    def __init__(self, llm_client: Any) -> None:
+    def __init__(self, llm_client: Any, context_limit: int = 6144) -> None:
+        """
+        Initializes the extractor with a specific LLM client and context window constraints.
+        """
         self.llm = llm_client
+        self.context_limit = context_limit
         self.logger = logging.getLogger(__name__)
 
     def extract(self, chunk_text: str, lexicon: str = "", max_retries: int = 1) -> IRBatch:
-        """Prompts the LLM to extract entities and relationships in a strict JSON format."""
+        """
+        Prompts the LLM to extract entities and relationships in a strict JSON format.
+        Calculates and attaches context window telemetry for the clean CLI progress bar.
+        """
         prompt = IRPrompts.extract_ir_chunk(chunk_text, lexicon)
+        
+        # Telemetry Calculation: 1 token is approximately 4 characters in technical English
+        estimated_tokens = len(prompt) // 4
+        usage_pct = (estimated_tokens / self.context_limit) * 100
+        
         raw_output = self.llm.generate(prompt, json_mode=True)
                 
         parsed_batch = self._try_parse(raw_output)
-        if parsed_batch:
-            return parsed_batch
-
-        for attempt in range(max_retries):
-            self.logger.debug(f"Repair attempt {attempt + 1}")
-            repaired_output = self._repair(raw_output)
-            parsed_batch = self._try_parse(repaired_output)
-            if parsed_batch:
-                return parsed_batch
-            raw_output = repaired_output
+        
+        if not parsed_batch:
+            # Attempt self-healing repair if initial parsing fails
+            for attempt in range(max_retries):
+                self.logger.debug(f"Repair attempt {attempt + 1}")
+                repaired_output = self._repair(raw_output)
+                parsed_batch = self._try_parse(repaired_output)
+                if parsed_batch:
+                    raw_output = repaired_output
+                    break
             
-        self.logger.error("LLM failed to produce valid IR after normalization.")
-        return IRBatch()
+        if not parsed_batch:
+            self.logger.error("LLM failed to produce valid IR after normalization.")
+            return IRBatch(concepts=[], patterns=[], failures=[], relations=[])
+
+        # Inject telemetry metadata into the batch
+        # This allows the CLI to show "Ctx: X%" and trigger warnings if > 95%
+        parsed_batch.metadata = {
+            "usage_pct": usage_pct,
+            "is_danger": usage_pct > 95,
+            "token_estimate": estimated_tokens
+        }
+            
+        return parsed_batch
 
     def _try_parse(self, text: str) -> Optional[IRBatch]:
         """Cleans, parses, and normalizes the JSON before running Pydantic validation."""
@@ -66,14 +88,14 @@ class KnowledgeExtractor:
         return clean_text[start:end + 1].strip() if start != -1 and end != -1 else clean_text
 
     def _force_string_list(self, val: Any) -> List[str]:
-        """Forces any LLM array output into a flat list of strings to satisfy Pydantic."""
+        """Forces any LLM array output into a flat list of strings to satisfy Pydantic validation."""
         if not isinstance(val, list):
             return []
             
         cleaned = []
         for item in val:
             if isinstance(item, dict):
-                # If the LLM generated a dict (e.g., {'positive': '...', 'negative': '...'}), flatten it.
+                # Flatten dict outputs into strings
                 flattened = " | ".join([f"{str(k).capitalize()}: {v}" for k, v in item.items()])
                 cleaned.append(flattened)
             else:
@@ -81,29 +103,27 @@ class KnowledgeExtractor:
         return cleaned
 
     def _normalize_ir(self, data: Dict[str, Any]) -> Dict[str, Any]:
-        """Enforces type constraints and generates missing IDs before validation."""
+        """
+        Enforces type constraints and captures probabilistic metadata 
+        from the LLM output.
+        """
         for key in ["concepts", "patterns", "failures", "evidence"]:
             if not isinstance(data.get(key), list):
                 data[key] = []
 
         valid_sub_types = {"component", "property", "phenomenon", "process", "principle"}
 
+        # Normalize Nodes
         for item in data["concepts"]:
             if not isinstance(item, dict): continue
             item["id"] = str(item.get("id") or uuid.uuid4().hex[:6])
             item["name"] = str(item.get("name") or "Unnamed Concept")
-            
-            # --- NEW: SUB-TYPE NORMALIZATION ---
             raw_sub = str(item.get("sub_type", "principle")).lower().strip()
             item["sub_type"] = raw_sub if raw_sub in valid_sub_types else "principle"
-            # -----------------------------------
-            
             item["description"] = str(item.get("description") or "No description provided.")
             item["importance"] = float(item.get("importance", 0.5) or 0.5)
             item["domain"] = str(item.get("domain") or "digital_logic") 
-            
-            for list_key in ["aliases"]:
-                item[list_key] = self._force_string_list(item.get(list_key))
+            item["aliases"] = self._force_string_list(item.get("aliases"))
 
         for item in data["patterns"]:
             if not isinstance(item, dict): continue
@@ -121,59 +141,46 @@ class KnowledgeExtractor:
             item["symptom"] = str(item.get("symptom") or "Unknown symptom")       
             item["root_cause"] = str(item.get("root_cause") or "Unknown cause") 
             item["fix"] = str(item.get("fix") or "Unknown fix")                 
-            for list_key in ["related_concepts"]:
-                item[list_key] = self._force_string_list(item.get(list_key))
+            item["related_concepts"] = self._force_string_list(item.get("related_concepts"))
 
-        for item in data["evidence"]:
-            if not isinstance(item, dict): continue
-            item["id"] = str(item.get("id") or uuid.uuid4().hex[:6])
-            item["source"] = str(item.get("source") or "Unknown source")
-            item["text_span"] = str(item.get("text_span") or "Unknown text")
+        # Normalize Probabilistic Relations
+        valid_relations = {
+            "causes", "depends_on", "used_in", "fixes", 
+            "contradicts", "part_of", "similar_to", "implements",
+            "prevents", "mitigates", "increases", "decreases", "trades_off" 
+        }
+        
+        mapping = {
+            "uses": "used_in", "uses_in": "used_in",
+            "contains": "part_of", "belongs_to": "part_of", 
+            "leads_to": "causes", "solves": "fixes"
+        }
 
-        valid_ids = set()
-        for key in ["concepts", "patterns", "failures", "evidence"]:
-            for item in data.get(key, []):
-                if isinstance(item, dict) and "id" in item:
-                    valid_ids.add(item["id"])
-
-        if isinstance(data.get("relations"), list):
-            valid_relations = {
-                "causes", "depends_on", "used_in", "fixes", 
-                "contradicts", "part_of", "similar_to", "implements",
-                "prevents", "mitigates", "increases", "decreases", "trades_off" 
-            }
-            mapping = {
-                "uses": "used_in", 
-                "uses_in": "used_in",
-                "contains": "part_of", 
-                "belongs_to": "part_of", 
-                "leads_to": "causes", 
-                "solves": "fixes"
-            }
-            cleaned = []
-            for rel in data["relations"]:
-                if not isinstance(rel, dict): continue
-                src = str(rel.get("source") or rel.get("from") or "")
-                tgt = str(rel.get("target") or rel.get("to") or "")
-                if src not in valid_ids or tgt not in valid_ids:
-                    continue 
-                
-                rel["source"] = src
-                rel["target"] = tgt
-                rel_val = str(rel.get("relation", "similar_to")).lower().strip()
-                rel_val = mapping.get(rel_val, rel_val)
-                rel["relation"] = rel_val if rel_val in valid_relations else "similar_to"
-                rel["id"] = str(rel.get("id") or uuid.uuid4().hex[:6])
-                rel["type"] = "relation"
-                val = rel.get("evidence_ids")
-                rel["evidence_ids"] = val if isinstance(val, list) else []
-                cleaned.append(rel)
-            data["relations"] = cleaned
+        cleaned_rels = []
+        for rel in data.get("relations", []):
+            if not isinstance(rel, dict): continue
+            src = str(rel.get("source") or rel.get("from") or "")
+            tgt = str(rel.get("target") or rel.get("to") or "")
+            if not src or not tgt: continue 
             
+            rel_val = str(rel.get("relation", "similar_to")).lower().strip()
+            rel_val = mapping.get(rel_val, rel_val)
+            
+            # v4.5: Capture probabilistic weights and reasoning from LLM
+            cleaned_rels.append({
+                "id": str(rel.get("id") or uuid.uuid4().hex[:6]),
+                "source": src,
+                "target": tgt,
+                "relation": rel_val if rel_val in valid_relations else "similar_to",
+                "confidence": float(rel.get("confidence", 0.8)),
+                "reasoning": str(rel.get("reasoning", "No extraction reasoning provided."))
+            })
+            
+        data["relations"] = cleaned_rels
         return data
 
     def _repair(self, broken_output: str) -> str:
-        """Asks the LLM to fix malformed JSON outputs."""
+        """Asks the LLM to fix malformed JSON outputs using specialized repair prompts."""
         return self.llm.generate(
             IRPrompts.repair_json_prompt(broken_output), 
             json_mode=True

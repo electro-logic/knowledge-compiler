@@ -1,6 +1,6 @@
 """
 Handles LLM provider logic and client instantiation.
-v3.9.1: Includes context window limits, real-time logging, and raw chat file exports.
+v4.0: Silenced verbose console stats to support clean CLI progress bars.
 """
 import os
 import json
@@ -54,7 +54,7 @@ class OllamaClient:
             print(f"[WARNING] Could not verify or pull model automatically: {error}")
 
     def generate(self, prompt: str, json_mode: bool = True, schema: Optional[Dict[str, Any]] = None) -> str:
-        """Generates a response from Ollama and logs context window usage metrics."""
+        """Generates a response from Ollama and logs context window usage to file only."""
         payload = {
             "model": self.model,
             "prompt": prompt,
@@ -82,10 +82,6 @@ class OllamaClient:
             
             prompt_tokens = data.get("prompt_eval_count", 0)
             gen_tokens = data.get("eval_count", 0)
-            total_tokens = prompt_tokens + gen_tokens
-            
-            print(f"    [LLM STATS] Prompt: {prompt_tokens} tokens | Generated: {gen_tokens} tokens | Total Context: {total_tokens} tokens")
-            
             response_text = data.get("response", "")
             
             # --- LLM CHAT LOGGER ---
@@ -95,7 +91,6 @@ class OllamaClient:
                 with open(log_file, "w", encoding="utf-8") as f:
                     f.write(f"=== PROMPT ({prompt_tokens} tokens) ===\n{prompt}\n\n")
                     f.write(f"=== RESPONSE ({gen_tokens} tokens) ===\n{response_text}\n")
-            # -----------------------
             
             return response_text
         except Exception as error:
