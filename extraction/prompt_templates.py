@@ -99,23 +99,23 @@ class IRPrompts:
         return dedent(f"""
             Task: Extract hardware engineering knowledge for a Probabilistic Neuro-Symbolic Engine.
             You are a senior hardware architect tasked with converting text into a Knowledge Intermediate Representation (KIR).
-
             Strict Guidelines:
             1. Output ONLY valid JSON.
             2. Every relation MUST include a "confidence" (0.0-1.0) and "reasoning" string.
             3. "domain" MUST be a single string (e.g., "digital_logic").
-            4. Relation types: causes, depends_on, used_in, fixes, contradicts, part_of, similar_to, implements, prevents, mitigates, increases, decreases, trades_off.
-            5. IDs: Use lowercase_snake_case (e.g., 'concept_clock_skew').
+            4. Relation types: causes, depends_on, used_in, fixes, contradicts, part_of, similar_to, implements, prevents, mitigates, increases, decreases, trades_off, enables, violates.
+            5. IDs: Use lowercase_snake_case.
             6. DIRECTIONALITY: 'source' acts upon 'target'. (e.g., [Synchronizer] --prevents--> [Metastability]).
-            7. CAUSAL LAWS: 
-                - A "property" or "principle" (Static Metrics) CANNOT "cause" or "prevent" anything. 
+            7. CONTEXT SCOPE: Include a "context_scope" string on relations if the rule is specific to an architecture (e.g., "FPGA Fabric", "Mobile ASIC"). Default to "Universal".
+            8. CAUSAL LAWS: 
+                - A "property" or "principle" (Static Metrics) CANNOT "cause" or "prevent" anything.
                 - Only "phenomenon" or "process" can "cause" a failure.
                 - Only "pattern" or "component" can "prevent/fix" a failure.
-            8. PROBABILISTIC SCORING:
+            9. PROBABILISTIC SCORING:
                 - 1.0: Canonical law or explicit textbook fact.
                 - 0.8-0.9: Strongly implied causal link or industry best practice.
                 - 0.5-0.7: Heuristic or circumstantial correlation.
-            {vocab_instruction}
+            {vocab_instruction}            
 
             ---
             Example 1:

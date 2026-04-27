@@ -1,8 +1,7 @@
-# FILE: main.py
 """
 Main orchestration entry point for the Knowledge Compiler.
 Wires dependencies for the Probabilistic Graph, Semantic Chunker, and Docling PDF Loader.
-v4.7: Added support for direct routing of pre-extracted Cloud JSON datasets.
+v5.1: Added execution trigger for Graph Densification and Hygiene pruning pass.
 """
 import argparse
 import os
@@ -23,7 +22,6 @@ from ingestion.md_loader import MarkdownLoader
 from glossary_loader import GlossaryLoader
 import cli_runner
 
-
 def main() -> None:
     parser = argparse.ArgumentParser(description="Knowledge Compiler CLI - Deterministic Multi-Pass Mode")
     parser.add_argument("--path", type=str, required=True, help="Path to folder containing input documents")
@@ -36,7 +34,6 @@ def main() -> None:
     parser.add_argument("--ctx", type=int, default=6144, help="LLM Context Window size")
     parser.add_argument("--rebuild", action="store_true", help="Delete and rebuild databases")
     parser.add_argument("--densify", action="store_true", help="Run a densification pass to discover missing causal edges")
-    
     args = parser.parse_args()    
 
     os.makedirs(args.db, exist_ok=True)
@@ -68,6 +65,7 @@ def main() -> None:
     graph_store = SQLiteGraphStore(database_path=sqlite_path)
     vector_store = QdrantVectorStore(embedding_model=embedding_model, storage_path=qdrant_path)
     resolver = ConceptResolver(vector_store=vector_store, semantic_threshold=args.threshold)
+    
     extractor = KnowledgeExtractor(extraction_llm)
     compiler = KnowledgeCompiler(extractor, graph_store, vector_store, resolver)
     reasoner = ReasoningEngine(llm_client=reasoner_llm, compiler=compiler)
@@ -80,8 +78,6 @@ def main() -> None:
     files = [os.path.join(args.path, f) for f in os.listdir(args.path) if os.path.isfile(os.path.join(args.path, f))]
     glossary_path = next((f for f in files if f.lower().endswith("glossary.md")), None)
     questions_path = next((f for f in files if f.lower().endswith("questions.md")), None)
-    
-    # Updated: Now explicitly gathers .json files alongside .md and .pdf
     dataset_paths = [f for f in files if f not in [glossary_path, questions_path] and f.lower().endswith((".md", ".pdf", ".json"))]
 
     lexicon_string = ""
@@ -121,6 +117,10 @@ def main() -> None:
             is_densify=args.densify
         )
 
+    # v5.1 Trigger: Execute the Densification and Graph Hygiene Pruning pass
+    if args.densify:
+        compiler.densify_graph()
+
     cli_runner.print_graph_stats(graph_store)
     stats = graph_store.get_connectivity_stats()
     cli_runner.export_integrity_report(stats, report_path)
@@ -129,7 +129,6 @@ def main() -> None:
         cli_runner.run_batch_queries(reasoner, questions_path, lexicon=lexicon_string)
     else:
         cli_runner.run_interactive_loop(reasoner, lexicon=lexicon_string)
-
 
 if __name__ == "__main__":
     main()

@@ -90,3 +90,15 @@ class ConceptResolver:
             self.logger.info(f"[RESOLVER] Merging {node_type} '{name}' -> Existing Node '{match['metadata'].get('name')}'")
             return match["id"]
         return node_id
+    
+    def resolve_concept(self, name: str, description: str) -> Optional[str]:
+        """Resolves a concept against the vector database to find a semantic match for Canonicalization."""
+        query = f"{name} {description}"
+        results = self.vector_store.search(query, top_k=1, apply_boosting=False)
+        
+        if results and results[0]["score"] >= self.threshold:
+            match_id = results[0]["id"]
+            self.logger.info(f"[RESOLVER] Match found for '{name}' -> '{match_id}' (Score: {results[0]['score']:.2f})")
+            return match_id
+            
+        return None

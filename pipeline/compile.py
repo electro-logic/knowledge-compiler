@@ -23,23 +23,30 @@ class KnowledgeCompiler:
         self.validator = OntologyValidator()
         self.canonicalizer = Canonicalizer(graph_store, vector_store)
 
-    def compile_chunk(self, text: str) -> None:
+    def compile_chunk(self, text: str, source: str = "dataset", lexicon: str = "", is_densify: bool = False) -> None:
         """Extracts and compiles a single text chunk into the knowledge graph."""
         if not self.extractor:
             self.logger.error("No extractor provided. Cannot compile raw text.")
             return
             
         try:
-            ir_data = self.extractor.extract(text)
-            self.compile_pre_extracted_batch(ir_data)
+            ir_data = self.extractor.extract(text, lexicon=lexicon)
+            self.compile_pre_extracted_batch(ir_data, source=source)
         except Exception as e:
             self.logger.error(f"Failed to compile chunk: {e}")
 
-    def compile_pre_extracted_batch(self, batch_data: Dict[str, Any]) -> None:
+    def compile_pre_extracted_batch(self, batch_data: Dict[str, Any], source: str = "dataset") -> None:
         """Processes pre-structured JSON IR data through the v5.0 pipeline."""
         try:
             clean_data = self._ensure_batch_prefixes(batch_data)
             batch = IRBatch(**clean_data)
+            
+            # Ensure source metadata is tracked for the nodes
+            for node_list in [batch.concepts, batch.patterns, batch.failures]:
+                for node in node_list:
+                    if not hasattr(node, 'domain') or node.domain == "general_engineering":
+                        node.domain = source # Store the source origin temporarily here or in metadata
+            
             self._process_and_commit_batch(batch)
         except ValidationError as e:
             self.logger.error(f"Schema validation failed during batch ingestion: {e}")
