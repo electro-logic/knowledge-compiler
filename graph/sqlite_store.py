@@ -1,12 +1,10 @@
 """
-Handles persistent storage for the knowledge graph using SQLite.
-Includes metrics for node connectivity, isolated node detection, and incremental hashing.
+SQLite persistence layer for the Knowledge Graph.
+Upgraded to a Probabilistic Knowledge Graph (PKG) schema supporting edge weights, consensus calculation, and citation counts.
 """
-
 import sqlite3
 import json
 from typing import Dict, List, Any, Optional, Set
-
 
 class SQLiteGraphStore:
     def __init__(self, database_path: str = "knowledge_compiler.db") -> None:
@@ -16,6 +14,7 @@ class SQLiteGraphStore:
     def _initialize_db(self) -> None:
         with sqlite3.connect(self.db_path) as conn:
             cursor = conn.cursor()
+            
             cursor.execute("""
                 CREATE TABLE IF NOT EXISTS nodes (
                     id TEXT PRIMARY KEY,
@@ -23,6 +22,7 @@ class SQLiteGraphStore:
                     data TEXT
                 )
             """)
+            
             cursor.execute("""
                 CREATE TABLE IF NOT EXISTS edges (
                     id TEXT PRIMARY KEY,
@@ -30,10 +30,14 @@ class SQLiteGraphStore:
                     target TEXT,
                     relation TEXT,
                     data TEXT,
+                    weight REAL DEFAULT 1.0,
+                    citation_count INTEGER DEFAULT 1,
                     FOREIGN KEY(source) REFERENCES nodes(id),
-                    FOREIGN KEY(target) REFERENCES nodes(id)
+                    FOREIGN KEY(target) REFERENCES nodes(id),
+                    UNIQUE(source, target, relation)
                 )
             """)
+            
             cursor.execute("""
                 CREATE TABLE IF NOT EXISTS processed_files (
                     file_path TEXT PRIMARY KEY,
@@ -60,31 +64,23 @@ class SQLiteGraphStore:
             conn.commit()
 
     def _upsert_node(self, node_id: str, node_type: str, data_json: str) -> None:
-        # FIXED: Replaced missing self._get_connection() with sqlite3.connect
         with sqlite3.connect(self.db_path) as conn:
             cursor = conn.cursor()
-            
-            # Parse the incoming JSON string so we can check its source tag
             incoming_data = json.loads(data_json)
             
-            # --- ABSOLUTE GLOSSARY PRIORITY CHECK ---
             cursor.execute("SELECT data FROM nodes WHERE id = ?", (node_id,))
             row = cursor.fetchone()
             if row:
                 existing_data = json.loads(row[0])
                 if existing_data.get("source") == "glossary" and incoming_data.get("source") != "glossary":
-                    # Silently drop the update to protect the glossary definition
-                    return
-            # ----------------------------------------
+                    return 
             
-            # Use the original data_json string for the insert
             cursor.execute(
                 "INSERT OR REPLACE INTO nodes (id, type, data) VALUES (?, ?, ?)",
                 (node_id, node_type, data_json)
             )
             conn.commit()
 
-    # NEW: Added add_node so compile.py can pass dictionaries directly
     def add_node(self, node_id: str, node_type: str, data: Dict[str, Any]) -> None:
         self._upsert_node(node_id, node_type, json.dumps(data))
 
@@ -103,26 +99,41 @@ class SQLiteGraphStore:
     def add_relation(self, relation: Any) -> None:
         with sqlite3.connect(self.db_path) as conn:
             cursor = conn.cursor()
+            confidence = getattr(relation, "confidence", 1.0)
+            
             cursor.execute("""
-                INSERT OR REPLACE INTO edges (id, source, target, relation, data)
-                VALUES (?, ?, ?, ?, ?)
-            """, (relation.id, relation.source, relation.target, relation.relation, relation.model_dump_json()))
+                INSERT INTO edges (id, source, target, relation, data, weight, citation_count)
+                VALUES (?, ?, ?, ?, ?, ?, 1)
+                ON CONFLICT(source, target, relation) DO UPDATE SET
+                    citation_count = edges.citation_count + 1,
+                    weight = edges.weight + 0.15,
+                    data = excluded.data
+            """, (relation.id, relation.source, relation.target, relation.relation, relation.model_dump_json(), confidence))
             conn.commit()
 
     def find_paths(self, start_node_id: str, max_depth: int = 3) -> List[List[Dict[str, Any]]]:
         paths = []
         queue = [(start_node_id, [])]
         visited = set()
+        
         with sqlite3.connect(self.db_path) as conn:
             cursor = conn.cursor()
             while queue:
                 current_node, path = queue.pop(0)
                 if len(path) >= max_depth:
                     continue
-                cursor.execute("SELECT target, relation FROM edges WHERE source = ?", (current_node,))
-                for target, relation in cursor.fetchall():
-                    new_path = path + [{"source": current_node, "target": target, "relation": relation}]
+                    
+                cursor.execute("SELECT target, relation, weight, citation_count FROM edges WHERE source = ?", (current_node,))
+                for target, relation, weight, citation_count in cursor.fetchall():
+                    new_path = path + [{
+                        "source": current_node, 
+                        "target": target, 
+                        "relation": relation,
+                        "weight": weight,
+                        "citation_count": citation_count
+                    }]
                     paths.append(new_path)
+                    
                     state = (target, tuple(sorted([e['relation'] for e in new_path])))
                     if state not in visited:
                         visited.add(state)
@@ -130,7 +141,6 @@ class SQLiteGraphStore:
         return paths
 
     def get_connectivity_stats(self) -> Dict[str, Any]:
-        """Calculates graph topology metrics including isolated vs connected node sets."""
         with sqlite3.connect(self.db_path) as conn:
             cursor = conn.cursor()
             cursor.execute("SELECT id FROM nodes")
@@ -140,10 +150,10 @@ class SQLiteGraphStore:
             edges = cursor.fetchall()
             connected_nodes = {node for edge in edges for node in edge}
             isolated_nodes = all_nodes - connected_nodes
-
+            
             cursor.execute("SELECT type, COUNT(*) FROM nodes GROUP BY type")
             type_counts = {row[0]: row[1] for row in cursor.fetchall()}
-
+            
             return {
                 "total_nodes": len(all_nodes),
                 "total_edges": len(edges),
@@ -157,17 +167,20 @@ class SQLiteGraphStore:
     def get_concept_context(self, node_id: str) -> Dict[str, Any]:
         with sqlite3.connect(self.db_path) as conn:
             cursor = conn.cursor()
-            
             cursor.execute("SELECT type, data FROM nodes WHERE id = ?", (node_id,))
             node_row = cursor.fetchone()
             if not node_row:
                 return {}
                 
-            cursor.execute("SELECT target, relation, data FROM edges WHERE source = ?", (node_id,))
-            neighbors = [{"target": r[0], "relation": r[1], "data": json.loads(r[2])} for r in cursor.fetchall()]
+            cursor.execute("SELECT target, relation, data, weight, citation_count FROM edges WHERE source = ?", (node_id,))
+            neighbors = [{
+                "target": r[0], 
+                "relation": r[1], 
+                "data": json.loads(r[2]),
+                "weight": r[3],
+                "citation_count": r[4]
+            } for r in cursor.fetchall()]
             
-            # --- EDGE PRIORITIZATION & CONTEXT LIMITING ---
-            # Give high weights to causal/actionable relations
             weights = {
                 "fixes": 10, "prevents": 10, "causes": 10, 
                 "mitigates": 9, "decreases": 8, "increases": 8, 
@@ -175,20 +188,20 @@ class SQLiteGraphStore:
                 "implements": 5, "contradicts": 4, "similar_to": 1
             }
             
-            # Sort neighbors so the most critical edges are at the top of the context
-            neighbors = sorted(neighbors, key=lambda x: weights.get(x["relation"], 0), reverse=True)
-            
-            # Cap the neighborhood size to protect the LLM Context Window (e.g., max 15 edges)
+            neighbors = sorted(
+                neighbors, 
+                key=lambda x: (weights.get(x["relation"], 0) * x.get("weight", 1.0)), 
+                reverse=True
+            )
             neighbors = neighbors[:15]
-            # ----------------------------------------------
             
             return {"node": json.loads(node_row[1]), "type": node_row[0], "relationships": neighbors}
 
     def relation_exists(self, source: str, target: str, relation: str) -> bool:
-        """Checks if a semantic triple (A, B, relation) already exists."""
-        cursor = self.conn.cursor()
-        cursor.execute(
-            "SELECT 1 FROM edges WHERE source = ? AND target = ? AND relation = ?",
-            (source, target, relation)
-        )
-        return cursor.fetchone() is not None        
+        with sqlite3.connect(self.db_path) as conn:
+            cursor = conn.cursor()
+            cursor.execute(
+                "SELECT 1 FROM edges WHERE source = ? AND target = ? AND relation = ?",
+                (source, target, relation)
+            )
+            return cursor.fetchone() is not None

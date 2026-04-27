@@ -1,6 +1,7 @@
 """
 Enterprise Dashboard for Knowledge Compiler.
-Orchestrates interactive graph visualization, multi-hop reasoning, and causal path navigation.
+Orchestrates interactive probabilistic graph visualization, multi-hop reasoning, and causal path navigation.
+v4.0: Upgraded to render Neuro-Symbolic weights and consensus pathways.
 """
 import os
 import sqlite3
@@ -51,6 +52,7 @@ def load_system() -> Tuple[SQLiteGraphStore, ReasoningEngine, str]:
 
         llm = get_llm(provider="ollama", model=REASONER_MODEL, context_window=6144)
         embedding = OllamaEmbeddingModel(model_name=EMBEDDING_MODEL)
+        
         graph_store = SQLiteGraphStore(database_path=sqlite_path)
         
         try:
@@ -64,8 +66,9 @@ def load_system() -> Tuple[SQLiteGraphStore, ReasoningEngine, str]:
         resolver = ConceptResolver(vector_store=vector_store, semantic_threshold=0.70)
         compiler = KnowledgeCompiler(None, graph_store, vector_store, resolver)
         reasoner = ReasoningEngine(llm_client=llm, compiler=compiler)
-        
+
         return graph_store, reasoner, lexicon_string
+
     except Exception as error:
         st.error(f"Initialization Failed: {error}")
         if st.button("Attempt Cache Reset"):
@@ -100,7 +103,7 @@ with st.sidebar:
     try:
         stats = graph_store.get_connectivity_stats()
         st.metric("Total Nodes", stats['total_nodes'])
-        st.metric("Causal Edges", stats['total_edges'])
+        st.metric("Probabilistic Edges", stats['total_edges'])
         st.divider()
         st.metric("Isolated Islands", stats['isolated_count'])
         ratio = stats['connected_count'] / stats['total_nodes'] if stats['total_nodes'] > 0 else 0
@@ -123,10 +126,11 @@ with col_graph:
     st.subheader("🕸️ Topology Explorer")
     net = Network(height="700px", width="100%", bgcolor="#0E1117", font_color="white", directed=True, notebook=False, cdn_resources="in_line")
     net.force_atlas_2based(gravity=-60, central_gravity=0.01, spring_length=130, spring_strength=0.07, damping=0.5)
-    
+
     conn = sqlite3.connect(graph_store.db_path)
     cursor = conn.cursor()
-    
+
+    # Add Nodes
     cursor.execute("SELECT id, type FROM nodes")
     added_node_ids: Set[str] = set()
     for n_id, n_type in cursor.fetchall():
@@ -146,24 +150,36 @@ with col_graph:
             font={'size': 14, 'color': 'white'}
         )
         added_node_ids.add(n_id)
-        
-    cursor.execute("SELECT source, target, relation FROM edges")
-    for src, tgt, rel in cursor.fetchall():
+
+    # Add Edges (NOW WITH NEURAL WEIGHTS)
+    cursor.execute("SELECT source, target, relation, weight, citation_count FROM edges")
+    for src, tgt, rel, weight, citations in cursor.fetchall():
         if src in added_node_ids and tgt in added_node_ids:
             is_active_edge: bool = (src, tgt) in [tuple(e) for e in st.session_state.highlight_edges]
+            
             if show_only_path and not is_active_edge:
                 continue
+
+            # Calculate dynamic thickness based on consensus weight
+            calc_width = min(12.0, max(1.0, float(weight) * 1.5))
+            if is_active_edge:
+                calc_width += 4.0  # Visually boost active reasoning paths
                 
+            edge_tooltip = f"Relation: {rel}\nConsensus Weight: {weight:.2f}\nCitations: {citations}"
+
             net.add_edge(
-                src, tgt, label=rel, 
-                color="rgba(250, 204, 21, 0.9)" if is_active_edge else "rgba(150, 150, 150, 0.3)",
-                width=4 if is_active_edge else 1.5,
+                src, tgt, 
+                label=rel, 
+                title=edge_tooltip,
+                color="rgba(250, 204, 21, 0.9)" if is_active_edge else "rgba(150, 150, 150, 0.4)",
+                width=calc_width,
                 arrows="to"
             )
+            
     conn.close()
 
     html_content: str = net.generate_html()
-    
+
     # JavaScript Bridge: Node Focusing and Zooming
     focus_js: str = ""
     if st.session_state.focus_target:
@@ -186,7 +202,6 @@ with col_graph:
         'https://cdnjs.cloudflare.com/ajax/libs/vis/4.16.1/vis.min.js',
         'https://unpkg.com/vis-network/standalone/umd/vis-network.min.js'
     )
-    
     components.html(html_content, height=720, scrolling=False)
 
 # --- RIGHT: REASONING ENGINE ---
@@ -207,7 +222,7 @@ if not is_fullscreen:
         chat_box = st.container(height=520, border=True)
         with chat_box:
             if not st.session_state.messages:
-                st.info("System Grounded. Enter a query to observe multi-hop path traversal.")
+                st.info("System Grounded. Enter a query to observe probabilistic multi-hop traversal.")
             for msg in st.session_state.messages:
                 st.chat_message(msg["role"]).markdown(msg["content"])
 
@@ -217,12 +232,14 @@ if not is_fullscreen:
             chat_box.chat_message("user").markdown(prompt)
             
             with chat_box.chat_message("assistant"):
-                with st.spinner("Traversing causal paths..."):
+                with st.spinner("Traversing probabilistic paths..."):
                     result = reasoner.ask(prompt, lexicon=lexicon, strict_mode=True)
+                    
                     st.session_state.highlight_nodes = result.get("nodes", [])
                     st.session_state.highlight_edges = result.get("edges", [])
                     st.session_state.mentions = result.get("mentions", [])
+                    
                     st.markdown(result["answer"])
-            
+                    
             st.session_state.messages.append({"role": "assistant", "content": result["answer"]})
             st.rerun()

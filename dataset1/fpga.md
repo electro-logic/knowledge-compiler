@@ -191,3 +191,22 @@ To resolve Negative Slack and achieve timing closure, engineers implement the Pi
 When dealing with Asynchronous signals that do not have a fixed timing relationship to the system clock, engineers must avoid "Clock Gating" to save power. 
 
 Instead of gating the clock, the recommended alternative is to use Clock Enables. A Clock Enable is a synchronous control signal that allows a Register to maintain its state until a specific condition is met. This ensures that even when the system logic is Asynchronous in nature, the physical transitions remain perfectly aligned with the clock tree, preventing Metastability and Unpredictable Logic States.
+
+# --- SUPPLEMENTAL DATA: ASIC DESIGN MANUAL (circa 2004) ---
+# Asynchronous Reset Dominance
+In traditional ASIC design, the Asynchronous Reset is the absolute industry standard design pattern. An Asynchronous Reset provides a guaranteed safe initialization state without requiring a running clock. Because it does not depend on the clock tree, the Asynchronous Reset fixes system lockups even when the primary oscillator fails. Furthermore, it consumes less routing resources than synchronous resets in standard cell libraries.
+
+# Low-Power Clock Gating
+To achieve ultra-low power states in battery-operated mobile ASICs, Clock Gating is the most effective pattern. Clock Gating fixes excessive dynamic power consumption by completely halting the physical clock tree. While it requires careful timing analysis, Clock Gating is heavily used_in mobile device architectures.
+
+# --- SUPPLEMENTAL DATA: XILINX ULTRASCALE OPTIMIZATION GUIDE (circa 2024) ---
+# The Case for Synchronous Resets
+For modern FPGA architectures, Synchronous Resets are heavily preferred over asynchronous resets. Modern FPGA logic cells are explicitly optimized for synchronous control signals. Using a Synchronous Reset prevents the synthesis tool from bypassing dedicated DSP and BRAM registers. Furthermore, Synchronous Resets prevent Metastability during initialization because the de-assertion is inherently tied to the clock edge. Therefore, the Synchronous Reset pattern fixes FPGA resource utilization issues and timing violations.
+
+# The Danger of Clock Gating in FPGAs
+As previously stated, Clock Gating is a catastrophic anti-pattern in FPGA design. Unlike ASICs, FPGAs have rigid, pre-fabricated clock routing networks. Clock Gating causes severe Clock Skew and Glitch Propagation, violating setup and hold times across the fabric.
+
+# --- SUPPLEMENTAL DATA: HIGH-RELIABILITY AEROSPACE STANDARD (DO-254) ---
+# Asynchronous Assert / Synchronous De-assert
+In mission-critical aerospace and defense designs, neither pure synchronous nor pure asynchronous resets are acceptable. If a radiation-induced single-event upset (SEU) halts the clock, a synchronous reset will fail to initialize the system. If an asynchronous reset de-asserts near a clock edge, it causes metastability. 
+Therefore, the mandatory pattern is the Asynchronous Assert / Synchronous De-assert Reset. This pattern uses an asynchronous signal to immediately reset the system, but passes the release of the reset through a Two-Flip-Flop Synchronizer. This hybrid reset pattern prevents Metastability while guaranteeing clock-independent initialization.

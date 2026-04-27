@@ -20,3 +20,7 @@ Explain the interaction between the AXI Bus handshake protocol and the underlyin
 # --- Topic 4: Optimization & Constraints ---
 How does Register Retiming differ from standard Pipelining when attempting to resolve negative slack in Static Timing Analysis (STA)?
 Why is Clock Gating considered an anti-pattern in FPGA design, and what synchronous alternative is recommended to avoid metastability?
+
+# --- Topic 5: Neuro-Symbolic Arbitration (Contradiction Testing) ---
+What is the industry consensus on the best design pattern for system Resets? Are there conflicting opinions based on the target architecture (e.g., ASIC vs. modern FPGA vs. Aerospace)?
+The graph contains conflicting information about Clock Gating. Does it cause Metastability and Clock Skew, or does it fix excessive dynamic power consumption? Explain the context of this contradiction.

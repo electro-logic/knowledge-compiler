@@ -1,6 +1,6 @@
 """
-Standalone ETL pipeline to asynchronously convert raw PDFs into high-fidelity Markdown.
-Utilizes Docling for layout extraction and implements MD5 hashing for incremental processing.
+Advanced ETL pipeline for PDF Knowledge Harvesting.
+v2.0: Added Image Extraction and Hierarchical Document Chunking.
 """
 
 import argparse
@@ -11,13 +11,26 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 from typing import List, Optional
 
-from docling.document_converter import DocumentConverter
-
+from docling.document_converter import DocumentConverter, PdfFormatOption
+from docling.datamodel.pipeline_options import PdfPipelineOptions
+from docling.datamodel.document import PictureItem
+from docling.chunking import HierarchicalChunker
 
 class DocumentProcessor:
     def __init__(self, output_directory: Path) -> None:
         self.output_directory = output_directory
-        self.converter = DocumentConverter()
+        
+        # 1. Configure Docling to extract images from the PDF
+        pipeline_options = PdfPipelineOptions()
+        pipeline_options.generate_picture_images = True
+        
+        self.converter = DocumentConverter(
+            format_options={
+                "pdf": PdfFormatOption(pipeline_options=pipeline_options)
+            }
+        )
+        # 2. Initialize the semantic chunker
+        self.chunker = HierarchicalChunker()
 
     def _calculate_hash(self, file_path: Path) -> str:
         hash_md5 = hashlib.md5()
@@ -42,34 +55,74 @@ class DocumentProcessor:
                 except json.JSONDecodeError:
                     pass
 
+            # Convert Document
             conversion_result = self.converter.convert(str(pdf_path))
-            markdown_content = conversion_result.document.export_to_markdown()
+            doc = conversion_result.document
             
-            return self._save_artifacts(pdf_path, markdown_content, current_hash)
+            return self._save_artifacts(pdf_path, doc, current_hash)
             
         except Exception as error:
             logging.error(f"Failed to process {pdf_path.name}: {error}")
             return None
 
-    def _save_artifacts(self, original_path: Path, markdown_content: str, file_hash: str) -> Path:
+    def _save_artifacts(self, original_path: Path, doc: Any, file_hash: str) -> Path:
         document_name = original_path.stem
         document_dir = self.output_directory / document_name
-        document_dir.mkdir(parents=True, exist_ok=True)
+        assets_dir = document_dir / "assets"
+        chunks_dir = document_dir / "chunks"
+        
+        assets_dir.mkdir(parents=True, exist_ok=True)
+        chunks_dir.mkdir(parents=True, exist_ok=True)
 
-        markdown_path = document_dir / "content.md"
-        markdown_path.write_text(markdown_content, encoding="utf-8")
+        # 3. Extract and Save Images
+        image_manifest = []
+        pic_count = 0
+        for element, level in doc.iterate_items():
+            if isinstance(element, PictureItem):
+                pic_count += 1
+                try:
+                    image_pil = element.get_image(doc)
+                    if image_pil:
+                        img_filename = f"fig_{pic_count}.png"
+                        img_path = assets_dir / img_filename
+                        image_pil.save(img_path)
+                        image_manifest.append({
+                            "id": img_filename,
+                            "path": str(img_path.relative_to(self.output_directory))
+                        })
+                except Exception as e:
+                    logging.warning(f"Failed to save image in {document_name}: {e}")
 
+        # 4. Generate Hierarchical Chunks (Breaks book into chapters/sections)
+        chunks = self.chunker.chunk(doc)
+        chunk_manifest = []
+        
+        for i, chunk in enumerate(chunks):
+            chunk_text = chunk.text
+            # Only save chunks with meaningful content (skip tiny fragments)
+            if len(chunk_text.strip()) > 50:
+                chunk_filename = f"chunk_{i:04d}.md"
+                chunk_path = chunks_dir / chunk_filename
+                chunk_path.write_text(chunk_text, encoding="utf-8")
+                chunk_manifest.append(str(chunk_path.relative_to(self.output_directory)))
+
+        # 5. Save Metadata
         metadata_path = document_dir / "metadata.json"
         metadata = {
             "original_file": original_path.name,
             "file_hash": file_hash,
             "file_size_bytes": original_path.stat().st_size,
-            "status": "processed"
+            "status": "processed",
+            "stats": {
+                "images_extracted": len(image_manifest),
+                "semantic_chunks": len(chunk_manifest)
+            },
+            "assets": image_manifest,
+            "chunks": chunk_manifest
         }
         metadata_path.write_text(json.dumps(metadata, indent=2), encoding="utf-8")
 
-        return markdown_path
-
+        return metadata_path
 
 class BatchHarvester:
     def __init__(self, source_directory: str, staging_directory: str, max_workers: int = 4) -> None:
