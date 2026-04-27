@@ -1,6 +1,6 @@
 """
 Main orchestration entry point for the Knowledge Compiler.
-Handles CLI configuration, dependency wiring, and deterministic multi-pass ingestion.
+Wires dependencies for the Probabilistic Graph, Semantic Chunker, and Docling PDF Loader.
 """
 import argparse
 import os
@@ -27,7 +27,7 @@ def main() -> None:
     parser.add_argument("--path", type=str, required=True, help="Path to folder containing input documents")
     parser.add_argument("--db", type=str, default="./data", help="Directory to store databases and reports")
     parser.add_argument("--model", type=str, default="phi4:14b", help="Extraction LLM (Strict JSON)")
-    parser.add_argument("--reasoner", type=str, default=None, help="Reasoning LLM (e.g., deepseek-r1:14b)")
+    parser.add_argument("--reasoner", type=str, default="deepseek-r1:14b", help="Reasoning LLM (e.g., deepseek-r1:14b)")
     parser.add_argument("--embedding", type=str, default="mxbai-embed-large", help="Embedding model")
     parser.add_argument("--threshold", type=float, default=0.70, help="Semantic resolver threshold")
     parser.add_argument("--workers", type=int, default=1, help="Parallel extraction workers")
@@ -42,6 +42,7 @@ def main() -> None:
     qdrant_path = os.path.join(args.db, "qdrant_data")
     report_path = os.path.join(args.db, "report.json")
     llm_log_path = os.path.join(args.db, "llm_logs")
+    assets_path = os.path.join(args.db, "assets")
 
     if args.rebuild:
         if os.path.exists(sqlite_path): 
@@ -49,7 +50,9 @@ def main() -> None:
         if os.path.exists(qdrant_path): 
             shutil.rmtree(qdrant_path)
         if os.path.exists(llm_log_path):
-            shutil.rmtree(llm_log_path)            
+            shutil.rmtree(llm_log_path)
+        if os.path.exists(assets_path):
+            shutil.rmtree(assets_path)            
         print("[INFO] Databases reset.")
 
     try:
@@ -67,9 +70,12 @@ def main() -> None:
     compiler = KnowledgeCompiler(extractor, graph_store, vector_store, resolver)
     reasoner = ReasoningEngine(llm_client=reasoner_llm, compiler=compiler)
     
-    loader_pdf = PDFLoader()
+    # 1. Provide the assets path to the Docling PDF Loader
+    loader_pdf = PDFLoader(assets_dir=assets_path)
     loader_md = MarkdownLoader()
-    chunker = SemanticChunker(max_chars=1500)
+    
+    # 2. Inject the embedding_model dependency into the updated SemanticChunker
+    chunker = SemanticChunker(embedding_model=embedding_model, max_chars=1500)
 
     files = [os.path.join(args.path, f) for f in os.listdir(args.path) if os.path.isfile(os.path.join(args.path, f))]
     glossary_path = next((f for f in files if f.lower().endswith("glossary.md")), None)

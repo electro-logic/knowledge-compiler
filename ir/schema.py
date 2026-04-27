@@ -51,6 +51,8 @@ class RelationEdge(BaseModel):
     target: str
     relation: RelationType
     confidence: float = 1.0
+    weight: float = 1.0
+    citation_count: int = 1
     evidence_ids: List[str] = []
 
 class IRBatch(BaseModel):
