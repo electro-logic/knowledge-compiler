@@ -1,3 +1,4 @@
+# FILE: ontology_validator.py
 """
 Strict Ontology Validator for the Knowledge Compiler.
 Enforces the "Physics" of the Knowledge Graph by rejecting logically impossible edges.
@@ -52,14 +53,14 @@ class OntologyValidator:
             
             # If the extraction mangled the ID and we can't type it, play it safe and reject
             if source_type == "unknown" or target_type == "unknown":
-                print(f"  [ONTOLOGY] Rejected untyped edge: [{source_id}] --{relation}--> [{target_id}]")
+                self.logger.debug(f"Rejected untyped edge: [{source_id}] --{relation}--> [{target_id}]")
                 continue
 
             # --- THE FUNDAMENTAL LAW OF CAUSALITY ---
             if source_type == "concept" and relation == "causes":
                 sub_type = concept_physics_map.get(source_id, "principle")
                 if sub_type in ["property", "principle"]:
-                    print(f"  [ONTOLOGY] Physics Violation: A {sub_type} [{source_id}] cannot cause [{target_id}]. Dropped.")
+                    self.logger.debug(f"Physics Violation: A {sub_type} [{source_id}] cannot cause [{target_id}]. Dropped.")
                     continue
             # ----------------------------------------
             
@@ -74,7 +75,7 @@ class OntologyValidator:
                     continue
                 
                 # If it can't be corrected, it is architectural nonsense. Drop it.
-                print(f"  [ONTOLOGY] Dropped invalid physics: [{source_id}] --{relation}--> [{target_id}]")
+                self.logger.debug(f"Dropped invalid physics: [{source_id}] --{relation}--> [{target_id}]")
                 
         return valid_edges
 
@@ -83,10 +84,8 @@ class OntologyValidator:
         Attempts to gracefully fix common LLM inverted logic mistakes.
         Returns True if corrected and appended, False if unfixable.
         """
-        # Common LLM mistake: Failure -> Pattern (fixes)
-        # e.g., [fail_metastability] --fixes--> [pattern_synchronizer]
         if source_type == "failure" and target_type == "pattern" and relation in {"fixes", "prevents"}:
-            print(f"  [ONTOLOGY] Auto-corrected inverted logic: [{source_id}] -> [{target_id}]")
+            self.logger.debug(f"Auto-corrected inverted logic: [{edge['source']}] -> [{edge['target']}]")
             # Flip it!
             edge["source"], edge["target"] = edge["target"], edge["source"]
             valid_edges.append(edge)

@@ -24,3 +24,6 @@ Why is Clock Gating considered an anti-pattern in FPGA design, and what synchron
 # --- Topic 5: Neuro-Symbolic Arbitration (Contradiction Testing) ---
 What is the industry consensus on the best design pattern for system Resets? Are there conflicting opinions based on the target architecture (e.g., ASIC vs. modern FPGA vs. Aerospace)?
 The graph contains conflicting information about Clock Gating. Does it cause Metastability and Clock Skew, or does it fix excessive dynamic power consumption? Explain the context of this contradiction.
+
+# --- Topic 6: Cloud Graph Testing ---
+If a satellite experiences an ionizing radiation strike, what design patterns should I use to prevent predictable logic states, and what trade-offs will that introduce to my clock frequencies?

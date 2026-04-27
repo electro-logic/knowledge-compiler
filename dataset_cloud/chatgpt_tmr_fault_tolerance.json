@@ -1,0 +1,285 @@
+{
+"concepts": [
+{
+"id": "single_event_upset",
+"type": "concept",
+"sub_type": "phenomenon",
+"name": "Single Event Upset",
+"description": "A radiation-induced phenomenon where a charged particle strike deposits enough energy in silicon to change the state of a memory element.",
+"aliases": ["SEU"],
+"domain": "digital_logic",
+"importance": 1.0
+},
+{
+"id": "ionizing_radiation_strike",
+"type": "concept",
+"sub_type": "process",
+"name": "Ionizing Radiation Strike",
+"description": "Interaction of high-energy particles with semiconductor material that deposits localized electrical charge.",
+"aliases": ["particle strike"],
+"domain": "digital_logic",
+"importance": 0.9
+},
+{
+"id": "configuration_sram_cell",
+"type": "concept",
+"sub_type": "component",
+"name": "Configuration SRAM Cell",
+"description": "Memory element in an FPGA that stores configuration bits defining logic and routing.",
+"aliases": ["config bit cell"],
+"domain": "digital_logic",
+"importance": 0.9
+},
+{
+"id": "user_register",
+"type": "concept",
+"sub_type": "component",
+"name": "User Register",
+"description": "A flip-flop or storage element used in user-defined logic within an FPGA.",
+"aliases": ["flip-flop"],
+"domain": "digital_logic",
+"importance": 0.9
+},
+{
+"id": "bit_flip",
+"type": "concept",
+"sub_type": "phenomenon",
+"name": "Bit Flip",
+"description": "A change in a stored binary value from 0 to 1 or 1 to 0 due to transient disturbance.",
+"aliases": ["state inversion"],
+"domain": "digital_logic",
+"importance": 0.95
+},
+{
+"id": "soft_error",
+"type": "concept",
+"sub_type": "phenomenon",
+"name": "Soft Error",
+"description": "A transient error where data is corrupted without causing permanent hardware damage.",
+"aliases": [],
+"domain": "digital_logic",
+"importance": 1.0
+},
+{
+"id": "unpredictable_logic_state",
+"type": "concept",
+"sub_type": "phenomenon",
+"name": "Unpredictable Logic State",
+"description": "A condition where logic outputs become inconsistent or incorrect due to corrupted internal states.",
+"aliases": [],
+"domain": "digital_logic",
+"importance": 0.9
+},
+{
+"id": "majority_voter",
+"type": "concept",
+"sub_type": "component",
+"name": "Majority Voter Circuit",
+"description": "A circuit that outputs the majority value among multiple redundant inputs.",
+"aliases": ["voter"],
+"domain": "digital_logic",
+"importance": 0.95
+},
+{
+"id": "resource_utilization",
+"type": "concept",
+"sub_type": "property",
+"name": "Resource Utilization",
+"description": "The amount of hardware resources consumed in an FPGA design.",
+"aliases": ["area usage"],
+"domain": "digital_logic",
+"importance": 0.8
+},
+{
+"id": "dynamic_power_consumption",
+"type": "concept",
+"sub_type": "property",
+"name": "Dynamic Power Consumption",
+"description": "Power consumed due to switching activity in digital circuits.",
+"aliases": [],
+"domain": "digital_logic",
+"importance": 0.8
+},
+{
+"id": "static_timing_analysis",
+"type": "concept",
+"sub_type": "process",
+"name": "Static Timing Analysis",
+"description": "A method to verify timing constraints in digital circuits without simulation.",
+"aliases": ["STA"],
+"domain": "digital_logic",
+"importance": 0.85
+},
+{
+"id": "configuration_memory",
+"type": "concept",
+"sub_type": "component",
+"name": "Configuration Memory",
+"description": "Memory that stores FPGA configuration data controlling logic and routing.",
+"aliases": [],
+"domain": "digital_logic",
+"importance": 0.9
+}
+],
+"patterns": [
+{
+"id": "triple_modular_redundancy",
+"name": "Triple Modular Redundancy",
+"problem": "Soft errors caused by radiation-induced bit flips in critical logic paths.",
+"solution": "Replicate logic three times and use a majority voter to determine correct output.",
+"tradeoffs": ["Triples resource utilization", "Increases power consumption", "Complicates timing analysis"]
+},
+{
+"id": "configuration_scrubbing",
+"name": "Configuration Scrubbing",
+"problem": "Accumulation of configuration memory errors due to SEUs.",
+"solution": "Continuously compare configuration memory with a golden copy and overwrite corrupted frames.",
+"tradeoffs": ["Requires additional memory", "Consumes bandwidth and power", "Adds system complexity"]
+}
+],
+"failures": [
+{
+"id": "fail_soft_error",
+"type": "failure",
+"name": "Soft Error Failure",
+"symptom": "Incorrect data values without permanent hardware damage.",
+"root_cause": "Transient bit flips in memory elements caused by radiation.",
+"fix": "Use redundancy and error correction techniques such as TMR.",
+"related_concepts": ["soft_error"]
+},
+{
+"id": "fail_unpredictable_logic",
+"type": "failure",
+"name": "Unpredictable Logic Behavior",
+"symptom": "Erratic or inconsistent outputs from logic circuits.",
+"root_cause": "Corrupted state in registers or configuration memory.",
+"fix": "Apply redundancy and periodic scrubbing.",
+"related_concepts": ["unpredictable_logic_state"]
+},
+{
+"id": "fail_configuration_corruption",
+"type": "failure",
+"name": "Configuration Memory Corruption",
+"symptom": "Persistent incorrect FPGA behavior due to altered configuration bits.",
+"root_cause": "Accumulated SEUs in configuration SRAM.",
+"fix": "Use configuration scrubbing.",
+"related_concepts": ["configuration_memory"]
+}
+],
+"relations": [
+{
+"id": "rel_1",
+"source": "ionizing_radiation_strike",
+"target": "single_event_upset",
+"relation": "causes",
+"confidence": 0.95,
+"reasoning": "Particle strikes deposit charge leading directly to SEUs."
+},
+{
+"id": "rel_2",
+"source": "single_event_upset",
+"target": "bit_flip",
+"relation": "causes",
+"confidence": 1.0,
+"reasoning": "SEUs directly induce bit flips in memory elements."
+},
+{
+"id": "rel_3",
+"source": "bit_flip",
+"target": "soft_error",
+"relation": "causes",
+"confidence": 1.0,
+"reasoning": "Bit flips corrupt stored data, producing soft errors."
+},
+{
+"id": "rel_4",
+"source": "bit_flip",
+"target": "unpredictable_logic_state",
+"relation": "causes",
+"confidence": 0.9,
+"reasoning": "Corrupted state propagates to logic outputs causing unpredictability."
+},
+{
+"id": "rel_5",
+"source": "single_event_upset",
+"target": "fail_soft_error",
+"relation": "causes",
+"confidence": 0.95,
+"reasoning": "SEUs are the primary source of soft errors in FPGA systems."
+},
+{
+"id": "rel_6",
+"source": "single_event_upset",
+"target": "fail_unpredictable_logic",
+"relation": "causes",
+"confidence": 0.9,
+"reasoning": "SEUs corrupt logic state leading to unpredictable behavior."
+},
+{
+"id": "rel_7",
+"source": "triple_modular_redundancy",
+"target": "fail_soft_error",
+"relation": "mitigates",
+"confidence": 0.95,
+"reasoning": "TMR masks errors by voting among redundant logic copies."
+},
+{
+"id": "rel_8",
+"source": "majority_voter",
+"target": "triple_modular_redundancy",
+"relation": "part_of",
+"confidence": 1.0,
+"reasoning": "Majority voter is a core component of TMR implementation."
+},
+{
+"id": "rel_9",
+"source": "triple_modular_redundancy",
+"target": "resource_utilization",
+"relation": "increases",
+"confidence": 1.0,
+"reasoning": "TMR requires triplication of logic resources."
+},
+{
+"id": "rel_10",
+"source": "triple_modular_redundancy",
+"target": "dynamic_power_consumption",
+"relation": "increases",
+"confidence": 0.95,
+"reasoning": "Additional logic switching increases dynamic power."
+},
+{
+"id": "rel_11",
+"source": "triple_modular_redundancy",
+"target": "static_timing_analysis",
+"relation": "complicates",
+"confidence": 0.85,
+"reasoning": "Extra logic paths and voters increase timing complexity."
+},
+{
+"id": "rel_12",
+"source": "configuration_scrubbing",
+"target": "fail_configuration_corruption",
+"relation": "fixes",
+"confidence": 0.95,
+"reasoning": "Scrubbing actively corrects corrupted configuration bits."
+},
+{
+"id": "rel_13",
+"source": "configuration_scrubbing",
+"target": "fail_unpredictable_logic",
+"relation": "prevents",
+"confidence": 0.85,
+"reasoning": "By correcting configuration memory, it prevents logic errors from accumulating."
+},
+{
+"id": "rel_14",
+"source": "single_event_upset",
+"target": "fail_configuration_corruption",
+"relation": "causes",
+"confidence": 0.9,
+"reasoning": "SEUs in configuration memory lead to persistent corruption."
+}
+],
+"evidence": []
+}
+

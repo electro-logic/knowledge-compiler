@@ -1,6 +1,8 @@
+# FILE: main.py
 """
 Main orchestration entry point for the Knowledge Compiler.
 Wires dependencies for the Probabilistic Graph, Semantic Chunker, and Docling PDF Loader.
+v4.7: Added support for direct routing of pre-extracted Cloud JSON datasets.
 """
 import argparse
 import os
@@ -29,7 +31,7 @@ def main() -> None:
     parser.add_argument("--model", type=str, default="phi4:14b", help="Extraction LLM (Strict JSON)")
     parser.add_argument("--reasoner", type=str, default="deepseek-r1:14b", help="Reasoning LLM (e.g., deepseek-r1:14b)")
     parser.add_argument("--embedding", type=str, default="mxbai-embed-large", help="Embedding model")
-    parser.add_argument("--threshold", type=float, default=0.70, help="Semantic resolver threshold")
+    parser.add_argument("--threshold", type=float, default=0.90, help="Semantic resolver threshold")
     parser.add_argument("--workers", type=int, default=1, help="Parallel extraction workers")
     parser.add_argument("--ctx", type=int, default=6144, help="LLM Context Window size")
     parser.add_argument("--rebuild", action="store_true", help="Delete and rebuild databases")
@@ -70,17 +72,17 @@ def main() -> None:
     compiler = KnowledgeCompiler(extractor, graph_store, vector_store, resolver)
     reasoner = ReasoningEngine(llm_client=reasoner_llm, compiler=compiler)
     
-    # 1. Provide the assets path to the Docling PDF Loader
     loader_pdf = PDFLoader(assets_dir=assets_path)
     loader_md = MarkdownLoader()
-    
-    # 2. Inject the embedding_model dependency into the updated SemanticChunker
     chunker = SemanticChunker(embedding_model=embedding_model, max_chars=1500)
 
+    # v4.7: Route all valid file extensions (including .json)
     files = [os.path.join(args.path, f) for f in os.listdir(args.path) if os.path.isfile(os.path.join(args.path, f))]
     glossary_path = next((f for f in files if f.lower().endswith("glossary.md")), None)
     questions_path = next((f for f in files if f.lower().endswith("questions.md")), None)
-    dataset_paths = [f for f in files if f not in [glossary_path, questions_path] and f.lower().endswith((".md", ".pdf"))]
+    
+    # Updated: Now explicitly gathers .json files alongside .md and .pdf
+    dataset_paths = [f for f in files if f not in [glossary_path, questions_path] and f.lower().endswith((".md", ".pdf", ".json"))]
 
     lexicon_string = ""
     if glossary_path:

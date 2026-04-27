@@ -101,39 +101,30 @@ class QdrantVectorStore:
 
         self.client.upsert(collection_name=self.collection_name, points=points)
 
-    def search(self, query: str, top_k: int = 12) -> List[Dict[str, Any]]:
-        """
-        v4.3: Performs semantic search with importance-based boosting.
-        Favors nodes with higher importance scores and Glossary origins.
-        """
+    def search(self, query: str, top_k: int = 12, apply_boosting: bool = True) -> List[Dict[str, Any]]:
         query_vector = self.embedding_model.encode(query)
-        
-        # Use Qdrant Discovery scoring to blend semantic similarity with importance
         response = self.client.query_points(
             collection_name=self.collection_name,
             query=query_vector,
             limit=top_k
         )
-        
         hits = []
         for r in response.points:
             score = r.score
             meta = r.payload.get("metadata", {})
             
-            # CONSENSUS BOOSTING: Apply multipliers to the semantic score
-            if meta.get("source") == "glossary":
-                score *= 1.25 # Favor human-verified definitions
-            
-            # Factor in the extraction importance (0.0 to 1.0)
-            importance = float(r.payload.get("importance", 0.5))
-            score *= (1.0 + (importance * 0.5)) 
-
+            # ONLY apply multipliers if the flag is True
+            if apply_boosting:
+                if meta.get("source") == "glossary":
+                    score *= 1.25 
+                importance = float(r.payload.get("importance", 0.5))
+                score *= (1.0 + (importance * 0.5)) 
+                
             hits.append({
                 "id": r.payload.get("original_id", meta.get("id")), 
                 "score": score, 
                 "metadata": meta
             })
-            
         return sorted(hits, key=lambda x: x["score"], reverse=True)
 
     def upsert_node(self, node_id: str, metadata: Dict[str, Any], node_type: str) -> None:

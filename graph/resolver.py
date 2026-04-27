@@ -81,16 +81,12 @@ class ConceptResolver:
         return batch
 
     def _resolve_node(self, node_id: str, name: str, context_text: str, node_type: str) -> str:
-        """
-        Queries Qdrant to determine if a similar entity already exists in the graph.
-        """
         query = f"{name} {context_text}"
-        results = self.vector_store.search(query, top_k=1)
+        # Set apply_boosting=False to get raw cosine similarity
+        results = self.vector_store.search(query, top_k=1, apply_boosting=False)
         
         if results and results[0]["score"] >= self.threshold:
             match = results[0]
-            # Log the merge for debugging and transparency
             self.logger.info(f"[RESOLVER] Merging {node_type} '{name}' -> Existing Node '{match['metadata'].get('name')}'")
             return match["id"]
-            
         return node_id

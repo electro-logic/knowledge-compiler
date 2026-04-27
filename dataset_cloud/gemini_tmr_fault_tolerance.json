@@ -1,0 +1,196 @@
+{
+  "concepts": [
+    {
+      "id": "single_event_upset",
+      "type": "concept",
+      "sub_type": "phenomenon",
+      "name": "Single Event Upset",
+      "description": "A localized electrical charge deposited by ionizing radiation that flips the state of a Configuration SRAM cell or a User Register.",
+      "aliases": [
+        "SEU",
+        "Bit Flip"
+      ],
+      "domain": "digital_logic",
+      "importance": 0.95
+    },
+    {
+      "id": "cosmic_radiation",
+      "type": "concept",
+      "sub_type": "phenomenon",
+      "name": "Cosmic Radiation",
+      "description": "High-energy particles from space, including alpha particles, that strike the silicon fabric of hardware components.",
+      "aliases": [
+        "Ionizing Radiation",
+        "Alpha Particles"
+      ],
+      "domain": "aerospace_hardware",
+      "importance": 0.9
+    },
+    {
+      "id": "configuration_sram",
+      "type": "concept",
+      "sub_type": "component",
+      "name": "Configuration SRAM",
+      "description": "Hidden memory cells within an FPGA that dictate the hardware's structural configuration and routing.",
+      "aliases": [
+        "FPGA Configuration Memory",
+        "Config RAM"
+      ],
+      "domain": "fpga_design",
+      "importance": 0.9
+    },
+    {
+      "id": "majority_voter",
+      "type": "concept",
+      "sub_type": "component",
+      "name": "Majority Voter",
+      "description": "A logic circuit that accepts three inputs and outputs the state agreed upon by at least two of the inputs.",
+      "aliases": [
+        "Voter Circuit"
+      ],
+      "domain": "digital_logic",
+      "importance": 0.85
+    },
+    {
+      "id": "resource_utilization",
+      "type": "concept",
+      "sub_type": "property",
+      "name": "Resource Utilization",
+      "description": "The amount of physical logic area and routing paths consumed within an FPGA design.",
+      "aliases": [
+        "Logic Area",
+        "Fabric Usage"
+      ],
+      "domain": "fpga_design",
+      "importance": 0.8
+    },
+    {
+      "id": "dynamic_power_consumption",
+      "type": "concept",
+      "sub_type": "property",
+      "name": "Dynamic Power Consumption",
+      "description": "The power dissipated by a hardware circuit due to the switching activity of its transistors.",
+      "aliases": [
+        "Dynamic Power"
+      ],
+      "domain": "hardware_architecture",
+      "importance": 0.8
+    }
+  ],
+  "patterns": [
+    {
+      "id": "triple_modular_redundancy",
+      "name": "Triple Modular Redundancy",
+      "problem": "SEUs causing soft errors and unpredictable logic states in critical operational logic paths.",
+      "solution": "Instantiating three identical copies of the critical logic path and feeding their outputs into a Majority Voter circuit to override single-bit flips.",
+      "tradeoffs": [
+        "Massive resource utilization, tripling the required logic area",
+        "Significantly increases dynamic power consumption",
+        "Complicates Static Timing Analysis due to extra voting logic"
+      ]
+    },
+    {
+      "id": "configuration_scrubbing",
+      "name": "Configuration Scrubbing",
+      "problem": "Latent bit flips in hidden FPGA configuration memory that TMR cannot fix, which can accumulate and overpower voters.",
+      "solution": "A background process that continuously reads the FPGA's configuration memory, compares it against a golden copy in radiation-hardened NVRAM, and overwrites corrupted frames.",
+      "tradeoffs": [
+        "Requires external radiation-hardened non-volatile memory",
+        "Consumes system bandwidth and power for continuous read-back operations"
+      ]
+    }
+  ],
+  "failures": [
+    {
+      "id": "soft_error",
+      "type": "failure",
+      "name": "Soft Error",
+      "symptom": "Data held within hardware is corrupted (transient unpredictable logic states), though the physical hardware is undamaged.",
+      "root_cause": "Ionizing radiation depositing a localized electrical charge that flips a bit state.",
+      "fix": "Triple Modular Redundancy (TMR)",
+      "related_concepts": [
+        "single_event_upset",
+        "majority_voter"
+      ]
+    },
+    {
+      "id": "latent_configuration_error",
+      "type": "failure",
+      "name": "Latent Configuration Error",
+      "symptom": "Accumulation of multiple configuration SEUs over time that eventually overpowers a TMR voter.",
+      "root_cause": "SEU flipping bits inside the hidden FPGA configuration memory fabric.",
+      "fix": "Configuration Scrubbing",
+      "related_concepts": [
+        "single_event_upset",
+        "configuration_sram"
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel_rad_causes_seu",
+      "source": "cosmic_radiation",
+      "target": "single_event_upset",
+      "relation": "causes",
+      "confidence": 1.0,
+      "reasoning": "High-energy cosmic radiation strikes the silicon fabric and deposits ionizing charge, creating an SEU."
+    },
+    {
+      "id": "rel_seu_causes_soft_error",
+      "source": "single_event_upset",
+      "target": "soft_error",
+      "relation": "causes",
+      "confidence": 1.0,
+      "reasoning": "The electrical charge from an SEU directly flips register states, causing transient data corruption known as a soft error."
+    },
+    {
+      "id": "rel_seu_causes_latent_err",
+      "source": "single_event_upset",
+      "target": "latent_configuration_error",
+      "relation": "causes",
+      "confidence": 1.0,
+      "reasoning": "An SEU striking a Configuration SRAM cell alters the underlying logic structure, leading to a latent configuration error."
+    },
+    {
+      "id": "rel_tmr_prevents_soft_error",
+      "source": "triple_modular_redundancy",
+      "target": "soft_error",
+      "relation": "prevents",
+      "confidence": 0.95,
+      "reasoning": "TMR prevents system failure from soft errors by automatically out-voting the corrupted logic path using unaffected paths."
+    },
+    {
+      "id": "rel_scrubbing_fixes_latent_err",
+      "source": "configuration_scrubbing",
+      "target": "latent_configuration_error",
+      "relation": "fixes",
+      "confidence": 0.95,
+      "reasoning": "Configuration scrubbing directly overwrites the corrupted frame in memory, eliminating the latent error."
+    },
+    {
+      "id": "rel_tmr_increases_area",
+      "source": "triple_modular_redundancy",
+      "target": "resource_utilization",
+      "relation": "increases",
+      "confidence": 1.0,
+      "reasoning": "TMR instantiates three full copies of logic, physically tripling the required area on the FPGA."
+    },
+    {
+      "id": "rel_tmr_increases_power",
+      "source": "triple_modular_redundancy",
+      "target": "dynamic_power_consumption",
+      "relation": "increases",
+      "confidence": 1.0,
+      "reasoning": "Tripling the active logic elements and adding voting circuitry drastically scales up switching activity and power draw."
+    },
+    {
+      "id": "rel_voter_used_in_tmr",
+      "source": "majority_voter",
+      "target": "triple_modular_redundancy",
+      "relation": "used_in",
+      "confidence": 1.0,
+      "reasoning": "The Majority Voter is the core architectural component required to resolve logic states in the TMR pattern."
+    }
+  ],
+  "evidence": []
+}
