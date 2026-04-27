@@ -1,3 +1,4 @@
+# FILE: ir/schema.py
 """
 Defines the Knowledge Intermediate Representation (KIR) schema.
 v4.6: Added metadata to IRBatch and reasoning field to RelationEdge for white-box traceability.

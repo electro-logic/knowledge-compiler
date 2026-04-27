@@ -1,18 +1,17 @@
-# FILE: ontology_validator.py
 """
 Strict Ontology Validator for the Knowledge Compiler.
-Enforces the "Physics" of the Knowledge Graph by rejecting logically impossible edges.
+v4.8: Upgraded to use type-safe object mapping for node classification.
 """
 import logging
-from typing import List, Dict, Any
+from typing import List, Dict, Any, Optional
 
 class OntologyValidator:
-    def __init__(self):
+    def __init__(self) -> None:
         self.logger = logging.getLogger("OntologyValidator")
         
         # THE ONTOLOGY MATRIX
         # Defines exactly which verbs are physically possible between node types.
-        self.allowed_matrix = {
+        self.allowed_matrix: Dict[tuple[str, str], set[str]] = {
             ("pattern", "failure"): {"fixes", "prevents", "mitigates"},
             ("pattern", "concept"): {"implements", "used_in", "depends_on"},
             ("pattern", "pattern"): {"depends_on", "implements", "similar_to"},
@@ -24,19 +23,31 @@ class OntologyValidator:
             ("concept", "pattern"): {"used_in"}
         }
 
-    def _get_node_type(self, node_id: str) -> str:
-        """Infers the architectural type of a node based on its ID prefix."""
+    def _get_node_type(self, node_id: str, type_map: Dict[str, str]) -> str:
+        if node_id in type_map: 
+            return type_map[node_id]
         if str(node_id).startswith("pattern_"): return "pattern"
         if str(node_id).startswith("fail_"): return "failure"
         if str(node_id).startswith("concept_"): return "concept"
         return "unknown"
 
-    def validate_edges(self, edges: List[Dict[str, Any]], concepts: List[Any]) -> List[Dict[str, Any]]:        
+    def validate_edges(
+        self, 
+        edges: List[Dict[str, Any]], 
+        concepts: List[Any], 
+        patterns: Optional[List[Any]] = None, 
+        failures: Optional[List[Any]] = None
+    ) -> List[Dict[str, Any]]:        
         valid_edges = []
 
-        # Create a fast O(1) lookup dictionary for concept sub-types
+        type_map = {c.id: "concept" for c in concepts} if concepts else {}
+        if patterns: 
+            type_map.update({p.id: "pattern" for p in patterns})
+        if failures: 
+            type_map.update({f.id: "failure" for f in failures})
+
         concept_physics_map = {
-            c.id: c.sub_type for c in concepts if hasattr(c, 'id') and hasattr(c, 'sub_type')
+            c.id: getattr(c, 'sub_type', "principle") for c in (concepts or [])
         }
 
         for edge in edges:
@@ -44,49 +55,44 @@ class OntologyValidator:
             target_id = edge.get("target", "")
             relation = edge.get("relation", "").lower()
             
-            # 1. Reject Self-Loops
             if source_id == target_id:
                 continue
 
-            source_type = self._get_node_type(source_id)
-            target_type = self._get_node_type(target_id)
+            source_type = self._get_node_type(source_id, type_map)
+            target_type = self._get_node_type(target_id, type_map)
             
-            # If the extraction mangled the ID and we can't type it, play it safe and reject
             if source_type == "unknown" or target_type == "unknown":
                 self.logger.debug(f"Rejected untyped edge: [{source_id}] --{relation}--> [{target_id}]")
                 continue
 
-            # --- THE FUNDAMENTAL LAW OF CAUSALITY ---
             if source_type == "concept" and relation == "causes":
                 sub_type = concept_physics_map.get(source_id, "principle")
                 if sub_type in ["property", "principle"]:
                     self.logger.debug(f"Physics Violation: A {sub_type} [{source_id}] cannot cause [{target_id}]. Dropped.")
                     continue
-            # ----------------------------------------
             
-            # 2. Check the Matrix
             allowed_verbs = self.allowed_matrix.get((source_type, target_type), set())
             
             if relation in allowed_verbs:
                 valid_edges.append(edge)
             else:
-                # 3. Attempt Auto-Correction for inverted logic
                 if self._try_auto_correct(edge, source_type, target_type, relation, valid_edges):
                     continue
                 
-                # If it can't be corrected, it is architectural nonsense. Drop it.
                 self.logger.debug(f"Dropped invalid physics: [{source_id}] --{relation}--> [{target_id}]")
                 
         return valid_edges
 
-    def _try_auto_correct(self, edge: Dict[str, Any], source_type: str, target_type: str, relation: str, valid_edges: List[Dict[str, Any]]) -> bool:
-        """
-        Attempts to gracefully fix common LLM inverted logic mistakes.
-        Returns True if corrected and appended, False if unfixable.
-        """
+    def _try_auto_correct(
+        self, 
+        edge: Dict[str, Any], 
+        source_type: str, 
+        target_type: str, 
+        relation: str, 
+        valid_edges: List[Dict[str, Any]]
+    ) -> bool:
         if source_type == "failure" and target_type == "pattern" and relation in {"fixes", "prevents"}:
             self.logger.debug(f"Auto-corrected inverted logic: [{edge['source']}] -> [{edge['target']}]")
-            # Flip it!
             edge["source"], edge["target"] = edge["target"], edge["source"]
             valid_edges.append(edge)
             return True
