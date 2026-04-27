@@ -1,14 +1,14 @@
 """
 Enterprise Dashboard for Knowledge Compiler.
-Orchestrates interactive probabilistic graph visualization, multi-hop reasoning, and causal path navigation.
-v4.7: Aligned semantic threshold to 0.90 to prevent node collapse and updated versioning.
+v4.9: Added interactive edge click events to visually inspect consensus provenance and model origins.
 """
 import os
+import json
 import sqlite3
 import streamlit as st
 import streamlit.components.v1 as components
 from pyvis.network import Network
-from typing import Dict, Any, List, Set, Optional, Tuple
+from typing import Dict, Any, List, Set, Tuple
 
 from llm_client import get_llm
 from pipeline.compile import KnowledgeCompiler
@@ -20,7 +20,7 @@ from graph.resolver import ConceptResolver
 from glossary_loader import GlossaryLoader
 
 DB_DIR: str = "./data"
-DATASET_DIR: str = "./dataset1"
+DATASET_DIR: str = "./dataset_local"
 REASONER_MODEL: str = "deepseek-r1:14b"
 EMBEDDING_MODEL: str = "mxbai-embed-large"
 
@@ -36,6 +36,7 @@ st.markdown("""
 
 @st.cache_resource
 def load_system() -> Tuple[SQLiteGraphStore, ReasoningEngine, str]:
+    """Initializes the Knowledge Compiler engine and establishes singleton connections."""
     sqlite_path: str = os.path.join(DB_DIR, "knowledge_compiler.db")
     qdrant_path: str = os.path.join(DB_DIR, "qdrant_data")
     os.makedirs(qdrant_path, exist_ok=True)
@@ -49,14 +50,13 @@ def load_system() -> Tuple[SQLiteGraphStore, ReasoningEngine, str]:
 
         llm = get_llm(provider="ollama", model=REASONER_MODEL, context_window=6144)
         embedding = OllamaEmbeddingModel(model_name=EMBEDDING_MODEL)
-        
         graph_store = SQLiteGraphStore(database_path=sqlite_path)
         
         try:
             vector_store = QdrantVectorStore(embedding_model=embedding, storage_path=qdrant_path)
         except Exception as q_err:
             if "already accessed" in str(q_err):
-                st.error("Qdrant database is locked by another process (e.g. main.py). Close other instances and retry.")
+                st.error("Qdrant database is locked by another process. Close other instances and retry.")
                 st.stop()
             raise q_err
 
@@ -72,6 +72,24 @@ def load_system() -> Tuple[SQLiteGraphStore, ReasoningEngine, str]:
             st.cache_resource.clear()
             st.rerun()
         st.stop()
+
+def build_provenance_html(rel: str, weight: float, citations: int, edge_data: dict, src_meta: dict, tgt_meta: dict) -> str:
+    """Constructs the HTML payload for the interactive edge inspection overlay."""
+    src_origin = src_meta.get("source", "Unknown")
+    tgt_origin = tgt_meta.get("source", "Unknown")
+    reasoning = edge_data.get("reasoning", "No explicit mathematical reasoning recorded.")
+    
+    html = f"<div style='margin-bottom: 8px;'><strong>Relation:</strong> <span style='color:#facc15;'>{rel}</span></div>"
+    html += f"<div style='margin-bottom: 4px;'><strong>Consensus Weight:</strong> {weight:.2f}</div>"
+    html += f"<div style='margin-bottom: 12px;'><strong>Total Citations:</strong> {citations}</div>"
+    html += f"<div style='border-top: 1px dashed #475569; padding-top: 12px; margin-bottom: 12px;'>"
+    html += f"<div style='color: #a7f3d0; margin-bottom: 4px;'><strong>Source Node Origin:</strong> {src_origin}</div>"
+    html += f"<div style='color: #a7f3d0;'><strong>Target Node Origin:</strong> {tgt_origin}</div>"
+    html += "</div>"
+    html += f"<div style='border-top: 1px dashed #475569; padding-top: 12px; color: #94a3b8; font-style: italic;'>"
+    html += f"<strong>Reasoner Matrix:</strong> {reasoning}</div>"
+    
+    return html
 
 graph_store, reasoner, lexicon = load_system()
 
@@ -110,10 +128,7 @@ with st.sidebar:
 st.title("Knowledge Compiler Dashboard")
 st.divider()
 
-if is_fullscreen:
-    col_graph, col_chat = st.columns([100, 0.001])
-else:
-    col_graph, col_chat = st.columns([1.6, 1], gap="large")
+col_graph, col_chat = st.columns([100, 0.001]) if is_fullscreen else st.columns([1.6, 1], gap="large")
 
 with col_graph:
     st.subheader("🕸️ Topology Explorer")
@@ -123,10 +138,15 @@ with col_graph:
     conn = sqlite3.connect(graph_store.db_path)
     cursor = conn.cursor()
 
-    cursor.execute("SELECT id, type FROM nodes")
+    cursor.execute("SELECT id, type, data FROM nodes")
+    node_metadata: Dict[str, dict] = {}
     added_node_ids: Set[str] = set()
-    for n_id, n_type in cursor.fetchall():
+    
+    for n_id, n_type, raw_data in cursor.fetchall():
+        meta = json.loads(raw_data)
+        node_metadata[n_id] = meta
         is_active: bool = n_id in st.session_state.highlight_nodes
+        
         if show_only_path and not is_active:
             continue
             
@@ -143,46 +163,72 @@ with col_graph:
         )
         added_node_ids.add(n_id)
 
-    cursor.execute("SELECT source, target, relation, weight, citation_count FROM edges")
-    for src, tgt, rel, weight, citations in cursor.fetchall():
+    cursor.execute("SELECT id, source, target, relation, weight, citation_count, data FROM edges")
+    for e_id, src, tgt, rel, weight, citations, raw_data in cursor.fetchall():
         if src in added_node_ids and tgt in added_node_ids:
             is_active_edge: bool = (src, tgt) in [tuple(e) for e in st.session_state.highlight_edges]
             
             if show_only_path and not is_active_edge:
                 continue
 
+            edge_meta = json.loads(raw_data)
+            provenance_html = build_provenance_html(
+                rel, weight, citations, edge_meta, 
+                node_metadata.get(src, {}), node_metadata.get(tgt, {})
+            )
+
             calc_width = min(12.0, max(1.0, float(weight) * 1.5))
             if is_active_edge:
-                calc_width += 4.0
-                
-            edge_tooltip = f"Relation: {rel}\nConsensus Weight: {weight:.2f}\nCitations: {citations}"
+                calc_width += 4.0 
 
+            # We use the internal PyVis id parameter to ensure exact edge matching in JS
             net.add_edge(
                 src, tgt, 
+                id=e_id,
                 label=rel, 
-                title=edge_tooltip,
+                title="Click to inspect provenance matrix",
                 color="rgba(250, 204, 21, 0.9)" if is_active_edge else "rgba(150, 150, 150, 0.4)",
                 width=calc_width,
-                arrows="to"
+                arrows="to",
+                provenance_html=provenance_html
             )
             
     conn.close()
 
     html_content: str = net.generate_html()
 
-    focus_js: str = ""
-    if st.session_state.focus_target:
-        focus_js = f"""
-        network.once("afterDrawing", function() {{
-            network.focus("{st.session_state.focus_target}", {{
-                scale: 1.8,
-                animation: {{ duration: 1000, easingFunction: "easeInOutQuad" }}
-            }});
-            network.selectNodes(["{st.session_state.focus_target}"]);
-        }});
-        """
-    html_content = html_content.replace("</script>", f"{focus_js}\n</script>")
+    overlay_html = """
+    <div id="edge-overlay" style="display: none; position: absolute; top: 20px; left: 20px; width: 340px; background: rgba(15, 23, 42, 0.95); border: 1px solid #3b82f6; border-radius: 12px; padding: 16px; color: #f8fafc; font-family: sans-serif; z-index: 9999; box-shadow: 0px 10px 25px rgba(0,0,0,0.7); backdrop-filter: blur(8px);">
+        <h4 style="margin-top: 0; color: #38bdf8; font-size: 16px; border-bottom: 1px solid #334155; padding-bottom: 8px;">Edge Provenance Matrix</h4>
+        <div id="edge-content" style="font-size: 13px; line-height: 1.5;"></div>
+        <button onclick="document.getElementById('edge-overlay').style.display='none'" style="margin-top: 16px; width: 100%; padding: 8px; background: #3b82f6; border: none; border-radius: 6px; color: white; cursor: pointer; font-weight: bold; transition: 0.2s;">Dismiss</button>
+    </div>
+    """
 
+    interactive_js = f"""
+    network.once("afterDrawing", function() {{
+        {f'network.focus("{st.session_state.focus_target}", {{ scale: 1.8, animation: {{ duration: 1000, easingFunction: "easeInOutQuad" }} }}); network.selectNodes(["{st.session_state.focus_target}"]);' if st.session_state.focus_target else ''}
+    }});
+    
+    network.on("click", function(params) {{
+        const overlay = document.getElementById("edge-overlay");
+        const content = document.getElementById("edge-content");
+        
+        if (params.edges.length === 1 && params.nodes.length === 0) {{
+            const edgeId = params.edges[0];
+            const edge = edges.get(edgeId);
+            if (edge && edge.provenance_html) {{
+                content.innerHTML = edge.provenance_html;
+                overlay.style.display = "block";
+            }}
+        }} else {{
+             overlay.style.display = "none";
+        }}
+    }});
+    """
+
+    html_content = html_content.replace("<body>", f"<body>\n{overlay_html}")
+    html_content = html_content.replace("</script>", f"{interactive_js}\n</script>")
     html_content = html_content.replace(
         'https://cdnjs.cloudflare.com/ajax/libs/vis/4.16.1/vis.css',
         'https://unpkg.com/vis-network/styles/vis-network.min.css'
@@ -190,6 +236,7 @@ with col_graph:
         'https://cdnjs.cloudflare.com/ajax/libs/vis/4.16.1/vis.min.js',
         'https://unpkg.com/vis-network/standalone/umd/vis-network.min.js'
     )
+    
     components.html(html_content, height=720, scrolling=False)
 
 if not is_fullscreen:
