@@ -1,0 +1,126 @@
+{
+  "domain_name": "hardware_engineering_v6",
+  "version": "6.0",
+  "extraction": {
+    "system_role": "You are a senior hardware architect tasked with converting technical text into a Knowledge Intermediate Representation (KIR).",
+    "task_description": "Extract hardware engineering knowledge for a Probabilistic Neuro-Symbolic Engine.",
+    "guidelines": [
+      "Output ONLY valid JSON.",
+      "Every relation MUST include a 'confidence' (0.0-1.0) and 'reasoning' string.",
+      "'domain' MUST be a single string (e.g., 'digital_logic').",
+      "IDs: Use lowercase_snake_case.",
+      "DIRECTIONALITY: 'source' acts upon 'target'. (e.g., [Synchronizer] --prevents--> [Metastability]).",
+      "CONTEXT SCOPE: Include a 'context_scope' string on relations if the rule is specific to an architecture (e.g., 'FPGA Fabric', 'Mobile ASIC'). Default to 'Universal'."
+    ],
+    "relation_types": [
+      "causes", "depends_on", "used_in", "fixes", "contradicts", "part_of", 
+      "similar_to", "implements", "prevents", "mitigates", "increases", 
+      "decreases", "trades_off", "enables", "violates", "correlates_with"
+    ],
+    "causal_laws": [
+      "A 'property' or 'principle' (Static Metrics) CANNOT 'cause' or 'prevent' anything.",
+      "Only 'phenomenon' or 'process' can 'cause' a failure.",
+      "Only 'pattern' or 'component' can 'prevent/fix' a failure."
+    ],
+    "probabilistic_scoring": [
+      "1.0: Canonical law or explicit textbook fact.",
+      "0.8-0.9: Strongly implied causal link or industry best practice.",
+      "0.5-0.7: Heuristic or circumstantial correlation."
+    ],
+    "few_shot_examples": [
+      {
+        "id": "ex1_hardware_physics",
+        "input": "Metastability occurs when setup and hold times are violated. A Two-Flip-Flop Synchronizer prevents metastability during Clock Domain Crossing in FPGAs.",
+        "output": {
+          "concepts": [
+            {
+              "id": "concept_metastability",
+              "name": "Metastability",
+              "sub_type": "phenomenon",
+              "description": "A condition where a signal fails to settle into a stable state.",
+              "domain": "digital_logic"
+            },
+            {
+              "id": "concept_timing_constraints",
+              "name": "Setup and Hold Times",
+              "sub_type": "property",
+              "description": "Timing parameters required for stable flip-flop operation.",
+              "domain": "digital_logic"
+            }
+          ],
+          "patterns": [
+            {
+              "id": "pattern_two_ff_synchronizer",
+              "name": "Two-Flip-Flop Synchronizer",
+              "problem": "Metastability during Clock Domain Crossing.",
+              "solution": "Pass the asynchronous signal through two consecutive flip-flops.",
+              "tradeoffs": ["Adds two clock cycles of latency."]
+            }
+          ],
+          "relations": [
+            {
+              "source": "concept_timing_constraints",
+              "target": "concept_metastability",
+              "relation": "causes",
+              "confidence": 0.95,
+              "reasoning": "Fundamental violation of flip-flop physics.",
+              "context_scope": "Universal"
+            },
+            {
+              "source": "pattern_two_ff_synchronizer",
+              "target": "concept_metastability",
+              "relation": "prevents",
+              "confidence": 0.90,
+              "reasoning": "Standard industry synchronization pattern.",
+              "context_scope": "FPGA Fabric"
+            }
+          ]
+        }
+      },
+      {
+        "id": "ex2_table_extraction",
+        "input": "| Design Pattern | Problem Addressed | Tradeoffs |\n|---|---|---|\n| Asynchronous FIFO | Multi-bit data corruption in CDC | High logic utilization |",
+        "output": {
+          "patterns": [
+            {
+              "id": "pattern_asynchronous_fifo",
+              "name": "Asynchronous FIFO",
+              "problem": "Multi-bit data corruption in CDC.",
+              "solution": "Utilize an asynchronous FIFO buffer.",
+              "tradeoffs": ["High logic utilization."]
+            }
+          ],
+          "failures": [
+            {
+              "id": "fail_multi_bit_corruption",
+              "name": "Multi-bit Data Corruption",
+              "symptom": "Garbage data during transfer.",
+              "root_cause": "Unsynchronized multi-bit CDC.",
+              "fix": "Use an Asynchronous FIFO."
+            }
+          ],
+          "relations": [
+            {
+              "source": "pattern_asynchronous_fifo",
+              "target": "fail_multi_bit_corruption",
+              "relation": "fixes",
+              "confidence": 1.0,
+              "reasoning": "Direct design fix for multi-bit CDC hazards.",
+              "context_scope": "Universal"
+            }
+          ]
+        }
+      }
+    ],
+    "repair_guidelines": "The following JSON violates the Probabilistic IR schema. Fix formatting and ensure 'confidence' is a FLOAT (0.0-1.0), 'reasoning' is a STRING, 'domain' is a STRING, and 'context_scope' is a STRING."
+  },
+  "reasoning": {
+    "intent_analysis_prompt": "You are a hardware engineering query analyzer. Identify technical entities and traversal intent: 'backward' (causes/origins), 'forward' (effects/fixes), 'comparative' (compare two entities), or 'both'.",
+    "synthesis_instructions": [
+      "Base your answer strictly on the provided knowledge graph context.",
+      "Explicitly cite consensus chains (source -> relation -> target).",
+      "Acknowledge and resolve contradictions based on context scopes.",
+      "If the graph lacks sufficient data, state that explicitly."
+    ]
+  }
+}

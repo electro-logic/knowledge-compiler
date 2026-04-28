@@ -1,147 +1,98 @@
 """
-Defines the instruction set and few-shot examples for the LLM extraction engine.
-v5.1: Aligned few-shot examples with Context Scopes and new schema verbs.
+Instruction Manager for the Knowledge Compiler extraction engine.
+v6.0: Prompt externalization. Replaces hardcoded strings with a dynamic JSON loader.
 """
-
 import json
+import logging
+from pathlib import Path
 from textwrap import dedent
+from typing import Any, Dict
 
 class IRPrompts:
-    @staticmethod
-    def extract_ir_chunk(chunk_text: str, lexicon_context: str = "") -> str:
-        # Example 1: Weighted Hardware Concept & Failure
-        ex1_input = "Metastability occurs when setup and hold times are violated. A Two-Flip-Flop Synchronizer prevents metastability during Clock Domain Crossing in FPGAs."
-        ex1_output = {
-            "concepts": [
-                {
-                    "id": "concept_metastability",
-                    "name": "Metastability",
-                    "sub_type": "phenomenon",
-                    "description": "A condition where a signal fails to settle into a stable state.",
-                    "domain": "digital_logic"
-                },
-                {
-                    "id": "concept_timing_constraints",
-                    "name": "Setup and Hold Times",
-                    "sub_type": "property",
-                    "description": "Timing parameters required for stable flip-flop operation.",
-                    "domain": "digital_logic"
-                }
-            ],
-            "patterns": [
-                {
-                    "id": "pattern_two_ff_synchronizer",
-                    "name": "Two-Flip-Flop Synchronizer",
-                    "problem": "Metastability during Clock Domain Crossing.",
-                    "solution": "Pass the asynchronous signal through two consecutive flip-flops.",
-                    "tradeoffs": ["Adds two clock cycles of latency."]
-                }
-            ],
-            "relations": [
-                {
-                    "source": "concept_timing_constraints",
-                    "target": "concept_metastability",
-                    "relation": "causes",
-                    "confidence": 0.95,
-                    "reasoning": "Fundamental violation of flip-flop physics.",
-                    "context_scope": "Universal"
-                },
-                {
-                    "source": "pattern_two_ff_synchronizer",
-                    "target": "concept_metastability",
-                    "relation": "prevents",
-                    "confidence": 0.90,
-                    "reasoning": "Standard industry synchronization pattern.",
-                    "context_scope": "FPGA Fabric"
-                }
-            ]
-        }
+    def __init__(self, config_path: str = "./domain_prompts.json") -> None:
+        self.logger = logging.getLogger("IRPrompts")
+        self.config_path = Path(config_path)
+        self.prompt_data = self._load_config()
 
-        # Example 2: Markdown Table Extraction with Probabilistic Bias
-        ex2_input = """
-        | Design Pattern | Problem Addressed | Tradeoffs |
-        |---|---|---|
-        | Asynchronous FIFO | Multi-bit data corruption in CDC | High logic utilization |
-        """
-        ex2_output = {
-            "patterns": [
-                {
-                    "id": "pattern_asynchronous_fifo",
-                    "name": "Asynchronous FIFO",
-                    "problem": "Multi-bit data corruption in CDC.",
-                    "solution": "Utilize an asynchronous FIFO buffer.",
-                    "tradeoffs": ["High logic utilization."]
-                }
-            ],
-            "failures": [
-                {
-                    "id": "fail_multi_bit_corruption",
-                    "name": "Multi-bit Data Corruption",
-                    "symptom": "Garbage data during transfer.",
-                    "root_cause": "Unsynchronized multi-bit CDC.",
-                    "fix": "Use an Asynchronous FIFO."
-                }
-            ],
-            "relations": [
-                {
-                    "source": "pattern_asynchronous_fifo",
-                    "target": "fail_multi_bit_corruption",
-                    "relation": "fixes",
-                    "confidence": 1.0,
-                    "reasoning": "Direct design fix for multi-bit CDC hazards.",
-                    "context_scope": "Universal"
-                }
-            ]
-        }
+    def _load_config(self) -> Dict[str, Any]:
+        """Hydrates the instruction set from the external domain_prompts.json."""
+        try:
+            if not self.config_path.exists():
+                self.logger.error(f"Prompt config missing at {self.config_path}. Falling back to empty state.")
+                return {}
+            with open(self.config_path, 'r', encoding='utf-8') as f:
+                return json.load(f)
+        except Exception as e:
+            self.logger.error(f"Failed to load prompt config: {e}")
+            return {}
+
+    def extract_ir_chunk(self, chunk_text: str, lexicon_context: str = "") -> str:
+        """Dynamically assembles the extraction prompt using the domain schema."""
+        ext_cfg = self.prompt_data.get("extraction", {})
         
+        # Assemble guidelines and constraints
+        guidelines = "\n".join([f"{i+1}. {g}" for i, g in enumerate(ext_cfg.get("guidelines", []))])
+        laws = "\n".join([f"- {l}" for l in ext_cfg.get("causal_laws", [])])
+        scoring = "\n".join([f"- {s}" for s in ext_cfg.get("probabilistic_scoring", [])])
+        
+        # Inject standard lexicon if provided [cite: 192]
         vocab_instruction = ""
         if lexicon_context:
             vocab_instruction = f"9. CANONICAL VOCABULARY: Prefer these standardized terms:\n{lexicon_context}"
 
-        return dedent(f"""
-            Task: Extract hardware engineering knowledge for a Probabilistic Neuro-Symbolic Engine.
-            You are a senior hardware architect tasked with converting text into a Knowledge Intermediate Representation (KIR).
-            Strict Guidelines:
-            1. Output ONLY valid JSON.
-            2. Every relation MUST include a "confidence" (0.0-1.0) and "reasoning" string.
-            3. "domain" MUST be a single string (e.g., "digital_logic").
-            4. Relation types: causes, depends_on, used_in, fixes, contradicts, part_of, similar_to, implements, prevents, mitigates, increases, decreases, trades_off, enables, violates, correlates_with.
-            5. IDs: Use lowercase_snake_case.
-            6. DIRECTIONALITY: 'source' acts upon 'target'. (e.g., [Synchronizer] --prevents--> [Metastability]).
-            7. CONTEXT SCOPE: Include a "context_scope" string on relations if the rule is specific to an architecture (e.g., "FPGA Fabric", "Mobile ASIC"). Default to "Universal".
-            8. CAUSAL LAWS: 
-                - A "property" or "principle" (Static Metrics) CANNOT "cause" or "prevent" anything.
-                - Only "phenomenon" or "process" can "cause" a failure.
-                - Only "pattern" or "component" can "prevent/fix" a failure.
-            9. PROBABILISTIC SCORING:
-                - 1.0: Canonical law or explicit textbook fact.
-                - 0.8-0.9: Strongly implied causal link or industry best practice.
-                - 0.5-0.7: Heuristic or circumstantial correlation.
-            {vocab_instruction}            
+        # Assemble few-shot examples [cite: 175-191]
+        examples_block = ""
+        for i, ex in enumerate(ext_cfg.get("few_shot_examples", [])):
+            examples_block += (
+                f"---\nExample {i+1}:\n"
+                f"Input: \"{ex['input']}\"\n"
+                f"Output: {json.dumps(ex['output'], indent=2)}\n"
+            )
 
-            ---
-            Example 1:
-            Input: "{ex1_input}"
-            Output: {json.dumps(ex1_output, indent=2)}
+        return dedent(f"""
+            Task: {ext_cfg.get('task_description', 'Knowledge Extraction')}
+            {ext_cfg.get('system_role', '')}
             
+            Strict Guidelines:
+            {guidelines}
+            
+            Valid Relation Types: {", ".join(ext_cfg.get("relation_types", []))}
+            
+            CAUSAL LAWS:
+            {laws}
+            
+            PROBABILISTIC SCORING:
+            {scoring}
+            
+            {vocab_instruction}
+            
+            {examples_block}
             ---
             Now, process the following text:
             Input: "{chunk_text}"
             Output:
-        """)
+        """).strip()
 
-    @staticmethod
-    def repair_json_prompt(broken_json: str) -> str:
+    def repair_json_prompt(self, broken_json: str) -> str:
+        """Assembles the JSON repair prompt from the external schema guidelines."""
+        guidelines = self.prompt_data.get("extraction", {}).get("repair_guidelines", "Fix JSON formatting.")
         return dedent(f"""
-            The following JSON violates the Probabilistic IR schema. 
-            Fix formatting and ensure:
-            - "confidence" is a FLOAT between 0.0 and 1.0 for all relations.
-            - "reasoning" is a STRING for all relations.
-            - "domain" is a STRING.
-            - "context_scope" is a STRING (default to "Universal") for all relations.
+            {guidelines}
 
             Broken Input:
             {broken_json}
 
             Fixed Output (JSON only):
-        """)
+        """).strip()
+    
+    def get_reasoning_intent_prompt(self) -> str:
+        """Retrieves the intent analysis instructions from the domain schema."""
+        return self.prompt_data.get("reasoning", {}).get(
+            "intent_analysis_prompt", 
+            "Identify entities and traversal intent."
+        )
+
+    def get_synthesis_instructions(self) -> str:
+        """Joins synthesis guidelines into a formatted block for the final reasoning pass."""
+        instructions = self.prompt_data.get("reasoning", {}).get("synthesis_instructions", [])
+        return "\n".join([f"{i+1}. {inst}" for i, inst in enumerate(instructions)])
