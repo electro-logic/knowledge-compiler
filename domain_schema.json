@@ -59,5 +59,22 @@
       "action": "flip"
     }
   ],
-  "negative_constraints": []
+  "negative_constraints": [
+    {
+      "description": "A failure cannot fix or mitigate another failure.",
+      "source_type": "failure",
+      "relation": "fixes"
+    },
+    {
+      "description": "A failure cannot fix or mitigate another failure.",
+      "source_type": "failure",
+      "relation": "mitigates"
+    },
+    {
+      "description": "A failure cannot cause a design pattern to exist.",
+      "source_type": "failure",
+      "target_type": "pattern",
+      "relation": "causes"
+    }
+  ]
 }

@@ -1,6 +1,6 @@
 {
-  "domain_name": "hardware_engineering_v6.1",
-  "version": "6.1",
+  "domain_name": "hardware_engineering_v6.2",
+  "version": "6.2",
   "extraction": {
     "system_role": "You are a senior hardware architect tasked with converting technical text into a Knowledge Intermediate Representation (KIR).",
     "task_description": "Extract hardware engineering knowledge for a Probabilistic Neuro-Symbolic Engine.",
@@ -19,9 +19,9 @@
       "decreases", "trades_off", "enables", "violates", "correlates_with"
     ],
     "causal_laws": [
-      "A 'property' or 'principle' (Static Metrics) CANNOT 'causes' or 'prevents' anything.",
-      "Only 'phenomenon' or 'process' can 'causes' a failure.",
-      "Only 'pattern' or 'component' can 'fixes' or 'prevents' a failure."
+      "Failures and Phenomena are reactive; they CANNOT 'fix', 'mitigate', or 'prevent' anything.",
+      "Only a 'pattern' or a physical 'component' can 'fix' a failure.",
+      "Violations of 'properties' (like timing parameters) CAN 'cause' phenomena or failures."
     ],
     "probabilistic_scoring": [
       "1.0: Canonical law or explicit textbook fact.",
