@@ -1,10 +1,11 @@
 """
-Modular Reasoning Engine for Knowledge Compiler v6.3.
-v6.3: Implements consensus-aware synthesis using multi-source metadata.
+Consensus-Aware Reasoning Engine for Knowledge Compiler v6.4.
+v6.4: Added Consensus-Boosted Retrieval and Natural Language Context flattening.
 """
 import json
 import logging
-from typing import Dict, Any, List, Set
+import math
+from typing import Dict, Any, List, Set, Tuple
 
 class ReasoningEngine:
     def __init__(self, llm_client: Any, compiler: Any, prompt_manager: Any) -> None:
@@ -14,21 +15,24 @@ class ReasoningEngine:
         self.graph_store = compiler.graph_store
         self.vector_store = compiler.vector_store
         self.logger = logging.getLogger("ReasoningEngine")
-        self.max_depth: int = 3
-        self.weight_decay: float = 0.85
+        
+        # Performance Tuning Parameters
+        self.max_depth: int = 4  # Increased to reach TMR (3-4 hops)
+        self.weight_decay: float = 0.90 # Higher retention for multi-hop truths
+        self.top_k_candidates: int = 12 # Widen search net before consensus filtering
 
     def ask(self, query: str, lexicon: str = "", **kwargs) -> Dict[str, Any]:
-        """Executes a multi-hop graph walk with Source-Normalized Consensus awareness."""
+        """Executes intent-aware graph traversal with consensus-boosted retrieval."""
         analysis = self._analyze_query(query)
         entities = analysis.get("entities", [])
         intent = analysis.get("intent", "both")
         
-        # 1. HYBRID ENTRY POINT RETRIEVAL
-        entry_node_ids = self._get_entry_nodes(entities, query)
+        # 1. CONSENSUS-BOOSTED RETRIEVAL
+        entry_node_ids = self._get_consensus_boosted_nodes(entities, query)
         if not entry_node_ids:
-            return {"answer": "Insufficient knowledge coverage.", "nodes": [], "edges": []}
+            return {"answer": "Insufficient knowledge coverage for this query.", "nodes": [], "edges": []}
 
-        # 2. INTENT-AWARE GRAPH WALK
+        # 2. OPTIMIZED GRAPH WALK
         subgraph = self.graph_store.get_decayed_subgraph(
             start_node_ids=list(entry_node_ids),
             max_depth=self.max_depth,
@@ -40,16 +44,17 @@ class ReasoningEngine:
         edges = subgraph.get("edges", [])
         
         if not nodes:
-            return {"answer": "No causal pathways found.", "nodes": list(entry_node_ids), "edges": []}
+            return {"answer": "No causal pathways identified in the graph.", "nodes": list(entry_node_ids), "edges": []}
 
-        # 3. CONTEXTUAL SYNTHESIS (Consensus-Aware)
+        # 3. NATURAL LANGUAGE SYNTHESIS
         context_block = self._format_consensus_context(nodes, edges)
         synthesis_rules = self.prompts.get_synthesis_instructions()
         
         reasoning_prompt = (
-            f"Knowledge Graph Context (Consensus-Weighted):\n{context_block}\n\n"
-            f"User Query: {query}\n\n"
-            f"Instructions:\n{synthesis_rules}"
+            f"### HARDWARE KNOWLEDGE CONTEXT (Consensus-Weighted)\n{context_block}\n\n"
+            f"### USER QUERY\n{query}\n\n"
+            f"### REASONING GUIDELINES\n{synthesis_rules}\n"
+            f"Note: Prioritize facts with HIGH CONSENSUS labels. If a pattern like TMR is found, explain its tradeoffs."
         )
 
         answer = self.llm_client.generate(reasoning_prompt, json_mode=False)
@@ -62,44 +67,77 @@ class ReasoningEngine:
             "intent": intent
         }
 
-    def _get_entry_nodes(self, entities: List[str], query: str) -> Set[str]:
-        """Priority-based retrieval of graph entry points."""
-        entry_ids: Set[str] = set()
-        for entity in entities:
-            hits = self.vector_store.search(entity, top_k=2, apply_boosting=True)
-            for hit in hits: entry_ids.add(hit["id"])
+    def _get_consensus_boosted_nodes(self, entities: List[str], query: str) -> Set[str]:
+        """Fetches candidates via vector search and re-ranks them by graph consensus weight."""
+        candidates: List[Dict[str, Any]] = []
+        search_targets = entities if entities else [query]
         
-        if not entry_ids:
-            global_hits = self.vector_store.search(query, top_k=3, apply_boosting=False)
-            for hit in global_hits: entry_ids.add(hit["id"])
-        return entry_ids
+        for target in search_targets:
+            # Widen the initial net
+            hits = self.vector_store.search(target, top_k=self.top_k_candidates)
+            candidates.extend(hits)
+            
+        if not candidates: return set()
+
+        # Re-rank based on graph evidence (Consensus Score)
+        scored_ids: List[Tuple[str, float]] = []
+        seen = set()
+        
+        for cand in candidates:
+            node_id = cand["id"]
+            if node_id in seen: continue
+            seen.add(node_id)
+            
+            # Fetch connectivity stats for this node
+            # We use citation counts and edge weights to verify "Truth Density"
+            stats = self._get_node_consensus_metrics(node_id)
+            
+            # Final Score = (Vector Similarity * 0.4) + (Consensus Metric * 0.6)
+            consensus_score = (cand.get("score", 0.5) * 0.4) + (stats * 0.6)
+            scored_ids.append((node_id, consensus_score))
+            
+        # Return top 5 most reliable "Consensus Anchor" nodes
+        scored_ids.sort(key=lambda x: x[1], reverse=True)
+        return {item[0] for item in scored_ids[:5]}
+
+    def _get_node_consensus_metrics(self, node_id: str) -> float:
+        """Calculates a normalized reliability score based on edge citations."""
+        try:
+            # We check how many 'consensus' edges connect to this node
+            all_edges = self.graph_store.get_all_edges()
+            node_edges = [e for e in all_edges if e["source"] == node_id or e["target"] == node_id]
+            
+            if not node_edges: return 0.0
+            
+            total_citations = sum(e.get("citation_count", 1) for e in node_edges)
+            # Logarithmic scaling to prevent 'super-nodes' from being 100x stronger than others
+            return min(1.0, math.log1p(total_citations) / 5.0)
+        except Exception:
+            return 0.0
 
     def _format_consensus_context(self, nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]]) -> str:
-        """Serializes graph with multi-source consensus metadata for the LLM."""
-        lines = ["--- ENTITIES ---"]
+        """Serializes graph using natural language templates to reduce token bloat and hallucination."""
+        lines = ["--- OBSERVED ENTITIES ---"]
         node_map = {}
         for n in nodes:
             n_id = n.get("id")
             name = n.get("name", n_id)
-            desc = n.get("description") or n.get("problem") or "No description available."
             node_map[n_id] = name
-            lines.append(f"[{n_id}] {name}: {desc}")
+            lines.append(f"• {name}: {n.get('description', 'Technical concept.')[:200]}")
             
-        lines.append("\n--- CAUSAL PATHWAYS (Consensus Verified) ---")
+        lines.append("\n--- VERIFIED CAUSAL RELATIONSHIPS ---")
         for e in edges:
             src_n = node_map.get(e["source"], e["source"])
             tgt_n = node_map.get(e["target"], e["target"])
             
-            # Extract source file count for arbitration
             sources = json.loads(e.get("source_files", "[]"))
-            source_count = len(sources)
-            consensus_label = "HIGH CONSENSUS" if source_count > 1 else "SINGLE SOURCE"
+            count = len(sources)
+            # Flatten to natural language to stop 'node_id' hallucinations
+            status = "HIGH CONSENSUS" if count > 1 else "SINGLE SOURCE"
             
             lines.append(
-                f"({src_n}) --[{e['relation']}]--> ({tgt_n}) | "
-                f"Weight: {e.get('decayed_weight', 1.0):.2f} | "
-                f"Sources: {source_count} ({consensus_label}) | "
-                f"Reasoning: {e.get('reasoning', '')}"
+                f"Fact: {src_n} {e['relation'].replace('_', ' ')} {tgt_n} "
+                f"(Support: {count} docs, {status})"
             )
             
         return "\n".join(lines)

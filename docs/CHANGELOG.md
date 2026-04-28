@@ -6,6 +6,32 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+# Changelog
+
+All notable changes to the Knowledge Compiler project will be documented in this file.
+
+## [6.3.1] - 2026-04-28
+### Fixed
+- **Telemetry Crash:** Resolved `AttributeError: 'SQLiteGraphStore' object has no attribute 'get_file_hash'` by restoring file-tracking methods in `graph/sqlite_store.py`.
+- **Pipeline Orchestration:** Restored full CLI argument support (`--workers`, `--ctx`) and multi-phase file routing (Glossary vs. Dataset) in `main.py` that were temporarily omitted during the v6.3 signature alignment.
+
+## [6.3.0] - 2026-04-28
+### Added
+- **Source-Normalized Consensus:** `Densify` pass now uses a logarithmic weighting formula (`Confidence * (1.0 + ln(unique_sources))`) to mathematically protect edges that possess multi-document agreement from being pruned.
+- **Deterministic Edge Hashing:** Replaced incremental edge IDs with MD5 hashes (`source_relation_target`) in `pipeline/compile.py` to elegantly merge duplicate LLM extractions and completely eliminate SQLite `UNIQUE constraint failed` crashes during large-batch runs.
+- **Hybrid JSON Injection:** Proven support for dropping pre-compiled, human-verified JSON datasets directly into the pipeline to create indestructible, high-consensus anchor points (e.g., TMR and Soft Errors).
+
+### Changed
+- **Defensive Schema Validation:** Upgraded `ir/schema.py` to use Pydantic `BeforeValidator` and a custom `CoercedStr` alias. This automatically sanitizes LLM extraction hallucinations (like outputting a list of strings instead of a single string) without crashing the pipeline.
+- **Consensus-Aware Reasoner:** The `ReasoningEngine` now extracts and formats `source_files` metadata, explicitly outputting "Citation Counts" and "High Consensus" flags in the context block provided to the reasoning LLM.
+- **Database Schema Expansion:** Added the `source_files` column to the `edges` table in `graph/sqlite_store.py` to track the origin of every merged relationship.
+
+## [6.2.0] - 2026-04-28
+### Changed
+- **Schema Unlock (Cross-Layer Physics):** Emptied the `rank_constraints` array in `domain_schema.json`. This correctly allows physical-layer events (e.g., Ionizing Radiation) to cause logic-layer events (e.g., Soft Errors) without being blocked by the Ontology Gatekeeper.
+- **Prompt Synchronization:** Updated the `causal_laws` array in `domain_prompts.json` to explicitly allow "violations of properties" (like Setup and Hold times) to act as causal agents, aligning the LLM's extraction rules with the relaxed ontology schema.
+- **Safe Negative Constraints:** Added specific negative constraints to `domain_schema.json` to prevent logical impossibilities, such as "a failure fixing another failure."
+
 ## [5.4.0] - 2026-04-28
 ### 🚀 Modular Domain Upgrade: Cross-Engineering Portability
 *This release decouples the compiler logic from hardcoded hardware physics, allowing the engine to synthesize knowledge for any technical domain (e.g., Aerospace, Software, Finance) via external schema configuration.*

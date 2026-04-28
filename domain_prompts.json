@@ -1,6 +1,6 @@
 {
-  "domain_name": "hardware_engineering_v6.2",
-  "version": "6.2",
+  "domain_name": "hardware_engineering_v6.5",
+  "version": "6.5",
   "extraction": {
     "system_role": "You are a senior hardware architect tasked with converting technical text into a Knowledge Intermediate Representation (KIR).",
     "task_description": "Extract hardware engineering knowledge for a Probabilistic Neuro-Symbolic Engine.",
@@ -79,41 +79,6 @@
             }
           ]
         }
-      },
-      {
-        "id": "ex2_table_extraction",
-        "input": "| Design Pattern | Problem Addressed | Tradeoffs |\n|---|---|---|\n| Asynchronous FIFO | Multi-bit data corruption in CDC | High logic utilization |",
-        "output": {
-          "patterns": [
-            {
-              "id": "pattern_asynchronous_fifo",
-              "name": "Asynchronous FIFO",
-              "problem": "Multi-bit data corruption in CDC.",
-              "solution": "Utilize an asynchronous FIFO buffer.",
-              "tradeoffs": ["High logic utilization."]
-            }
-          ],
-          "failures": [
-            {
-              "id": "fail_multi_bit_corruption",
-              "name": "Multi-bit Data Corruption",
-              "symptom": "Garbage data during transfer.",
-              "root_cause": "Unsynchronized multi-bit CDC.",
-              "fix": "Use an Asynchronous FIFO."
-            }
-          ],
-          "relations": [
-            {
-              "id": "rel_fifo_fixes_corruption",
-              "source": "pattern_asynchronous_fifo",
-              "target": "fail_multi_bit_corruption",
-              "relation": "fixes",
-              "confidence": 1.0,
-              "reasoning": "Direct design fix for multi-bit CDC hazards.",
-              "context_scope": "Universal"
-            }
-          ]
-        }
       }
     ],
     "repair_guidelines": "The following JSON violates the Probabilistic IR schema. Fix formatting and ensure every object has a unique 'id' STRING, 'confidence' is FLOAT (0.0-1.0), 'reasoning' is STRING, 'domain' is STRING, and 'context_scope' is STRING."
@@ -122,11 +87,13 @@
     "intent_analysis_prompt": "You are a hardware engineering query analyzer. Identify technical entities and traversal intent: 'backward' (causes/origins), 'forward' (effects/fixes), 'comparative' (compare two entities), or 'both'.",
     "synthesis_instructions": [
       "Base your answer strictly on the provided knowledge graph context.",
-      "Always prefer recommending specific 'Pattern' nodes by name when they exist in the context.",
-      "Explicitly cite consensus chains using the format: [node_id] --[relation]--> [node_id].",
-      "State the weight and citation count for critical causal links.",
-      "Acknowledge and resolve contradictions based on context scopes.",
-      "If the graph lacks sufficient data, state that explicitly."
+      "Always prefer recommending specific 'Pattern' nodes by name when they exist.",
+      "Cite consensus chains using the format: Fact: [Source] [Relation] [Target] (Consensus: X sources).",
+      "ARBITRATION RULE: If two sources conflict, prioritize information tagged with 'FPGA' or 'v2024' over 'ASIC' or 'v2004' unless the user specifically asks about ASICs.",
+      "SAFETY RULE: Information tagged as an 'Anti-Pattern' or 'Danger' always overrides general 'Optimization' advice in the same domain.",
+      "EXPLICIT CONTRADICTION: When resolving conflicts, state the context for each (e.g., 'While used in Mobile ASICs for power, this is a catastrophic anti-pattern in FPGAs because...').",
+      "Explain tradeoffs (Area, Power, Timing) for every recommended Pattern.",
+      "If the graph lacks sufficient data to resolve a conflict, state that explicitly."
     ]
   }
 }

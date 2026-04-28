@@ -1,6 +1,6 @@
 """
-Main orchestration entry point for Knowledge Compiler v6.3.
-Wires consensus-aware compilation and modular reasoning into a multi-phase pipeline.
+Main orchestration entry point for Knowledge Compiler v6.3.2.
+Added explicit --query and --batch CLI support for targeted reasoning.
 """
 import argparse
 import os
@@ -23,7 +23,7 @@ from glossary_loader import GlossaryLoader
 import cli_runner
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Knowledge Compiler CLI v6.3")
+    parser = argparse.ArgumentParser(description="Knowledge Compiler CLI v6.3.2")
     parser.add_argument("--path", type=str, required=True, help="Path to input documents")
     parser.add_argument("--db", type=str, default="./data", help="Directory for databases")
     parser.add_argument("--schema", type=str, default="./domain_schema.json", help="Ontology schema")
@@ -35,6 +35,9 @@ def main() -> None:
     parser.add_argument("--ctx", type=int, default=6144, help="LLM Context size")
     parser.add_argument("--rebuild", action="store_true", help="Delete and rebuild databases")
     parser.add_argument("--densify", action="store_true", help="Run densification pass")
+    # Added Reasoning Flags
+    parser.add_argument("--query", type=str, help="Run a single reasoning query")
+    parser.add_argument("--batch", type=str, help="Path to a specific file containing batch queries")
     args = parser.parse_args()
 
     os.makedirs(args.db, exist_ok=True)
@@ -51,7 +54,7 @@ def main() -> None:
                 else: os.remove(p)
         print("[INFO] Databases reset.")
 
-    # v6.3 Component Initialization [cite: 797, 526, 527]
+    # v6.3 Component Initialization
     prompt_manager = IRPrompts(config_path=args.prompts)
     embedding_model = OllamaEmbeddingModel(model_name=args.embedding)
     graph_store = SQLiteGraphStore(db_path=sqlite_path)
@@ -71,15 +74,14 @@ def main() -> None:
         prompt_manager=prompt_manager
     )
 
-    # Ingestion Pipeline logic [cite: 528, 529, 530]
+    # Ingestion Pipeline logic
     loader_pdf = PDFLoader(assets_dir=assets_path)
     loader_md = MarkdownLoader()
     chunker = SemanticChunker(embedding_model=embedding_model, max_chars=1500)
 
     files = [os.path.join(args.path, f) for f in os.listdir(args.path) if os.path.isfile(os.path.join(args.path, f))]
     glossary_path = next((f for f in files if f.lower().endswith("glossary.md")), None)
-    questions_path = next((f for f in files if f.lower().endswith("questions.md")), None)
-    dataset_paths = [f for f in files if f not in [glossary_path, questions_path] and f.lower().endswith((".md", ".pdf", ".json"))]
+    dataset_paths = [f for f in files if f.lower().endswith((".md", ".pdf", ".json")) and not f.lower().endswith("glossary.md") and not f.lower().endswith("questions.md")]
 
     lexicon_string = ""
     if glossary_path:
@@ -87,34 +89,43 @@ def main() -> None:
         lexicon_string = loader.load_lexicon(strip_comments=True, terms_only=False)
         print(f"[INFO] Loaded Lexicon ({len(lexicon_string)} characters)")
 
-    if glossary_path and not args.densify:
-        print("\n--- Phase 1: Glossary Ingestion ---")
-        cli_runner.process_ingestion_queue(
-            paths=[glossary_path], loader_pdf=loader_pdf, loader_md=loader_md, 
-            chunker=chunker, compiler=compiler, graph_store=graph_store, 
-            workers=args.workers, source="glossary", lexicon=lexicon_string, is_densify=False
-        )
+    if args.rebuild:
+        if glossary_path and not args.densify:
+            print("\n--- Phase 1: Glossary Ingestion ---")
+            cli_runner.process_ingestion_queue(
+                paths=[glossary_path], loader_pdf=loader_pdf, loader_md=loader_md, 
+                chunker=chunker, compiler=compiler, graph_store=graph_store, 
+                workers=args.workers, source="glossary", lexicon=lexicon_string, is_densify=False
+            )
 
-    if dataset_paths:
-        phase_title = "Phase 3: Densification" if args.densify else "Phase 2: Dataset Ingestion"
-        print(f"\n--- {phase_title} ---")
-        cli_runner.process_ingestion_queue(
-            paths=dataset_paths, loader_pdf=loader_pdf, loader_md=loader_md, 
-            chunker=chunker, compiler=compiler, graph_store=graph_store, 
-            workers=args.workers, source="dataset", lexicon=lexicon_string, is_densify=args.densify
-        )
+        if dataset_paths:
+            print("\n--- Phase 2: Dataset Ingestion ---")
+            cli_runner.process_ingestion_queue(
+                paths=dataset_paths, loader_pdf=loader_pdf, loader_md=loader_md, 
+                chunker=chunker, compiler=compiler, graph_store=graph_store, 
+                workers=args.workers, source="dataset", lexicon=lexicon_string, is_densify=args.densify
+            )
 
     if args.densify:
         compiler.densify_graph()
 
-    # Final Telemetry and Execution [cite: 531]
+    # Final Telemetry and Execution
     cli_runner.print_graph_stats(graph_store)
     cli_runner.export_integrity_report(graph_store.get_connectivity_stats(), report_path)
 
-    if questions_path:
-        cli_runner.run_batch_queries(reasoner, questions_path, lexicon=lexicon_string)
+    # Execution Priority: 1. Explicit Query, 2. Explicit Batch, 3. Auto questions.md, 4. Interactive
+    if args.query:
+        print(f"\n[?] Query: {args.query}")
+        result = reasoner.ask(args.query, lexicon=lexicon_string)
+        print(f"\n[!] ANSWER:\n{result['answer']}")
+    elif args.batch:
+        cli_runner.run_batch_queries(reasoner, args.batch, lexicon=lexicon_string)
     else:
-        cli_runner.run_interactive_loop(reasoner, lexicon=lexicon_string)
+        auto_questions_path = next((f for f in files if f.lower().endswith("questions.md")), None)
+        if auto_questions_path:
+            cli_runner.run_batch_queries(reasoner, auto_questions_path, lexicon=lexicon_string)
+        else:
+            cli_runner.run_interactive_loop(reasoner, lexicon=lexicon_string)
 
 if __name__ == "__main__":
     main()
