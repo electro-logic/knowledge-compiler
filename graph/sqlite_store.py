@@ -17,6 +17,8 @@ class SQLiteGraphStore:
         """Initializes tables for nodes, edges, and file-tracking telemetry."""
         with sqlite3.connect(self.db_path) as conn:
             cursor = conn.cursor()
+            cursor.execute("PRAGMA journal_mode=WAL")
+            cursor.execute("PRAGMA synchronous=NORMAL")
             # v6.6 Update: Added name, layer, functional_role, and domain
             cursor.execute("""
                 CREATE TABLE IF NOT EXISTS nodes (
@@ -61,26 +63,34 @@ class SQLiteGraphStore:
             """, (file_path, file_hash))
             conn.commit()
 
-    def upsert_node(self, node_id: str, data: Dict[str, Any], node_type: str) -> None:
-        """Inserts or updates a node, extracting v6.6 metadata."""
-        name = data.get("name", node_id)
-        layer = data.get("layer", "rtl")
-        role = data.get("functional_role", None)
-        domain = data.get("domain", "digital_logic")
-
+    def upsert_nodes_batch(self, nodes: List[Tuple[str, Dict[str, Any], str]]) -> None:
+        """Bulk inserts/updates nodes in a single transaction."""
+        if not nodes:
+            return
+        rows = [
+            (
+                node_id,
+                data.get("name", node_id),
+                node_type,
+                data.get("layer", "rtl"),
+                data.get("functional_role"),
+                data.get("domain", "digital_logic"),
+                json.dumps(data)
+            )
+            for node_id, data, node_type in nodes
+        ]
         try:
             with sqlite3.connect(self.db_path) as conn:
-                cursor = conn.cursor()
-                cursor.execute(
-                    """
-                    INSERT OR REPLACE INTO nodes (id, name, type, layer, functional_role, domain, data) 
-                    VALUES (?, ?, ?, ?, ?, ?, ?)
-                    """,
-                    (node_id, name, node_type, layer, role, domain, json.dumps(data))
+                conn.executemany(
+                    "INSERT OR REPLACE INTO nodes (id, name, type, layer, functional_role, domain, data) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                    rows
                 )
-                conn.commit()
         except sqlite3.Error as e:
-            self.logger.error(f"Failed to upsert node {node_id}: {e}")
+            self.logger.error(f"Failed to batch upsert nodes: {e}")
+
+    def upsert_node(self, node_id: str, data: Dict[str, Any], node_type: str) -> None:
+        """Inserts or updates a single node. Prefer upsert_nodes_batch for bulk writes."""
+        self.upsert_nodes_batch([(node_id, data, node_type)])
 
     def insert_edge(self, edge_data: Dict[str, Any]) -> None:
         """Performs initial insertion of a relation edge."""
@@ -134,6 +144,7 @@ class SQLiteGraphStore:
     def get_decayed_subgraph(self, start_node_ids: List[str], max_depth: int, decay_factor: float, direction: str = "both") -> Dict[str, Any]:
         """Traverses the graph to retrieve a weighted causal neighborhood."""
         nodes, edges, visited = {}, [], set()
+        seen_edge_ids: Set[str] = set()
         queue = [(nid, 0, 1.0) for nid in start_node_ids]
         with sqlite3.connect(self.db_path) as conn:
             conn.row_factory = sqlite3.Row
@@ -144,7 +155,10 @@ class SQLiteGraphStore:
                 visited.add(curr_id)
                 cursor.execute("SELECT * FROM nodes WHERE id = ?", (curr_id,))
                 n_row = cursor.fetchone()
-                if n_row: nodes[curr_id] = json.loads(n_row["data"])
+                if n_row:
+                    node_data = json.loads(n_row["data"])
+                    node_data["_node_type"] = n_row["type"]
+                    nodes[curr_id] = node_data
                 q = "SELECT * FROM edges WHERE source = ?" if direction == "forward" else \
                     "SELECT * FROM edges WHERE target = ?" if direction == "backward" else \
                     "SELECT * FROM edges WHERE source = ? OR target = ?"
@@ -152,9 +166,11 @@ class SQLiteGraphStore:
                 for e_row in cursor.fetchall():
                     edge = dict(e_row)
                     edge["decayed_weight"] = edge["weight"] * weight
-                    if edge not in edges: edges.append(edge)
+                    if edge["id"] not in seen_edge_ids:
+                        seen_edge_ids.add(edge["id"])
+                        edges.append(edge)
                     nxt = edge["target"] if edge["source"] == curr_id else edge["source"]
-                    queue.append((nxt, depth + 1, edge["decayed_weight"] * decay_factor))
+                    queue.append((nxt, depth + 1, edge["weight"] * weight * decay_factor))
         return {"nodes": list(nodes.values()), "edges": edges}
 
     def get_connectivity_stats(self) -> Dict[str, Any]:

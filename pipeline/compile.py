@@ -36,12 +36,16 @@ class KnowledgeCompiler:
             ("pattern", batch.patterns),
             ("failure", batch.failures)
         ]
-        
+
+        all_nodes = []
         for node_type, node_list in node_groups:
             for node in node_list:
-                self.graph_store.upsert_node(node.id, node.model_dump(), node_type)
-                self.vector_store.upsert_node(node.id, node.model_dump(), node_type)
+                all_nodes.append((node.id, node.model_dump(), node_type))
                 self.stats["nodes"] += 1
+
+        if all_nodes:
+            self.graph_store.upsert_nodes_batch(all_nodes)
+            self.vector_store.upsert_nodes_batch(all_nodes)
 
         for rel in batch.relations:
             self.stats["edges_processed"] += 1
@@ -54,8 +58,8 @@ class KnowledgeCompiler:
                 sources = set(json.loads(existing.get("source_files", "[]")))
                 sources.add(source_file)
                 new_citation_count = existing["citation_count"] + 1
-                consensus_factor = 1.0 + math.log(len(sources))
-                new_weight = (rel.confidence * consensus_factor)
+                # Bounded Bayesian update: each new corroborating source reduces remaining uncertainty
+                new_weight = min(1.0, 1.0 - (1.0 - rel.confidence) ** len(sources))
                 
                 self.graph_store.update_edge_consensus(
                     deterministic_id,

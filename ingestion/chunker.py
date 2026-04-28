@@ -3,9 +3,10 @@ Embedding-based semantic chunking.
 v5.1: Added Centroid-based semantic drift protection and hardware-safe regex splitting.
 """
 import re
-import math
 import logging
 from typing import List, Dict, Any, Tuple
+
+import numpy as np
 
 from vector.embeddings import OllamaEmbeddingModel
 
@@ -69,19 +70,20 @@ class SemanticChunker:
         current_chunk_text = sentences_meta[0][0]
         start_page = sentences_meta[0][1]
         current_page = start_page
-        
-        # v5.1: Track the centroid (average) embedding of the current chunk
-        current_chunk_centroid = list(embeddings[0])
+
+        # v5.1: Track the centroid (average) embedding using numpy for speed
+        current_chunk_centroid = np.array(embeddings[0], dtype=np.float32)
+        np_embeddings = [np.array(e, dtype=np.float32) for e in embeddings]
         chunk_sentence_count = 1
-        
+
         for i in range(1, len(sentences_meta)):
             sentence, page_num = sentences_meta[i]
-            curr_emb = embeddings[i]
-            
+            curr_emb = np_embeddings[i]
+
             # Compare the new sentence against the CHUNK's average topic, not just the previous sentence
             similarity = self._cosine_similarity(current_chunk_centroid, curr_emb)
             length_exceeded = len(current_chunk_text) + len(sentence) > self.max_chars
-            
+
             if similarity < self.similarity_threshold or length_exceeded:
                 # Semantic boundary crossed or chunk too large: Save and reset
                 chunks.append({
@@ -91,18 +93,17 @@ class SemanticChunker:
                 })
                 current_chunk_text = sentence
                 start_page = page_num
-                current_chunk_centroid = list(curr_emb)
+                current_chunk_centroid = curr_emb.copy()
                 chunk_sentence_count = 1
             else:
                 # Conceptually similar: Add to chunk and update centroid
                 current_chunk_text += f" {sentence}"
                 chunk_sentence_count += 1
-                
-                # Rolling average for the centroid vector
-                current_chunk_centroid = [
-                    (current_chunk_centroid[j] * (chunk_sentence_count - 1) + curr_emb[j]) / chunk_sentence_count
-                    for j in range(len(current_chunk_centroid))
-                ]
+
+                # Rolling average for the centroid vector (vectorized)
+                current_chunk_centroid = (
+                    current_chunk_centroid * (chunk_sentence_count - 1) + curr_emb
+                ) / chunk_sentence_count
                 
             current_page = page_num
 
@@ -143,13 +144,12 @@ class SemanticChunker:
 
         return chunks
 
-    def _cosine_similarity(self, vector_a: List[float], vector_b: List[float]) -> float:
+    def _cosine_similarity(self, vector_a: np.ndarray, vector_b: np.ndarray) -> float:
         try:
-            dot_product = sum(a * b for a, b in zip(vector_a, vector_b))
-            norm_a = math.sqrt(sum(a * a for a in vector_a))
-            norm_b = math.sqrt(sum(b * b for b in vector_b))
+            norm_a = np.linalg.norm(vector_a)
+            norm_b = np.linalg.norm(vector_b)
             if norm_a == 0.0 or norm_b == 0.0:
                 return 0.0
-            return dot_product / (norm_a * norm_b)
+            return float(np.dot(vector_a, vector_b) / (norm_a * norm_b))
         except Exception:
             return 0.0

@@ -1,80 +1,172 @@
-# 🧠 Knowledge Compiler (v4.6) - LLM Context Initialization
+# Knowledge Compiler (v6.7) — Developer Reference
 
-> **System Prompt Directive:** If you are an AI reading this file at the start of a new session, this document serves as the absolute ground truth for the "Knowledge Compiler" architecture. Do not suggest standard RAG architectures (like naive LangChain/LlamaIndex vector retrieval) as replacements. This is a highly customized **Probabilistic Neuro-Symbolic Consensus Engine**.
-
----
-
-## 1. Core Philosophy & Architecture
-The Knowledge Compiler (v4.6) transcends traditional vector-search RAG by building a **Probabilistic Knowledge Graph (PKG)**. It reads engineering manuals, extracts causal relationships, validates them against a hardcoded "Physics Engine," and mathematical calculates industry consensus.
-
-When an engineer asks a question, the system does not summarize text; it performs a **multi-hop graph traversal** weighted by citation density, providing a definitive answer backed by traceable logic.
-
-### 1.1 The Neuro-Symbolic Split
-* **Neural (LLM/Embeddings):** Uses `phi4:14b` for JSON extraction, `mxbai-embed-large` for semantic cosine chunking, and `deepseek-r1:14b` for reasoning.
-* **Symbolic (Graph/Rules):** Uses `SQLite` for exact relationship storage, Qdrant for vector entry points, and an `OntologyValidator` to enforce strict logical laws.
+> **System Prompt Directive:** If you are an AI reading this file at the start of a new session, this document serves as the ground truth for the Knowledge Compiler architecture. Do not suggest standard RAG architectures (LangChain/LlamaIndex vector retrieval) as replacements. This is a **Probabilistic Neuro-Symbolic Consensus Engine** with domain conflict arbitration.
 
 ---
 
-## 2. Key Data Structures (KIR v4.6)
-The Knowledge Intermediate Representation (KIR) is defined in `ir/schema.py`. It relies on strict Pydantic models.
+## 1. Core Philosophy
+
+The Knowledge Compiler compiles raw engineering documents into a structured **Knowledge Intermediate Representation (KIR)** — a physics-aware knowledge graph where:
+
+- Relationships are probabilistic, not binary (`confidence`, `weight`, `citation_count`).
+- Domain conflicts are detected as first-class graph citizens via the `contradicts` relation.
+- Ontology laws encoded in `domain_schema.json` are machine-read and enforced programmatically.
+- Every answer is backed by an auditable Evidence Matrix injected into the synthesis prompt.
+
+---
+
+## 2. Key Data Structures (KIR v6.7)
+
+Defined in `ir/schema.py` using Pydantic v2 with `BeforeValidator` defensive coercion.
 
 ### `IRBatch`
-The primary payload passing through the pipeline.
-* **Nodes:** `concepts` (principles/components), `patterns` (design solutions), `failures` (symptoms/fixes).
-* **Relations:** `relations` (causal edges linking nodes).
-* **Telemetry:** `metadata` (Tracks `usage_pct` and `token_estimate` for CLI context monitoring).
+Primary payload through the pipeline:
+- **Nodes:** `concepts` (principles/components), `patterns` (design solutions), `failures` (hazards/symptoms).
+- **Relations:** `relations` — causal edges linking nodes.
+- **Telemetry:** `metadata` — tracks `usage_pct` and `token_estimate` for context window monitoring.
 
-### `RelationEdge` (The Most Critical Schema)
-Edges are not binary. They are probabilistic and traceable.
-* `confidence`: (Float 0.0 - 1.0) The initial probability assigned by the LLM during extraction.
-* `weight`: (Float) The cumulative mathematical consensus calculated by the SQLite database.
-* `reasoning`: (String) The "White-Box" justification provided by the LLM for *why* this edge exists.
-* `citation_count`: (Int) The number of independent chunks that agree on this edge.
+### `BaseNode`
+All node types inherit from `BaseNode`:
+- `id`: Deterministic slug (e.g., `clock_gating_asic`).
+- `name`: Human-readable label.
+- `layer`: `physics | timing | architecture | rtl`. Validated as Pydantic `Literal`.
+- `functional_role`: `power | timing | reset | cdc | radiation_hardening | null`.
+- `domain`: `fpga_fabric | asic_design | digital_logic | mechanical_logic | aerospace`.
+- `context_scope`: Free-text scope tag (e.g., `FPGA Fabric`, `ASIC Design`).
 
----
-
-## 3. The Pipeline (How Data Flows)
-
-### Phase A: Layout-Aware ETL (`pdf_loader.py` & `chunker.py`)
-1.  **Docling PDF Loader**: Parses complex multi-column PDFs, preserves tables, and rips schematics/figures into a local `/data/assets` directory.
-2.  **Semantic Chunker**: Converts text into embeddings and splits chunks based on **Cosine Similarity** drops, ensuring causal sentences are never severed. Fallback to length-based if needed.
-
-### Phase B: Extraction (`extractor.py`)
-1.  Sends text to `phi4:14b` with a strict JSON schema and causal constraints.
-2.  Captures `confidence` and `reasoning` from the LLM.
-3.  Injects context window telemetry into `IRBatch.metadata` to drive the CLI's `Ctx: X%` health bar.
-
-### Phase C: Causal Gatekeeper (`resolver.py` & `ontology_validator.py`)
-1.  **Vector Merging**: `ConceptResolver` uses Qdrant to merge semantically identical Concepts, Patterns, and Failures to avoid duplicate nodes.
-2.  **Ontology Validator ("The Physics Engine")**: Checks the `allowed_matrix`.
-    * *Law of Causality*: A static "property" (e.g., Setup Time) CANNOT "cause" a failure.
-    * *Auto-Correction*: If the LLM says a Failure "fixes" a Pattern, the validator flips the edge direction automatically.
-
-### Phase D: Probabilistic Persistence (`sqlite_store.py` & `qdrant_store.py`)
-1.  **Damped Accumulation**: In SQLite, an edge's weight is incremented using: `weight = weight + (excluded.weight * 0.2)`. This builds consensus while preventing runaway inflation from repetitive documents.
-2.  **Consensus Boosting**: In Qdrant, human-verified `glossary` nodes and high-importance extractions get an artificial score multiplier during vector retrieval.
-
-### Phase E: Neuro-Symbolic Reasoner (`reasoner.py`)
-1.  **Retrieval**: Uses Qdrant to find the starting nodes.
-2.  **Best-First Traversal**: Uses SQLite `find_paths` (max depth 3) prioritizing highest-weighted edges.
-3.  **Consensus Pruning**: Drops "noisy" paths where the average weight is < 0.8.
-4.  **Neural Arbitration**: Injects the surviving multi-hop chains—along with their `Wt` and `Cites` metrics—into a `deepseek-r1` prompt. The LLM must favor the paths with the highest mathematical weight.
+### `RelationEdge`
+- `source`, `target`: Node IDs.
+- `relation`: Relation type string. Special values: `causes`, `fixes`, `prevents`, `mitigates`, `depends_on`, `contradicts`, `alternative_to`, `requires`.
+- `confidence`: Float `[0, 1]` — LLM's single-extraction certainty.
+- `weight`: Float `[0, 1]` — bounded Bayesian consensus across all sources.
+- `citation_count`: Number of independent chunks that agree on this edge.
+- `context_scope`: Architecture-specific tag on the relation itself.
+- `reasoning`: LLM's white-box justification for the edge.
 
 ---
 
-## 4. Developer Invariants (CRITICAL RULES)
-If you are generating code or updating this project, you MUST obey these rules:
+## 3. Pipeline (Data Flow)
 
-1.  **Never break `IRBatch.metadata`**: The CLI progress bar (`cli_runner.py`) depends on this for `usage_pct`. If you update `schema.py` or `extractor.py`, ensure the metadata flows through.
-2.  **Never drop `confidence` and `reasoning`**: The probabilistic engine dies without them. `extractor.py` must capture them, and `sqlite_store.py` must use them.
-3.  **Do not bypass the `OntologyValidator`**: `compile.py` must always filter edges through `self.resolver.ontology.validate_edges()` before inserting them into SQLite.
-4.  **Batch SQL Only**: `sqlite_store.py` and `qdrant_store.py` use `executemany` / `upsert_nodes_batch`. Do not revert to looping single inserts.
-5.  **Glossary Protection**: The system gives overriding authority to nodes with `"source": "glossary"`. Never overwrite glossary data with standard dataset extraction.
+### Phase A — Layout-Aware ETL
+`ingestion/pdf_loader.py` (IBM Docling), `ingestion/md_loader.py`, `ingestion/chunker.py`.
+
+1. **Docling PDF Loader:** Parses multi-column PDFs, preserves tables, extracts figures to `./data/assets/`.
+2. **Semantic Chunker:** Converts sentences to embeddings via `mxbai-embed-large`, splits on cosine similarity drops using **numpy-vectorized** centroid rolling average. Hardware-safe regex preserves tokens like `1.2V`.
+
+### Phase B — Extraction
+`pipeline/extractor.py` sends chunks to `phi4:14b` with a strict JSON schema, three few-shot examples, and `causal_laws` from `domain_prompts.json`. Returns an `IRBatch`.
+
+### Phase C — Batch Commit
+`pipeline/compile.py` `_process_and_commit_batch`:
+1. Accumulates all nodes from the batch into a single list.
+2. Calls `graph_store.upsert_nodes_batch(all_nodes)` — one `executemany` to SQLite.
+3. Calls `vector_store.upsert_nodes_batch(all_nodes)` — one HTTP call to Qdrant with GPU-batch embeddings.
+4. For each `RelationEdge`, computes the deterministic MD5 hash `source_relation_target`, checks for an existing edge, and either inserts or applies the bounded Bayesian update: `weight = min(1.0, 1 - (1 - confidence)^n_sources)`.
+
+### Phase D — Ontology Gatekeeper
+`graph/ontology_validator.py` validates relations against `domain_schema.json` structured laws before insertion. The same laws are re-applied at query time in `reasoner.py`.
+
+### Phase E — Densification (optional)
+`--densify` pass in `pipeline/compile.py` prunes edges below the citation threshold. Removes low-consensus, single-source noise.
+
+### Phase F — Reasoning
+`reasoner.py` `ask()` method:
+1. `_analyze_query` — calls `phi4:14b` (fast model) for intent, entities, functional role.
+2. `_get_consensus_boosted_nodes` — vector search + consensus logarithmic scoring + functional role penalties. Loads `get_all_edges()` once and reuses as `cached_edges` for all candidate scoring.
+3. `graph_store.get_decayed_subgraph` — BFS with hop-based decay, edge-ID deduplication, `_node_type` injection.
+4. `_enforce_ontology_laws` — structured law evaluation. `contradicts` edges always pass through.
+5. `_format_evidence_table` — emits DOMAIN CONFLICTS section first, then CAUSAL EVIDENCE table.
+6. `deepseek-r1:14b` synthesis with seven arbitration rules.
 
 ---
 
-## 5. Command Line Interface Overview
-* **Compile Command**: `python main.py --path ./dataset --rebuild`
-* **Densify Command**: `python main.py --path ./dataset --densify`
-* **Telemetry**: Displays `[COMPILE] DATASET: Ctx: 85%` tracking context memory. Warns if > 95%.
-* **Stats**: Outputs "Top Consensus Anchors" (edges with highest weight/citations) at the end of runs.
+## 4. Domain Schema (`domain_schema.json`)
+
+```json
+{
+  "hierarchy": {
+    "layers": {
+      "physics":      {"rank": 0},
+      "timing":       {"rank": 1},
+      "architecture": {"rank": 2},
+      "rtl":          {"rank": 3}
+    }
+  },
+  "structured_laws": [
+    {
+      "id": "ontology_law_no_phoenix",
+      "condition": {"source_node_type": ["failure"], "relation": ["fixes","mitigates","prevents"]},
+      "action": "prune"
+    },
+    {
+      "id": "functional_law_power_reset_isolation",
+      "condition": {
+        "source_functional_role": ["power"],
+        "target_functional_role": ["reset"],
+        "relation": ["fixes","prevents"]
+      },
+      "action": "prune"
+    },
+    {
+      "id": "arbitration_law_fpga_supremacy",
+      "condition": {
+        "source_domain": ["asic_design"],
+        "relation": ["fixes","prevents","mitigates"],
+        "context_contains": "fpga",
+        "source_has_contradiction": true
+      },
+      "action": "prune"
+    }
+  ]
+}
+```
+
+---
+
+## 5. Extraction Prompts (`domain_prompts.json`)
+
+Key sections:
+
+- **`causal_laws`** — five rules for when to use `contradicts`, `fixes`, `causes`, and how to assign `context_scope`.
+- **`probabilistic_scoring`** — five tiers: `0.95+` = physical law, `0.85–0.94` = strong consensus, `0.70–0.84` = likely, `0.50–0.69` = plausible, `<0.50` = omit.
+- **`few_shot_examples`** — three examples: (1) metastability causes/prevents, (2) Clock Gating ASIC vs FPGA `contradicts`, (3) Reset Synchronizer failure+fix.
+- **`synthesis_instructions`** — seven rules including CONFLICT PROTOCOL, ARBITRATION HIERARCHY (FPGA Fabric > ASIC Design > Digital Logic), AUTHORITY LANGUAGE for weight ≥ 0.85.
+
+---
+
+## 6. Developer Invariants
+
+1. **Never break `IRBatch.metadata`:** The CLI progress bar depends on `usage_pct`. If you update `schema.py` or `extractor.py`, ensure telemetry flows through.
+2. **Never drop `confidence` and `reasoning`:** The probabilistic engine and provenance traces require them. `extractor.py` must capture them; `sqlite_store.py` must persist them.
+3. **Consensus weights must stay in `[0, 1]`:** Always use `min(1.0, 1 - (1 - confidence)^n_sources)`. Never use additive or log-multiplicative formulas.
+4. **Batch SQL only:** `sqlite_store.py` and `qdrant_store.py` use `executemany` / `upsert_nodes_batch`. Do not revert to single-insert loops.
+5. **Glossary protection:** Nodes extracted from `glossary.md` have overriding authority. Never overwrite glossary data with standard dataset extraction.
+6. **`contradicts` edges are never pruned:** `_enforce_ontology_laws` must always pass `contradicts` edges through. They carry arbitration signal for the synthesis LLM.
+7. **`_node_type` injection:** `get_decayed_subgraph` must inject `node_data["_node_type"] = n_row["type"]` when loading each node. Structured laws rely on this field.
+8. **Split LLM client:** `ReasoningEngine.__init__` accepts `analysis_llm_client` separately. Simple JSON tasks (intent analysis) use `phi4:14b`; synthesis uses `deepseek-r1:14b`.
+
+---
+
+## 7. Data Paths
+
+| Store | Path |
+|---|---|
+| SQLite graph | `./data/knowledge_graph.db` |
+| Qdrant vectors | `./qdrant_data/` |
+| LLM logs | `./llm_logs/` |
+| PDF figure assets | `./data/assets/` |
+
+---
+
+## 8. Running the Full Stack
+
+```bash
+# Rebuild + densify
+python main.py --path ./dataset_local --rebuild --densify
+
+# Query
+python main.py --path ./dataset_local --query "Should I use Clock Gating in an FPGA?"
+
+# Web UI
+streamlit run web_ui.py
+```

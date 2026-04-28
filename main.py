@@ -59,16 +59,19 @@ def main() -> None:
     graph_store = SQLiteGraphStore(db_path=sqlite_path)
     vector_store = QdrantVectorStore(embedding_model=embedding_model, storage_path=qdrant_path)
     
+    extraction_llm = get_llm(provider="ollama", model=args.model, context_window=args.ctx, log_dir=llm_log_path)
     extractor = KnowledgeExtractor(
-        llm_client=get_llm(provider="ollama", model=args.model, context_window=args.ctx, log_dir=llm_log_path),
+        llm_client=extraction_llm,
         prompt_manager=prompt_manager,
         context_limit=args.ctx
     )
-    
+
     compiler = KnowledgeCompiler(extractor=extractor, graph_store=graph_store, vector_store=vector_store)
 
+    reasoning_llm = get_llm(provider="ollama", model=args.reasoner or args.model, context_window=args.ctx, log_dir=llm_log_path)
     reasoner = ReasoningEngine(
-        llm_client=get_llm(provider="ollama", model=args.reasoner or args.model, context_window=args.ctx, log_dir=llm_log_path),
+        llm_client=reasoning_llm,
+        analysis_llm_client=extraction_llm,
         compiler=compiler,
         prompt_manager=prompt_manager,
         schema_path=args.schema

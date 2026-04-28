@@ -6,9 +6,48 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
-# Changelog
+## [6.7.0] - 2026-04-28
+### Added
+- **Domain Conflict Detection:** Extraction prompts now include three few-shot examples covering basic physics, cross-domain contradictions (ASIC vs FPGA Clock Gating), and failure-fix patterns. The LLM is explicitly taught to emit `contradicts` edges when a concept is valid in one domain but an anti-pattern in another.
+- **Structured Law Enforcement:** `domain_schema.json` now contains a machine-readable `structured_laws` array. Three laws are defined: `ontology_law_no_phoenix` (failure nodes cannot fix things), `functional_law_power_reset_isolation` (power-role nodes cannot fix reset-role failures), and `arbitration_law_fpga_supremacy` (ASIC curative edges are suppressed in FPGA-context queries when a `contradicts` edge exists).
+- **DOMAIN CONFLICTS section in Evidence Matrix:** `_format_evidence_table` now emits a `⚠️ DOMAIN CONFLICTS DETECTED` Markdown table before causal evidence, so the synthesis LLM reads the conflict arbitration before forming its answer.
+- **Split LLM Architecture:** `ReasoningEngine` now accepts a separate `analysis_llm_client` parameter. Intent classification and entity extraction use the fast `phi4:14b` model; final synthesis is reserved for `deepseek-r1:14b`. Saves approximately 4 minutes per 13-question batch by avoiding `<think>` token overhead on simple JSON tasks.
+- **`contradicts` pass-through guarantee:** `_enforce_ontology_laws` never prunes `contradicts` edges — they carry arbitration signal and must always reach the synthesis prompt.
+- **Entry node preservation:** `_enforce_ontology_laws` always preserves `entry_node_ids` in the surviving node set, preventing silent disappearance of query anchor nodes when all their edges are pruned by laws.
+- **Seven synthesis arbitration rules:** `domain_prompts.json` synthesis instructions now include a CONFLICT PROTOCOL, explicit ARBITRATION HIERARCHY (FPGA Fabric > ASIC Design > Digital Logic), and AUTHORITY LANGUAGE directives (`DO NOT`/`MUST NOT` for weight ≥ 0.85).
 
-All notable changes to the Knowledge Compiler project will be documented in this file.
+### Changed
+- **Bounded Bayesian consensus formula:** Replaced unbounded logarithmic accumulation `weight = confidence * (1 + ln(n_sources))` with `weight = min(1.0, 1 - (1 - confidence)^n_sources)`. Eliminates consensus weights > 1.0.
+- **`_analyze_query` uses fast model:** Switched from `deepseek-r1` to `phi4:14b` for intent/entity extraction, removing 15–25 seconds of `<think>` token overhead per query.
+- **Edge-ID deduplication in BFS:** `get_decayed_subgraph` now deduplicates traversed edges by `edge["id"]` instead of dict equality. The old approach included `decayed_weight` in the comparison, causing the same edge to be appended multiple times at different traversal depths.
+- **Correct decay compounding in BFS:** Queue entries now pass `edge["weight"] * weight * decay_factor` instead of `edge["decayed_weight"] * decay_factor`, preventing double-application of decay.
+- **`_node_type` injection in graph traversal:** `get_decayed_subgraph` now injects `node_data["_node_type"] = n_row["type"]` when loading each node, making the `type` column available for structured law evaluation in `_enforce_ontology_laws`.
+- **Cached edge loading in scoring:** `_get_consensus_boosted_nodes` now calls `get_all_edges()` once and passes the result as `cached_edges` to all `_get_node_consensus_metrics` calls, eliminating N full table scans per query.
+- **Top-k candidates increased to 10:** `scored_ids[:10]` (was `[:5]`) returns more candidate entry nodes for richer subgraph traversal.
+
+### Fixed
+- **Consensus weights > 1.0:** Logged values like `1.61` are eliminated by the bounded Bayesian formula.
+- **False "topic not in graph" responses:** Entry node preservation ensures query anchors survive law enforcement pruning.
+- **`_node_type` KeyError in law enforcement:** Structured laws referencing `src.get("_node_type")` no longer silently miss because the field was never populated.
+
+---
+
+## [6.6.0] - 2026-04-28
+### Added
+- **Batch node upserts:** `_process_and_commit_batch` in `pipeline/compile.py` now calls `upsert_nodes_batch` once per compilation batch instead of one HTTP call per node. Eliminates N×(Qdrant read + embed + write) overhead.
+- **SQLite WAL mode:** `_initialize_db` now sets `PRAGMA journal_mode=WAL` and `PRAGMA synchronous=NORMAL` for concurrent read/write performance.
+- **`upsert_nodes_batch` method:** Added to `SQLiteGraphStore` using `executemany` for bulk node insertion.
+- **numpy-accelerated semantic chunker:** `ingestion/chunker.py` replaced pure-Python vector math with numpy vectorized ops for centroid rolling average and cosine similarity.
+- **Layer-ranked BFS:** Graph traversal respects layer ranks from `domain_schema.json` to enforce physics-first causality.
+- **Functional role filtering:** `_get_consensus_boosted_nodes` penalizes nodes from mismatched functional roles (e.g., `reset` nodes when querying `power` context).
+- **Evidence Matrix provenance:** Every synthesis prompt includes a Markdown table with Source/Target nodes, Consensus Weight, Citation count, and Context Scope.
+
+### Changed
+- **`ReasoningEngine` constructor:** Added `analysis_llm_client` parameter to support split LLM architecture.
+- **`domain_schema.json` hierarchy:** Layers defined as integer-ranked objects; `structured_laws` array added.
+- **`domain_prompts.json` v6.7:** Added `causal_laws`, `probabilistic_scoring` tiers, `repair_guidelines`, and three few-shot extraction examples.
+
+---
 
 ## [6.3.1] - 2026-04-28
 ### Fixed

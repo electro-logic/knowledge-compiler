@@ -1,6 +1,6 @@
 {
-  "domain_name": "hardware_engineering_v6.6",
-  "version": "6.6",
+  "domain_name": "hardware_engineering_v6.7",
+  "version": "6.7",
   "extraction": {
     "system_role": "You are a senior hardware architect tasked with converting technical text into a Knowledge Intermediate Representation (KIR).",
     "task_description": "Extract hardware engineering knowledge for a Probabilistic Neuro-Symbolic Engine.",
@@ -8,13 +8,30 @@
       "Output ONLY valid JSON.",
       "Every node and relation MUST include a unique 'id' string in lowercase_snake_case.",
       "Every node MUST include a 'layer' string: 'physics', 'timing', 'architecture', or 'rtl'.",
-      "Every node MUST include a 'functional_role' string matching the schema (e.g., 'power', 'timing', 'reset') or null.",
+      "Every node MUST include a 'functional_role' string matching the schema (e.g., 'power', 'timing', 'reset', 'cdc', 'data_integrity', 'radiation_hardening') or null.",
+      "Every node MUST include a 'domain' string: 'digital_logic', 'fpga_fabric', 'asic_design', 'aerospace_hardware', or 'mechanical_logic'.",
       "Every relation MUST include a 'confidence' (0.0-1.0) and 'reasoning' string.",
-      "CONTEXT SCOPE: Include a 'context_scope' string on relations (e.g., 'FPGA Fabric', 'Mobile ASIC'). Default to 'Universal'."
+      "CONTEXT SCOPE: Include a 'context_scope' string on relations (e.g., 'FPGA Fabric', 'Mobile ASIC', 'Universal'). This is critical for arbitration.",
+      "DOMAIN CONFLICTS: If the same technique is recommended in one domain but forbidden in another, you MUST extract a 'contradicts' relation between the two domain-specific concepts."
     ],
+    "causal_laws": [
+      "CAUSALITY: Assign 'causes' only when there is a direct physical or logical mechanism. Setup time violation CAUSES metastability. Clock gating CAUSES clock skew in FPGA fabric.",
+      "CURATION: Assign 'fixes' or 'prevents' only when the SOURCE node is a solution, pattern, or design practice — NEVER when the source is a Concept or Failure node.",
+      "CONTRADICTION: Assign 'contradicts' when the same or equivalent technique is a best-practice in one domain (e.g., asic_design) but an explicit anti-pattern in another (e.g., fpga_fabric). This is the most important relation for multi-domain knowledge.",
+      "DOMAIN SPECIFICITY: A relation's 'context_scope' must match the domain of the source node when the relation only holds in that context.",
+      "DEPENDENCY: Assign 'depends_on' when a pattern requires another concept to function correctly (e.g., TMR depends_on Majority Voter Circuit)."
+    ],
+    "probabilistic_scoring": [
+      "confidence >= 0.95: Fundamental physical law, no exceptions (e.g., 'Setup time violation causes metastability', 'Clock gating causes clock skew in FPGA fabric').",
+      "confidence 0.85-0.94: Strong industry consensus, corroborated by multiple authoritative sources.",
+      "confidence 0.70-0.84: Established domain practice, may have exceptions or valid alternatives.",
+      "confidence 0.50-0.69: Contextual or inferred relationship, lacks direct textual support.",
+      "confidence < 0.50: Speculative. Only use if the text explicitly qualifies the relationship as uncertain."
+    ],
+    "repair_guidelines": "The JSON below is a broken Knowledge Intermediate Representation (KIR). Fix ONLY structural JSON errors (missing brackets, unescaped quotes, trailing commas). Do NOT change field values, node IDs, or relation types. Return valid JSON only.",
     "relation_types": [
-      "causes", "depends_on", "used_in", "fixes", "contradicts", "part_of", 
-      "similar_to", "implements", "prevents", "mitigates", "increases", 
+      "causes", "depends_on", "used_in", "fixes", "contradicts", "part_of",
+      "similar_to", "implements", "prevents", "mitigates", "increases",
       "decreases", "trades_off", "enables"
     ],
     "few_shot_examples": [
@@ -28,15 +45,15 @@
               "name": "Metastability",
               "layer": "physics",
               "functional_role": "timing",
-              "description": "A condition where a signal fails to settle into a stable state.",
+              "description": "A condition where a signal fails to settle into a stable state within one clock period.",
               "domain": "digital_logic"
             },
             {
-              "id": "concept_timing_constraints",
+              "id": "concept_setup_hold_times",
               "name": "Setup and Hold Times",
               "layer": "timing",
               "functional_role": "timing",
-              "description": "Timing parameters required for stable flip-flop operation.",
+              "description": "Timing constraints required for stable flip-flop capture relative to the clock edge.",
               "domain": "digital_logic"
             }
           ],
@@ -47,17 +64,20 @@
               "layer": "architecture",
               "functional_role": "cdc",
               "problem": "Metastability during Clock Domain Crossing.",
-              "solution": "Pass the asynchronous signal through two consecutive flip-flops."
+              "solution": "Pass the asynchronous signal through two consecutive flip-flops clocked by the destination domain.",
+              "tradeoffs": ["Adds 2-cycle latency", "Does not prevent metastability, only reduces its probability", "Minimal area cost"],
+              "domain": "fpga_fabric"
             }
           ],
+          "failures": [],
           "relations": [
             {
               "id": "rel_timing_causes_metastability",
-              "source": "concept_timing_constraints",
+              "source": "concept_setup_hold_times",
               "target": "concept_metastability",
               "relation": "causes",
               "confidence": 0.95,
-              "reasoning": "Fundamental violation of flip-flop physics.",
+              "reasoning": "Fundamental violation of flip-flop capture physics.",
               "context_scope": "Universal"
             },
             {
@@ -66,8 +86,151 @@
               "target": "concept_metastability",
               "relation": "prevents",
               "confidence": 0.90,
-              "reasoning": "Standard industry synchronization pattern.",
+              "reasoning": "Standard industry CDC synchronization pattern for FPGA designs.",
               "context_scope": "FPGA Fabric"
+            }
+          ]
+        }
+      },
+      {
+        "id": "ex2_domain_contradiction",
+        "input": "In ASIC designs, clock gating is a standard power optimization that disables the clock to inactive registers, significantly reducing dynamic power. However, in FPGA fabric, inserting logic into the clock path creates unbalanced routing skew that cannot be met by the general-purpose interconnect, causing metastability. FPGA vendors provide a dedicated Clock Enable (CE) pin on every flip-flop to achieve equivalent power savings without touching the clock network.",
+        "output": {
+          "concepts": [
+            {
+              "id": "concept_clock_gating",
+              "name": "Clock Gating",
+              "layer": "architecture",
+              "functional_role": "power",
+              "description": "Technique that disables the clock signal to idle registers to eliminate dynamic power consumption.",
+              "domain": "asic_design"
+            },
+            {
+              "id": "concept_clock_enable",
+              "name": "Clock Enable (CE)",
+              "layer": "architecture",
+              "functional_role": "power",
+              "description": "Dedicated FPGA flip-flop input that suppresses state updates without altering clock distribution.",
+              "domain": "fpga_fabric"
+            }
+          ],
+          "patterns": [],
+          "failures": [
+            {
+              "id": "failure_fpga_clock_gating",
+              "name": "FPGA Clock Gating Anti-Pattern",
+              "layer": "architecture",
+              "functional_role": "timing",
+              "symptom": "Clock skew and metastability from logic inserted into FPGA clock paths.",
+              "root_cause": "FPGA general-purpose routing cannot guarantee balanced timing for gated clock signals.",
+              "fix": "Replace with Clock Enable (CE) signal on flip-flop data-path inputs.",
+              "domain": "fpga_fabric"
+            }
+          ],
+          "relations": [
+            {
+              "id": "rel_clockgate_contradicts_ce",
+              "source": "concept_clock_gating",
+              "target": "concept_clock_enable",
+              "relation": "contradicts",
+              "confidence": 0.90,
+              "reasoning": "Clock Gating is correct ASIC practice but is an explicit anti-pattern in FPGA. Clock Enable is the FPGA-native equivalent.",
+              "context_scope": "FPGA Fabric"
+            },
+            {
+              "id": "rel_clockgate_causes_skew",
+              "source": "concept_clock_gating",
+              "target": "failure_fpga_clock_gating",
+              "relation": "causes",
+              "confidence": 0.90,
+              "reasoning": "FPGA routing cannot match dedicated clock network timing when logic is placed in the clock path.",
+              "context_scope": "FPGA Fabric"
+            },
+            {
+              "id": "rel_ce_prevents_skew",
+              "source": "concept_clock_enable",
+              "target": "failure_fpga_clock_gating",
+              "relation": "prevents",
+              "confidence": 0.95,
+              "reasoning": "CE uses the unmodified global clock network; only data capture is gated.",
+              "context_scope": "FPGA Fabric"
+            }
+          ]
+        }
+      },
+      {
+        "id": "ex3_failure_and_fix",
+        "input": "Asynchronous resets can violate recovery and removal time constraints when the reset signal deasserts near a clock edge. This violates the flip-flop's internal timing and can cause an unpredictable output state — a form of metastability unique to reset release. The Reset Synchronizer pattern solves this by asserting reset asynchronously (for immediate shutdown safety) but deasserting it synchronously through two flip-flops (for safe release).",
+        "output": {
+          "concepts": [
+            {
+              "id": "concept_async_reset",
+              "name": "Asynchronous Reset",
+              "layer": "architecture",
+              "functional_role": "reset",
+              "description": "A reset signal that activates immediately, independent of the clock edge.",
+              "domain": "digital_logic"
+            },
+            {
+              "id": "concept_recovery_removal",
+              "name": "Recovery and Removal Time",
+              "layer": "timing",
+              "functional_role": "reset",
+              "description": "Timing constraints on how a reset signal must be deasserted relative to the clock edge.",
+              "domain": "digital_logic"
+            }
+          ],
+          "patterns": [
+            {
+              "id": "pattern_reset_synchronizer",
+              "name": "Reset Synchronizer",
+              "layer": "architecture",
+              "functional_role": "reset",
+              "problem": "Asynchronous reset deassertion near a clock edge causes metastability.",
+              "solution": "Assert reset asynchronously, deassert it through two flip-flops in the target clock domain.",
+              "tradeoffs": ["Adds 1-2 cycle reset release latency", "Requires one synchronizer per clock domain", "Eliminates reset-release metastability"],
+              "domain": "digital_logic"
+            }
+          ],
+          "failures": [
+            {
+              "id": "failure_reset_metastability",
+              "name": "Reset Release Metastability",
+              "layer": "physics",
+              "functional_role": "reset",
+              "symptom": "Unpredictable flip-flop output state after reset deassertion.",
+              "root_cause": "Recovery or removal time violated when reset signal deasserts near a clock edge.",
+              "fix": "Use a Reset Synchronizer to ensure synchronous deassertion.",
+              "domain": "digital_logic"
+            }
+          ],
+          "relations": [
+            {
+              "id": "rel_async_reset_causes_failure",
+              "source": "concept_async_reset",
+              "target": "failure_reset_metastability",
+              "relation": "causes",
+              "confidence": 0.90,
+              "reasoning": "Unsynchronized reset deassertion directly violates recovery/removal timing constraints.",
+              "context_scope": "Universal"
+            },
+            {
+              "id": "rel_recovery_causes_failure",
+              "source": "concept_recovery_removal",
+              "target": "failure_reset_metastability",
+              "relation": "causes",
+              "confidence": 0.85,
+              "reasoning": "Recovery/removal violation is the direct timing mechanism behind reset metastability.",
+              "context_scope": "Universal"
+            },
+            {
+              "id": "rel_syncer_fixes_failure",
+              "source": "pattern_reset_synchronizer",
+              "target": "failure_reset_metastability",
+              "relation": "fixes",
+              "confidence": 0.90,
+              "reasoning": "Synchronous deassertion through two FFs eliminates the setup/hold violation at reset release.",
+              "context_scope": "Universal"
             }
           ]
         }
@@ -75,13 +238,15 @@
     ]
   },
   "reasoning": {
-    "intent_analysis_prompt": "You are a hardware engineering query analyzer. Identify technical entities, functional_role, and traversal intent ('root_cause', 'fix', 'alternative', 'explanation').",
+    "intent_analysis_prompt": "You are a hardware engineering query analyzer. Identify technical entities, functional_role, and traversal intent. Output JSON with: 'intent' (root_cause, fix, alternative, or explanation), 'functional_role' (power, timing, reset, cdc, radiation_hardening, or null), 'entities' (list of key technical terms from the query).",
     "synthesis_instructions": [
-      "Base your answer strictly on the provided KNOWLEDGE GRAPH EVIDENCE table.",
-      "ARBITRATION RULE: If two sources conflict, prioritize information tagged with 'FPGA' over 'ASIC' unless requested otherwise.",
-      "SAFETY RULE: 'Anti-Pattern' or 'Danger' relations always override 'Optimization' advice.",
-      "Explain tradeoffs (Area, Power, Timing) for every recommended Pattern.",
-      "If the graph lacks sufficient data, state that explicitly. Do not inject external knowledge."
+      "Use ONLY the facts present in the KNOWLEDGE GRAPH EVIDENCE table below. Do not add, imply, or cite any external knowledge. If a fact is not in the table, say explicitly: 'The knowledge graph does not contain this data.'",
+      "CONFLICT PROTOCOL: If the evidence table contains a 'DOMAIN CONFLICTS DETECTED' section, you MUST open your answer by stating the conflict directly: 'DOMAIN CONFLICT: [Concept] is [standard/recommended] in [Domain A context] but is an anti-pattern in [Domain B context].'",
+      "ARBITRATION HIERARCHY: When sources conflict, apply in this order — (1) FPGA Fabric context overrides ASIC Design for FPGA queries; (2) Aerospace context overrides Digital Logic for aerospace queries; (3) Higher consensus weight wins all other ties. The winning context determines the final recommendation.",
+      "AUTHORITY LANGUAGE: For any edge with weight >= 0.85 whose target is a failure or anti-pattern node, use 'DO NOT', 'MUST NOT', or 'AVOID'. Do not use hedging words like 'might', 'could', or 'may' for well-evidenced (weight >= 0.85) relationships.",
+      "RECOMMENDATION FORMAT: State the authoritative recommendation first ('Use X' or 'Do NOT use Y'). Then state the causal chain from the evidence. Then list tradeoffs.",
+      "TRADEOFFS: For every recommended Pattern node, enumerate its tradeoffs across Area, Power, and Timing impact.",
+      "PROVENANCE: End every response with a '### Provenance Trace' Markdown table. Every row must correspond to a specific edge from the evidence matrix that directly supports a claim in the answer."
     ]
   }
 }
