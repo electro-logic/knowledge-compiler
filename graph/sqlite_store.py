@@ -1,11 +1,11 @@
 """
-SQLite-based persistent storage for the Knowledge Intermediate Representation (KIR).
-v6.3: Added source-normalized consensus tracking and deterministic edge updates.
+SQLite persistence layer for the Knowledge Compiler.
+v6.3.1: Restored file-tracking, batch processing, and extended integrity metrics.
 """
 import sqlite3
 import json
 import logging
-from typing import Dict, Any, List, Optional
+from typing import Dict, List, Any, Optional, Tuple, Set
 
 class SQLiteGraphStore:
     def __init__(self, db_path: str = "data/knowledge_graph.db"):
@@ -14,30 +14,40 @@ class SQLiteGraphStore:
         self._initialize_db()
 
     def _initialize_db(self) -> None:
-        """Initializes tables for nodes and edges with consensus metadata."""
+        """Initializes tables for nodes, edges, and file-tracking telemetry."""
         with sqlite3.connect(self.db_path) as conn:
             cursor = conn.cursor()
-            # Node storage
-            cursor.execute("""
-                CREATE TABLE IF NOT EXISTS nodes (
-                    id TEXT PRIMARY KEY,
-                    type TEXT,
-                    data TEXT
-                )
-            """)
-            # Edge storage with source_files for consensus tracking
+            cursor.execute("CREATE TABLE IF NOT EXISTS nodes (id TEXT PRIMARY KEY, type TEXT, data TEXT)")
             cursor.execute("""
                 CREATE TABLE IF NOT EXISTS edges (
-                    id TEXT PRIMARY KEY,
-                    source TEXT,
-                    target TEXT,
-                    relation TEXT,
-                    weight REAL,
-                    citation_count INTEGER,
-                    source_files TEXT,
-                    data TEXT
+                    id TEXT PRIMARY KEY, source TEXT, target TEXT, relation TEXT, weight REAL, 
+                    citation_count INTEGER, source_files TEXT, data TEXT
                 )
             """)
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS processed_files (
+                    file_path TEXT PRIMARY KEY, file_hash TEXT, 
+                    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+                )
+            """)
+            conn.commit()
+
+    def get_file_hash(self, file_path: str) -> Optional[str]:
+        """Retrieves the last known hash of a file to prevent redundant ingestion."""
+        with sqlite3.connect(self.db_path) as conn:
+            cursor = conn.cursor()
+            cursor.execute("SELECT file_hash FROM processed_files WHERE file_path = ?", (file_path,))
+            res = cursor.fetchone()
+            return res[0] if res else None
+
+    def update_file_record(self, file_path: str, file_hash: str) -> None:
+        """Updates the record for a processed file with its current hash."""
+        with sqlite3.connect(self.db_path) as conn:
+            cursor = conn.cursor()
+            cursor.execute("""
+                INSERT OR REPLACE INTO processed_files (file_path, file_hash, updated_at) 
+                VALUES (?, ?, CURRENT_TIMESTAMP)
+            """, (file_path, file_hash))
             conn.commit()
 
     def upsert_node(self, node_id: str, data: Dict[str, Any], node_type: str) -> None:
@@ -54,7 +64,7 @@ class SQLiteGraphStore:
             self.logger.error(f"Failed to upsert node {node_id}: {e}")
 
     def insert_edge(self, edge_data: Dict[str, Any]) -> None:
-        """Performs the initial insertion of a relation edge."""
+        """Performs initial insertion of a relation edge."""
         try:
             with sqlite3.connect(self.db_path) as conn:
                 cursor = conn.cursor()
@@ -69,27 +79,19 @@ class SQLiteGraphStore:
                     json.dumps(edge_data)
                 ))
                 conn.commit()
-        except sqlite3.IntegrityError:
-            self.logger.warning(f"Edge {edge_data['id']} already exists. Use update_edge_consensus.")
         except sqlite3.Error as e:
             self.logger.error(f"Database error during edge insertion: {e}")
 
     def update_edge_consensus(self, edge_id: str, weight: float, citation_count: int, source_files: str) -> None:
-        """Updates an edge with new consensus weights and aggregated source lists."""
-        try:
-            with sqlite3.connect(self.db_path) as conn:
-                cursor = conn.cursor()
-                cursor.execute("""
-                    UPDATE edges 
-                    SET weight = ?, citation_count = ?, source_files = ?
-                    WHERE id = ?
-                """, (weight, citation_count, source_files, edge_id))
-                conn.commit()
-        except sqlite3.Error as e:
-            self.logger.error(f"Failed to update consensus for edge {edge_id}: {e}")
+        """Updates an edge with aggregated consensus weights and source lists."""
+        with sqlite3.connect(self.db_path) as conn:
+            cursor = conn.cursor()
+            cursor.execute("""
+                UPDATE edges SET weight = ?, citation_count = ?, source_files = ? WHERE id = ?
+            """, (weight, citation_count, source_files, edge_id))
+            conn.commit()
 
     def get_edge(self, edge_id: str) -> Optional[Dict[str, Any]]:
-        """Retrieves a single edge and its consensus metadata."""
         with sqlite3.connect(self.db_path) as conn:
             conn.row_factory = sqlite3.Row
             cursor = conn.cursor()
@@ -98,7 +100,6 @@ class SQLiteGraphStore:
             return dict(row) if row else None
 
     def get_all_edges(self) -> List[Dict[str, Any]]:
-        """Returns all edges in the graph for densification/pruning."""
         with sqlite3.connect(self.db_path) as conn:
             conn.row_factory = sqlite3.Row
             cursor = conn.cursor()
@@ -106,66 +107,55 @@ class SQLiteGraphStore:
             return [dict(row) for row in cursor.fetchall()]
 
     def delete_edge(self, edge_id: str) -> None:
-        """Removes an edge from the store (used during pruning)."""
         with sqlite3.connect(self.db_path) as conn:
             cursor = conn.cursor()
             cursor.execute("DELETE FROM edges WHERE id = ?", (edge_id,))
             conn.commit()
 
     def get_decayed_subgraph(self, start_node_ids: List[str], max_depth: int, decay_factor: float, direction: str = "both") -> Dict[str, Any]:
-        """Traverses the graph to retrieve a localized neighborhood for reasoning."""
-        nodes, edges = {}, []
-        visited = set()
+        """Traverses the graph to retrieve a weighted causal neighborhood."""
+        nodes, edges, visited = {}, [], set()
         queue = [(nid, 0, 1.0) for nid in start_node_ids]
-
         with sqlite3.connect(self.db_path) as conn:
             conn.row_factory = sqlite3.Row
             cursor = conn.cursor()
-
             while queue:
                 curr_id, depth, weight = queue.pop(0)
                 if curr_id in visited or depth > max_depth: continue
                 visited.add(curr_id)
-
-                # Fetch node details
                 cursor.execute("SELECT * FROM nodes WHERE id = ?", (curr_id,))
                 n_row = cursor.fetchone()
                 if n_row: nodes[curr_id] = json.loads(n_row["data"])
-
-                # Fetch neighbor edges
-                query = "SELECT * FROM edges WHERE source = ?" if direction == "forward" else \
-                        "SELECT * FROM edges WHERE target = ?" if direction == "backward" else \
-                        "SELECT * FROM edges WHERE source = ? OR target = ?"
-                
-                cursor.execute(query, (curr_id,) if direction != "both" else (curr_id, curr_id))
+                q = "SELECT * FROM edges WHERE source = ?" if direction == "forward" else \
+                    "SELECT * FROM edges WHERE target = ?" if direction == "backward" else \
+                    "SELECT * FROM edges WHERE source = ? OR target = ?"
+                cursor.execute(q, (curr_id,) if direction != "both" else (curr_id, curr_id))
                 for e_row in cursor.fetchall():
                     edge = dict(e_row)
                     edge["decayed_weight"] = edge["weight"] * weight
-                    edges.append(edge)
-                    
-                    next_id = edge["target"] if edge["source"] == curr_id else edge["source"]
-                    queue.append((next_id, depth + 1, edge["decayed_weight"] * decay_factor))
-
+                    if edge not in edges: edges.append(edge)
+                    nxt = edge["target"] if edge["source"] == curr_id else edge["source"]
+                    queue.append((nxt, depth + 1, edge["decayed_weight"] * decay_factor))
         return {"nodes": list(nodes.values()), "edges": edges}
 
     def get_connectivity_stats(self) -> Dict[str, Any]:
-        """Calculates graph integrity metrics including density and island counts."""
+        """Calculates detailed graph integrity and island metrics."""
         with sqlite3.connect(self.db_path) as conn:
             cursor = conn.cursor()
-            cursor.execute("SELECT COUNT(*) FROM nodes")
-            total_nodes = cursor.fetchone()[0]
+            cursor.execute("SELECT id FROM nodes")
+            all_node_ids = {row[0] for row in cursor.fetchall()}
+            cursor.execute("SELECT DISTINCT source FROM edges UNION SELECT DISTINCT target FROM edges")
+            connected_ids = {row[0] for row in cursor.fetchall()}
             cursor.execute("SELECT COUNT(*) FROM edges")
             total_edges = cursor.fetchone()[0]
-            
-            cursor.execute("SELECT DISTINCT source FROM edges UNION SELECT DISTINCT target FROM edges")
-            connected_nodes = len(cursor.fetchall())
-            
-            density = (2 * total_edges) / (total_nodes * (total_nodes - 1)) if total_nodes > 1 else 0
-            
+            node_count = len(all_node_ids)
+            isolated_ids = list(all_node_ids - connected_ids)
+            density = (2 * total_edges) / (node_count * (node_count - 1)) if node_count > 1 else 0
             return {
-                "total_nodes": total_nodes,
+                "total_nodes": node_count,
                 "total_edges": total_edges,
-                "connected_count": connected_nodes,
-                "isolated_count": total_nodes - connected_nodes,
+                "connected_count": len(connected_ids),
+                "isolated_count": len(isolated_ids),
+                "isolated_node_ids": isolated_ids,
                 "density": density
             }

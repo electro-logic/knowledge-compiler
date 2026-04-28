@@ -1,6 +1,6 @@
 """
-Main orchestration entry point for Knowledge Compiler v6.0.
-Wires externalized prompts and modular schemas into the extraction and reasoning pipeline.
+Main orchestration entry point for Knowledge Compiler v6.3.
+Wires consensus-aware compilation and modular reasoning into a multi-phase pipeline.
 """
 import argparse
 import os
@@ -16,7 +16,6 @@ from reasoner import ReasoningEngine
 from graph.sqlite_store import SQLiteGraphStore
 from vector.qdrant_store import QdrantVectorStore
 from vector.embeddings import OllamaEmbeddingModel
-from graph.resolver import ConceptResolver
 from ingestion.chunker import SemanticChunker
 from ingestion.pdf_loader import PDFLoader
 from ingestion.md_loader import MarkdownLoader
@@ -24,19 +23,18 @@ from glossary_loader import GlossaryLoader
 import cli_runner
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Knowledge Compiler CLI v6.0 - Domain Modular Mode")
-    parser.add_argument("--path", type=str, required=True, help="Path to folder containing input documents")
-    parser.add_argument("--db", type=str, default="./data", help="Directory to store databases and reports")
-    parser.add_argument("--schema", type=str, default="./domain_schema.json", help="Path to domain ontology rules")
-    parser.add_argument("--prompts", type=str, default="./domain_prompts.json", help="Path to prompt templates configuration")
-    parser.add_argument("--model", type=str, default="phi4:14b", help="Extraction LLM (Strict JSON)")
+    parser = argparse.ArgumentParser(description="Knowledge Compiler CLI v6.3")
+    parser.add_argument("--path", type=str, required=True, help="Path to input documents")
+    parser.add_argument("--db", type=str, default="./data", help="Directory for databases")
+    parser.add_argument("--schema", type=str, default="./domain_schema.json", help="Ontology schema")
+    parser.add_argument("--prompts", type=str, default="./domain_prompts.json", help="Prompt config")
+    parser.add_argument("--model", type=str, default="phi4:14b", help="Extraction LLM")
     parser.add_argument("--reasoner", type=str, default="deepseek-r1:14b", help="Reasoning LLM")
     parser.add_argument("--embedding", type=str, default="mxbai-embed-large", help="Embedding model")
-    parser.add_argument("--threshold", type=float, default=0.90, help="Semantic resolver threshold")
-    parser.add_argument("--workers", type=int, default=1, help="Parallel extraction workers")
-    parser.add_argument("--ctx", type=int, default=6144, help="LLM Context Window size")
+    parser.add_argument("--workers", type=int, default=1, help="Parallel workers")
+    parser.add_argument("--ctx", type=int, default=6144, help="LLM Context size")
     parser.add_argument("--rebuild", action="store_true", help="Delete and rebuild databases")
-    parser.add_argument("--densify", action="store_true", help="Run a densification pass")
+    parser.add_argument("--densify", action="store_true", help="Run densification pass")
     args = parser.parse_args()
 
     os.makedirs(args.db, exist_ok=True)
@@ -47,48 +45,37 @@ def main() -> None:
     assets_path = os.path.join(args.db, "assets")
 
     if args.rebuild:
-        for path in [sqlite_path, qdrant_path, llm_log_path, assets_path]:
-            if os.path.exists(path):
-                if os.path.isdir(path): shutil.rmtree(path)
-                else: os.remove(path)
+        for p in [sqlite_path, qdrant_path, llm_log_path, assets_path]:
+            if os.path.exists(p):
+                if os.path.isdir(p): shutil.rmtree(p)
+                else: os.remove(p)
         print("[INFO] Databases reset.")
 
-    try:
-        extraction_llm = get_llm(provider="ollama", model=args.model, context_window=args.ctx, log_dir=llm_log_path)
-        reasoner_llm = get_llm(provider="ollama", model=args.reasoner or args.model, context_window=args.ctx, log_dir=llm_log_path)
-    except Exception as error:
-        print(f"[ERROR] Failed to initialize LLMs: {error}")
-        sys.exit(1)
-
-    # v6.0 Initialization: Externalized Prompts & Infrastructure
+    # v6.3 Component Initialization [cite: 797, 526, 527]
     prompt_manager = IRPrompts(config_path=args.prompts)
     embedding_model = OllamaEmbeddingModel(model_name=args.embedding)
-    graph_store = SQLiteGraphStore(database_path=sqlite_path)
+    graph_store = SQLiteGraphStore(db_path=sqlite_path)
     vector_store = QdrantVectorStore(embedding_model=embedding_model, storage_path=qdrant_path)
-    resolver = ConceptResolver(vector_store=vector_store, semantic_threshold=args.threshold)
     
-    # Inject prompt manager into the extractor
-    extractor = KnowledgeExtractor(llm_client=extraction_llm, prompt_manager=prompt_manager, context_limit=args.ctx)
-    
-    compiler = KnowledgeCompiler(
-        extractor=extractor, 
-        graph_store=graph_store, 
-        vector_store=vector_store, 
-        resolver=resolver,
-        schema_path=args.schema
+    extractor = KnowledgeExtractor(
+        llm_client=get_llm(provider="ollama", model=args.model, context_window=args.ctx, log_dir=llm_log_path),
+        prompt_manager=prompt_manager,
+        context_limit=args.ctx
     )
+    
+    compiler = KnowledgeCompiler(extractor=extractor, graph_store=graph_store, vector_store=vector_store)
     
     reasoner = ReasoningEngine(
-        llm_client=reasoner_llm, 
-        compiler=compiler, 
-        prompt_manager=prompt_manager # New dependency
+        llm_client=get_llm(provider="ollama", model=args.reasoner or args.model, context_window=args.ctx, log_dir=llm_log_path),
+        compiler=compiler,
+        prompt_manager=prompt_manager
     )
 
+    # Ingestion Pipeline logic [cite: 528, 529, 530]
     loader_pdf = PDFLoader(assets_dir=assets_path)
     loader_md = MarkdownLoader()
     chunker = SemanticChunker(embedding_model=embedding_model, max_chars=1500)
 
-    # File Routing Logic
     files = [os.path.join(args.path, f) for f in os.listdir(args.path) if os.path.isfile(os.path.join(args.path, f))]
     glossary_path = next((f for f in files if f.lower().endswith("glossary.md")), None)
     questions_path = next((f for f in files if f.lower().endswith("questions.md")), None)
@@ -120,9 +107,9 @@ def main() -> None:
     if args.densify:
         compiler.densify_graph()
 
+    # Final Telemetry and Execution [cite: 531]
     cli_runner.print_graph_stats(graph_store)
-    stats = graph_store.get_connectivity_stats()
-    cli_runner.export_integrity_report(stats, report_path)
+    cli_runner.export_integrity_report(graph_store.get_connectivity_stats(), report_path)
 
     if questions_path:
         cli_runner.run_batch_queries(reasoner, questions_path, lexicon=lexicon_string)
