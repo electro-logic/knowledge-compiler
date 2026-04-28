@@ -1,16 +1,24 @@
 """
 Defines the Knowledge Intermediate Representation (KIR) schema.
-v6.1: Added auto-ID generation and robust type coercion for LLM compatibility.
+v6.3: Implements robust list-to-string coercion and fallback defaults for IDs.
 """
 import uuid
 from typing import List, Dict, Any, Optional, Annotated
 from pydantic import BaseModel, Field, BeforeValidator
 
-# Helper to ensure IDs are always strings even if LLM outputs integers
-CoercedStr = Annotated[str, BeforeValidator(lambda v: str(v) if v is not None else v)]
+def coerce_to_string(value: Any) -> str:
+    """Standardizes LLM output by converting lists or None to a valid string."""
+    if value is None:
+        return "unspecified"
+    if isinstance(value, list):
+        return "; ".join(str(item) for item in value)
+    return str(value)
+
+# Annotation for resilient string fields
+CoercedStr = Annotated[str, BeforeValidator(coerce_to_string)]
 
 def generate_id() -> str:
-    """Generates a unique short hash for missing IDs."""
+    """Generates a unique 8-character hash for missing identifiers."""
     return uuid.uuid4().hex[:8]
 
 class PatternNode(BaseModel):
@@ -19,9 +27,9 @@ class PatternNode(BaseModel):
     layer: str = "architecture"
     type: str = "pattern"
     sub_type: str = "design_pattern"
-    name: str
-    problem: str
-    solution: str
+    name: CoercedStr
+    problem: CoercedStr
+    solution: CoercedStr
     domain: str = "general_engineering"
     tradeoffs: List[str] = []
 
@@ -31,8 +39,8 @@ class ConceptNode(BaseModel):
     layer: str = "logic_rtl"
     type: str = "concept"
     sub_type: str = "principle"
-    name: str
-    description: str
+    name: CoercedStr
+    description: CoercedStr
     aliases: List[str] = []
     domain: str = "general_engineering"
     importance: float = Field(default=0.5, ge=0.0, le=1.0)
@@ -43,10 +51,10 @@ class FailureNode(BaseModel):
     layer: str = "physics"
     type: str = "failure"
     sub_type: str = "fault_condition"
-    name: str
-    symptom: str
-    root_cause: str
-    fix: str
+    name: CoercedStr
+    symptom: CoercedStr
+    root_cause: CoercedStr
+    fix: CoercedStr
     domain: str = "general_engineering"
     related_concepts: List[str] = []
 

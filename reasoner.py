@@ -1,6 +1,6 @@
 """
-Modular Reasoning Engine for Knowledge Compiler v6.1.
-v6.1 Patch: Restored compatibility with CLI runner kwargs and improved intent logging.
+Modular Reasoning Engine for Knowledge Compiler v6.3.
+v6.3: Implements consensus-aware synthesis using multi-source metadata.
 """
 import json
 import logging
@@ -17,54 +17,18 @@ class ReasoningEngine:
         self.max_depth: int = 3
         self.weight_decay: float = 0.85
 
-    def _analyze_query(self, query: str) -> Dict[str, Any]:
-        """Analyzes intent using domain-specific instructions from prompt_manager."""
-        base_prompt = self.prompts.get_reasoning_intent_prompt()
-        prompt = (
-            f"{base_prompt}\n\n"
-            "Output ONLY valid JSON. Example: {\"entities\": [\"example\"], \"intent\": \"backward\"}\n"
-            f"Query: {query}"
-        )
-        try:
-            response_text = self.llm_client.generate(prompt, json_mode=True).strip()
-            # Clean possible markdown formatting
-            if "```" in response_text:
-                response_text = response_text.split("```")[1].replace("json", "").strip()
-                
-            data = json.loads(response_text)
-            print(f"[REASONER] Intent: {data.get('intent', 'both')} | Entities: {data.get('entities', [])}")
-            return data
-        except Exception as error:
-            self.logger.warning(f"Intent analysis failed: {error}. Falling back to 'both'.")
-            return {"entities": [], "intent": "both"}
-
     def ask(self, query: str, lexicon: str = "", **kwargs) -> Dict[str, Any]:
-        """
-        Executes a multi-hop graph walk with Hybrid Entry Point fallback.
-        v6.1: Added **kwargs to handle legacy 'strict_mode' from CLI runner.
-        """
+        """Executes a multi-hop graph walk with Source-Normalized Consensus awareness."""
         analysis = self._analyze_query(query)
         entities = analysis.get("entities", [])
         intent = analysis.get("intent", "both")
         
         # 1. HYBRID ENTRY POINT RETRIEVAL
-        entry_node_ids: Set[str] = set()
-        
-        # Priority A: Precision Entity Lookup
-        for entity in entities:
-            hits = self.vector_store.search(entity, top_k=2, apply_boosting=True)
-            for hit in hits: entry_node_ids.add(hit["id"])
-        
-        # Priority B: Global Vector Fallback
-        if not entry_node_ids:
-            self.logger.info("[REASONER] Precision entities found no hits. Falling back to global search.")
-            global_hits = self.vector_store.search(query, top_k=3, apply_boosting=False)
-            for hit in global_hits: entry_node_ids.add(hit["id"])
-
+        entry_node_ids = self._get_entry_nodes(entities, query)
         if not entry_node_ids:
             return {"answer": "Insufficient knowledge coverage.", "nodes": [], "edges": []}
 
-        # 2. Intent-Aware Graph Walk
+        # 2. INTENT-AWARE GRAPH WALK
         subgraph = self.graph_store.get_decayed_subgraph(
             start_node_ids=list(entry_node_ids),
             max_depth=self.max_depth,
@@ -78,12 +42,12 @@ class ReasoningEngine:
         if not nodes:
             return {"answer": "No causal pathways found.", "nodes": list(entry_node_ids), "edges": []}
 
-        # 3. Contextual Synthesis using External Guidelines
-        context_block = self._format_context(nodes, edges)
+        # 3. CONTEXTUAL SYNTHESIS (Consensus-Aware)
+        context_block = self._format_consensus_context(nodes, edges)
         synthesis_rules = self.prompts.get_synthesis_instructions()
         
         reasoning_prompt = (
-            f"Knowledge Graph Context:\n{context_block}\n\n"
+            f"Knowledge Graph Context (Consensus-Weighted):\n{context_block}\n\n"
             f"User Query: {query}\n\n"
             f"Instructions:\n{synthesis_rules}"
         )
@@ -98,20 +62,53 @@ class ReasoningEngine:
             "intent": intent
         }
 
-    def _format_context(self, nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]]) -> str:
-        """Serializes the graph neighborhood for LLM processing."""
+    def _get_entry_nodes(self, entities: List[str], query: str) -> Set[str]:
+        """Priority-based retrieval of graph entry points."""
+        entry_ids: Set[str] = set()
+        for entity in entities:
+            hits = self.vector_store.search(entity, top_k=2, apply_boosting=True)
+            for hit in hits: entry_ids.add(hit["id"])
+        
+        if not entry_ids:
+            global_hits = self.vector_store.search(query, top_k=3, apply_boosting=False)
+            for hit in global_hits: entry_ids.add(hit["id"])
+        return entry_ids
+
+    def _format_consensus_context(self, nodes: List[Dict[str, Any]], edges: List[Dict[str, Any]]) -> str:
+        """Serializes graph with multi-source consensus metadata for the LLM."""
         lines = ["--- ENTITIES ---"]
         node_map = {}
         for n in nodes:
-            n_id, name = n.get("id"), n.get("name", n.get("id"))
-            desc = n.get("description") or n.get("problem") or "Metadata unavailable."
+            n_id = n.get("id")
+            name = n.get("name", n_id)
+            desc = n.get("description") or n.get("problem") or "No description available."
             node_map[n_id] = name
             lines.append(f"[{n_id}] {name}: {desc}")
             
-        lines.append("\n--- CAUSAL PATHWAYS ---")
+        lines.append("\n--- CAUSAL PATHWAYS (Consensus Verified) ---")
         for e in edges:
             src_n = node_map.get(e["source"], e["source"])
             tgt_n = node_map.get(e["target"], e["target"])
-            lines.append(f"({src_n}) --[{e['relation']}]--> ({tgt_n}) | Weight: {e.get('decayed_weight', 1.0):.2f}")
+            
+            # Extract source file count for arbitration
+            sources = json.loads(e.get("source_files", "[]"))
+            source_count = len(sources)
+            consensus_label = "HIGH CONSENSUS" if source_count > 1 else "SINGLE SOURCE"
+            
+            lines.append(
+                f"({src_n}) --[{e['relation']}]--> ({tgt_n}) | "
+                f"Weight: {e.get('decayed_weight', 1.0):.2f} | "
+                f"Sources: {source_count} ({consensus_label}) | "
+                f"Reasoning: {e.get('reasoning', '')}"
+            )
             
         return "\n".join(lines)
+
+    def _analyze_query(self, query: str) -> Dict[str, Any]:
+        """Identifies intent and entities via prompt manager."""
+        prompt = f"{self.prompts.get_reasoning_intent_prompt()}\nQuery: {query}"
+        try:
+            response = self.llm_client.generate(prompt, json_mode=True)
+            return json.loads(response) if isinstance(response, str) else response
+        except Exception:
+            return {"entities": [], "intent": "both"}

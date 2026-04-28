@@ -1,189 +1,96 @@
 """
-Core Knowledge Compiler pipeline for KIR processing.
-v5.3: Restored telemetry return types, hardened parallel commits, and enabled modular ontology.
+Orchestrates the compilation of KIR batches into the global knowledge graph.
+v6.3: Implemented Source-Normalized Consensus and deterministic edge hashing.
 """
-
+import hashlib
+import json
 import logging
-import sqlite3
-from typing import Dict, Any, List, Optional
-
+from typing import Dict, Any, List
 from ir.schema import IRBatch, RelationEdge
-from graph.ontology_validator import OntologyValidator
-from graph.canonicalizer import Canonicalizer
-
 
 class KnowledgeCompiler:
-    def __init__(
-        self, 
-        extractor: Any, 
-        graph_store: Any, 
-        vector_store: Any, 
-        resolver: Any,
-        schema_path: str = "./domain_schema.json"
-    ) -> None:
+    def __init__(self, extractor: Any, graph_store: Any, vector_store: Any):
         self.extractor = extractor
         self.graph_store = graph_store
         self.vector_store = vector_store
-        self.resolver = resolver
         self.logger = logging.getLogger("KnowledgeCompiler")
-        
-        # Initialize v5.3 modular engine components
-        self.validator = OntologyValidator(schema_path=schema_path)
-        self.canonicalizer = Canonicalizer(graph_store, vector_store)
-        self.reset_stats()
+        self.stats = {"nodes": 0, "edges_processed": 0, "edges_dropped": 0}
 
-    def reset_stats(self) -> None:
-        """Restores telemetry counters for CLI progress bar tracking."""
-        self.stats = {"edges_processed": 0, "edges_dropped": 0}
+    def compile_chunk(self, text: str, source: str, lexicon: str = "", is_densify: bool = False) -> IRBatch:
+        """Extracts and commits a batch of knowledge from a raw text chunk."""
+        batch = self.extractor.extract(text, lexicon=lexicon)
+        self._process_and_commit_batch(batch, source_file=source)
+        return batch
 
-    def compile_chunk(
-        self, 
-        text: str, 
-        source: str = "dataset", 
-        lexicon: str = "", 
-        is_densify: bool = False
-    ) -> IRBatch:
-        """Extracts and compiles a text chunk, returning the batch for telemetry profiling."""
-        if not self.extractor:
-            self.logger.error("No extractor provided. Cannot compile raw text.")
-            return IRBatch()
-            
-        try:
-            # 1. Extraction: Text -> IRBatch
-            ir_data = self.extractor.extract(text, lexicon=lexicon)
-            
-            # 2. Compilation: IRBatch -> Graph Persistence
-            self.compile_pre_extracted_batch(ir_data, source=source)
-            
-            # Return the batch so the caller can access usage_pct metadata [cite: 12-13, 210]
-            return ir_data
-        except Exception as e:
-            self.logger.error(f"Failed to compile chunk: {e}")
-            return IRBatch()
+    def compile_pre_extracted_batch(self, data: Dict[str, Any], source: str) -> IRBatch:
+        """Directly ingests pre-extracted JSON, bypassing the LLM extraction loop."""
+        batch = IRBatch(**data)
+        self._process_and_commit_batch(batch, source_file=source)
+        return batch
 
-    def compile_pre_extracted_batch(self, batch_data: Any, source: str = "dataset") -> IRBatch:
-        """Standardizes and commits pre-structured IR data to the persistent stores."""
-        try:
-            # Safely handle both raw dicts (JSON) and Pydantic objects (LLM) [cite: 332-333]
-            raw_dict = batch_data.model_dump() if hasattr(batch_data, "model_dump") else batch_data
-            
-            clean_data = self._ensure_batch_prefixes(raw_dict)
-            batch = IRBatch(**clean_data)
-            
-            # Safe domain assignment for provenance tracking [cite: 350-351]
-            for node_list in [batch.concepts, batch.patterns, batch.failures]:
-                for node in node_list:
-                    if not node.domain or node.domain == "general_engineering":
-                        node.domain = source 
-            
-            self._process_and_commit_batch(batch)
-            return batch
-        except Exception as e:
-            self.logger.error(f"Unexpected error compiling batch: {e}")
-            return IRBatch()
+    def _process_and_commit_batch(self, batch: IRBatch, source_file: str) -> None:
+        """Commits nodes and edges using Source-Normalized Consensus logic."""
+        # 1. Upsert Nodes
+        for node_list in [batch.concepts, batch.patterns, batch.failures]:
+            for node in node_list:
+                self.graph_store.upsert_node(node.id, node.model_dump(), node.type)
+                self.vector_store.upsert_node(node.id, node.model_dump(), node.type)
+                self.stats["nodes"] += 1
 
-    def _ensure_batch_prefixes(self, data: Dict[str, Any]) -> Dict[str, Any]:
-        """Sanitizes IDs and validates Relation verbs to prevent Pydantic validation failures."""
-        prefix_map = {"concepts": "concept_", "patterns": "pattern_", "failures": "fail_"}
-        
-        # Allowed literals from the RelationType definition [cite: 348-349]
-        valid_verbs = {
-            "causes", "depends_on", "used_in", "fixes", "contradicts", "part_of", 
-            "similar_to", "implements", "prevents", "mitigates", "increases", 
-            "decreases", "trades_off", "enables", "violates", "correlates_with"
-        }
-
-        for key, prefix in prefix_map.items():
-            if key in data and isinstance(data[key], list):
-                for item in data[key]:
-                    if "id" in item and not str(item["id"]).startswith(prefix):
-                        item["id"] = f"{prefix}{item['id']}"
-                        
-        if "relations" in data and isinstance(data["relations"], list):
-            for rel in data["relations"]:
-                # Normalize invalid relation verbs to 'similar_to'
-                verb = rel.get("relation", "similar_to").lower()
-                if verb not in valid_verbs:
-                    rel["relation"] = "similar_to"
+        # 2. Commit Edges with Consensus Tracking
+        for rel in batch.relations:
+            self.stats["edges_processed"] += 1
+            
+            # Create a deterministic ID to prevent UNIQUE constraint collisions
+            deterministic_id = hashlib.md5(
+                f"{rel.source}_{rel.relation}_{rel.target}".encode()
+            ).hexdigest()[:12]
+            
+            # Check for existing consensus
+            existing = self.graph_store.get_edge(deterministic_id)
+            
+            if existing:
+                # Update existing edge: Aggregate sources and confidence
+                sources = set(json.loads(existing.get("source_files", "[]")))
+                sources.add(source_file)
                 
-                # Best-effort prefixing for source/target strings [cite: 338]
-                for field in ["source", "target"]:
-                    if field in rel:
-                        val = str(rel[field])
-                        if not any(val.startswith(p) for p in prefix_map.values()):
-                            if "problem" in val or "pattern" in val: rel[field] = f"pattern_{val}"
-                            elif "fail" in val or "error" in val: rel[field] = f"fail_{val}"
-                            else: rel[field] = f"concept_{val}"
-        return data
-
-    def _process_and_commit_batch(self, batch: IRBatch) -> None:
-        """Hardened commit logic that prevents race conditions by syncing SQLite before Qdrant."""
-        all_nodes = []
-        all_nodes.extend(batch.concepts)
-        all_nodes.extend(batch.patterns)
-        all_nodes.extend(batch.failures)
-        
-        new_nodes_data = []
-        
-        # 1. Semantic Resolution & Canonicalization [cite: 241, 284]
-        for node in all_nodes:
-            node_type = getattr(node, "type", "concept")
-            existing_id = self.resolver.resolve_node(node)
-            
-            if existing_id:
-                # Merge existing nodes using semantic matching [cite: 242-243]
-                self.canonicalizer.merge_nodes(existing_id, node)
+                new_citation_count = existing["citation_count"] + 1
+                # Consensus Weight: Confidence * (1 + ln(unique_sources))
+                import math
+                consensus_factor = 1.0 + math.log(len(sources))
+                new_weight = (rel.confidence * consensus_factor)
+                
+                self.graph_store.update_edge_consensus(
+                    deterministic_id,
+                    weight=new_weight,
+                    citation_count=new_citation_count,
+                    source_files=json.dumps(list(sources))
+                )
             else:
-                # Stage new nodes for relational storage
-                new_nodes_data.append((node.id, node_type, node.model_dump()))
-
-        # 2. SQLITE COMMIT (PRIMARY SYNC)
-        # We commit here first to ensure context is available for concurrent merge lookups
-        if new_nodes_data:
-            self.graph_store.add_nodes_batch(new_nodes_data)
-
-        # 3. VECTOR STORE SYNC (SECONDARY SYNC)
-        # Ensures existing context is searchable if another worker finds this node semantically
-        for n_id, n_type, n_meta in new_nodes_data:
-            self.vector_store.upsert_node(n_id, n_meta, n_type)
-
-        # 4. Physics-Aware Edge Validation & Damped Persistence [cite: 227, 276-277]
-        raw_edges = [edge.model_dump() for edge in batch.relations]
-        valid_edges_data = self.validator.validate_edges(
-            edges=raw_edges,
-            concepts=batch.concepts,
-            patterns=batch.patterns,
-            failures=batch.failures
-        )
-        
-        valid_edges = [RelationEdge(**edata) for edata in valid_edges_data]
-        if valid_edges:
-            self.graph_store.add_relations_batch(valid_edges)
-            
-        # Update telemetry stats [cite: 342-343]
-        dropped_count = len(raw_edges) - len(valid_edges)
-        self.stats["edges_processed"] += len(raw_edges)
-        self.stats["edges_dropped"] += dropped_count
-        
-        self.logger.info(f"Batch Processed: {len(all_nodes)} nodes, {len(valid_edges)} valid edges.")
+                # New edge: Initialize with single source
+                rel.id = deterministic_id
+                rel_data = rel.model_dump()
+                rel_data["source_files"] = json.dumps([source_file])
+                self.graph_store.insert_edge(rel_data)
 
     def densify_graph(self) -> None:
-        """Executes multi-hop edge inference and the hygiene pruning pass."""
-        self.logger.info("Executing graph densification and hygiene pass...")
-        self._prune_weak_edges()
+        """Refines the graph by pruning weak, non-consensus edges."""
+        self.logger.info("Starting graph densification pass...")
+        self._prune_weak_edges(min_weight=0.7, min_sources=1)
 
-    def _prune_weak_edges(self, min_weight: float = 0.6) -> None:
-        """Removes low-confidence or hallucinated edges that lack consensus [cite: 345-346]."""
-        try:
-            with sqlite3.connect(self.graph_store.db_path) as conn:
-                cursor = conn.cursor()
-                cursor.execute(
-                    "DELETE FROM edges WHERE weight < ? AND citation_count <= 1", 
-                    (min_weight,)
-                )
-                deleted = cursor.rowcount
-                conn.commit()
-            if deleted > 0:
-                self.logger.info(f"[HYGIENE] Pruned {deleted} weak/hallucinated edges.")
-        except Exception as e:
-            self.logger.error(f"Edge pruning failed: {e}")
+    def _prune_weak_edges(self, min_weight: float, min_sources: int) -> None:
+        """Removes edges that lack multi-source corroboration or high confidence."""
+        edges = self.graph_store.get_all_edges()
+        dropped = 0
+        for edge in edges:
+            sources = json.loads(edge.get("source_files", "[]"))
+            # High-priority rule: If weight is low AND only one person said it, drop it.
+            if edge["weight"] < min_weight and len(sources) <= min_sources:
+                self.graph_store.delete_edge(edge["id"])
+                dropped += 1
+        
+        self.stats["edges_dropped"] = dropped
+        self.logger.info(f"Pruned {dropped} low-consensus edges.")
+
+    def reset_stats(self) -> None:
+        self.stats = {"nodes": 0, "edges_processed": 0, "edges_dropped": 0}
