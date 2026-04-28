@@ -1,9 +1,9 @@
 """
-Defensive Pydantic schema for Knowledge Compiler v6.6.1.
-v6.6.1: Added Layer Coercion to prevent pipeline crashes on LLM hallucinations.
+Defensive Pydantic schema for Knowledge Compiler v6.6.2.
+v6.6.2: Added structural repair logic to handle cross-node attribute hallucinations.
 """
 from typing import Annotated, List, Optional, Literal, Any, Dict
-from pydantic import BaseModel, Field, BeforeValidator
+from pydantic import BaseModel, Field, BeforeValidator, model_validator
 
 def coerce_to_str(value: Any) -> str:
     if isinstance(value, list):
@@ -11,12 +11,10 @@ def coerce_to_str(value: Any) -> str:
     return str(value)
 
 def coerce_layer(value: Any) -> str:
-    """Coerces LLM hallucinations into the 4 strict Grounded Authority layers."""
     val = str(value).lower()
     valid = ["physics", "timing", "architecture", "rtl"]
     if val in valid:
         return val
-    # Heuristic mapping for common hardware hallucinations
     if any(x in val for x in ["phys", "device", "silicon", "semiconductor"]):
         return "physics"
     if any(x in val for x in ["time", "clock", "delay", "skew", "slack"]):
@@ -35,36 +33,58 @@ class BaseNode(BaseModel):
     id: CoercedStr
     name: CoercedStr
     domain: CoercedStr = Field(default="digital_logic")
-    layer: CoercedLayer = Field(
-        default="rtl",
-        description="The hierarchical physics layer for causality ranking."
-    )
-    functional_role: Optional[CoercedStr] = Field(
-        default=None,
-        description="Intent-tagging role (e.g., 'power', 'timing', 'reset')."
-    )
+    layer: CoercedLayer = Field(default="rtl")
+    functional_role: Optional[CoercedStr] = Field(default=None)
 
 class ConceptNode(BaseNode):
     sub_type: Optional[CoercedStr] = None
-    description: CoercedStr
+    description: CoercedStr = Field(default="No description provided.")
+
+    @model_validator(mode='before')
+    @classmethod
+    def repair_concept(cls, data: Any) -> Any:
+        if isinstance(data, dict) and "description" not in data:
+            # Se l'LLM ha usato 'problem' o 'symptom' al posto di 'description'
+            data["description"] = data.get("problem") or data.get("symptom") or "Contextual node."
+        return data
 
 class PatternNode(BaseNode):
-    problem: CoercedStr
-    solution: CoercedStr
+    problem: CoercedStr = Field(default="Issue not explicitly defined.")
+    solution: CoercedStr = Field(default="Mitigation strategy not provided.")
     tradeoffs: List[CoercedStr] = Field(default_factory=list)
 
+    @model_validator(mode='before')
+    @classmethod
+    def repair_pattern(cls, data: Any) -> Any:
+        if isinstance(data, dict):
+            # Se l'LLM ha usato la struttura Concept (description) per un Pattern
+            if "description" in data:
+                if "problem" not in data: data["problem"] = data["description"]
+                if "solution" not in data: data["solution"] = "Refer to description."
+        return data
+
 class FailureNode(BaseNode):
-    symptom: CoercedStr
-    root_cause: CoercedStr
+    symptom: CoercedStr = Field(default="Unspecified symptom.")
+    root_cause: CoercedStr = Field(default="Unknown root cause.")
     fix: Optional[CoercedStr] = None
+
+    @model_validator(mode='before')
+    @classmethod
+    def repair_failure(cls, data: Any) -> Any:
+        if isinstance(data, dict):
+            if "description" in data and "symptom" not in data:
+                data["symptom"] = data["description"]
+            if "problem" in data and "symptom" not in data:
+                data["symptom"] = data["problem"]
+        return data
 
 class RelationEdge(BaseModel):
     id: CoercedStr
     source: CoercedStr
     target: CoercedStr
     relation: CoercedStr
-    confidence: float = Field(ge=0.0, le=1.0)
-    reasoning: CoercedStr
+    confidence: float = Field(ge=0.0, le=1.0, default=0.5)
+    reasoning: CoercedStr = Field(default="Inferred relation.")
     context_scope: CoercedStr = Field(default="Universal")
 
 class IRBatch(BaseModel):
