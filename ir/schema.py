@@ -1,20 +1,24 @@
 """
 Defines the Knowledge Intermediate Representation (KIR) schema.
-v5.3: Domain-agnostic upgrade. Relaxed Enum/Literal constraints for external schema compatibility.
+v6.1: Added auto-ID generation and robust type coercion for LLM compatibility.
 """
-from typing import List, Dict, Any, Optional
-from pydantic import BaseModel, Field
+import uuid
+from typing import List, Dict, Any, Optional, Annotated
+from pydantic import BaseModel, Field, BeforeValidator
 
-# v5.3: Sub-types used for fine-grained Negative Causal Constraints
-# Examples: 'component', 'phenomenon', 'process', 'principle', 'requirement'
-# These are validated by the OntologyValidator against the domain_schema.json.
+# Helper to ensure IDs are always strings even if LLM outputs integers
+CoercedStr = Annotated[str, BeforeValidator(lambda v: str(v) if v is not None else v)]
+
+def generate_id() -> str:
+    """Generates a unique short hash for missing IDs."""
+    return uuid.uuid4().hex[:8]
 
 class PatternNode(BaseModel):
-    id: str
+    id: CoercedStr = Field(default_factory=generate_id)
     canonical_id: Optional[str] = None
-    layer: str = "architecture"  # Changed from Enum to str for modularity
+    layer: str = "architecture"
     type: str = "pattern"
-    sub_type: str = "design_pattern" # Added for v5.3 constraint parity
+    sub_type: str = "design_pattern"
     name: str
     problem: str
     solution: str
@@ -22,7 +26,7 @@ class PatternNode(BaseModel):
     tradeoffs: List[str] = []
 
 class ConceptNode(BaseModel):
-    id: str
+    id: CoercedStr = Field(default_factory=generate_id)
     canonical_id: Optional[str] = None
     layer: str = "logic_rtl"
     type: str = "concept"
@@ -34,11 +38,11 @@ class ConceptNode(BaseModel):
     importance: float = Field(default=0.5, ge=0.0, le=1.0)
 
 class FailureNode(BaseModel):
-    id: str
+    id: CoercedStr = Field(default_factory=generate_id)
     canonical_id: Optional[str] = None
     layer: str = "physics"
     type: str = "failure"
-    sub_type: str = "fault_condition" # Added for v5.3 constraint parity
+    sub_type: str = "fault_condition"
     name: str
     symptom: str
     root_cause: str
@@ -47,15 +51,15 @@ class FailureNode(BaseModel):
     related_concepts: List[str] = []
 
 class EvidenceNode(BaseModel):
-    id: str
+    id: CoercedStr = Field(default_factory=generate_id)
     content: str
     source_ref: str
 
 class RelationEdge(BaseModel):
-    id: str
-    source: str
-    target: str
-    relation: str  # Changed from Literal to str to allow custom domain verbs
+    id: CoercedStr = Field(default_factory=generate_id)
+    source: CoercedStr
+    target: CoercedStr
+    relation: str
     confidence: float = 1.0
     weight: float = 1.0
     reasoning: str = ""
@@ -64,7 +68,7 @@ class RelationEdge(BaseModel):
     context_scope: str = "Universal"
 
 class IRBatch(BaseModel):
-    """Container for a batch of compiled knowledge with v5.3 telemetry metadata."""
+    """Container for a batch of compiled knowledge with telemetry metadata."""
     concepts: List[ConceptNode] = Field(default_factory=list)
     patterns: List[PatternNode] = Field(default_factory=list)
     failures: List[FailureNode] = Field(default_factory=list)

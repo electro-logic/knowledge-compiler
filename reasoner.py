@@ -1,6 +1,6 @@
 """
-Modular Reasoning Engine for Knowledge Compiler v6.0.
-Implements Hybrid Entry Point Retrieval and externalized prompt synthesis.
+Modular Reasoning Engine for Knowledge Compiler v6.1.
+v6.1 Patch: Restored compatibility with CLI runner kwargs and improved intent logging.
 """
 import json
 import logging
@@ -19,7 +19,6 @@ class ReasoningEngine:
 
     def _analyze_query(self, query: str) -> Dict[str, Any]:
         """Analyzes intent using domain-specific instructions from prompt_manager."""
-        # v6.0: Load intent prompt from external schema
         base_prompt = self.prompts.get_reasoning_intent_prompt()
         prompt = (
             f"{base_prompt}\n\n"
@@ -33,14 +32,17 @@ class ReasoningEngine:
                 response_text = response_text.split("```")[1].replace("json", "").strip()
                 
             data = json.loads(response_text)
-            self.logger.info(f"[REASONER] Intent Analysis: {data}")
+            print(f"[REASONER] Intent: {data.get('intent', 'both')} | Entities: {data.get('entities', [])}")
             return data
         except Exception as error:
             self.logger.warning(f"Intent analysis failed: {error}. Falling back to 'both'.")
             return {"entities": [], "intent": "both"}
 
-    def ask(self, query: str, lexicon: str = "") -> Dict[str, Any]:
-        """Executes a multi-hop graph walk with Hybrid Entry Point fallback."""
+    def ask(self, query: str, lexicon: str = "", **kwargs) -> Dict[str, Any]:
+        """
+        Executes a multi-hop graph walk with Hybrid Entry Point fallback.
+        v6.1: Added **kwargs to handle legacy 'strict_mode' from CLI runner.
+        """
         analysis = self._analyze_query(query)
         entities = analysis.get("entities", [])
         intent = analysis.get("intent", "both")
@@ -53,7 +55,7 @@ class ReasoningEngine:
             hits = self.vector_store.search(entity, top_k=2, apply_boosting=True)
             for hit in hits: entry_node_ids.add(hit["id"])
         
-        # Priority B: Global Vector Fallback (If extraction failed)
+        # Priority B: Global Vector Fallback
         if not entry_node_ids:
             self.logger.info("[REASONER] Precision entities found no hits. Falling back to global search.")
             global_hits = self.vector_store.search(query, top_k=3, apply_boosting=False)

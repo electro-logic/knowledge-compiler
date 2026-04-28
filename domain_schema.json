@@ -1,6 +1,6 @@
 {
-  "domain_name": "hardware_engineering_v5",
-  "version": "5.3",
+  "domain_name": "hardware_engineering_v6",
+  "version": "6.2",
   "layers": {
     "physics": 0,
     "timing": 1,
@@ -17,12 +17,12 @@
     {
       "source_type": "pattern",
       "target_type": "concept",
-      "verbs": ["implements", "used_in", "depends_on", "enables"]
+      "verbs": ["implements", "used_in", "depends_on", "enables", "fixes", "prevents", "mitigates"]
     },
     {
       "source_type": "pattern",
       "target_type": "pattern",
-      "verbs": ["depends_on", "implements", "similar_to", "contradicts"]
+      "verbs": ["depends_on", "implements", "similar_to", "contradicts", "part_of"]
     },
     {
       "source_type": "failure",
@@ -32,32 +32,25 @@
     {
       "source_type": "failure",
       "target_type": "concept",
-      "verbs": ["violates", "causes", "correlates_with"]
+      "verbs": ["violates", "causes", "correlates_with", "depends_on"]
     },
     {
       "source_type": "concept",
       "target_type": "concept",
-      "verbs": ["depends_on", "part_of", "similar_to", "causes", "used_in", "implements", "contradicts", "enables"]
+      "verbs": ["depends_on", "part_of", "similar_to", "causes", "used_in", "implements", "contradicts", "enables", "correlates_with"]
     },
     {
       "source_type": "concept",
       "target_type": "failure",
-      "verbs": ["causes", "prevents", "violates"]
+      "verbs": ["causes", "prevents", "mitigates", "violates"]
     },
     {
       "source_type": "concept",
       "target_type": "pattern",
-      "verbs": ["used_in"]
+      "verbs": ["used_in", "part_of", "enables", "implements"]
     }
   ],
-  "rank_constraints": [
-    {
-      "verb": "causes",
-      "allow_jump": true,
-      "direction": "ascending",
-      "description": "Fundamental physical layers cannot be caused by higher-level design abstractions."
-    }
-  ],
+  "rank_constraints": [],
   "auto_corrections": [
     {
       "source_type": "failure",
@@ -66,17 +59,5 @@
       "action": "flip"
     }
   ],
-  "negative_constraints": [
-    {
-      "description": "Static components cannot physically cause phenomena.",
-      "source_sub_type": "component",
-      "relation": "causes",
-      "target_sub_type": "phenomenon"
-    },
-    {
-      "description": "Properties/Metrics are reactive and cannot be the source of a cause relation.",
-      "source_sub_type": "property",
-      "relation": "causes"
-    }
-  ]
+  "negative_constraints": []
 }

@@ -1,16 +1,17 @@
 {
-  "domain_name": "hardware_engineering_v6",
-  "version": "6.0",
+  "domain_name": "hardware_engineering_v6.1",
+  "version": "6.1",
   "extraction": {
     "system_role": "You are a senior hardware architect tasked with converting technical text into a Knowledge Intermediate Representation (KIR).",
     "task_description": "Extract hardware engineering knowledge for a Probabilistic Neuro-Symbolic Engine.",
     "guidelines": [
       "Output ONLY valid JSON.",
+      "Every node and relation MUST include a unique 'id' string in lowercase_snake_case.",
       "Every relation MUST include a 'confidence' (0.0-1.0) and 'reasoning' string.",
       "'domain' MUST be a single string (e.g., 'digital_logic').",
-      "IDs: Use lowercase_snake_case.",
       "DIRECTIONALITY: 'source' acts upon 'target'. (e.g., [Synchronizer] --prevents--> [Metastability]).",
-      "CONTEXT SCOPE: Include a 'context_scope' string on relations if the rule is specific to an architecture (e.g., 'FPGA Fabric', 'Mobile ASIC'). Default to 'Universal'."
+      "CONTEXT SCOPE: Include a 'context_scope' string on relations if the rule is specific to an architecture (e.g., 'FPGA Fabric', 'Mobile ASIC'). Default to 'Universal'.",
+      "MAPPING: Map 'uses' to 'used_in', 'contains' to 'part_of', 'leads_to' to 'causes', and 'solves' to 'fixes'."
     ],
     "relation_types": [
       "causes", "depends_on", "used_in", "fixes", "contradicts", "part_of", 
@@ -18,9 +19,9 @@
       "decreases", "trades_off", "enables", "violates", "correlates_with"
     ],
     "causal_laws": [
-      "A 'property' or 'principle' (Static Metrics) CANNOT 'cause' or 'prevent' anything.",
-      "Only 'phenomenon' or 'process' can 'cause' a failure.",
-      "Only 'pattern' or 'component' can 'prevent/fix' a failure."
+      "A 'property' or 'principle' (Static Metrics) CANNOT 'causes' or 'prevents' anything.",
+      "Only 'phenomenon' or 'process' can 'causes' a failure.",
+      "Only 'pattern' or 'component' can 'fixes' or 'prevents' a failure."
     ],
     "probabilistic_scoring": [
       "1.0: Canonical law or explicit textbook fact.",
@@ -59,6 +60,7 @@
           ],
           "relations": [
             {
+              "id": "rel_timing_causes_metastability",
               "source": "concept_timing_constraints",
               "target": "concept_metastability",
               "relation": "causes",
@@ -67,6 +69,7 @@
               "context_scope": "Universal"
             },
             {
+              "id": "rel_sync_prevents_metastability",
               "source": "pattern_two_ff_synchronizer",
               "target": "concept_metastability",
               "relation": "prevents",
@@ -101,6 +104,7 @@
           ],
           "relations": [
             {
+              "id": "rel_fifo_fixes_corruption",
               "source": "pattern_asynchronous_fifo",
               "target": "fail_multi_bit_corruption",
               "relation": "fixes",
@@ -112,13 +116,15 @@
         }
       }
     ],
-    "repair_guidelines": "The following JSON violates the Probabilistic IR schema. Fix formatting and ensure 'confidence' is a FLOAT (0.0-1.0), 'reasoning' is a STRING, 'domain' is a STRING, and 'context_scope' is a STRING."
+    "repair_guidelines": "The following JSON violates the Probabilistic IR schema. Fix formatting and ensure every object has a unique 'id' STRING, 'confidence' is FLOAT (0.0-1.0), 'reasoning' is STRING, 'domain' is STRING, and 'context_scope' is STRING."
   },
   "reasoning": {
     "intent_analysis_prompt": "You are a hardware engineering query analyzer. Identify technical entities and traversal intent: 'backward' (causes/origins), 'forward' (effects/fixes), 'comparative' (compare two entities), or 'both'.",
     "synthesis_instructions": [
       "Base your answer strictly on the provided knowledge graph context.",
-      "Explicitly cite consensus chains (source -> relation -> target).",
+      "Always prefer recommending specific 'Pattern' nodes by name when they exist in the context.",
+      "Explicitly cite consensus chains using the format: [node_id] --[relation]--> [node_id].",
+      "State the weight and citation count for critical causal links.",
       "Acknowledge and resolve contradictions based on context scopes.",
       "If the graph lacks sufficient data, state that explicitly."
     ]

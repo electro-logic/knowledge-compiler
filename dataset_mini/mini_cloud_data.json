@@ -1,0 +1,76 @@
+{
+  "concepts": [
+    {
+      "id": "concept_single_event_upset",
+      "type": "concept",
+      "sub_type": "phenomenon",
+      "name": "Single Event Upset (SEU)",
+      "description": "A radiation-induced transient fault that flips a memory cell state.",
+      "aliases": ["SEU", "Bit Flip"],
+      "domain": "digital_logic",
+      "importance": 0.95
+    },
+    {
+      "id": "concept_majority_voter",
+      "type": "concept",
+      "sub_type": "component",
+      "name": "Majority Voter",
+      "description": "A circuit that outputs the logic level agreed upon by the majority of its inputs.",
+      "aliases": ["Voter Circuit"],
+      "domain": "digital_logic",
+      "importance": 0.85
+    }
+  ],
+  "patterns": [
+    {
+      "id": "pattern_triple_modular_redundancy",
+      "name": "Triple Modular Redundancy (TMR)",
+      "problem": "SEU-induced soft errors corrupting critical logic paths.",
+      "solution": "Instantiate three identical copies of logic and use a majority voter to mask single faults.",
+      "tradeoffs": [
+        "Approximately 3x logic area overhead",
+        "Increased dynamic power consumption"
+      ]
+    }
+  ],
+  "failures": [
+    {
+      "id": "fail_soft_error",
+      "type": "failure",
+      "name": "Soft Error",
+      "symptom": "Unexpected logic value due to a flipped bit in a user register.",
+      "root_cause": "Single event upset (SEU) causing localized charge deposition.",
+      "fix": "Triple modular redundancy masks the error.",
+      "related_concepts": ["concept_single_event_upset", "pattern_triple_modular_redundancy"]
+    }
+  ],
+  "relations": [
+    {
+      "id": "rel_seu_causes_soft_error",
+      "source": "concept_single_event_upset",
+      "target": "fail_soft_error",
+      "relation": "causes",
+      "confidence": 1.0,
+      "reasoning": "Ionizing radiation directly flips a bit, producing a soft error.",
+      "context_scope": "Universal"
+    },
+    {
+      "id": "rel_tmr_prevents_soft_error",
+      "source": "pattern_triple_modular_redundancy",
+      "target": "fail_soft_error",
+      "relation": "prevents",
+      "confidence": 0.95,
+      "reasoning": "TMR masks a single bit-flip via consensus voting.",
+      "context_scope": "Universal"
+    },
+    {
+      "id": "rel_voter_part_of_tmr",
+      "source": "concept_majority_voter",
+      "target": "pattern_triple_modular_redundancy",
+      "relation": "part_of",
+      "confidence": 1.0,
+      "reasoning": "The voter is a required sub-component of the TMR pattern.",
+      "context_scope": "Universal"
+    }
+  ]
+}

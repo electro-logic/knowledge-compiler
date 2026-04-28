@@ -164,7 +164,8 @@ def run_batch_queries(reasoner: ReasoningEngine, query_file: str, lexicon: str =
     for index, question in enumerate(queries, start=1):
         print(f"\n[?] Question {index}/{len(queries)}: {question}")
         start_time = time.perf_counter()
-        answer = reasoner.ask(question, lexicon=lexicon, strict_mode=True)
+        # v6.1 FIX: Removed obsolete strict_mode=True
+        answer = reasoner.ask(question, lexicon=lexicon) 
         elapsed_time = time.perf_counter() - start_time
         print(f"\n[!] ANSWER ({elapsed_time:.2f}s):\n{answer.get('answer', 'No answer generated.')}")
 
@@ -181,7 +182,8 @@ def run_interactive_loop(reasoner: ReasoningEngine, lexicon: str = "") -> None:
                 continue
                 
             start_time = time.perf_counter()
-            answer = reasoner.ask(question, lexicon=lexicon, strict_mode=True)
+            # v6.1 FIX: Removed obsolete strict_mode=True
+            answer = reasoner.ask(question, lexicon=lexicon)
             elapsed_time = time.perf_counter() - start_time
             print(f"\n[!] ANSWER ({elapsed_time:.2f}s):\n{answer.get('answer', 'No answer generated.')}")
             
