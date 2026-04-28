@@ -1,6 +1,6 @@
 """
-Defensive Pydantic schema for Knowledge Compiler v6.6.
-Enforces Grounded Authority fields ('layer', 'functional_role') to validate LLM outputs.
+Defensive Pydantic schema for Knowledge Compiler v6.6.1.
+v6.6.1: Added Layer Coercion to prevent pipeline crashes on LLM hallucinations.
 """
 from typing import Annotated, List, Optional, Literal, Any, Dict
 from pydantic import BaseModel, Field, BeforeValidator
@@ -10,13 +10,32 @@ def coerce_to_str(value: Any) -> str:
         return ", ".join(str(item) for item in value)
     return str(value)
 
+def coerce_layer(value: Any) -> str:
+    """Coerces LLM hallucinations into the 4 strict Grounded Authority layers."""
+    val = str(value).lower()
+    valid = ["physics", "timing", "architecture", "rtl"]
+    if val in valid:
+        return val
+    # Heuristic mapping for common hardware hallucinations
+    if any(x in val for x in ["phys", "device", "silicon", "semiconductor"]):
+        return "physics"
+    if any(x in val for x in ["time", "clock", "delay", "skew", "slack"]):
+        return "timing"
+    if any(x in val for x in ["arch", "logic", "system", "bus", "topology"]):
+        return "architecture"
+    return "rtl"
+
 CoercedStr = Annotated[str, BeforeValidator(coerce_to_str)]
+CoercedLayer = Annotated[
+    Literal["physics", "timing", "architecture", "rtl"], 
+    BeforeValidator(coerce_layer)
+]
 
 class BaseNode(BaseModel):
     id: CoercedStr
     name: CoercedStr
     domain: CoercedStr = Field(default="digital_logic")
-    layer: Literal["physics", "timing", "architecture", "rtl"] = Field(
+    layer: CoercedLayer = Field(
         default="rtl",
         description="The hierarchical physics layer for causality ranking."
     )
@@ -39,7 +58,6 @@ class FailureNode(BaseNode):
     root_cause: CoercedStr
     fix: Optional[CoercedStr] = None
 
-# FIXED: Renamed to RelationEdge to match compile.py and extractor.py
 class RelationEdge(BaseModel):
     id: CoercedStr
     source: CoercedStr
@@ -49,11 +67,9 @@ class RelationEdge(BaseModel):
     reasoning: CoercedStr
     context_scope: CoercedStr = Field(default="Universal")
 
-# FIXED: Renamed to IRBatch to match compile.py and extractor.py
 class IRBatch(BaseModel):
     concepts: List[ConceptNode] = Field(default_factory=list)
     patterns: List[PatternNode] = Field(default_factory=list)
     failures: List[FailureNode] = Field(default_factory=list)
     relations: List[RelationEdge] = Field(default_factory=list)
-    # FIXED: Added metadata field to catch the telemetry injected by extractor.py
     metadata: Optional[Dict[str, Any]] = Field(default_factory=dict)
