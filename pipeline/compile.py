@@ -1,13 +1,12 @@
 """
 Orchestrates the compilation of KIR batches into the global knowledge graph.
-v6.6: Patched explicit node typing to resolve Pydantic schema attribute errors.
+v6.3.1: Patched explicit node typing and CLI visibility for densification.
 """
 import hashlib
 import json
 import logging
 import math
-from typing import Dict, Any
-
+from typing import Dict, Any, List
 from ir.schema import IRBatch
 
 class KnowledgeCompiler:
@@ -32,8 +31,6 @@ class KnowledgeCompiler:
 
     def _process_and_commit_batch(self, batch: IRBatch, source_file: str) -> None:
         """Commits nodes and edges using Source-Normalized Consensus logic."""
-        
-        # 1. Upsert Nodes (FIXED: Explicitly bind the node_type string to the lists)
         node_groups = [
             ("concept", batch.concepts),
             ("pattern", batch.patterns),
@@ -42,29 +39,21 @@ class KnowledgeCompiler:
         
         for node_type, node_list in node_groups:
             for node in node_list:
-                # Pass the node_type explicitly instead of relying on node.type
                 self.graph_store.upsert_node(node.id, node.model_dump(), node_type)
                 self.vector_store.upsert_node(node.id, node.model_dump(), node_type)
                 self.stats["nodes"] += 1
 
-        # 2. Commit Edges with Consensus Tracking
         for rel in batch.relations:
             self.stats["edges_processed"] += 1
-            
-            # Create a deterministic ID to prevent UNIQUE constraint collisions
             deterministic_id = hashlib.md5(
                 f"{rel.source}_{rel.relation}_{rel.target}".encode()
             ).hexdigest()[:12]
             
-            # Check for existing consensus
             existing = self.graph_store.get_edge(deterministic_id)
             if existing:
-                # Update existing edge: Aggregate sources and confidence
                 sources = set(json.loads(existing.get("source_files", "[]")))
                 sources.add(source_file)
                 new_citation_count = existing["citation_count"] + 1
-                
-                # Consensus Weight: Confidence * (1 + ln(unique_sources))
                 consensus_factor = 1.0 + math.log(len(sources))
                 new_weight = (rel.confidence * consensus_factor)
                 
@@ -75,7 +64,6 @@ class KnowledgeCompiler:
                     source_files=json.dumps(list(sources))
                 )
             else:
-                # New edge: Initialize with single source
                 rel.id = deterministic_id
                 rel_data = rel.model_dump()
                 rel_data["source_files"] = json.dumps([source_file])
@@ -83,8 +71,8 @@ class KnowledgeCompiler:
 
     def densify_graph(self) -> None:
         """Refines the graph by pruning weak, non-consensus edges."""
-        self.logger.info("Starting graph densification pass...")
-        self._prune_weak_edges(min_weight=0.7, min_sources=1)
+        print("\n--- Phase 3: Graph Densification ---")
+        self._prune_weak_edges(min_weight=0.8, min_sources=1)
 
     def _prune_weak_edges(self, min_weight: float, min_sources: int) -> None:
         """Removes edges that lack multi-source corroboration or high confidence."""
@@ -92,13 +80,12 @@ class KnowledgeCompiler:
         dropped = 0
         for edge in edges:
             sources = json.loads(edge.get("source_files", "[]"))
-            # High-priority rule: If weight is low AND only one person said it, drop it.
             if edge["weight"] < min_weight and len(sources) <= min_sources:
                 self.graph_store.delete_edge(edge["id"])
                 dropped += 1
                 
         self.stats["edges_dropped"] = dropped
-        self.logger.info(f"Pruned {dropped} low-consensus edges.")
+        print(f"  [ONTOLOGY] Pruned {dropped} low-consensus edges (Threshold: {min_weight}).")
 
     def reset_stats(self) -> None:
         self.stats = {"nodes": 0, "edges_processed": 0, "edges_dropped": 0}

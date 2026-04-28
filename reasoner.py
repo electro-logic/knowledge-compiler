@@ -207,7 +207,11 @@ class ReasoningEngine:
             rel = e["relation"].replace('_', ' ')
             weight = f"{float(e.get('weight', 1.0)):.2f}"
             cites = e.get("citation_count", 1)
-            scope = e.get("data", {}).get("context_scope", "Universal")
+            
+            # FIXED: Safely parse JSON string from SQLite 'data' column 
+            raw_data = e.get("data", "{}")
+            edge_meta = json.loads(raw_data) if isinstance(raw_data, str) else raw_data
+            scope = edge_meta.get("context_scope", "Universal")
             
             lines.append(f"| {src_n} | {rel} | {tgt_n} | {weight} | {cites} | {scope} |")
             

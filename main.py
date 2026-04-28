@@ -1,6 +1,6 @@
 """
-Main orchestration entry point for Knowledge Compiler v6.3.2.
-Added explicit --query and --batch CLI support for targeted reasoning.
+Main orchestration entry point for Knowledge Compiler v6.6.
+v6.6: Grounded Authority update with physics-aware reasoning and incremental ingestion.
 """
 import argparse
 import os
@@ -23,7 +23,7 @@ from glossary_loader import GlossaryLoader
 import cli_runner
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Knowledge Compiler CLI v6.3.2")
+    parser = argparse.ArgumentParser(description="Knowledge Compiler CLI v6.6")
     parser.add_argument("--path", type=str, required=True, help="Path to input documents")
     parser.add_argument("--db", type=str, default="./data", help="Directory for databases")
     parser.add_argument("--schema", type=str, default="./domain_schema.json", help="Ontology schema")
@@ -35,7 +35,6 @@ def main() -> None:
     parser.add_argument("--ctx", type=int, default=6144, help="LLM Context size")
     parser.add_argument("--rebuild", action="store_true", help="Delete and rebuild databases")
     parser.add_argument("--densify", action="store_true", help="Run densification pass")
-    # Added Reasoning Flags
     parser.add_argument("--query", type=str, help="Run a single reasoning query")
     parser.add_argument("--batch", type=str, help="Path to a specific file containing batch queries")
     args = parser.parse_args()
@@ -54,7 +53,7 @@ def main() -> None:
                 else: os.remove(p)
         print("[INFO] Databases reset.")
 
-    # v6.3 Component Initialization
+    # Component Initialization
     prompt_manager = IRPrompts(config_path=args.prompts)
     embedding_model = OllamaEmbeddingModel(model_name=args.embedding)
     graph_store = SQLiteGraphStore(db_path=sqlite_path)
@@ -75,7 +74,7 @@ def main() -> None:
         schema_path=args.schema
     )
 
-    # Ingestion Pipeline logic
+    # Ingestion Pipeline
     loader_pdf = PDFLoader(assets_dir=assets_path)
     loader_md = MarkdownLoader()
     chunker = SemanticChunker(embedding_model=embedding_model, max_chars=1500)
@@ -90,31 +89,30 @@ def main() -> None:
         lexicon_string = loader.load_lexicon(strip_comments=True, terms_only=False)
         print(f"[INFO] Loaded Lexicon ({len(lexicon_string)} characters)")
 
-    if args.rebuild:
-        if glossary_path and not args.densify:
-            print("\n--- Phase 1: Glossary Ingestion ---")
-            cli_runner.process_ingestion_queue(
-                paths=[glossary_path], loader_pdf=loader_pdf, loader_md=loader_md, 
-                chunker=chunker, compiler=compiler, graph_store=graph_store, 
-                workers=args.workers, source="glossary", lexicon=lexicon_string, is_densify=False
-            )
+    # Phase 1: Glossary Ingestion
+    if glossary_path:
+        cli_runner.process_ingestion_queue(
+            paths=[glossary_path], loader_pdf=loader_pdf, loader_md=loader_md, 
+            chunker=chunker, compiler=compiler, graph_store=graph_store, 
+            workers=args.workers, source="glossary", lexicon=lexicon_string, is_densify=False
+        )
 
-        if dataset_paths:
-            print("\n--- Phase 2: Dataset Ingestion ---")
-            cli_runner.process_ingestion_queue(
-                paths=dataset_paths, loader_pdf=loader_pdf, loader_md=loader_md, 
-                chunker=chunker, compiler=compiler, graph_store=graph_store, 
-                workers=args.workers, source="dataset", lexicon=lexicon_string, is_densify=args.densify
-            )
+    # Phase 2: Dataset Ingestion
+    if dataset_paths:
+        cli_runner.process_ingestion_queue(
+            paths=dataset_paths, loader_pdf=loader_pdf, loader_md=loader_md, 
+            chunker=chunker, compiler=compiler, graph_store=graph_store, 
+            workers=args.workers, source="dataset", lexicon=lexicon_string, is_densify=args.densify
+        )
 
+    # Phase 3: Densification (Pruning)
     if args.densify:
         compiler.densify_graph()
 
-    # Final Telemetry and Execution
+    # Telemetry and Execution
     cli_runner.print_graph_stats(graph_store)
     cli_runner.export_integrity_report(graph_store.get_connectivity_stats(), report_path)
 
-    # Execution Priority: 1. Explicit Query, 2. Explicit Batch, 3. Auto questions.md, 4. Interactive
     if args.query:
         print(f"\n[?] Query: {args.query}")
         result = reasoner.ask(args.query, lexicon=lexicon_string)
