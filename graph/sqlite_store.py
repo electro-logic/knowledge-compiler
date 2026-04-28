@@ -1,6 +1,6 @@
 """
-SQLite persistence layer for the Knowledge Compiler.
-v6.3.1: Restored file-tracking, batch processing, and extended integrity metrics.
+SQLite persistence layer for Knowledge Compiler v6.6.
+v6.6: Schema updated to persist 'layer', 'functional_role', and 'domain' columns for intent-based filtering.
 """
 import sqlite3
 import json
@@ -17,7 +17,18 @@ class SQLiteGraphStore:
         """Initializes tables for nodes, edges, and file-tracking telemetry."""
         with sqlite3.connect(self.db_path) as conn:
             cursor = conn.cursor()
-            cursor.execute("CREATE TABLE IF NOT EXISTS nodes (id TEXT PRIMARY KEY, type TEXT, data TEXT)")
+            # v6.6 Update: Added name, layer, functional_role, and domain
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS nodes (
+                    id TEXT PRIMARY KEY, 
+                    name TEXT,
+                    type TEXT, 
+                    layer TEXT,
+                    functional_role TEXT,
+                    domain TEXT,
+                    data TEXT
+                )
+            """)
             cursor.execute("""
                 CREATE TABLE IF NOT EXISTS edges (
                     id TEXT PRIMARY KEY, source TEXT, target TEXT, relation TEXT, weight REAL, 
@@ -51,13 +62,21 @@ class SQLiteGraphStore:
             conn.commit()
 
     def upsert_node(self, node_id: str, data: Dict[str, Any], node_type: str) -> None:
-        """Inserts or updates a node in the graph."""
+        """Inserts or updates a node, extracting v6.6 metadata."""
+        name = data.get("name", node_id)
+        layer = data.get("layer", "rtl")
+        role = data.get("functional_role", None)
+        domain = data.get("domain", "digital_logic")
+
         try:
             with sqlite3.connect(self.db_path) as conn:
                 cursor = conn.cursor()
                 cursor.execute(
-                    "INSERT OR REPLACE INTO nodes (id, type, data) VALUES (?, ?, ?)",
-                    (node_id, node_type, json.dumps(data))
+                    """
+                    INSERT OR REPLACE INTO nodes (id, name, type, layer, functional_role, domain, data) 
+                    VALUES (?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (node_id, name, node_type, layer, role, domain, json.dumps(data))
                 )
                 conn.commit()
         except sqlite3.Error as e:

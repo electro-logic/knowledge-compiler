@@ -1,85 +1,59 @@
 """
-Defines the Knowledge Intermediate Representation (KIR) schema.
-v6.3: Implements robust list-to-string coercion and fallback defaults for IDs.
+Defensive Pydantic schema for Knowledge Compiler v6.6.
+Enforces Grounded Authority fields ('layer', 'functional_role') to validate LLM outputs.
 """
-import uuid
-from typing import List, Dict, Any, Optional, Annotated
+from typing import Annotated, List, Optional, Literal, Any, Dict
 from pydantic import BaseModel, Field, BeforeValidator
 
-def coerce_to_string(value: Any) -> str:
-    """Standardizes LLM output by converting lists or None to a valid string."""
-    if value is None:
-        return "unspecified"
+def coerce_to_str(value: Any) -> str:
     if isinstance(value, list):
-        return "; ".join(str(item) for item in value)
+        return ", ".join(str(item) for item in value)
     return str(value)
 
-# Annotation for resilient string fields
-CoercedStr = Annotated[str, BeforeValidator(coerce_to_string)]
+CoercedStr = Annotated[str, BeforeValidator(coerce_to_str)]
 
-def generate_id() -> str:
-    """Generates a unique 8-character hash for missing identifiers."""
-    return uuid.uuid4().hex[:8]
-
-class PatternNode(BaseModel):
-    id: CoercedStr = Field(default_factory=generate_id)
-    canonical_id: Optional[str] = None
-    layer: str = "architecture"
-    type: str = "pattern"
-    sub_type: str = "design_pattern"
+class BaseNode(BaseModel):
+    id: CoercedStr
     name: CoercedStr
+    domain: CoercedStr = Field(default="digital_logic")
+    layer: Literal["physics", "timing", "architecture", "rtl"] = Field(
+        default="rtl",
+        description="The hierarchical physics layer for causality ranking."
+    )
+    functional_role: Optional[CoercedStr] = Field(
+        default=None,
+        description="Intent-tagging role (e.g., 'power', 'timing', 'reset')."
+    )
+
+class ConceptNode(BaseNode):
+    sub_type: Optional[CoercedStr] = None
+    description: CoercedStr
+
+class PatternNode(BaseNode):
     problem: CoercedStr
     solution: CoercedStr
-    domain: str = "general_engineering"
-    tradeoffs: List[str] = []
+    tradeoffs: List[CoercedStr] = Field(default_factory=list)
 
-class ConceptNode(BaseModel):
-    id: CoercedStr = Field(default_factory=generate_id)
-    canonical_id: Optional[str] = None
-    layer: str = "logic_rtl"
-    type: str = "concept"
-    sub_type: str = "principle"
-    name: CoercedStr
-    description: CoercedStr
-    aliases: List[str] = []
-    domain: str = "general_engineering"
-    importance: float = Field(default=0.5, ge=0.0, le=1.0)
-
-class FailureNode(BaseModel):
-    id: CoercedStr = Field(default_factory=generate_id)
-    canonical_id: Optional[str] = None
-    layer: str = "physics"
-    type: str = "failure"
-    sub_type: str = "fault_condition"
-    name: CoercedStr
+class FailureNode(BaseNode):
     symptom: CoercedStr
     root_cause: CoercedStr
-    fix: CoercedStr
-    domain: str = "general_engineering"
-    related_concepts: List[str] = []
+    fix: Optional[CoercedStr] = None
 
-class EvidenceNode(BaseModel):
-    id: CoercedStr = Field(default_factory=generate_id)
-    content: str
-    source_ref: str
-
+# FIXED: Renamed to RelationEdge to match compile.py and extractor.py
 class RelationEdge(BaseModel):
-    id: CoercedStr = Field(default_factory=generate_id)
+    id: CoercedStr
     source: CoercedStr
     target: CoercedStr
-    relation: str
-    confidence: float = 1.0
-    weight: float = 1.0
-    reasoning: str = ""
-    citation_count: int = 1
-    evidence_ids: List[str] = []
-    context_scope: str = "Universal"
+    relation: CoercedStr
+    confidence: float = Field(ge=0.0, le=1.0)
+    reasoning: CoercedStr
+    context_scope: CoercedStr = Field(default="Universal")
 
+# FIXED: Renamed to IRBatch to match compile.py and extractor.py
 class IRBatch(BaseModel):
-    """Container for a batch of compiled knowledge with telemetry metadata."""
     concepts: List[ConceptNode] = Field(default_factory=list)
     patterns: List[PatternNode] = Field(default_factory=list)
     failures: List[FailureNode] = Field(default_factory=list)
     relations: List[RelationEdge] = Field(default_factory=list)
-    evidence: List[EvidenceNode] = Field(default_factory=list)
-    metadata: Dict[str, Any] = Field(default_factory=dict)
+    # FIXED: Added metadata field to catch the telemetry injected by extractor.py
+    metadata: Optional[Dict[str, Any]] = Field(default_factory=dict)

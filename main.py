@@ -67,11 +67,12 @@ def main() -> None:
     )
     
     compiler = KnowledgeCompiler(extractor=extractor, graph_store=graph_store, vector_store=vector_store)
-    
+
     reasoner = ReasoningEngine(
         llm_client=get_llm(provider="ollama", model=args.reasoner or args.model, context_window=args.ctx, log_dir=llm_log_path),
         compiler=compiler,
-        prompt_manager=prompt_manager
+        prompt_manager=prompt_manager,
+        schema_path=args.schema
     )
 
     # Ingestion Pipeline logic

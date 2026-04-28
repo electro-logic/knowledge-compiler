@@ -1,80 +1,54 @@
 {
-  "domain_name": "hardware_engineering_v6",
-  "version": "6.2",
-  "layers": {
-    "physics": 0,
-    "timing": 1,
-    "architecture": 2,
-    "logic_rtl": 3,
-    "tooling": 4
+  "version": "6.6",
+  "ontology_name": "hardware_engineering_authoritative",
+  "hierarchy": {
+    "layers": {
+      "physics": { 
+        "rank": 0, 
+        "description": "Fundamental physical phenomena and states (e.g., Ionizing Radiation, Metastability, Bit Flips)." 
+      },
+      "timing": { 
+        "rank": 1, 
+        "description": "Temporal constraints, parameters, and violations (e.g., Setup Time, Hold Time, Recovery/Removal)." 
+      },
+      "architecture": { 
+        "rank": 2, 
+        "description": "High-level design structures, patterns, and scenarios (e.g., CDC, Clock Gating, TMR, AXI Bus)." 
+      },
+      "rtl": { 
+        "rank": 3, 
+        "description": "Register-Transfer Level logic and gate implementations (e.g., FSMs, Latches, LUTs)." 
+      }
+    }
   },
-  "allowed_matrix": [
-    {
-      "source_type": "pattern",
-      "target_type": "failure",
-      "verbs": ["fixes", "prevents", "mitigates"]
-    },
-    {
-      "source_type": "pattern",
-      "target_type": "concept",
-      "verbs": ["implements", "used_in", "depends_on", "enables", "fixes", "prevents", "mitigates"]
-    },
-    {
-      "source_type": "pattern",
-      "target_type": "pattern",
-      "verbs": ["depends_on", "implements", "similar_to", "contradicts", "part_of"]
-    },
-    {
-      "source_type": "failure",
-      "target_type": "failure",
-      "verbs": ["causes", "increases", "similar_to", "correlates_with"]
-    },
-    {
-      "source_type": "failure",
-      "target_type": "concept",
-      "verbs": ["violates", "causes", "correlates_with", "depends_on"]
-    },
-    {
-      "source_type": "concept",
-      "target_type": "concept",
-      "verbs": ["depends_on", "part_of", "similar_to", "causes", "used_in", "implements", "contradicts", "enables", "correlates_with"]
-    },
-    {
-      "source_type": "concept",
-      "target_type": "failure",
-      "verbs": ["causes", "prevents", "mitigates", "violates"]
-    },
-    {
-      "source_type": "concept",
-      "target_type": "pattern",
-      "verbs": ["used_in", "part_of", "enables", "implements"]
-    }
-  ],
-  "rank_constraints": [],
-  "auto_corrections": [
-    {
-      "source_type": "failure",
-      "target_type": "pattern",
-      "verbs": ["fixes", "prevents", "mitigates"],
-      "action": "flip"
-    }
+  "tags": {
+    "functional_roles": [
+      "power",
+      "timing",
+      "reset",
+      "cdc",
+      "data_integrity",
+      "radiation_hardening",
+      "state_management",
+      "routing"
+    ],
+    "domains": [
+      "digital_logic",
+      "fpga_fabric",
+      "asic_design",
+      "aerospace_hardware",
+      "mechanical_logic"
+    ]
+  },
+  "allowed_verbs": [
+    "causes", "depends_on", "used_in", "fixes", "contradicts",
+    "part_of", "similar_to", "implements", "prevents",
+    "mitigates", "increases", "decreases", "trades_off", "enables"
   ],
   "negative_constraints": [
-    {
-      "description": "A failure cannot fix or mitigate another failure.",
-      "source_type": "failure",
-      "relation": "fixes"
-    },
-    {
-      "description": "A failure cannot fix or mitigate another failure.",
-      "source_type": "failure",
-      "relation": "mitigates"
-    },
-    {
-      "description": "A failure cannot cause a design pattern to exist.",
-      "source_type": "failure",
-      "target_type": "pattern",
-      "relation": "causes"
-    }
+    "Ontology Law: Failures and Phenomena cannot 'fix', 'mitigate', or 'prevent' anything.",
+    "Functional Law: Concepts with role 'power' cannot fix Failures with role 'reset' unless explicitly bridged.",
+    "Arbitration Law: A Pattern in 'asic_design' cannot override an Anti-Pattern in 'fpga_fabric' when the context is FPGA.",
+    "Domain Affinity Law: Nodes in 'mechanical_logic' cannot interact with 'aerospace_hardware' (e.g., radiation) without a direct >0.95 confidence edge."
   ]
 }

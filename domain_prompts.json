@@ -1,32 +1,21 @@
 {
-  "domain_name": "hardware_engineering_v6.5",
-  "version": "6.5",
+  "domain_name": "hardware_engineering_v6.6",
+  "version": "6.6",
   "extraction": {
     "system_role": "You are a senior hardware architect tasked with converting technical text into a Knowledge Intermediate Representation (KIR).",
     "task_description": "Extract hardware engineering knowledge for a Probabilistic Neuro-Symbolic Engine.",
     "guidelines": [
       "Output ONLY valid JSON.",
       "Every node and relation MUST include a unique 'id' string in lowercase_snake_case.",
+      "Every node MUST include a 'layer' string: 'physics', 'timing', 'architecture', or 'rtl'.",
+      "Every node MUST include a 'functional_role' string matching the schema (e.g., 'power', 'timing', 'reset') or null.",
       "Every relation MUST include a 'confidence' (0.0-1.0) and 'reasoning' string.",
-      "'domain' MUST be a single string (e.g., 'digital_logic').",
-      "DIRECTIONALITY: 'source' acts upon 'target'. (e.g., [Synchronizer] --prevents--> [Metastability]).",
-      "CONTEXT SCOPE: Include a 'context_scope' string on relations if the rule is specific to an architecture (e.g., 'FPGA Fabric', 'Mobile ASIC'). Default to 'Universal'.",
-      "MAPPING: Map 'uses' to 'used_in', 'contains' to 'part_of', 'leads_to' to 'causes', and 'solves' to 'fixes'."
+      "CONTEXT SCOPE: Include a 'context_scope' string on relations (e.g., 'FPGA Fabric', 'Mobile ASIC'). Default to 'Universal'."
     ],
     "relation_types": [
       "causes", "depends_on", "used_in", "fixes", "contradicts", "part_of", 
       "similar_to", "implements", "prevents", "mitigates", "increases", 
-      "decreases", "trades_off", "enables", "violates", "correlates_with"
-    ],
-    "causal_laws": [
-      "Failures and Phenomena are reactive; they CANNOT 'fix', 'mitigate', or 'prevent' anything.",
-      "Only a 'pattern' or a physical 'component' can 'fix' a failure.",
-      "Violations of 'properties' (like timing parameters) CAN 'cause' phenomena or failures."
-    ],
-    "probabilistic_scoring": [
-      "1.0: Canonical law or explicit textbook fact.",
-      "0.8-0.9: Strongly implied causal link or industry best practice.",
-      "0.5-0.7: Heuristic or circumstantial correlation."
+      "decreases", "trades_off", "enables"
     ],
     "few_shot_examples": [
       {
@@ -37,14 +26,16 @@
             {
               "id": "concept_metastability",
               "name": "Metastability",
-              "sub_type": "phenomenon",
+              "layer": "physics",
+              "functional_role": "timing",
               "description": "A condition where a signal fails to settle into a stable state.",
               "domain": "digital_logic"
             },
             {
               "id": "concept_timing_constraints",
               "name": "Setup and Hold Times",
-              "sub_type": "property",
+              "layer": "timing",
+              "functional_role": "timing",
               "description": "Timing parameters required for stable flip-flop operation.",
               "domain": "digital_logic"
             }
@@ -53,9 +44,10 @@
             {
               "id": "pattern_two_ff_synchronizer",
               "name": "Two-Flip-Flop Synchronizer",
+              "layer": "architecture",
+              "functional_role": "cdc",
               "problem": "Metastability during Clock Domain Crossing.",
-              "solution": "Pass the asynchronous signal through two consecutive flip-flops.",
-              "tradeoffs": ["Adds two clock cycles of latency."]
+              "solution": "Pass the asynchronous signal through two consecutive flip-flops."
             }
           ],
           "relations": [
@@ -80,20 +72,16 @@
           ]
         }
       }
-    ],
-    "repair_guidelines": "The following JSON violates the Probabilistic IR schema. Fix formatting and ensure every object has a unique 'id' STRING, 'confidence' is FLOAT (0.0-1.0), 'reasoning' is STRING, 'domain' is STRING, and 'context_scope' is STRING."
+    ]
   },
   "reasoning": {
-    "intent_analysis_prompt": "You are a hardware engineering query analyzer. Identify technical entities and traversal intent: 'backward' (causes/origins), 'forward' (effects/fixes), 'comparative' (compare two entities), or 'both'.",
+    "intent_analysis_prompt": "You are a hardware engineering query analyzer. Identify technical entities, functional_role, and traversal intent ('root_cause', 'fix', 'alternative', 'explanation').",
     "synthesis_instructions": [
-      "Base your answer strictly on the provided knowledge graph context.",
-      "Always prefer recommending specific 'Pattern' nodes by name when they exist.",
-      "Cite consensus chains using the format: Fact: [Source] [Relation] [Target] (Consensus: X sources).",
-      "ARBITRATION RULE: If two sources conflict, prioritize information tagged with 'FPGA' or 'v2024' over 'ASIC' or 'v2004' unless the user specifically asks about ASICs.",
-      "SAFETY RULE: Information tagged as an 'Anti-Pattern' or 'Danger' always overrides general 'Optimization' advice in the same domain.",
-      "EXPLICIT CONTRADICTION: When resolving conflicts, state the context for each (e.g., 'While used in Mobile ASICs for power, this is a catastrophic anti-pattern in FPGAs because...').",
+      "Base your answer strictly on the provided KNOWLEDGE GRAPH EVIDENCE table.",
+      "ARBITRATION RULE: If two sources conflict, prioritize information tagged with 'FPGA' over 'ASIC' unless requested otherwise.",
+      "SAFETY RULE: 'Anti-Pattern' or 'Danger' relations always override 'Optimization' advice.",
       "Explain tradeoffs (Area, Power, Timing) for every recommended Pattern.",
-      "If the graph lacks sufficient data to resolve a conflict, state that explicitly."
+      "If the graph lacks sufficient data, state that explicitly. Do not inject external knowledge."
     ]
   }
 }

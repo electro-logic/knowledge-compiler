@@ -1,12 +1,14 @@
 """
 Orchestrates the compilation of KIR batches into the global knowledge graph.
-v6.3: Implemented Source-Normalized Consensus and deterministic edge hashing.
+v6.6: Patched explicit node typing to resolve Pydantic schema attribute errors.
 """
 import hashlib
 import json
 import logging
-from typing import Dict, Any, List
-from ir.schema import IRBatch, RelationEdge
+import math
+from typing import Dict, Any
+
+from ir.schema import IRBatch
 
 class KnowledgeCompiler:
     def __init__(self, extractor: Any, graph_store: Any, vector_store: Any):
@@ -30,11 +32,19 @@ class KnowledgeCompiler:
 
     def _process_and_commit_batch(self, batch: IRBatch, source_file: str) -> None:
         """Commits nodes and edges using Source-Normalized Consensus logic."""
-        # 1. Upsert Nodes
-        for node_list in [batch.concepts, batch.patterns, batch.failures]:
+        
+        # 1. Upsert Nodes (FIXED: Explicitly bind the node_type string to the lists)
+        node_groups = [
+            ("concept", batch.concepts),
+            ("pattern", batch.patterns),
+            ("failure", batch.failures)
+        ]
+        
+        for node_type, node_list in node_groups:
             for node in node_list:
-                self.graph_store.upsert_node(node.id, node.model_dump(), node.type)
-                self.vector_store.upsert_node(node.id, node.model_dump(), node.type)
+                # Pass the node_type explicitly instead of relying on node.type
+                self.graph_store.upsert_node(node.id, node.model_dump(), node_type)
+                self.vector_store.upsert_node(node.id, node.model_dump(), node_type)
                 self.stats["nodes"] += 1
 
         # 2. Commit Edges with Consensus Tracking
@@ -48,15 +58,13 @@ class KnowledgeCompiler:
             
             # Check for existing consensus
             existing = self.graph_store.get_edge(deterministic_id)
-            
             if existing:
                 # Update existing edge: Aggregate sources and confidence
                 sources = set(json.loads(existing.get("source_files", "[]")))
                 sources.add(source_file)
-                
                 new_citation_count = existing["citation_count"] + 1
+                
                 # Consensus Weight: Confidence * (1 + ln(unique_sources))
-                import math
                 consensus_factor = 1.0 + math.log(len(sources))
                 new_weight = (rel.confidence * consensus_factor)
                 
@@ -88,7 +96,7 @@ class KnowledgeCompiler:
             if edge["weight"] < min_weight and len(sources) <= min_sources:
                 self.graph_store.delete_edge(edge["id"])
                 dropped += 1
-        
+                
         self.stats["edges_dropped"] = dropped
         self.logger.info(f"Pruned {dropped} low-consensus edges.")
 
