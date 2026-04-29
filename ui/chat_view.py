@@ -34,7 +34,7 @@ def render_chat_panel(
     _render_conflict_banner()
     _render_entry_chips(nodes_data)
 
-    chat_box = st.container(height=530, border=True)
+    chat_box = st.container(height=600, border=True)
 
     with chat_box:
         if not st.session_state.messages:
@@ -100,6 +100,8 @@ def _render_message(msg: Dict, nodes_data: Dict) -> None:
             return
 
         intent = trace.get("intent", "explanation")
+        if not isinstance(intent, str):
+            intent = "explanation"
         bc = INTENT_COLORS.get(intent, "#64748b")
         st.markdown(
             f"<span class='intent-badge' style='"

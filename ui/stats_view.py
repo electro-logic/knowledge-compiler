@@ -64,7 +64,7 @@ def render_stats_tab(nodes_data: dict, edges_data: list, graph_store) -> None:
                 "Citations": e["citations"],
                 "Context":   e["meta"].get("context_scope", "Universal"),
             })
-        st.dataframe(rows, use_container_width=True, hide_index=True)
+        st.dataframe(rows, width='stretch', hide_index=True)
 
     # ── Isolated nodes expander ───────────────────────────────────────────────
     if raw["isolated_count"] > 0:

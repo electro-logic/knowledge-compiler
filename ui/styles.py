@@ -15,7 +15,15 @@ _CSS = """
 /* Base */
 .stApp { background-color: #0f172a; color: #e2e8f0; }
 [data-testid="stSidebar"] { background-color: #0f172a; border-right: 1px solid #1e293b; }
-[data-testid="stSidebar"] section { padding-top: 1rem; }
+[data-testid="stSidebar"] section { padding-top: 0.5rem; }
+
+/* Compact page layout — remove Streamlit's default top padding */
+.main .block-container {
+    padding-top: 0.6rem !important;
+    padding-bottom: 0.4rem !important;
+    max-width: 100% !important;
+}
+h2, h3 { margin-top: 0.2rem !important; margin-bottom: 0.3rem !important; }
 
 /* Chat bubbles */
 .stChatMessage { border-radius: 10px; border: 1px solid #1e293b; margin-bottom: 6px; }

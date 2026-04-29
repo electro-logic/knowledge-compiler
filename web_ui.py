@@ -5,7 +5,6 @@ This file owns only page configuration, sidebar controls, session-state
 initialisation, and top-level layout routing.  All heavy logic lives in ui/.
 """
 import streamlit as st
-import streamlit.components.v1 as components
 
 from ui.constants import RELATION_COLORS
 from ui.styles import inject_css, legend_html
@@ -50,8 +49,14 @@ with st.sidebar:
     st.caption("v6.7 · Grounded Authority Engine")
     st.divider()
 
-    st.markdown("**View**")
-    is_fullscreen  = st.toggle("Fullscreen Explorer",    value=False)
+    st.markdown("**Layout**")
+    layout_preset = st.radio(
+        "layout", ["Balanced", "Wide Graph", "Wide Chat"],
+        index=0, horizontal=True, label_visibility="collapsed",
+    )
+    _RATIOS = {"Balanced": [1, 1], "Wide Graph": [1.7, 1], "Wide Chat": [1, 1.7]}
+
+    is_fullscreen  = st.toggle("Fullscreen Graph",     value=False)
     show_only_path = st.toggle("Isolate Reasoning Path", value=False)
     show_labels    = st.toggle("Show Edge Labels",        value=False)
 
@@ -100,7 +105,7 @@ with st.sidebar:
         st.download_button(
             "📥 Export Chat", chat_export,
             file_name="kc_session.md", mime="text/markdown",
-            use_container_width=True,
+            width='stretch',
         )
 
     st.divider()
@@ -119,21 +124,36 @@ with st.sidebar:
     except Exception:
         st.warning("Graph metrics unavailable")
 
-# ── Page header ───────────────────────────────────────────────────────────────
+# ── Data load ─────────────────────────────────────────────────────────────────
 
-st.markdown("## Knowledge Compiler — Grounded Authority Dashboard")
-st.divider()
+nodes_data, edges_data = load_graph_data(graph_store.db_path)
+
+# ── Full-screen graph mode (no chat column) ───────────────────────────────────
 
 if is_fullscreen:
-    col_graph, col_chat = st.columns([1, 0])
-else:
-    col_graph, col_chat = st.columns([1.6, 1], gap="large")
+    tab_graph, tab_stats = st.tabs(["🕸 Knowledge Graph", "📊 Statistics"])
+    with tab_graph:
+        st.markdown(legend_html(), unsafe_allow_html=True)
+        graph_html = build_graph_html(
+            nodes_data, edges_data,
+            selected_types, selected_domains,
+            search_query, show_only_path,
+            st.session_state.highlight_nodes,
+            st.session_state.highlight_edges,
+            st.session_state.focus_target,
+            gravity, spring_len, show_labels,
+        )
+        st.iframe(graph_html, height=720)
+    with tab_stats:
+        render_stats_tab(nodes_data, edges_data, graph_store)
+    st.stop()
 
-# ── Graph / stats column ──────────────────────────────────────────────────────
+# ── Split layout: graph + chat ────────────────────────────────────────────────
+
+col_graph, col_chat = st.columns(_RATIOS[layout_preset], gap="medium")
 
 with col_graph:
     tab_graph, tab_stats = st.tabs(["🕸 Knowledge Graph", "📊 Statistics"])
-    nodes_data, edges_data = load_graph_data(graph_store.db_path)
 
     with tab_graph:
         st.markdown(legend_html(), unsafe_allow_html=True)
@@ -146,13 +166,10 @@ with col_graph:
             st.session_state.focus_target,
             gravity, spring_len, show_labels,
         )
-        components.html(graph_html, height=700, scrolling=False)
+        st.iframe(graph_html, height=680)
 
     with tab_stats:
         render_stats_tab(nodes_data, edges_data, graph_store)
 
-# ── Chat column ───────────────────────────────────────────────────────────────
-
-if not is_fullscreen:
-    with col_chat:
-        render_chat_panel(reasoner, lexicon, nodes_data, edges_data)
+with col_chat:
+    render_chat_panel(reasoner, lexicon, nodes_data, edges_data)
