@@ -1,0 +1,3 @@
+# Power Domain Crossing Failures
+
+When a signal crosses from a power-gated block into always-on logic while the source is off, its output floats to an unknown voltage and causes X-propagation. Isolation cells clamp domain outputs to a known level before shutdown and prevent X-propagation; without them, unknown values corrupt the always-on logic. Retention registers preserve flip-flop state across a power-gating event using a secondary always-on supply; without them, power-gated blocks lose state on resume and produce incorrect results. Clock gating disables the clock to idle logic to save power, but when the gated clock is also a CDC source clock it creates a new metastability path that static timing analysis does not detect automatically.

@@ -7,6 +7,8 @@
       "name": "Single Event Upset (SEU)",
       "description": "A radiation-induced transient fault that flips a memory cell state.",
       "aliases": ["SEU", "Bit Flip"],
+      "layer": "physics",
+      "functional_role": "radiation_hardening",
       "domain": "digital_logic",
       "importance": 0.95
     },
@@ -17,7 +19,81 @@
       "name": "Majority Voter",
       "description": "A circuit that outputs the logic level agreed upon by the majority of its inputs.",
       "aliases": ["Voter Circuit"],
+      "layer": "rtl",
+      "functional_role": "radiation_hardening",
       "domain": "digital_logic",
+      "importance": 0.85
+    },
+    {
+      "id": "concept_gray_code",
+      "type": "concept",
+      "sub_type": "encoding",
+      "name": "Gray Code",
+      "description": "A binary encoding where consecutive values differ by exactly one bit, making it safe to cross asynchronous clock domain boundaries.",
+      "aliases": ["Reflected Binary Code"],
+      "layer": "architecture",
+      "functional_role": "cdc",
+      "domain": "digital_logic",
+      "importance": 0.88
+    },
+    {
+      "id": "concept_isolation_cell",
+      "type": "concept",
+      "sub_type": "component",
+      "name": "Isolation Cell",
+      "description": "A cell that clamps a power-gated domain's outputs to a known logic level before shutdown to prevent X-propagation.",
+      "aliases": ["ISO Cell"],
+      "layer": "architecture",
+      "functional_role": "power",
+      "domain": "digital_logic",
+      "importance": 0.87
+    },
+    {
+      "id": "concept_retention_register",
+      "type": "concept",
+      "sub_type": "component",
+      "name": "Retention Register",
+      "description": "A flip-flop with a secondary always-on power supply that preserves state during power gating events.",
+      "aliases": ["Retention Flop"],
+      "layer": "rtl",
+      "functional_role": "power",
+      "domain": "digital_logic",
+      "importance": 0.83
+    },
+    {
+      "id": "concept_clock_gating",
+      "type": "concept",
+      "sub_type": "technique",
+      "name": "Clock Gating",
+      "description": "A power-reduction technique that disables the clock to idle logic. Introduces undetected CDC metastability risks when the gated clock is a CDC source clock.",
+      "aliases": ["Clock Enable Gating"],
+      "layer": "rtl",
+      "functional_role": "power",
+      "domain": "digital_logic",
+      "importance": 0.82
+    },
+    {
+      "id": "concept_fpga_cdc_methodology",
+      "type": "concept",
+      "sub_type": "methodology",
+      "name": "FPGA Automated Synchronizer Insertion",
+      "description": "Vendor tools automatically detect synchronizer flip-flop pairs and apply multicycle timing exceptions, making incorrect CDC constraints practically impossible.",
+      "aliases": ["FPGA CDC", "Vendor CDC Flow"],
+      "layer": "architecture",
+      "functional_role": "cdc",
+      "domain": "fpga_fabric",
+      "importance": 0.85
+    },
+    {
+      "id": "concept_asic_cdc_methodology",
+      "type": "concept",
+      "sub_type": "methodology",
+      "name": "ASIC Manual CDC Constraints",
+      "description": "Engineers must manually identify CDC paths and annotate false-path constraints in SDC. Missed paths pass timing sign-off but fail in silicon.",
+      "aliases": ["ASIC CDC", "Manual SDC Constraints"],
+      "layer": "architecture",
+      "functional_role": "cdc",
+      "domain": "asic_design",
       "importance": 0.85
     }
   ],
@@ -27,9 +103,35 @@
       "name": "Triple Modular Redundancy (TMR)",
       "problem": "SEU-induced soft errors corrupting critical logic paths.",
       "solution": "Instantiate three identical copies of logic and use a majority voter to mask single faults.",
+      "layer": "architecture",
+      "functional_role": "radiation_hardening",
       "tradeoffs": [
         "Approximately 3x logic area overhead",
         "Increased dynamic power consumption"
+      ]
+    },
+    {
+      "id": "pattern_two_ff_synchronizer",
+      "name": "Two-Flip-Flop Synchronizer",
+      "problem": "Single-bit signals crossing asynchronous clock domains cause metastability.",
+      "solution": "Chain two flip-flops clocked by the destination domain. The first may go metastable but resolves before the second samples it, passing a clean value to downstream logic.",
+      "layer": "rtl",
+      "functional_role": "cdc",
+      "tradeoffs": [
+        "Adds one extra clock cycle of latency in the destination domain",
+        "Only safe for single-bit signals — cannot be used on multi-bit buses directly"
+      ]
+    },
+    {
+      "id": "pattern_async_fifo",
+      "name": "Asynchronous FIFO",
+      "problem": "Multi-bit data must be transferred across asynchronous clock domains without corruption.",
+      "solution": "Maintain write and read pointers in their native clock domains, cross only Gray-coded pointer values through Two-Flip-Flop Synchronizers.",
+      "layer": "architecture",
+      "functional_role": "cdc",
+      "tradeoffs": [
+        "Requires additional area for dual-port memory and synchronizer logic",
+        "Latency depends on FIFO depth and fill level"
       ]
     }
   ],
@@ -41,7 +143,38 @@
       "symptom": "Unexpected logic value due to a flipped bit in a user register.",
       "root_cause": "Single event upset (SEU) causing localized charge deposition.",
       "fix": "Triple modular redundancy masks the error.",
-      "related_concepts": ["concept_single_event_upset", "pattern_triple_modular_redundancy"]
+      "layer": "physics",
+      "functional_role": "radiation_hardening"
+    },
+    {
+      "id": "fail_multi_bit_cdc_corruption",
+      "type": "failure",
+      "name": "Multi-Bit CDC Data Corruption",
+      "symptom": "Partially-updated bus value at the destination domain, causing non-deterministic data errors.",
+      "root_cause": "Applying a Two-Flip-Flop Synchronizer directly to a multi-bit bus — different bits captured on different clock edges.",
+      "fix": "Use Gray code encoding for counters or an Asynchronous FIFO for arbitrary data.",
+      "layer": "architecture",
+      "functional_role": "cdc"
+    },
+    {
+      "id": "fail_x_propagation",
+      "type": "failure",
+      "name": "X-Propagation",
+      "symptom": "Unknown logic values spreading through always-on logic after a power-gated domain is shut off.",
+      "root_cause": "Missing isolation cells allowing floating outputs from powered-off domain to drive receiving logic.",
+      "fix": "Insert isolation cells that clamp outputs to a known level before shutdown.",
+      "layer": "architecture",
+      "functional_role": "power"
+    },
+    {
+      "id": "fail_state_loss",
+      "type": "failure",
+      "name": "State Loss on Power Gating",
+      "symptom": "Logic block loses its register state after being power-gated and restored, causing incorrect resumption.",
+      "root_cause": "Flip-flops lose state when supply voltage is cut without retention hardware.",
+      "fix": "Use retention registers that preserve state on a secondary always-on supply.",
+      "layer": "architecture",
+      "functional_role": "power"
     }
   ],
   "relations": [
@@ -71,6 +204,78 @@
       "confidence": 1.0,
       "reasoning": "The voter is a required sub-component of the TMR pattern.",
       "context_scope": "Universal"
+    },
+    {
+      "id": "rel_2ff_fixes_cdc_metastability",
+      "source": "pattern_two_ff_synchronizer",
+      "target": "fail_multi_bit_cdc_corruption",
+      "relation": "fixes",
+      "confidence": 0.95,
+      "reasoning": "The Two-FF synchronizer resolves single-bit CDC metastability by giving the first flip-flop time to resolve before the second samples it.",
+      "context_scope": "Single-bit CDC"
+    },
+    {
+      "id": "rel_gray_prevents_multibit_cdc",
+      "source": "concept_gray_code",
+      "target": "fail_multi_bit_cdc_corruption",
+      "relation": "prevents",
+      "confidence": 0.92,
+      "reasoning": "Gray code ensures only one bit changes per step, making counter crossings safe for a Two-FF synchronizer.",
+      "context_scope": "Counter/Pointer CDC"
+    },
+    {
+      "id": "rel_async_fifo_fixes_multibit",
+      "source": "pattern_async_fifo",
+      "target": "fail_multi_bit_cdc_corruption",
+      "relation": "fixes",
+      "confidence": 0.97,
+      "reasoning": "Async FIFO is the canonical pattern for multi-bit CDC, keeping pointers in native domains and only crossing Gray-coded values.",
+      "context_scope": "Multi-bit CDC"
+    },
+    {
+      "id": "rel_async_fifo_depends_gray",
+      "source": "pattern_async_fifo",
+      "target": "concept_gray_code",
+      "relation": "depends_on",
+      "confidence": 1.0,
+      "reasoning": "Async FIFO relies on Gray-coded pointers for the domain crossing of read/write addresses.",
+      "context_scope": "Universal"
+    },
+    {
+      "id": "rel_asic_contradicts_fpga_cdc",
+      "source": "concept_asic_cdc_methodology",
+      "target": "concept_fpga_cdc_methodology",
+      "relation": "contradicts",
+      "confidence": 0.90,
+      "reasoning": "ASIC requires manual SDC constraints that can silently miss CDC paths; FPGA tools automate this, making the two methodologies mutually incompatible for the same design.",
+      "context_scope": "Cross-Platform CDC"
+    },
+    {
+      "id": "rel_isolation_prevents_xprop",
+      "source": "concept_isolation_cell",
+      "target": "fail_x_propagation",
+      "relation": "prevents",
+      "confidence": 0.97,
+      "reasoning": "Isolation cells clamp outputs before power-off, blocking X-propagation at the domain boundary.",
+      "context_scope": "Power Gating"
+    },
+    {
+      "id": "rel_retention_prevents_stateloss",
+      "source": "concept_retention_register",
+      "target": "fail_state_loss",
+      "relation": "prevents",
+      "confidence": 0.97,
+      "reasoning": "Retention registers use an always-on secondary supply to hold state through the power-gating event.",
+      "context_scope": "Power Gating"
+    },
+    {
+      "id": "rel_clockgate_causes_cdc_metastability",
+      "source": "concept_clock_gating",
+      "target": "fail_multi_bit_cdc_corruption",
+      "relation": "causes",
+      "confidence": 0.82,
+      "reasoning": "Applying clock gating to a CDC source clock creates a new metastability path that static timing analysis tools do not automatically detect.",
+      "context_scope": "CDC Source Clock"
     }
   ]
 }

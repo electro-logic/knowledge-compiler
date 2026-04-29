@@ -1,0 +1,5 @@
+# Multi-Bit CDC and ASIC vs FPGA Differences
+
+A Two-Flip-Flop Synchronizer is only safe for single-bit signals. Applying it to a multi-bit bus causes multi-bit CDC data corruption because different bits can be captured on different clock edges at the destination. Gray code encoding limits each counter increment to one bit change, making counter crossings safe for a standard Two-Flip-Flop Synchronizer. An Asynchronous FIFO fixes multi-bit CDC data corruption by keeping pointers in their native clock domains and crossing only Gray-coded values through synchronizers.
+
+On an FPGA, vendor tools automatically detect synchronizer pairs and apply multicycle timing constraints, making missed CDC paths practically impossible. On an ASIC, engineers must manually identify every CDC path and annotate it in the SDC file. A missed ASIC CDC constraint passes timing sign-off but fails in silicon — a silent failure that FPGA automated insertion prevents entirely. ASIC manual CDC constraint methodology contradicts FPGA automated synchronizer insertion.
