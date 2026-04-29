@@ -102,25 +102,27 @@ def main() -> None:
     # Phase 1: Glossary Ingestion
     if glossary_path:
         cli_runner.process_ingestion_queue(
-            paths=[glossary_path], loader_pdf=loader_pdf, loader_md=loader_md, 
-            chunker=chunker, compiler=compiler, graph_store=graph_store, 
-            workers=args.workers, source="glossary", lexicon=lexicon_string, is_densify=False
+            paths=[glossary_path], loader_pdf=loader_pdf, loader_md=loader_md,
+            chunker=chunker, compiler=compiler, graph_store=graph_store,
+            workers=args.workers, source="glossary", lexicon=lexicon_string,
         )
 
-    # Phase 2: Dataset Ingestion
+    # Phase 2: Dataset Ingestion (--densify alone skips this if no files changed)
     if dataset_paths:
         cli_runner.process_ingestion_queue(
-            paths=dataset_paths, loader_pdf=loader_pdf, loader_md=loader_md, 
-            chunker=chunker, compiler=compiler, graph_store=graph_store, 
-            workers=args.workers, source="dataset", lexicon=lexicon_string, is_densify=args.densify
+            paths=dataset_paths, loader_pdf=loader_pdf, loader_md=loader_md,
+            chunker=chunker, compiler=compiler, graph_store=graph_store,
+            workers=args.workers, source="dataset", lexicon=lexicon_string,
         )
 
-    # Phase 3: Densification (Pruning)
+    # Phase 3: Densification (Pruning) — runs regardless of whether ingestion ran
     if args.densify:
         compiler.densify_graph()
 
-    # Telemetry and Execution
+    # Telemetry: stats, diagnostics, export, integrity report
     cli_runner.print_graph_stats(graph_store)
+    cli_runner.print_quality_diagnostics(graph_store)
+    cli_runner.export_graph(graph_store.db_path, os.path.join(args.db, "graph_export.json"))
     cli_runner.export_integrity_report(graph_store.get_connectivity_stats(), report_path)
 
     if args.query:

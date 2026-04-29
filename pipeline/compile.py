@@ -30,7 +30,7 @@ class KnowledgeCompiler:
         self.logger = logging.getLogger("KnowledgeCompiler")
         self.stats: Dict[str, int] = {"nodes": 0, "edges_processed": 0, "edges_dropped": 0}
 
-    def compile_chunk(self, text: str, source: str, lexicon: str = "", is_densify: bool = False) -> IRBatch:
+    def compile_chunk(self, text: str, source: str, lexicon: str = "") -> IRBatch:
         """Extracts and commits a batch of knowledge from a raw text chunk."""
         batch = self.extractor.extract(text, lexicon=lexicon)
         self._process_and_commit_batch(batch, source_file=source)

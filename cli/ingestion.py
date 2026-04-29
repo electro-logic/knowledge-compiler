@@ -47,7 +47,6 @@ def process_ingestion_queue(
     workers: int,
     source: str = "dataset",
     lexicon: str = "",
-    is_densify: bool = False,
 ) -> None:
     """Builds and dispatches an ingestion task queue for the given file list.
 
@@ -55,8 +54,11 @@ def process_ingestion_queue(
     - JSON: pre-extracted KIR batches injected directly (no LLM call).
     - Text (MD/PDF): split into semantic chunks and extracted via LLM.
 
-    Unchanged files (matched by MD5) are skipped unless is_densify is True,
-    which forces re-processing to refresh edge consensus scores.
+    Unchanged files (matched by MD5 hash stored in SQLite) are always skipped.
+    Callers that need a full reprocess should delete the database first (--rebuild).
+
+    Note: the old is_densify parameter that bypassed the hash check has been
+    removed. It caused every file to re-queue when --densify was passed alone.
     """
     all_tasks: List[dict] = []
 
@@ -67,7 +69,9 @@ def process_ingestion_queue(
             logger.error(f"Cannot hash '{Path(doc_path).name}': {e}")
             continue
 
-        if not is_densify and graph_store.get_file_hash(doc_path) == current_hash:
+        # Always skip files whose content hasn't changed since last run.
+        # --rebuild clears the DB so no hashes exist and all files are processed.
+        if graph_store.get_file_hash(doc_path) == current_hash:
             continue
 
         if doc_path.lower().endswith(".json"):
@@ -103,7 +107,6 @@ def process_ingestion_queue(
                         task["text"],
                         source,
                         lexicon,
-                        is_densify,
                     )
                 futures[fut] = task
 
@@ -118,9 +121,8 @@ def process_ingestion_queue(
                     pbar.update(1)
                     tqdm.write(f"  [ERROR] Task failed for {task_meta['doc_name']}: {e}")
 
-    if not is_densify:
-        for path, f_hash in processed_files:
-            graph_store.update_file_record(path, f_hash)
+    for path, f_hash in processed_files:
+        graph_store.update_file_record(path, f_hash)
 
     stats = compiler.stats
     drop_rate = (

@@ -148,7 +148,35 @@ class ReasoningEngine:
         )
         try:
             response = self.analysis_llm.generate(prompt, json_mode=True)
-            return json.loads(response) if isinstance(response, str) else response
+            result = json.loads(response) if isinstance(response, str) else response
+            if not isinstance(result, dict):
+                raise ValueError(f"Expected dict from analysis LLM, got {type(result)}")
+            return self._coerce_analysis(result)
         except Exception as e:
             self.logger.warning(f"Query analysis failed ({e}); using safe defaults.")
             return {"entities": [], "intent": "explanation", "functional_role": None}
+
+    def _coerce_analysis(self, raw: Dict[str, Any]) -> Dict[str, Any]:
+        """Sanitises LLM analysis output to known types.
+
+        The fast model occasionally returns functional_role as a list
+        (e.g. ["timing","reset"]) when a query spans multiple domains.
+        Passing a list into _apply_role_bias's `target_role in node_id`
+        check causes: TypeError: 'in <string>' requires string as left operand, not list.
+        We take the first element; if empty, treat as null.
+        """
+        role = raw.get("functional_role")
+        if isinstance(role, list):
+            raw["functional_role"] = role[0] if role else None
+        elif role is not None and not isinstance(role, str):
+            raw["functional_role"] = str(role)
+
+        # Guard entities: must be a flat list of non-empty strings.
+        entities = raw.get("entities", [])
+        if isinstance(entities, str):
+            entities = [entities]
+        elif not isinstance(entities, list):
+            entities = []
+        raw["entities"] = [str(e) for e in entities if e]
+
+        return raw
