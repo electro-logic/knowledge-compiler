@@ -1,6 +1,14 @@
 """
-SQLite persistence layer for Knowledge Compiler v6.6.
-v6.6: Schema updated to persist 'layer', 'functional_role', and 'domain' columns for intent-based filtering.
+SQLite persistence layer for Knowledge Compiler v6.7.
+
+Stores the knowledge graph as two tables: nodes (with layer, domain, and
+functional_role columns for law enforcement) and edges (with consensus weight,
+citation_count, and source_files for provenance tracking). WAL journal mode
+enables concurrent reads during write-heavy ingestion runs.
+
+# TODO(v6.8): Add covering indexes on edges(source) and edges(target) to
+# speed up the subgraph BFS query, which currently does a full table scan
+# per hop for large graphs (> 5 000 edges).
 """
 import sqlite3
 import json

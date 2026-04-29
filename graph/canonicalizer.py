@@ -1,6 +1,9 @@
 """
-Semantic Canonicalizer for Knowledge Compiler.
-v6.6: Updated to merge and persist 'layer' and 'functional_role' metadata.
+Semantic canonicalizer for Knowledge Compiler v6.7.
+
+Merges attributes from a new extraction into an existing canonical node,
+preventing graph fragmentation when the same concept is extracted with
+slightly different descriptions across multiple document chunks.
 """
 import logging
 from typing import Any, Dict
@@ -51,7 +54,9 @@ class Canonicalizer:
         if hasattr(new_node, 'functional_role') and new_node.functional_role:
             existing_data["functional_role"] = new_node.functional_role
 
-        # 3. Synchronize both persistent stores
-        self.graph_store.add_nodes_batch([(existing_id, node_type, existing_data)])
+        # 3. Synchronise both persistent stores.
+        # BUG FIX: method is upsert_nodes_batch (not add_nodes_batch) and expects
+        # the tuple order (node_id, data_dict, node_type), not (id, type, data).
+        self.graph_store.upsert_nodes_batch([(existing_id, existing_data, node_type)])
         self.vector_store.upsert_node(existing_id, existing_data, node_type)
         self.logger.debug(f"Successfully merged metadata into canonical node: {existing_id}")

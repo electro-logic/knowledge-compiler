@@ -1,6 +1,13 @@
 """
-Main orchestration entry point for Knowledge Compiler v6.6.
-v6.6: Grounded Authority update with physics-aware reasoning and incremental ingestion.
+CLI entry point for Knowledge Compiler v6.7.
+
+Wires together all components (LLM clients, graph/vector stores, loaders,
+chunker, compiler, reasoner) and dispatches to the appropriate run mode:
+build, densify, single query, batch query file, or interactive REPL.
+
+# TODO(v6.8): Replace the argparse CLI with a Typer-based interface so
+# --help output is richer and sub-commands (build / query / export) can
+# share common options without repetition.
 """
 import argparse
 import os

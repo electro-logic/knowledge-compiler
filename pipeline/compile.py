@@ -1,21 +1,34 @@
 """
-Orchestrates the compilation of KIR batches into the global knowledge graph.
-v6.3.1: Patched explicit node typing and CLI visibility for densification.
+Knowledge graph compilation pipeline for Knowledge Compiler v6.7.
+
+KnowledgeCompiler is the single entry point for committing extracted knowledge
+into the persistent graph stores (SQLite + Qdrant).  It handles both LLM-fresh
+extractions (compile_chunk) and pre-extracted JSON bypass (compile_pre_extracted_batch).
+
+Consensus formula: weight = min(1.0, 1 - (1 - confidence)^n_sources).
+Edge identity is a deterministic MD5 hash of source_relation_target, so
+overlapping extractions across chunks naturally merge rather than duplicate.
+
+# TODO(v6.8): Make densify_graph threshold configurable via CLI flag so
+# users can trade graph density against recall without editing source code.
 """
 import hashlib
 import json
 import logging
-import math
-from typing import Dict, Any, List
+from typing import Any, Dict, List
+
 from ir.schema import IRBatch
 
+
 class KnowledgeCompiler:
-    def __init__(self, extractor: Any, graph_store: Any, vector_store: Any):
+    """Commits IRBatch objects to the graph and vector stores with consensus tracking."""
+
+    def __init__(self, extractor: Any, graph_store: Any, vector_store: Any) -> None:
         self.extractor = extractor
         self.graph_store = graph_store
         self.vector_store = vector_store
         self.logger = logging.getLogger("KnowledgeCompiler")
-        self.stats = {"nodes": 0, "edges_processed": 0, "edges_dropped": 0}
+        self.stats: Dict[str, int] = {"nodes": 0, "edges_processed": 0, "edges_dropped": 0}
 
     def compile_chunk(self, text: str, source: str, lexicon: str = "", is_densify: bool = False) -> IRBatch:
         """Extracts and commits a batch of knowledge from a raw text chunk."""
@@ -74,22 +87,25 @@ class KnowledgeCompiler:
                 self.graph_store.insert_edge(rel_data)
 
     def densify_graph(self) -> None:
-        """Refines the graph by pruning weak, non-consensus edges."""
-        print("\n--- Phase 3: Graph Densification ---")
+        """Prunes low-consensus, single-source edges to reduce graph noise."""
+        self.logger.info("Phase 3: Graph Densification")
         self._prune_weak_edges(min_weight=0.8, min_sources=1)
 
     def _prune_weak_edges(self, min_weight: float, min_sources: int) -> None:
-        """Removes edges that lack multi-source corroboration or high confidence."""
+        """Deletes edges below the weight threshold that have only one source file."""
         edges = self.graph_store.get_all_edges()
         dropped = 0
         for edge in edges:
-            sources = json.loads(edge.get("source_files", "[]"))
+            try:
+                sources = json.loads(edge.get("source_files", "[]"))
+            except (json.JSONDecodeError, TypeError):
+                sources = []
             if edge["weight"] < min_weight and len(sources) <= min_sources:
                 self.graph_store.delete_edge(edge["id"])
                 dropped += 1
-                
+
         self.stats["edges_dropped"] = dropped
-        print(f"  [ONTOLOGY] Pruned {dropped} low-consensus edges (Threshold: {min_weight}).")
+        self.logger.info(f"Pruned {dropped} low-consensus edges (threshold: {min_weight}).")
 
     def reset_stats(self) -> None:
         self.stats = {"nodes": 0, "edges_processed": 0, "edges_dropped": 0}

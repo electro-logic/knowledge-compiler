@@ -1,43 +1,61 @@
 """
-Modular Domain-Agnostic Ontology Validator for Knowledge Compiler.
-v6.6: Patched to support the nested rank objects in the v6.6 Domain Schema.
+Modular domain-agnostic ontology validator for Knowledge Compiler v6.7.
+
+Validates extracted edges against the schema's allowed_matrix, auto_corrections,
+and negative_constraints before they are committed to SQLite.  The heavier
+structured_laws (no-phoenix, FPGA supremacy, etc.) are enforced at query time
+in reasoning/law_enforcer.py so they also apply to pre-ingested data.
 """
 import json
 import logging
-from typing import List, Dict, Any, Optional
+from typing import Any, Dict, List, Optional
 
 class OntologyValidator:
+    """Pre-commit edge validator driven entirely by domain_schema.json.
+
+    Operates at ingestion time, not query time. Rejects edges that violate
+    the type-verb allowed matrix and hard negative constraints before they
+    pollute the graph. Auto-corrections flip logically inverted edges rather
+    than silently dropping them.
+    """
+
     def __init__(self, schema_path: str = "./domain_schema.json") -> None:
         self.logger = logging.getLogger("OntologyValidator")
-        self.layer_rank: Dict[str, int] = {} 
-        self.allowed_matrix: Dict[tuple[str, str], set[str]] = {}
+        self.layer_rank: Dict[str, int] = {}
+        self.allowed_matrix: Dict[tuple, set] = {}
         self.auto_corrections: List[Dict[str, Any]] = []
-        self.negative_constraints: List[Dict[str, Any]] = []
+        # negative_constraints in the current schema are descriptive strings,
+        # not the old dict format. The structured_laws in reasoner handle these.
+        self.negative_constraints: List[Any] = []
         self._load_schema(schema_path)
 
     def _load_schema(self, path: str) -> None:
-        """Hydrates the validator rules from an external JSON configuration."""
+        """Hydrates validator rules from the external domain_schema.json."""
         try:
-            with open(path, 'r', encoding='utf-8') as f:
+            with open(path, "r", encoding="utf-8") as f:
                 config = json.load(f)
-            
-            # 1. Map hierarchical layers to numerical ranks
-            # v6.6 FIX: Handle the new nested {"rank": X, "description": "..."} format
-            for name, layer_data in config.get("layers", {}).items():
+
+            # BUG FIX: schema nests layers under hierarchy.layers, not top-level layers.
+            layers = config.get("hierarchy", {}).get("layers", {})
+            for name, layer_data in layers.items():
                 if isinstance(layer_data, dict):
                     self.layer_rank[name.lower()] = layer_data.get("rank", 3)
                 else:
-                    self.layer_rank[name.lower()] = layer_data # Fallback for old schema
+                    self.layer_rank[name.lower()] = int(layer_data)
             
             # 2. Build the Permission Matrix (Type-Verb constraints)
             for rule in config.get("allowed_matrix", []):
                 key = (rule["source_type"], rule["target_type"])
                 self.allowed_matrix[key] = set(rule["verbs"])
             
-            # 3. Load logic for structural repairs and negative constraints
+            # 3. Load structural repair rules (dict-format only; string entries are skipped).
             self.auto_corrections = config.get("auto_corrections", [])
-            self.negative_constraints = config.get("negative_constraints", [])
-            self.logger.info(f"Successfully loaded domain schema: {config.get('domain_name', 'Unknown')}")
+            raw_constraints = config.get("negative_constraints", [])
+            # Current schema stores negative_constraints as descriptive strings.
+            # Only keep dict entries; the structured_laws in reasoner handle the rest.
+            self.negative_constraints = [c for c in raw_constraints if isinstance(c, dict)]
+            schema_name = config.get("ontology_name", config.get("domain_name", "Unknown"))
+            self.logger.info(f"Loaded domain schema: {schema_name}")
         except Exception as e:
             self.logger.error(f"Failed to load modular ontology schema: {e}. Validator is in PASS-THROUGH mode.")
 
