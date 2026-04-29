@@ -67,7 +67,7 @@ class EvidenceFormatter:
         if conflict_edges:
             lines += self._format_conflicts(conflict_edges, node_map, nodes)
 
-        lines += self._format_causal(causal_edges, node_map)
+        lines += self._format_causal(causal_edges, node_map, entry_node_ids)
         return "\n".join(lines)
 
     # ── Private helpers ───────────────────────────────────────────────────────
@@ -101,15 +101,37 @@ class EvidenceFormatter:
         return lines
 
     def _format_causal(
-        self, causal_edges: List[Dict], node_map: Dict[str, str]
+        self,
+        causal_edges: List[Dict],
+        node_map: Dict[str, str],
+        entry_node_ids: Optional[Set[str]] = None,
     ) -> List[str]:
-        """Renders the CAUSAL EVIDENCE section (top 10 edges)."""
+        """Renders the CAUSAL EVIDENCE section.
+
+        Entry-node-adjacent edges are always included (they are the most directly
+        relevant to the query).  Remaining budget is filled with the highest-citation
+        edges from the broader subgraph.  This prevents citation gravity from drowning
+        out low-citation but query-critical edges (e.g. TMR in a mini dataset where
+        CDC nodes have 8× more citations).
+        """
+        if entry_node_ids:
+            priority = [
+                e for e in causal_edges
+                if e.get("source") in entry_node_ids or e.get("target") in entry_node_ids
+            ]
+            seen_ids = {e["id"] for e in priority}
+            filler = [e for e in causal_edges if e["id"] not in seen_ids]
+            budget = max(15, len(priority) + 5)
+            shown = priority + filler[: max(0, budget - len(priority))]
+        else:
+            shown = causal_edges[:15]
+
         lines = [
             "\n### CAUSAL EVIDENCE",
             "| Source Node | Relation | Target Node | Consensus Weight | Citations | Context Scope |",
             "| :--- | :--- | :--- | :--- | :--- | :--- |",
         ]
-        for e in causal_edges[:10]:
+        for e in shown:
             src_name = node_map.get(e["source"], e["source"])
             tgt_name = node_map.get(e["target"], e["target"])
             rel = e["relation"].replace("_", " ")

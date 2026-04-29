@@ -109,19 +109,23 @@ def _render_message(msg: Dict, nodes_data: Dict) -> None:
             f"{intent.replace('_', ' ')}</span>",
             unsafe_allow_html=True,
         )
-        with st.expander("🔍 Traversal Audit"):
-            st.caption(
-                f"Intent: **{intent.upper()}** · "
-                f"{len(trace['edges'])} active pathways"
-            )
-            for src, tgt in trace["edges"][:12]:
-                sn = nodes_data.get(src, {}).get("name", src)
-                tn = nodes_data.get(tgt, {}).get("name", tgt)
-                st.markdown(
-                    f"<div style='font-size:0.8em;color:#94a3b8;"
-                    f"font-family:monospace'>• {sn} ➔ {tn}</div>",
-                    unsafe_allow_html=True,
-                )
+
+        # Programmatic provenance table — generated from the engine's edge list,
+        # not from LLM output, so it is always accurate and never duplicated.
+        trace_edges = trace.get("trace_edges", [])
+        if trace_edges:
+            with st.expander("📋 Provenance Trace"):
+                rows = [
+                    "| Source | Relation | Target | Weight |",
+                    "|:---|:---|:---|:---:|",
+                ]
+                for e in trace_edges[:15]:
+                    sn = nodes_data.get(e["source"], {}).get("name", e["source"])
+                    tn = nodes_data.get(e["target"], {}).get("name", e["target"])
+                    rel = e.get("relation", "").replace("_", " ")
+                    w = f"{e.get('weight', 1.0):.2f}"
+                    rows.append(f"| {sn} | {rel} | {tn} | {w} |")
+                st.markdown("\n".join(rows))
 
 
 def _process_pending_query(
@@ -162,8 +166,9 @@ def _process_pending_query(
         "role": "assistant",
         "content": result["answer"],
         "trace": {
-            "edges":  answer_edges,
-            "intent": result.get("intent", "unknown"),
+            "edges":       answer_edges,
+            "trace_edges": result.get("trace_edges", []),
+            "intent":      result.get("intent", "unknown"),
         },
     })
     st.rerun()

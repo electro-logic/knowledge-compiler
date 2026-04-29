@@ -117,16 +117,25 @@ class ReasoningEngine:
             "Use ONLY the following validated nodes and relationships to answer.\n\n"
             f"{evidence_matrix}\n\n"
             f"### USER QUERY\n{query}\n\n"
-            f"### ARBITRATION & SYNTHESIS RULES\n{synthesis_rules}\n"
-            "CRITICAL: You MUST output a '### Provenance Trace' section at the end "
-            "containing a Markdown table of the top nodes used."
+            f"### ARBITRATION & SYNTHESIS RULES\n{synthesis_rules}"
         )
         answer = self.llm_client.generate(reasoning_prompt, json_mode=False)
 
         return {
             "answer": answer,
             "nodes": [n["id"] for n in nodes],
+            # Flat [src, tgt] pairs kept for graph highlighting (backward compatible).
             "edges": [[e["source"], e["target"]] for e in edges],
+            # Full edge dicts for programmatic provenance rendering in the UI.
+            "trace_edges": [
+                {
+                    "source":   e["source"],
+                    "target":   e["target"],
+                    "relation": e.get("relation", ""),
+                    "weight":   float(e.get("weight", 1.0)),
+                }
+                for e in edges
+            ],
             "mentions": list(entry_node_ids),
             "intent": intent,
         }

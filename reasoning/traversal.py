@@ -68,9 +68,10 @@ class GraphTraversal:
                 continue
             seen.add(node_id)
 
+            metadata = cand.get("metadata", {})
             consensus = self._get_consensus_metrics(node_id, cached_edges)
             score = (cand.get("score", 0.5) * 0.4) + (consensus * 0.6)
-            score = self._apply_role_bias(score, node_id, target_role)
+            score = self._apply_role_bias(score, node_id, target_role, metadata)
             scored_ids.append((node_id, score))
 
         scored_ids.sort(key=lambda x: x[1], reverse=True)
@@ -90,16 +91,29 @@ class GraphTraversal:
     # ── Private helpers ───────────────────────────────────────────────────────
 
     def _apply_role_bias(
-        self, score: float, node_id: str, target_role: str | None
+        self,
+        score: float,
+        node_id: str,
+        target_role: str | None,
+        metadata: Dict | None = None,
     ) -> float:
-        """Boosts matching roles and penalises reset nodes in power queries."""
+        """Boosts nodes whose functional role matches the query's target role.
+
+        Checks the node's actual functional_role metadata field first.  The old
+        approach (checking if the role string appears in the node_id) was a no-op
+        for most domain-specific nodes: "radiation_hardening" never appears in
+        "pattern_triple_modular_redundancy" even though its role IS radiation_hardening.
+        """
         if not target_role:
             return score
-        node_lower = node_id.lower()
-        if target_role in node_lower:
+        node_role = (metadata or {}).get("functional_role") if metadata else None
+        if node_role == target_role:
             return score * 1.5
-        # Prevent "reset" gravity from dominating unrelated power queries.
-        if "reset" in node_lower and target_role == "power":
+        # Fallback for nodes where metadata is unavailable: substring check.
+        if not node_role and target_role in node_id.lower():
+            return score * 1.5
+        # Suppress reset-domain gravity in power-domain queries.
+        if "reset" in node_id.lower() and target_role == "power":
             return score * 0.1
         return score
 

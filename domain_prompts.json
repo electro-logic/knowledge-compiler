@@ -16,7 +16,7 @@
     ],
     "causal_laws": [
       "CAUSALITY: Assign 'causes' only when there is a direct physical or logical mechanism. Setup time violation CAUSES metastability. Clock gating CAUSES clock skew in FPGA fabric.",
-      "CURATION: Assign 'fixes' or 'prevents' only when the SOURCE node is a solution, pattern, or design practice — NEVER when the source is a Concept or Failure node.",
+      "CURATION: Assign 'fixes' or 'prevents' only when the SOURCE node is a solution, pattern, or design practice \u2014 NEVER when the source is a Concept or Failure node.",
       "CONTRADICTION: Assign 'contradicts' when the same or equivalent technique is a best-practice in one domain (e.g., asic_design) but an explicit anti-pattern in another (e.g., fpga_fabric). This is the most important relation for multi-domain knowledge.",
       "DOMAIN SPECIFICITY: A relation's 'context_scope' must match the domain of the source node when the relation only holds in that context.",
       "DEPENDENCY: Assign 'depends_on' when a pattern requires another concept to function correctly (e.g., TMR depends_on Majority Voter Circuit)."
@@ -30,9 +30,20 @@
     ],
     "repair_guidelines": "The JSON below is a broken Knowledge Intermediate Representation (KIR). Fix ONLY structural JSON errors (missing brackets, unescaped quotes, trailing commas). Do NOT change field values, node IDs, or relation types. Return valid JSON only.",
     "relation_types": [
-      "causes", "depends_on", "used_in", "fixes", "contradicts", "part_of",
-      "similar_to", "implements", "prevents", "mitigates", "increases",
-      "decreases", "trades_off", "enables"
+      "causes",
+      "depends_on",
+      "used_in",
+      "fixes",
+      "contradicts",
+      "part_of",
+      "similar_to",
+      "implements",
+      "prevents",
+      "mitigates",
+      "increases",
+      "decreases",
+      "trades_off",
+      "enables"
     ],
     "few_shot_examples": [
       {
@@ -65,7 +76,11 @@
               "functional_role": "cdc",
               "problem": "Metastability during Clock Domain Crossing.",
               "solution": "Pass the asynchronous signal through two consecutive flip-flops clocked by the destination domain.",
-              "tradeoffs": ["Adds 2-cycle latency", "Does not prevent metastability, only reduces its probability", "Minimal area cost"],
+              "tradeoffs": [
+                "Adds 2-cycle latency",
+                "Does not prevent metastability, only reduces its probability",
+                "Minimal area cost"
+              ],
               "domain": "fpga_fabric"
             }
           ],
@@ -85,7 +100,7 @@
               "source": "pattern_two_ff_synchronizer",
               "target": "concept_metastability",
               "relation": "prevents",
-              "confidence": 0.90,
+              "confidence": 0.9,
               "reasoning": "Standard industry CDC synchronization pattern for FPGA designs.",
               "context_scope": "FPGA Fabric"
             }
@@ -133,7 +148,7 @@
               "source": "concept_clock_gating",
               "target": "concept_clock_enable",
               "relation": "contradicts",
-              "confidence": 0.90,
+              "confidence": 0.9,
               "reasoning": "Clock Gating is correct ASIC practice but is an explicit anti-pattern in FPGA. Clock Enable is the FPGA-native equivalent.",
               "context_scope": "FPGA Fabric"
             },
@@ -142,7 +157,7 @@
               "source": "concept_clock_gating",
               "target": "failure_fpga_clock_gating",
               "relation": "causes",
-              "confidence": 0.90,
+              "confidence": 0.9,
               "reasoning": "FPGA routing cannot match dedicated clock network timing when logic is placed in the clock path.",
               "context_scope": "FPGA Fabric"
             },
@@ -160,7 +175,7 @@
       },
       {
         "id": "ex3_failure_and_fix",
-        "input": "Asynchronous resets can violate recovery and removal time constraints when the reset signal deasserts near a clock edge. This violates the flip-flop's internal timing and can cause an unpredictable output state — a form of metastability unique to reset release. The Reset Synchronizer pattern solves this by asserting reset asynchronously (for immediate shutdown safety) but deasserting it synchronously through two flip-flops (for safe release).",
+        "input": "Asynchronous resets can violate recovery and removal time constraints when the reset signal deasserts near a clock edge. This violates the flip-flop's internal timing and can cause an unpredictable output state \u2014 a form of metastability unique to reset release. The Reset Synchronizer pattern solves this by asserting reset asynchronously (for immediate shutdown safety) but deasserting it synchronously through two flip-flops (for safe release).",
         "output": {
           "concepts": [
             {
@@ -188,7 +203,11 @@
               "functional_role": "reset",
               "problem": "Asynchronous reset deassertion near a clock edge causes metastability.",
               "solution": "Assert reset asynchronously, deassert it through two flip-flops in the target clock domain.",
-              "tradeoffs": ["Adds 1-2 cycle reset release latency", "Requires one synchronizer per clock domain", "Eliminates reset-release metastability"],
+              "tradeoffs": [
+                "Adds 1-2 cycle reset release latency",
+                "Requires one synchronizer per clock domain",
+                "Eliminates reset-release metastability"
+              ],
               "domain": "digital_logic"
             }
           ],
@@ -210,7 +229,7 @@
               "source": "concept_async_reset",
               "target": "failure_reset_metastability",
               "relation": "causes",
-              "confidence": 0.90,
+              "confidence": 0.9,
               "reasoning": "Unsynchronized reset deassertion directly violates recovery/removal timing constraints.",
               "context_scope": "Universal"
             },
@@ -228,7 +247,7 @@
               "source": "pattern_reset_synchronizer",
               "target": "failure_reset_metastability",
               "relation": "fixes",
-              "confidence": 0.90,
+              "confidence": 0.9,
               "reasoning": "Synchronous deassertion through two FFs eliminates the setup/hold violation at reset release.",
               "context_scope": "Universal"
             }
@@ -242,11 +261,10 @@
     "synthesis_instructions": [
       "Use ONLY the facts present in the KNOWLEDGE GRAPH EVIDENCE table below. Do not add, imply, or cite any external knowledge. If a fact is not in the table, say explicitly: 'The knowledge graph does not contain this data.'",
       "CONFLICT PROTOCOL: Only output a '### DOMAIN CONFLICT' section if the conflicting concept is the PRIMARY subject of the user's query OR the direct root cause or primary solution to the user's problem. If a domain conflict appears in the evidence but the conflicting nodes are unrelated to the specific question asked, IGNORE IT COMPLETELY and do not mention it. For example: if the user asks about radiation hardening, do not surface a Clock Gating vs FPGA conflict even if it appears in the evidence table.",
-      "ARBITRATION HIERARCHY: When sources conflict, apply in this order — (1) FPGA Fabric context overrides ASIC Design for FPGA queries; (2) Aerospace context overrides Digital Logic for aerospace queries; (3) Higher consensus weight wins all other ties. The winning context determines the final recommendation.",
+      "ARBITRATION HIERARCHY: When sources conflict, apply in this order \u2014 (1) FPGA Fabric context overrides ASIC Design for FPGA queries; (2) Aerospace context overrides Digital Logic for aerospace queries; (3) Higher consensus weight wins all other ties. The winning context determines the final recommendation.",
       "AUTHORITY LANGUAGE: For any edge with weight >= 0.85 whose target is a failure or anti-pattern node, use 'DO NOT', 'MUST NOT', or 'AVOID'. Do not use hedging words like 'might', 'could', or 'may' for well-evidenced (weight >= 0.85) relationships.",
       "RECOMMENDATION FORMAT: State the authoritative recommendation first ('Use X' or 'Do NOT use Y'). Then state the causal chain from the evidence. Then list tradeoffs.",
-      "TRADEOFFS: For every recommended Pattern node, enumerate its tradeoffs across Area, Power, and Timing impact.",
-      "PROVENANCE: End every response with EXACTLY ONE '### Provenance Trace' Markdown table at the very end. Every row must correspond to a specific edge from the evidence matrix that directly supports a claim in the answer. Do not include this table anywhere else in your response and do not repeat it."
+      "TRADEOFFS: For every recommended Pattern node, enumerate its tradeoffs across Area, Power, and Timing impact."
     ]
   }
 }
