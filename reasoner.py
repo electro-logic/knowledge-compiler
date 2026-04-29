@@ -86,11 +86,11 @@ class ReasoningEngine:
             }
 
         # 3. Directional BFS graph walk.
-        direction = (
-            "backward" if intent == "root_cause"
-            else "forward" if intent in ["fix", "alternative"]
-            else "both"
-        )
+        # root_cause: trace back from symptom to find causes (backward only).
+        # fix/alternative: entry nodes are usually failure nodes; solutions live
+        #   UPSTREAM (pattern → prevents/fixes → failure) so we need backward
+        #   traversal too.  "both" is safe because weight_decay prunes distant noise.
+        direction = "backward" if intent == "root_cause" else "both"
         subgraph = self._traversal.get_subgraph(list(entry_node_ids), direction)
 
         # 4. Ontology law enforcement.

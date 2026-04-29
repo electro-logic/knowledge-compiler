@@ -28,9 +28,10 @@ from ingestion.pdf_loader import PDFLoader
 from ingestion.md_loader import MarkdownLoader
 from glossary_loader import GlossaryLoader
 import cli_runner
+from graph.merge_util import merge_duplicate_nodes, print_merge_summary
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Knowledge Compiler CLI v6.6")
+    parser = argparse.ArgumentParser(description="Knowledge Compiler CLI v6.7")
     parser.add_argument("--path", type=str, required=True, help="Path to input documents")
     parser.add_argument("--db", type=str, default="./data", help="Directory for databases")
     parser.add_argument("--schema", type=str, default="./domain_schema.json", help="Ontology schema")
@@ -39,9 +40,11 @@ def main() -> None:
     parser.add_argument("--reasoner", type=str, default="deepseek-r1:14b", help="Reasoning LLM")
     parser.add_argument("--embedding", type=str, default="mxbai-embed-large", help="Embedding model")
     parser.add_argument("--workers", type=int, default=1, help="Parallel workers")
-    parser.add_argument("--ctx", type=int, default=6144, help="LLM Context size")
+    parser.add_argument("--ctx", type=int, default=6144, help="LLM context window for extraction and synthesis")
+    parser.add_argument("--analysis-ctx", type=int, default=512, help="LLM context window for intent/entity analysis (small prompts only)")
     parser.add_argument("--rebuild", action="store_true", help="Delete and rebuild databases")
     parser.add_argument("--densify", action="store_true", help="Run densification pass")
+    parser.add_argument("--cleanup", action="store_true", help="Merge duplicate nodes and remove self-loops")
     parser.add_argument("--query", type=str, help="Run a single reasoning query")
     parser.add_argument("--batch", type=str, help="Path to a specific file containing batch queries")
     args = parser.parse_args()
@@ -67,6 +70,9 @@ def main() -> None:
     vector_store = QdrantVectorStore(embedding_model=embedding_model, storage_path=qdrant_path)
     
     extraction_llm = get_llm(provider="ollama", model=args.model, context_window=args.ctx, log_dir=llm_log_path)
+    # Separate small-context client for the intent/entity analysis prompt (~100 tokens in, ~30 out).
+    # Using full ctx here wastes Ollama KV-cache allocation and adds ~15s per query.
+    analysis_llm = get_llm(provider="ollama", model=args.model, context_window=args.analysis_ctx, log_dir=llm_log_path)
     extractor = KnowledgeExtractor(
         llm_client=extraction_llm,
         prompt_manager=prompt_manager,
@@ -78,7 +84,7 @@ def main() -> None:
     reasoning_llm = get_llm(provider="ollama", model=args.reasoner or args.model, context_window=args.ctx, log_dir=llm_log_path)
     reasoner = ReasoningEngine(
         llm_client=reasoning_llm,
-        analysis_llm_client=extraction_llm,
+        analysis_llm_client=analysis_llm,
         compiler=compiler,
         prompt_manager=prompt_manager,
         schema_path=args.schema
@@ -118,6 +124,12 @@ def main() -> None:
     # Phase 3: Densification (Pruning) — runs regardless of whether ingestion ran
     if args.densify:
         compiler.densify_graph()
+
+    # Phase 4: Graph cleanup — merge duplicate nodes, remove self-loops.
+    # Always runs after a rebuild (entity fragmentation is guaranteed on fresh builds).
+    if args.cleanup or args.rebuild:
+        summary = merge_duplicate_nodes(sqlite_path)
+        print_merge_summary(summary)
 
     # Telemetry: stats, diagnostics, export, integrity report
     cli_runner.print_graph_stats(graph_store)

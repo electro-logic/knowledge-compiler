@@ -5,11 +5,11 @@
       "type": "concept",
       "sub_type": "phenomenon",
       "name": "Single Event Upset (SEU)",
-      "description": "A radiation-induced transient fault that flips a memory cell state.",
-      "aliases": ["SEU", "Bit Flip"],
+      "description": "A radiation-induced transient fault caused by an ionizing particle strike (cosmic ray, proton, heavy ion) on silicon. Common in satellite, space, and high-altitude avionics environments. The particle deposits charge that flips a memory cell or flip-flop to the wrong state, producing a soft error.",
+      "aliases": ["SEU", "Bit Flip", "Ionizing Radiation Strike"],
       "layer": "physics",
       "functional_role": "radiation_hardening",
-      "domain": "digital_logic",
+      "domain": "aerospace_hardware",
       "importance": 0.95
     },
     {
@@ -101,10 +101,12 @@
     {
       "id": "pattern_triple_modular_redundancy",
       "name": "Triple Modular Redundancy (TMR)",
-      "problem": "SEU-induced soft errors corrupting critical logic paths.",
-      "solution": "Instantiate three identical copies of logic and use a majority voter to mask single faults.",
+      "description": "Radiation hardening pattern for satellite and space silicon. Masks single-event upsets (SEU) by instantiating three identical logic copies voted by a majority voter.",
+      "problem": "Ionizing radiation strikes in satellite and space environments cause SEU-induced soft errors that corrupt critical logic paths.",
+      "solution": "Instantiate three identical copies of logic and use a majority voter to mask single faults. Any one module may be flipped by a radiation particle; the voter outputs the majority value.",
       "layer": "architecture",
       "functional_role": "radiation_hardening",
+      "domain": "aerospace_hardware",
       "tradeoffs": [
         "Approximately 3x logic area overhead",
         "Increased dynamic power consumption"
@@ -140,11 +142,13 @@
       "id": "fail_soft_error",
       "type": "failure",
       "name": "Soft Error",
-      "symptom": "Unexpected logic value due to a flipped bit in a user register.",
-      "root_cause": "Single event upset (SEU) causing localized charge deposition.",
-      "fix": "Triple modular redundancy masks the error.",
+      "description": "Radiation-induced bit flip in a silicon register caused by an ionizing particle strike (cosmic ray, SEU). Occurs in satellite, space, and avionics hardware exposed to high-energy radiation.",
+      "symptom": "Unexpected logic value due to a flipped bit in a user register after a radiation particle strike.",
+      "root_cause": "Single event upset (SEU) from ionizing radiation causing localized charge deposition that flips a storage cell.",
+      "fix": "Triple modular redundancy (TMR) masks the error via majority voting. Three copies of logic vote so one flipped module cannot affect the output.",
       "layer": "physics",
-      "functional_role": "radiation_hardening"
+      "functional_role": "radiation_hardening",
+      "domain": "aerospace_hardware"
     },
     {
       "id": "fail_multi_bit_cdc_corruption",
