@@ -4,10 +4,15 @@ Evidence matrix generation for synthesis prompts.
 Converts validated subgraph nodes and edges into a Markdown table injected into
 the final LLM synthesis prompt. Domain conflicts are surfaced first so the
 reasoning model resolves them before processing causal support chains.
+
+Contradicts edges are gated by entry_node_ids: only conflicts whose source or
+target was directly retrieved by the vector search are shown. This prevents
+high-citation peripheral concepts (e.g. clock_gating) from bleeding their
+domain conflict into every answer regardless of query topic.
 """
 import json
 import logging
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional, Set
 
 
 class EvidenceFormatter:
@@ -27,8 +32,20 @@ class EvidenceFormatter:
     def __init__(self) -> None:
         self.logger = logging.getLogger("EvidenceFormatter")
 
-    def format(self, nodes: List[Dict], edges: List[Dict]) -> str:
-        """Returns the full Markdown evidence matrix string."""
+    def format(
+        self,
+        nodes: List[Dict],
+        edges: List[Dict],
+        entry_node_ids: Optional[Set[str]] = None,
+    ) -> str:
+        """Returns the full Markdown evidence matrix string.
+
+        entry_node_ids gates contradicts edges: a domain conflict is only
+        included when its source or target was directly retrieved by the vector
+        search for this query.  Without this filter, high-citation peripheral
+        nodes bleed their contradicts edges into every answer regardless of
+        topic.
+        """
         node_map: Dict[str, str] = {
             n["id"]: n.get("name", n["id"]) for n in nodes
         }
@@ -37,6 +54,13 @@ class EvidenceFormatter:
         )
         conflict_edges = [e for e in sorted_edges if e.get("relation") == "contradicts"]
         causal_edges = [e for e in sorted_edges if e.get("relation") != "contradicts"]
+
+        # Gate contradicts to query-relevant conflicts only.
+        if entry_node_ids:
+            conflict_edges = [
+                e for e in conflict_edges
+                if e.get("source") in entry_node_ids or e.get("target") in entry_node_ids
+            ]
 
         lines = ["### KNOWLEDGE GRAPH EVIDENCE"]
 

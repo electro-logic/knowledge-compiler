@@ -109,7 +109,7 @@ class ReasoningEngine:
             }
 
         # 5. Build evidence matrix and synthesise (deep model).
-        evidence_matrix = self._formatter.format(nodes, edges)
+        evidence_matrix = self._formatter.format(nodes, edges, entry_node_ids=entry_node_ids)
         synthesis_rules = self.prompts.get_synthesis_instructions()
 
         reasoning_prompt = (
