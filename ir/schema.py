@@ -5,10 +5,21 @@ v6.6.2: Added structural repair logic to handle cross-node attribute hallucinati
 from typing import Annotated, List, Optional, Literal, Any, Dict
 from pydantic import BaseModel, Field, BeforeValidator, model_validator
 
+_NULL_SENTINELS = {"none", "null", "unknown", "n/a", "undefined", ""}
+
 def coerce_to_str(value: Any) -> str:
     if isinstance(value, list):
         return ", ".join(str(item) for item in value)
     return str(value)
+
+def reject_null_id(value: Any) -> str:
+    """Raises ValueError for null-sentinel IDs that indicate LLM extraction failures."""
+    s = str(value).strip().lower()
+    if s in _NULL_SENTINELS:
+        raise ValueError(f"Null-sentinel node ID '{value}' rejected — LLM failed to identify this endpoint.")
+    return str(value)
+
+NullSafeId = Annotated[str, BeforeValidator(reject_null_id)]
 
 def coerce_layer(value: Any) -> str:
     val = str(value).lower()
@@ -80,8 +91,8 @@ class FailureNode(BaseNode):
 
 class RelationEdge(BaseModel):
     id: CoercedStr
-    source: CoercedStr
-    target: CoercedStr
+    source: NullSafeId
+    target: NullSafeId
     relation: CoercedStr
     confidence: float = Field(ge=0.0, le=1.0, default=0.5)
     reasoning: CoercedStr = Field(default="Inferred relation.")
@@ -93,3 +104,27 @@ class IRBatch(BaseModel):
     failures: List[FailureNode] = Field(default_factory=list)
     relations: List[RelationEdge] = Field(default_factory=list)
     metadata: Optional[Dict[str, Any]] = Field(default_factory=dict)
+
+    @model_validator(mode="before")
+    @classmethod
+    def drop_null_relations(cls, data: Any) -> Any:
+        """Silently drops relations with null-sentinel endpoints before Pydantic validates them.
+
+        A single bad relation (LLM wrote target='None') would otherwise raise a
+        ValidationError that aborts the entire batch.  Dropping at this stage lets
+        good relations in the same extraction survive.
+        """
+        if not isinstance(data, dict):
+            return data
+        valid_rels = []
+        for r in data.get("relations", []):
+            if not isinstance(r, dict):
+                valid_rels.append(r)
+                continue
+            src = str(r.get("source", "")).strip().lower()
+            tgt = str(r.get("target", "")).strip().lower()
+            if src in _NULL_SENTINELS or tgt in _NULL_SENTINELS:
+                continue  # silently drop; pipeline logs a warning
+            valid_rels.append(r)
+        data["relations"] = valid_rels
+        return data

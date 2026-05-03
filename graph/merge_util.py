@@ -42,6 +42,30 @@ def _consensus_weight(citation_count: int, base_confidence: float = 0.70) -> flo
 
 # ── Main public function ──────────────────────────────────────────────────────
 
+_NULL_SENTINELS = {"none", "null", "unknown", "n/a", "undefined", ""}
+
+
+def remove_null_edges(db_path: str) -> int:
+    """Deletes edges whose source or target is a null-sentinel string.
+
+    Returns the number of edges removed.
+    """
+    conn = sqlite3.connect(db_path)
+    cursor = conn.cursor()
+    cursor.execute("SELECT id, source, target FROM edges")
+    to_delete = [
+        row[0] for row in cursor.fetchall()
+        if str(row[1]).strip().lower() in _NULL_SENTINELS
+        or str(row[2]).strip().lower() in _NULL_SENTINELS
+    ]
+    if to_delete:
+        cursor.executemany("DELETE FROM edges WHERE id = ?", [(eid,) for eid in to_delete])
+        conn.commit()
+        logger.info(f"Removed {len(to_delete)} null-endpoint edges.")
+    conn.close()
+    return len(to_delete)
+
+
 def merge_duplicate_nodes(db_path: str) -> Dict[str, Any]:
     """Merges duplicate nodes and removes self-loops in-place on *db_path*.
 

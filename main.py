@@ -28,7 +28,7 @@ from ingestion.pdf_loader import PDFLoader
 from ingestion.md_loader import MarkdownLoader
 from glossary_loader import GlossaryLoader
 import cli_runner
-from graph.merge_util import merge_duplicate_nodes, print_merge_summary
+from graph.merge_util import merge_duplicate_nodes, print_merge_summary, remove_null_edges
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Knowledge Compiler CLI v6.7")
@@ -125,9 +125,12 @@ def main() -> None:
     if args.densify:
         compiler.densify_graph()
 
-    # Phase 4: Graph cleanup — merge duplicate nodes, remove self-loops.
+    # Phase 4: Graph cleanup — null edges first, then merge duplicate nodes.
     # Always runs after a rebuild (entity fragmentation is guaranteed on fresh builds).
     if args.cleanup or args.rebuild:
+        n_null = remove_null_edges(sqlite_path)
+        if n_null:
+            print(f"[CLEANUP] Removed {n_null} null-endpoint edges.")
         summary = merge_duplicate_nodes(sqlite_path)
         print_merge_summary(summary)
 

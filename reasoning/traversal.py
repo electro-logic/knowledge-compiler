@@ -6,6 +6,7 @@ and fetching the decayed BFS subgraph from the SQLite store.
 """
 import logging
 import math
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import Any, Dict, List, Set, Tuple
 
 
@@ -47,11 +48,20 @@ class GraphTraversal:
         A functional-role boost / penalty prevents semantic cross-contamination
         (e.g., reset-tagged nodes polluting a power-domain query).
         """
-        candidates = []
         search_targets = entities if entities else [query]
-        for target in search_targets:
-            hits = self.vector_store.search(target, top_k=self.top_k_candidates)
-            candidates.extend(hits)
+
+        # Qdrant searches are independent HTTP calls — run them in parallel.
+        candidates: List[Dict] = []
+        with ThreadPoolExecutor(max_workers=min(len(search_targets), 4)) as pool:
+            futures = {
+                pool.submit(self.vector_store.search, t, self.top_k_candidates): t
+                for t in search_targets
+            }
+            for fut in as_completed(futures):
+                try:
+                    candidates.extend(fut.result())
+                except Exception as e:
+                    self.logger.warning(f"Vector search failed for '{futures[fut]}': {e}")
 
         if not candidates:
             return set()
