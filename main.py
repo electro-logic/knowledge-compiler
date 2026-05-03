@@ -96,9 +96,17 @@ def main() -> None:
     loader_md = MarkdownLoader()
     chunker = SemanticChunker(embedding_model=embedding_model, max_chars=1500)
 
-    files = [os.path.join(args.path, f) for f in os.listdir(args.path) if os.path.isfile(os.path.join(args.path, f))]
-    glossary_path = next((f for f in files if f.lower().endswith("glossary.md")), None)
-    dataset_paths = [f for f in files if f.lower().endswith((".md", ".pdf", ".json")) and not f.lower().endswith("glossary.md") and not f.lower().endswith("questions.md")]
+    # Walk subdirectories so the 16-domain folder hierarchy is fully traversed.
+    files: list[str] = []
+    for root, _dirs, filenames in os.walk(args.path):
+        for fname in filenames:
+            files.append(os.path.join(root, fname))
+    glossary_path = next((f for f in files if os.path.basename(f).lower() == "glossary.md"), None)
+    dataset_paths = [
+        f for f in files
+        if f.lower().endswith((".md", ".pdf", ".json"))
+        and os.path.basename(f).lower() not in {"glossary.md", "questions.md"}
+    ]
 
     lexicon_string = ""
     if glossary_path:
