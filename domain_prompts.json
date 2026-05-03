@@ -12,7 +12,8 @@
       "Every node MUST include a 'domain' string: 'digital_logic', 'fpga_fabric', 'asic_design', 'aerospace_hardware', or 'mechanical_logic'.",
       "Every relation MUST include a 'confidence' (0.0-1.0) and 'reasoning' string.",
       "CONTEXT SCOPE: Include a 'context_scope' string on relations (e.g., 'FPGA Fabric', 'Mobile ASIC', 'Universal'). This is critical for arbitration.",
-      "DOMAIN CONFLICTS: If the same technique is recommended in one domain but forbidden in another, you MUST extract a 'contradicts' relation between the two domain-specific concepts."
+      "DOMAIN CONFLICTS: If the same technique is recommended in one domain but forbidden in another, you MUST extract a 'contradicts' relation between the two domain-specific concepts.",
+      "ALIASES: Every node SHOULD include an 'aliases' list with up to 5 known synonyms, abbreviations, or alternate names (e.g., aliases: ['PLL', 'phase-locked loop'] for a node named 'Phase-Locked Loop'). Leave the list empty only if no common aliases exist. Aliases are used for entity resolution across document chunks."
     ],
     "causal_laws": [
       "CAUSALITY: Assign 'causes' only when there is a direct physical or logical mechanism. Setup time violation CAUSES metastability. Clock gating CAUSES clock skew in FPGA fabric.",
@@ -57,7 +58,8 @@
               "layer": "physics",
               "functional_role": "timing",
               "description": "A condition where a signal fails to settle into a stable state within one clock period.",
-              "domain": "digital_logic"
+              "domain": "digital_logic",
+              "aliases": ["meta", "metastable state", "flip-flop metastability"]
             },
             {
               "id": "concept_setup_hold_times",
@@ -65,7 +67,8 @@
               "layer": "timing",
               "functional_role": "timing",
               "description": "Timing constraints required for stable flip-flop capture relative to the clock edge.",
-              "domain": "digital_logic"
+              "domain": "digital_logic",
+              "aliases": ["setup time", "hold time", "timing margins"]
             }
           ],
           "patterns": [
@@ -81,7 +84,8 @@
                 "Does not prevent metastability, only reduces its probability",
                 "Minimal area cost"
               ],
-              "domain": "fpga_fabric"
+              "domain": "fpga_fabric",
+              "aliases": ["2FF sync", "double flop synchronizer", "dual-FF sync"]
             }
           ],
           "failures": [],

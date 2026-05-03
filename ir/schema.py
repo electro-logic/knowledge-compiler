@@ -46,6 +46,7 @@ class BaseNode(BaseModel):
     domain: CoercedStr = Field(default="digital_logic")
     layer: CoercedLayer = Field(default="rtl")
     functional_role: Optional[CoercedStr] = Field(default=None)
+    aliases: List[CoercedStr] = Field(default_factory=list)
 
 class ConceptNode(BaseNode):
     sub_type: Optional[CoercedStr] = None

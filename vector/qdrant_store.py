@@ -132,6 +132,34 @@ class QdrantVectorStore:
             })
         return sorted(hits, key=lambda x: x["score"], reverse=True)
 
+    def find_similar_nodes(
+        self, node_id: str, top_k: int = 6, min_score: float = 0.85
+    ) -> List[Dict[str, Any]]:
+        """Returns nearest neighbors to node_id with cosine score >= min_score."""
+        q_id = uuid.UUID(self._get_qdrant_id(node_id))
+        try:
+            response = self.client.query_points(
+                collection_name=self.collection_name,
+                query=q_id,
+                limit=top_k + 1,
+            )
+        except Exception as e:
+            self.logger.warning(f"find_similar_nodes failed for {node_id}: {e}")
+            return []
+        results = []
+        for r in response.points:
+            if r.payload is None:
+                continue
+            orig_id = r.payload.get("original_id", "")
+            if orig_id == node_id or r.score < min_score:
+                continue
+            results.append({
+                "id": orig_id,
+                "score": r.score,
+                "metadata": r.payload.get("metadata", {}),
+            })
+        return results
+
     def upsert_node(self, node_id: str, metadata: Dict[str, Any], node_type: str) -> None:
         """Legacy single-point upsert, maintained for internal canonicalization calls."""
         self.upsert_nodes_batch([(node_id, metadata, node_type)])

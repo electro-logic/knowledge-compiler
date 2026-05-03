@@ -128,5 +128,77 @@ class KnowledgeCompiler:
         self.stats["edges_dropped"] = dropped
         self.logger.info(f"Pruned {dropped} low-consensus edges (threshold: {min_weight}).")
 
+    def resolve_vector_synonyms(
+        self, min_merge_score: float = 0.95, min_edge_score: float = 0.85
+    ) -> Dict[str, Any]:
+        """Post-processes the graph to merge near-duplicate nodes via vector similarity.
+
+        Pairs with cosine similarity >= min_merge_score are hard-merged (one
+        node is deleted and all its edges redirected to the surviving node).
+        Pairs with similarity in [min_edge_score, min_merge_score) receive a
+        'similar_to' edge so BFS traversal can still cross the synonym boundary.
+
+        Returns a summary dict with keys 'merged' and 'similar_edges'.
+        """
+        from graph.merge_util import merge_explicit_pairs
+
+        self.logger.info("Synonym resolution: scanning vector store for near-duplicates...")
+        all_nodes = self.graph_store.get_all_nodes()
+        if not all_nodes:
+            return {"merged": 0, "similar_edges": 0}
+
+        # Build degree map once to decide which node to keep when merging.
+        degree: Dict[str, int] = {}
+        for e in self.graph_store.get_all_edges():
+            degree[e["source"]] = degree.get(e["source"], 0) + 1
+            degree[e["target"]] = degree.get(e["target"], 0) + 1
+
+        merge_pairs: List[tuple] = []
+        seen_pairs: set = set()
+        similar_edges = 0
+
+        for node in all_nodes:
+            node_id = node["id"]
+            neighbors = self.vector_store.find_similar_nodes(
+                node_id, top_k=6, min_score=min_edge_score
+            )
+            for nbr in neighbors:
+                nbr_id = nbr["id"]
+                score = nbr["score"]
+                pair_key = (min(node_id, nbr_id), max(node_id, nbr_id))
+                if pair_key in seen_pairs:
+                    continue
+                seen_pairs.add(pair_key)
+
+                if score >= min_merge_score:
+                    keep = node_id if degree.get(node_id, 0) >= degree.get(nbr_id, 0) else nbr_id
+                    drop = nbr_id if keep == node_id else node_id
+                    merge_pairs.append((keep, drop))
+                else:
+                    edge_id = hashlib.md5(
+                        f"{node_id}_similar_to_{nbr_id}".encode()
+                    ).hexdigest()[:12]
+                    if not self.graph_store.get_edge(edge_id):
+                        self.graph_store.insert_edge({
+                            "id": edge_id,
+                            "source": node_id,
+                            "target": nbr_id,
+                            "relation": "similar_to",
+                            "weight": round(score, 4),
+                            "confidence": round(score, 4),
+                            "reasoning": f"Vector similarity: {score:.3f}",
+                            "context_scope": "Universal",
+                            "citation_count": 1,
+                            "source_files": "[]",
+                            "data": "{}",
+                        })
+                        similar_edges += 1
+
+        merged = merge_explicit_pairs(self.graph_store.db_path, merge_pairs)
+        self.logger.info(
+            f"Synonym resolution: {merged} nodes hard-merged, {similar_edges} similar_to edges inserted."
+        )
+        return {"merged": merged, "similar_edges": similar_edges}
+
     def reset_stats(self) -> None:
         self.stats = {"nodes": 0, "edges_processed": 0, "edges_dropped": 0}

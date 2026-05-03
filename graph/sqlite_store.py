@@ -136,6 +136,13 @@ class SQLiteGraphStore:
             row = cursor.fetchone()
             return dict(row) if row else None
 
+    def get_all_nodes(self) -> List[Dict[str, Any]]:
+        with sqlite3.connect(self.db_path) as conn:
+            conn.row_factory = sqlite3.Row
+            cursor = conn.cursor()
+            cursor.execute("SELECT * FROM nodes")
+            return [dict(row) for row in cursor.fetchall()]
+
     def get_all_edges(self) -> List[Dict[str, Any]]:
         with sqlite3.connect(self.db_path) as conn:
             conn.row_factory = sqlite3.Row

@@ -87,6 +87,44 @@ def merge_duplicate_nodes(db_path: str) -> Dict[str, Any]:
         key = _normalise(node["name"] or node["id"])
         groups.setdefault(key, []).append(node)
 
+    # ── 2b. Alias-driven group augmentation ──────────────────────────────────
+    # A node's aliases list may contain the primary name of another node in a
+    # different group — these are synonyms that name-normalisation alone misses
+    # (e.g. 'PLL' as alias on a node named 'Phase-Locked Loop', where another
+    # node is called 'PLL').
+    node_by_id = {n["id"]: n for n in all_nodes}
+    merge_directives: List[Tuple[str, str]] = []  # (src_key, dst_key)
+
+    for node in all_nodes:
+        try:
+            data_dict = json.loads(node.get("data") or "{}")
+            raw_aliases = data_dict.get("aliases", [])
+        except (json.JSONDecodeError, TypeError):
+            raw_aliases = []
+
+        own_key = _normalise(node["name"] or node["id"])
+        for alias in raw_aliases:
+            alias_norm = _normalise(str(alias))
+            if not alias_norm or alias_norm == own_key:
+                continue
+            if alias_norm in groups and own_key in groups:
+                merge_directives.append((own_key, alias_norm))
+
+    applied: Set[Tuple[str, str]] = set()
+    for src_key, dst_key in merge_directives:
+        if src_key == dst_key or src_key not in groups or dst_key not in groups:
+            continue
+        pair = (min(src_key, dst_key), max(src_key, dst_key))
+        if pair in applied:
+            continue
+        applied.add(pair)
+        existing_ids = {m["id"] for m in groups[dst_key]}
+        for n in groups.pop(src_key):
+            if n["id"] not in existing_ids:
+                groups[dst_key].append(n)
+                existing_ids.add(n["id"])
+        logger.debug(f"Alias-driven merge: '{src_key}' → '{dst_key}'")
+
     duplicate_groups = {k: v for k, v in groups.items() if len(v) > 1}
     logger.info(f"Found {len(duplicate_groups)} duplicate groups covering "
                 f"{sum(len(v) for v in duplicate_groups.values())} nodes.")
@@ -224,3 +262,51 @@ def print_merge_summary(summary: Dict[str, Any]) -> None:
     print(f"  Edges redirected        : {summary['edges_redirected']}")
     print(f"  Edges deduplicated      : {summary['edges_deduplicated']}")
     print(f"  Self-loops removed      : {summary['self_loops_removed']}")
+
+
+def merge_explicit_pairs(db_path: str, pairs: List[Tuple[str, str]]) -> int:
+    """Merges explicitly specified (keep_id, drop_id) node pairs.
+
+    Redirects all edges touching drop_id to keep_id, removes resulting
+    self-loops and duplicate (source, relation, target) triples, then
+    deletes the drop_id node.  Returns the number of pairs merged.
+    """
+    if not pairs:
+        return 0
+
+    conn = sqlite3.connect(db_path)
+    conn.row_factory = sqlite3.Row
+    cursor = conn.cursor()
+
+    merged = 0
+    for keep_id, drop_id in pairs:
+        cursor.execute("SELECT id FROM nodes WHERE id IN (?, ?)", (keep_id, drop_id))
+        found = {r["id"] for r in cursor.fetchall()}
+        if keep_id not in found or drop_id not in found:
+            logger.warning(
+                f"merge_explicit_pairs: skipping ({keep_id!r}, {drop_id!r}) — one or both nodes missing"
+            )
+            continue
+
+        cursor.execute("UPDATE edges SET source=? WHERE source=?", (keep_id, drop_id))
+        cursor.execute("UPDATE edges SET target=? WHERE target=?", (keep_id, drop_id))
+        # Remove self-loops created by the merge
+        cursor.execute("DELETE FROM edges WHERE source = target")
+        # Deduplicate edges with identical (source, relation, target), keeping the one
+        # with the highest weight so the best-evidence edge survives.
+        cursor.execute("""
+            DELETE FROM edges WHERE rowid NOT IN (
+                SELECT rowid FROM (
+                    SELECT rowid, MAX(weight)
+                    FROM edges
+                    GROUP BY source, relation, target
+                )
+            )
+        """)
+        cursor.execute("DELETE FROM nodes WHERE id=?", (drop_id,))
+        merged += 1
+        logger.info(f"merge_explicit_pairs: {drop_id!r} merged into {keep_id!r}")
+
+    conn.commit()
+    conn.close()
+    return merged

@@ -45,6 +45,7 @@ def main() -> None:
     parser.add_argument("--rebuild", action="store_true", help="Delete and rebuild databases")
     parser.add_argument("--densify", action="store_true", help="Run densification pass")
     parser.add_argument("--cleanup", action="store_true", help="Merge duplicate nodes and remove self-loops")
+    parser.add_argument("--resolve-synonyms", action="store_true", help="Merge near-duplicate nodes via vector similarity")
     parser.add_argument("--query", type=str, help="Run a single reasoning query")
     parser.add_argument("--batch", type=str, help="Path to a specific file containing batch queries")
     args = parser.parse_args()
@@ -133,6 +134,12 @@ def main() -> None:
             print(f"[CLEANUP] Removed {n_null} null-endpoint edges.")
         summary = merge_duplicate_nodes(sqlite_path)
         print_merge_summary(summary)
+
+    # Phase 4b: Vector-similarity synonym resolution (optional, independent of --cleanup).
+    if getattr(args, "resolve_synonyms", False):
+        syn_summary = compiler.resolve_vector_synonyms()
+        print(f"[SYNONYMS] Hard-merged: {syn_summary['merged']} nodes, "
+              f"similar_to edges added: {syn_summary['similar_edges']}")
 
     # Telemetry: stats, diagnostics, export, integrity report
     cli_runner.print_graph_stats(graph_store)
