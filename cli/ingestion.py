@@ -47,6 +47,7 @@ def process_ingestion_queue(
     workers: int,
     source: str = "dataset",
     lexicon: str = "",
+    dataset_name: str = "unknown",
 ) -> None:
     """Builds and dispatches an ingestion task queue for the given file list.
 
@@ -87,6 +88,7 @@ def process_ingestion_queue(
         print(f"[INFO] Phase {source.upper()}: No changes detected.")
         return
 
+    compiler.dataset_name = dataset_name
     compiler.reset_stats()
     processed_files: set = set()
 

@@ -35,3 +35,16 @@ A design team power-gates a DSP block but after resuming from power-off the DSP 
 
 # --- Topic 7: Cross-Domain Interaction ---
 How does applying clock gating to a CDC source clock introduce a risk that static timing analysis alone cannot detect?
+
+# --- Topic 8: Cross-Pillar (v7 architecture validation) ---
+How might team organizational boundaries affect the rate of missed CDC
+constraints in an ASIC design, and what is the underlying mechanism?
+
+# --- Topic 9: Uncertainty Handling ---
+Is a four-flip-flop reset synchronizer measurably better than a two-flip-flop
+synchronizer in modern FPGA designs?
+
+# --- Topic 10: Provenance Distinction ---
+What evidence does the system have that Triple Modular Redundancy mitigates
+soft errors, and how strong is that evidence compared to the recommendation
+of Two-Flip-Flop Synchronizers for CDC?

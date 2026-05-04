@@ -175,7 +175,7 @@ def merge_duplicate_nodes(db_path: str) -> Dict[str, Any]:
     nodes_removed_count = len(redirect)
 
     # ── 4. Load all edges ─────────────────────────────────────────────────────
-    cursor.execute("SELECT id, source, target, relation, weight, citation_count, source_files, data FROM edges")
+    cursor.execute("SELECT id, source, target, relation, weight, citation_count, source_files, data, dataset_name FROM edges")
     all_edges = [dict(r) for r in cursor.fetchall()]
 
     # ── 5. Redirect edge endpoints ────────────────────────────────────────────
@@ -226,10 +226,13 @@ def merge_duplicate_nodes(db_path: str) -> Dict[str, Any]:
     edges_deduplicated = len(all_edges) - len(deduped_edges)
 
     # ── 8. Write merged edges back ────────────────────────────────────────────
+    # Ensure every dict has dataset_name (guard for edges pre-dating v7 migration).
+    for _e in deduped_edges:
+        _e.setdefault("dataset_name", "unknown")
     cursor.execute("DELETE FROM edges")
     cursor.executemany(
-        "INSERT INTO edges (id, source, target, relation, weight, citation_count, source_files, data) "
-        "VALUES (:id, :source, :target, :relation, :weight, :citation_count, :source_files, :data)",
+        "INSERT INTO edges (id, source, target, relation, weight, citation_count, source_files, data, dataset_name) "
+        "VALUES (:id, :source, :target, :relation, :weight, :citation_count, :source_files, :data, :dataset_name)",
         deduped_edges,
     )
 

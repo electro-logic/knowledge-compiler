@@ -1,0 +1,145 @@
+{
+  "edge_weight_histogram": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    124
+  ],
+  "edge_weight_total": 124,
+  "edge_confidence_histogram": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    4,
+    2,
+    29,
+    43,
+    46
+  ],
+  "edge_confidence_total": 124,
+  "edge_confidence_calibration_note": "If >=0.80 bucket dominates, the extractor is not emitting calibrated uncertainty.",
+  "edge_count_by_relation": {
+    "causes": 38,
+    "prevents": 18,
+    "depends_on": 18,
+    "used_in": 13,
+    "fixes": 12,
+    "increases": 6,
+    "implements": 4,
+    "contradicts": 4,
+    "trades_off": 3,
+    "part_of": 3,
+    "enables": 2,
+    "mitigates": 1,
+    "implies": 1,
+    "decreases": 1
+  },
+  "contradicts_count": 4,
+  "isolated_node_count": 47,
+  "total_node_count": 192,
+  "isolated_by_type": {
+    "concept": 36,
+    "pattern": 9,
+    "failure": 2
+  },
+  "isolated_node_ids_sample": [
+    "concept_benchmark_question_set",
+    "concept_calibration",
+    "concept_cdc_heavy_designs",
+    "concept_configuration_scrubbing",
+    "concept_constraint_lines",
+    "concept_constraints",
+    "concept_context_arbitration",
+    "concept_contradiction_edge",
+    "concept_cross_pillar_bridge",
+    "concept_dataset_local",
+    "concept_domain",
+    "concept_domain_coverage",
+    "concept_formal_verification",
+    "concept_four_ff_reset",
+    "concept_functional_bug",
+    "concept_functional_role",
+    "concept_glitch",
+    "concept_historical_fpga_corpus",
+    "concept_lexicon_protection",
+    "concept_llm_extraction"
+  ],
+  "top_nodes_by_citation": [
+    {
+      "node_id": "pattern_asynchronous_fifo",
+      "citations": 11
+    },
+    {
+      "node_id": "concept_two_ff_synchronizer",
+      "citations": 11
+    },
+    {
+      "node_id": "concept_clock_domain_crossing",
+      "citations": 10
+    },
+    {
+      "node_id": "concept_metastability",
+      "citations": 7
+    },
+    {
+      "node_id": "concept_gray_code",
+      "citations": 7
+    },
+    {
+      "node_id": "failure_x_propagation",
+      "citations": 5
+    },
+    {
+      "node_id": "failure_state_loss",
+      "citations": 5
+    },
+    {
+      "node_id": "concept_synchronizer",
+      "citations": 5
+    },
+    {
+      "node_id": "concept_setup_hold_times",
+      "citations": 5
+    },
+    {
+      "node_id": "fail_multi_bit_cdc_corruption",
+      "citations": 4
+    }
+  ],
+  "threshold_analysis": {
+    "0.65": {
+      "surviving": 124,
+      "pruned": 0,
+      "pct_surviving": 100.0
+    },
+    "0.7": {
+      "surviving": 124,
+      "pruned": 0,
+      "pct_surviving": 100.0
+    },
+    "0.72": {
+      "surviving": 124,
+      "pruned": 0,
+      "pct_surviving": 100.0
+    },
+    "0.75": {
+      "surviving": 124,
+      "pruned": 0,
+      "pct_surviving": 100.0
+    },
+    "0.8": {
+      "surviving": 124,
+      "pruned": 0,
+      "pct_surviving": 100.0
+    }
+  },
+  "generated_at": "2026-05-05T00:15:48.541936"
+}

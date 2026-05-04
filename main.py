@@ -48,6 +48,7 @@ def main() -> None:
     parser.add_argument("--resolve-synonyms", action="store_true", help="Merge near-duplicate nodes via vector similarity")
     parser.add_argument("--query", type=str, help="Run a single reasoning query")
     parser.add_argument("--batch", type=str, help="Path to a specific file containing batch queries")
+    parser.add_argument("--diagnose", action="store_true", help="Run calibration and structural diagnostic after build")
     args = parser.parse_args()
 
     os.makedirs(args.db, exist_ok=True)
@@ -96,6 +97,8 @@ def main() -> None:
     loader_md = MarkdownLoader()
     chunker = SemanticChunker(embedding_model=embedding_model, max_chars=1500)
 
+    dataset_name = os.path.basename(os.path.normpath(args.path))
+
     # Walk subdirectories so the 16-domain folder hierarchy is fully traversed.
     files: list[str] = []
     for root, _dirs, filenames in os.walk(args.path):
@@ -120,6 +123,7 @@ def main() -> None:
             paths=[glossary_path], loader_pdf=loader_pdf, loader_md=loader_md,
             chunker=chunker, compiler=compiler, graph_store=graph_store,
             workers=args.workers, source="glossary", lexicon=lexicon_string,
+            dataset_name=dataset_name,
         )
 
     # Phase 2: Dataset Ingestion (--densify alone skips this if no files changed)
@@ -128,6 +132,7 @@ def main() -> None:
             paths=dataset_paths, loader_pdf=loader_pdf, loader_md=loader_md,
             chunker=chunker, compiler=compiler, graph_store=graph_store,
             workers=args.workers, source="dataset", lexicon=lexicon_string,
+            dataset_name=dataset_name,
         )
 
     # Phase 3: Densification (Pruning) — runs regardless of whether ingestion ran
@@ -154,6 +159,12 @@ def main() -> None:
     cli_runner.print_quality_diagnostics(graph_store)
     cli_runner.export_graph(graph_store.db_path, os.path.join(args.db, "graph_export.json"))
     cli_runner.export_integrity_report(graph_store.get_connectivity_stats(), report_path)
+
+    if args.diagnose:
+        cli_runner.run_diagnostic(
+            db_path=sqlite_path,
+            output_path=os.path.join(args.db, "diagnostic_report.json"),
+        )
 
     if args.query:
         print(f"\n[?] Query: {args.query}")

@@ -13,7 +13,7 @@ import logging
 import os
 import sqlite3
 from datetime import datetime
-from typing import Any, Dict
+from typing import Any, Dict, List
 
 logger = logging.getLogger("cli.reporting")
 
@@ -233,3 +233,163 @@ def print_quality_diagnostics(graph_store: Any) -> None:
     except Exception as e:
         print(f"[ERROR] Quality diagnostics failed: {e}")
         logger.error(f"Quality diagnostics failed: {e}")
+
+
+def run_diagnostic(db_path: str, output_path: str) -> None:
+    """Measures calibration and structural health of the current graph.
+
+    Produces a 10-bucket histogram for both edge weights and raw LLM-emitted
+    confidence values, edge counts by relation type (with contradicts called out
+    explicitly), isolated node counts broken down by node_type, and the top 10
+    nodes by citation count.
+
+    Output goes to stdout and to output_path as JSON for programmatic comparison.
+    Does not fix any issues — Phase 0 measures only.
+    """
+    if not os.path.exists(db_path):
+        print(f"[DIAGNOSE] Database not found at {db_path}. Run ingestion first.")
+        return
+
+    report: Dict[str, Any] = {}
+
+    try:
+        with sqlite3.connect(db_path) as conn:
+            conn.row_factory = sqlite3.Row
+            cursor = conn.cursor()
+
+            print("\n" + "=" * 60)
+            print("               DIAGNOSTIC REPORT  (Phase 0)")
+            print("=" * 60)
+
+            # ── A. Edge weight distribution (10 buckets 0.0–1.0) ──────────────
+            cursor.execute("SELECT weight FROM edges")
+            weights: List[float] = [row[0] for row in cursor.fetchall()]
+            weight_buckets = _make_histogram(weights, 10, 0.0, 1.0)
+            print("\n[A] Edge Weight Distribution  (consensus weight after logarithmic formula)")
+            _print_histogram(weight_buckets, 0.0, 1.0)
+            report["edge_weight_histogram"] = weight_buckets
+            report["edge_weight_total"] = len(weights)
+
+            # ── B. Edge confidence distribution (raw LLM value from data JSON) ─
+            cursor.execute("SELECT data FROM edges")
+            confidences: List[float] = []
+            for row in cursor.fetchall():
+                try:
+                    d = json.loads(row["data"])
+                    conf = d.get("confidence")
+                    if isinstance(conf, (int, float)):
+                        confidences.append(float(conf))
+                except Exception:
+                    pass
+            conf_buckets = _make_histogram(confidences, 10, 0.0, 1.0)
+            print("\n[B] Edge Confidence Distribution  (raw LLM-emitted confidence, before consensus)")
+            _print_histogram(conf_buckets, 0.0, 1.0)
+            report["edge_confidence_histogram"] = conf_buckets
+            report["edge_confidence_total"] = len(confidences)
+            report["edge_confidence_calibration_note"] = (
+                "If >=0.80 bucket dominates, the extractor is not emitting calibrated uncertainty."
+            )
+
+            # ── C. Edge count by relation type ────────────────────────────────
+            cursor.execute(
+                "SELECT relation, COUNT(*) AS cnt FROM edges GROUP BY relation ORDER BY cnt DESC"
+            )
+            relation_rows = cursor.fetchall()
+            total_edges = sum(r["cnt"] for r in relation_rows)
+            rel_map = {r["relation"]: r["cnt"] for r in relation_rows}
+            contradicts_count = rel_map.get("contradicts", 0)
+            print(f"\n[C] Edge Count by Relation Type  (total: {total_edges})")
+            print(f"    !! contradicts edges: {contradicts_count}  (known regression: was 8, now ~4)")
+            for row in relation_rows:
+                pct = row["cnt"] / total_edges * 100 if total_edges > 0 else 0
+                bar = "█" * max(1, int(pct / 2))
+                print(f"  {row['relation']:36s} {row['cnt']:4d} ({pct:5.1f}%) {bar}")
+            report["edge_count_by_relation"] = dict(rel_map)
+            report["contradicts_count"] = contradicts_count
+
+            # ── D. Isolated node count by node_type ───────────────────────────
+            cursor.execute("SELECT id, type FROM nodes")
+            all_nodes_by_id = {row["id"]: row["type"] for row in cursor.fetchall()}
+            cursor.execute(
+                "SELECT DISTINCT source FROM edges UNION SELECT DISTINCT target FROM edges"
+            )
+            connected_ids = {row[0] for row in cursor.fetchall()}
+            isolated_ids = set(all_nodes_by_id.keys()) - connected_ids
+            isolated_by_type: Dict[str, int] = {}
+            for nid in isolated_ids:
+                ntype = all_nodes_by_id.get(nid, "unknown")
+                isolated_by_type[ntype] = isolated_by_type.get(ntype, 0) + 1
+            print(f"\n[D] Isolated Nodes  ({len(isolated_ids)} total  of {len(all_nodes_by_id)})")
+            for ntype, count in sorted(isolated_by_type.items()):
+                print(f"  {ntype:16s}  {count}")
+            report["isolated_node_count"] = len(isolated_ids)
+            report["total_node_count"] = len(all_nodes_by_id)
+            report["isolated_by_type"] = isolated_by_type
+            # Sample isolated node ids for reference
+            report["isolated_node_ids_sample"] = sorted(isolated_ids)[:20]
+
+            # ── E. Top 10 nodes by citation count ────────────────────────────
+            cursor.execute("""
+                SELECT node_id, SUM(citations) AS total FROM (
+                    SELECT source AS node_id, SUM(citation_count) AS citations FROM edges GROUP BY source
+                    UNION ALL
+                    SELECT target AS node_id, SUM(citation_count) AS citations FROM edges GROUP BY target
+                ) GROUP BY node_id ORDER BY total DESC LIMIT 10
+            """)
+            top_nodes = cursor.fetchall()
+            print("\n[E] Top 10 Nodes by Citation Count")
+            citation_list = []
+            for row in top_nodes:
+                print(f"  {row['node_id']:52s}  {row['total']:4d}")
+                citation_list.append({"node_id": row["node_id"], "citations": row["total"]})
+            report["top_nodes_by_citation"] = citation_list
+
+            # ── F. Edge count surviving at key weight thresholds ──────────────
+            thresholds = [0.65, 0.70, 0.72, 0.75, 0.80]
+            total_edge_count = len(weights)
+            print(f"\n[F] Edge Counts at Densification Thresholds  (total before any pruning: {total_edge_count})")
+            threshold_counts: dict = {}
+            for t in thresholds:
+                surviving = sum(1 for w in weights if w >= t)
+                pct = surviving / total_edge_count * 100 if total_edge_count > 0 else 0
+                pruned = total_edge_count - surviving
+                print(f"  w >= {t:.2f}  →  {surviving:4d} survive  ({pct:5.1f}%)  {pruned:4d} pruned")
+                threshold_counts[str(t)] = {"surviving": surviving, "pruned": pruned, "pct_surviving": round(pct, 1)}
+            report["threshold_analysis"] = threshold_counts
+
+            print("\n" + "=" * 60 + "\n")
+
+        # Write JSON report
+        os.makedirs(os.path.dirname(output_path), exist_ok=True)
+        report["generated_at"] = datetime.now().isoformat()
+        with open(output_path, "w", encoding="utf-8") as fh:
+            json.dump(report, fh, indent=2)
+        print(f"[DIAGNOSE] Report saved to {output_path}")
+
+    except Exception as exc:
+        print(f"[ERROR] Diagnostic failed: {exc}")
+        logger.error(f"Diagnostic failed: {exc}")
+
+
+def _make_histogram(values: List[float], n_buckets: int, lo: float, hi: float) -> List[int]:
+    """Returns a list of counts for n_buckets equal-width bins over [lo, hi)."""
+    buckets = [0] * n_buckets
+    span = hi - lo
+    for v in values:
+        idx = int((v - lo) / span * n_buckets)
+        idx = max(0, min(n_buckets - 1, idx))
+        buckets[idx] += 1
+    return buckets
+
+
+def _print_histogram(buckets: List[int], lo: float, hi: float) -> None:
+    """Prints a text histogram to stdout."""
+    n = len(buckets)
+    total = sum(buckets)
+    span = (hi - lo) / n
+    for i, count in enumerate(buckets):
+        bucket_lo = lo + i * span
+        bucket_hi = bucket_lo + span
+        pct = count / total * 100 if total > 0 else 0
+        bar = "█" * max(0, int(pct / 2))
+        print(f"  [{bucket_lo:.1f}–{bucket_hi:.1f})  {count:4d}  ({pct:5.1f}%)  {bar}")

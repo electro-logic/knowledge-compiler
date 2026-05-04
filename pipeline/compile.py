@@ -33,6 +33,7 @@ class KnowledgeCompiler:
         self.vector_store = vector_store
         self.logger = logging.getLogger("KnowledgeCompiler")
         self.stats: Dict[str, int] = {"nodes": 0, "edges_processed": 0, "edges_dropped": 0}
+        self.dataset_name: str = "unknown"
 
     def compile_chunk(self, text: str, source: str, lexicon: str = "") -> IRBatch:
         """Extracts and commits a batch of knowledge from a raw text chunk."""
@@ -61,7 +62,7 @@ class KnowledgeCompiler:
                 self.stats["nodes"] += 1
 
         if all_nodes:
-            self.graph_store.upsert_nodes_batch(all_nodes)
+            self.graph_store.upsert_nodes_batch(all_nodes, dataset_name=self.dataset_name)
             self.vector_store.upsert_nodes_batch(all_nodes)
 
         for rel in batch.relations:
@@ -100,6 +101,7 @@ class KnowledgeCompiler:
                 rel.id = deterministic_id
                 rel_data = rel.model_dump()
                 rel_data["source_files"] = json.dumps([source_file])
+                rel_data["dataset_name"] = self.dataset_name
                 self.graph_store.insert_edge(rel_data)
 
     def densify_graph(self) -> None:

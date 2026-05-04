@@ -30,9 +30,9 @@ class SQLiteGraphStore:
             # v6.6 Update: Added name, layer, functional_role, and domain
             cursor.execute("""
                 CREATE TABLE IF NOT EXISTS nodes (
-                    id TEXT PRIMARY KEY, 
+                    id TEXT PRIMARY KEY,
                     name TEXT,
-                    type TEXT, 
+                    type TEXT,
                     layer TEXT,
                     functional_role TEXT,
                     domain TEXT,
@@ -41,16 +41,24 @@ class SQLiteGraphStore:
             """)
             cursor.execute("""
                 CREATE TABLE IF NOT EXISTS edges (
-                    id TEXT PRIMARY KEY, source TEXT, target TEXT, relation TEXT, weight REAL, 
+                    id TEXT PRIMARY KEY, source TEXT, target TEXT, relation TEXT, weight REAL,
                     citation_count INTEGER, source_files TEXT, data TEXT
                 )
             """)
             cursor.execute("""
                 CREATE TABLE IF NOT EXISTS processed_files (
-                    file_path TEXT PRIMARY KEY, file_hash TEXT, 
+                    file_path TEXT PRIMARY KEY, file_hash TEXT,
                     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
                 )
             """)
+            # v7.0.0-alpha.0: Self-healing provenance migration.
+            # Guard makes this idempotent — safe to run on every startup.
+            existing_node_cols = [row[1] for row in cursor.execute("PRAGMA table_info(nodes)")]
+            if "dataset_name" not in existing_node_cols:
+                cursor.execute("ALTER TABLE nodes ADD COLUMN dataset_name TEXT DEFAULT 'unknown'")
+            existing_edge_cols = [row[1] for row in cursor.execute("PRAGMA table_info(edges)")]
+            if "dataset_name" not in existing_edge_cols:
+                cursor.execute("ALTER TABLE edges ADD COLUMN dataset_name TEXT DEFAULT 'unknown'")
             conn.commit()
 
     def get_file_hash(self, file_path: str) -> Optional[str]:
@@ -71,7 +79,11 @@ class SQLiteGraphStore:
             """, (file_path, file_hash))
             conn.commit()
 
-    def upsert_nodes_batch(self, nodes: List[Tuple[str, Dict[str, Any], str]]) -> None:
+    def upsert_nodes_batch(
+        self,
+        nodes: List[Tuple[str, Dict[str, Any], str]],
+        dataset_name: str = "unknown",
+    ) -> None:
         """Bulk inserts/updates nodes in a single transaction."""
         if not nodes:
             return
@@ -83,15 +95,18 @@ class SQLiteGraphStore:
                 data.get("layer", "rtl"),
                 data.get("functional_role"),
                 data.get("domain", "digital_logic"),
-                json.dumps(data)
+                json.dumps(data),
+                dataset_name,
             )
             for node_id, data, node_type in nodes
         ]
         try:
             with sqlite3.connect(self.db_path) as conn:
                 conn.executemany(
-                    "INSERT OR REPLACE INTO nodes (id, name, type, layer, functional_role, domain, data) VALUES (?, ?, ?, ?, ?, ?, ?)",
-                    rows
+                    "INSERT OR REPLACE INTO nodes "
+                    "(id, name, type, layer, functional_role, domain, data, dataset_name) "
+                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                    rows,
                 )
         except sqlite3.Error as e:
             self.logger.error(f"Failed to batch upsert nodes: {e}")
@@ -101,20 +116,26 @@ class SQLiteGraphStore:
         self.upsert_nodes_batch([(node_id, data, node_type)])
 
     def insert_edge(self, edge_data: Dict[str, Any]) -> None:
-        """Performs initial insertion of a relation edge."""
+        """Performs initial insertion of a relation edge.
+
+        Reads dataset_name from edge_data if present; defaults to 'unknown'.
+        """
         try:
             with sqlite3.connect(self.db_path) as conn:
                 cursor = conn.cursor()
-                cursor.execute("""
-                    INSERT INTO edges (id, source, target, relation, weight, citation_count, source_files, data)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-                """, (
-                    edge_data["id"], edge_data["source"], edge_data["target"],
-                    edge_data["relation"], edge_data.get("weight", 1.0),
-                    edge_data.get("citation_count", 1),
-                    edge_data.get("source_files", "[]"),
-                    json.dumps(edge_data)
-                ))
+                cursor.execute(
+                    "INSERT INTO edges "
+                    "(id, source, target, relation, weight, citation_count, source_files, data, dataset_name) "
+                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    (
+                        edge_data["id"], edge_data["source"], edge_data["target"],
+                        edge_data["relation"], edge_data.get("weight", 1.0),
+                        edge_data.get("citation_count", 1),
+                        edge_data.get("source_files", "[]"),
+                        json.dumps(edge_data),
+                        edge_data.get("dataset_name", "unknown"),
+                    ),
+                )
                 conn.commit()
         except sqlite3.Error as e:
             self.logger.error(f"Database error during edge insertion: {e}")

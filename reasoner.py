@@ -13,7 +13,8 @@ batch by avoiding <think> overhead on simple JSON tasks.
 """
 import json
 import logging
-from typing import Any, Dict, Set
+import time
+from typing import Any, Callable, Dict, Optional, Set
 
 from reasoning.evidence import EvidenceFormatter
 from reasoning.law_enforcer import LawEnforcer
@@ -64,11 +65,21 @@ class ReasoningEngine:
 
     # ── Public API ────────────────────────────────────────────────────────────
 
-    def ask(self, query: str, lexicon: str = "", **kwargs) -> Dict[str, Any]:
+    def ask(
+        self,
+        query: str,
+        lexicon: str = "",
+        trace_callback: Optional[Callable[[Dict[str, Any]], None]] = None,
+        **kwargs,
+    ) -> Dict[str, Any]:
         """Executes intent-aware, law-enforced traversal and returns a synthesised answer.
 
         Returns a dict with keys: answer, nodes, edges, mentions, intent.
+        If trace_callback is provided it is called once before returning with
+        {intent, entry_node_ids, traversed_node_ids, traversed_edge_ids, response_time_seconds}.
+        Existing callers that pass no callback are unaffected.
         """
+        _t0 = time.perf_counter()
         # 1. Intent and entity extraction (fast model).
         analysis = self._analyze_query(query)
         entities = analysis.get("entities", [])
@@ -121,7 +132,7 @@ class ReasoningEngine:
         )
         answer = self.llm_client.generate(reasoning_prompt, json_mode=False)
 
-        return {
+        result = {
             "answer": answer,
             "nodes": [n["id"] for n in nodes],
             # Flat [src, tgt] pairs kept for graph highlighting (backward compatible).
@@ -139,6 +150,20 @@ class ReasoningEngine:
             "mentions": list(entry_node_ids),
             "intent": intent,
         }
+
+        if trace_callback is not None:
+            try:
+                trace_callback({
+                    "intent": intent,
+                    "entry_node_ids": list(entry_node_ids),
+                    "traversed_node_ids": [n["id"] for n in nodes],
+                    "traversed_edge_ids": [e["id"] for e in edges],
+                    "response_time_seconds": time.perf_counter() - _t0,
+                })
+            except Exception as _tc_err:
+                self.logger.warning(f"trace_callback raised an exception: {_tc_err}")
+
+        return result
 
     # ── Private helpers ───────────────────────────────────────────────────────
 
