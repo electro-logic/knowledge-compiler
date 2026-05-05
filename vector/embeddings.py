@@ -1,56 +1,114 @@
 """
 Provides a wrapper for generating text embeddings using the Ollama local API.
 v5.1: Upgraded to /api/embed for true GPU batching, eliminating HTTP loop bottlenecks.
+v7.1.5: Optional SQLite embedding cache via graph.llm_cache.LLMCache (controlled by
+        CACHE_ENABLED env var, defaults on). Vectors stored as BLOB (float32 bytes).
 """
 
+import os
 import time
 import logging
 import requests
-from typing import List, Optional
+from pathlib import Path
+from typing import List, Optional, TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from graph.llm_cache import LLMCache
+
 
 class OllamaEmbeddingModel:
     def __init__(
-        self, 
-        model_name: str = "nomic-embed-text", 
+        self,
+        model_name: str = "nomic-embed-text",
         base_url: str = "http://localhost:11434",
         timeout: int = 120,
-        max_retries: int = 3
+        max_retries: int = 3,
+        cache_db_path: Optional[Path] = None,
     ) -> None:
         self.model_name = model_name
         self.base_url = base_url.rstrip('/')
         self.timeout = timeout
         self.max_retries = max_retries
         self.logger = logging.getLogger("OllamaEmbedding")
+        self._cache: Optional["LLMCache"] = None
+        cache_enabled = os.environ.get("CACHE_ENABLED", "true").lower() not in ("false", "0", "no")
+        if cache_enabled:
+            try:
+                from graph.llm_cache import LLMCache
+                db = cache_db_path or Path("data/llm_cache.db")
+                self._cache = LLMCache(db)
+            except Exception as e:
+                self.logger.warning(f"Embedding cache unavailable: {e}")
 
     def encode(self, text: str) -> List[float]:
         """Generates an embedding vector for a single string using the modern embed endpoint."""
+        if self._cache is not None:
+            from graph.llm_cache import LLMCache
+            key = LLMCache.make_embedding_key(self.model_name, text)
+            cached = self._cache.lookup_embedding(key)
+            if cached is not None:
+                return cached
+            payload = {"model": self.model_name, "input": text}
+            response = self._request_with_retry(f"{self.base_url}/api/embed", payload)
+            vector = response.get("embeddings", [[]])[0]
+            try:
+                self._cache.store_embedding(key, self.model_name, text, vector)
+            except Exception:
+                pass
+            return vector
+
         payload = {"model": self.model_name, "input": text}
         response = self._request_with_retry(f"{self.base_url}/api/embed", payload)
-        # /api/embed returns an 'embeddings' array of arrays
         return response.get("embeddings", [[]])[0]
 
     def encode_batch(self, texts: List[str], batch_size: int = 100) -> List[List[float]]:
         """Generates embeddings for a list of strings using safely paginated GPU batching."""
         if not texts:
             return []
-            
-        # THE FIX: Use a literal period "." instead of a space " " to bypass Ollama's whitespace trimmer
+
         safe_texts = [t if t.strip() else "." for t in texts]
-        
-        all_embeddings = []
-        batch_timeout = self.timeout * 3 
-        
+
+        if self._cache is not None:
+            from graph.llm_cache import LLMCache
+            results: List[Optional[List[float]]] = [None] * len(safe_texts)
+            uncached_indices = []
+            for i, text in enumerate(safe_texts):
+                key = LLMCache.make_embedding_key(self.model_name, text)
+                cached = self._cache.lookup_embedding(key)
+                if cached is not None:
+                    results[i] = cached
+                else:
+                    uncached_indices.append(i)
+
+            if uncached_indices:
+                uncached_texts = [safe_texts[i] for i in uncached_indices]
+                fetched = self._fetch_batch(uncached_texts, batch_size)
+                for j, i in enumerate(uncached_indices):
+                    vec = fetched[j] if j < len(fetched) else [0.0] * 1024
+                    results[i] = vec
+                    key = LLMCache.make_embedding_key(self.model_name, safe_texts[i])
+                    try:
+                        self._cache.store_embedding(key, self.model_name, safe_texts[i], vec)
+                    except Exception:
+                        pass
+
+            return [r or ([0.0] * 1024) for r in results]
+
+        return self._fetch_batch(safe_texts, batch_size)
+
+    def _fetch_batch(self, safe_texts: List[str], batch_size: int) -> List[List[float]]:
+        """Network-level batch fetch without cache (GPU batching with sequential fallback)."""
+        all_embeddings: List[List[float]] = []
+        batch_timeout = self.timeout * 3
         try:
-            # 1. Attempt native GPU batching
             for i in range(0, len(safe_texts), batch_size):
                 chunk = safe_texts[i:i + batch_size]
                 payload = {"model": self.model_name, "input": chunk}
-                
-                response = self._request_with_retry(f"{self.base_url}/api/embed", payload, custom_timeout=batch_timeout)
+                response = self._request_with_retry(
+                    f"{self.base_url}/api/embed", payload, custom_timeout=batch_timeout
+                )
                 all_embeddings.extend(response.get("embeddings", []))
-                
             return all_embeddings
-            
         except Exception as e:
             self.logger.warning(f"Native array batching rejected. Falling back to legacy API: {e}")
             return self._sequential_encode_batch(safe_texts, batch_timeout)

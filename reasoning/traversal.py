@@ -69,22 +69,27 @@ class GraphTraversal:
         # Load all edges once so scoring doesn't trigger N full table scans.
         cached_edges = self.graph_store.get_all_edges()
 
-        scored_ids: List[Tuple[str, float]] = []
-        seen: Set[str] = set()
+        # Keep max score per node across all entity searches (as_completed order
+        # is non-deterministic; first-seen deduplication would yield different scores
+        # for the same node depending on which future completes first).
+        best: Dict[str, float] = {}
+        meta: Dict[str, Any] = {}
 
         for cand in candidates:
             node_id = cand["id"]
-            if node_id in seen:
-                continue
-            seen.add(node_id)
-
             metadata = cand.get("metadata", {})
             consensus = self._get_consensus_metrics(node_id, cached_edges)
             score = (cand.get("score", 0.5) * 0.4) + (consensus * 0.6)
             score = self._apply_role_bias(score, node_id, target_role, metadata)
-            scored_ids.append((node_id, score))
+            if score > best.get(node_id, -1.0):
+                best[node_id] = score
+                meta[node_id] = metadata
 
-        scored_ids.sort(key=lambda x: x[1], reverse=True)
+        # Sort descending by score, then ascending by node_id as tiebreaker so
+        # equal-score nodes always appear in the same order (needed for cache stability).
+        scored_ids: List[Tuple[str, float]] = sorted(
+            best.items(), key=lambda x: (-x[1], x[0])
+        )
         return {item[0] for item in scored_ids[:10]}
 
     def get_subgraph(

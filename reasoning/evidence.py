@@ -50,7 +50,7 @@ class EvidenceFormatter:
             n["id"]: n.get("name", n["id"]) for n in nodes
         }
         sorted_edges = sorted(
-            edges, key=lambda x: x.get("citation_count", 0), reverse=True
+            edges, key=lambda x: (-x.get("citation_count", 0), x.get("id", ""))
         )
         conflict_edges = [e for e in sorted_edges if e.get("relation") == "contradicts"]
         causal_edges = [e for e in sorted_edges if e.get("relation") != "contradicts"]

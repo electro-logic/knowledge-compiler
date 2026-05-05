@@ -73,10 +73,12 @@ def _build_reasoner(dataset_path: Path) -> tuple:
     )
 
     extraction_llm = get_llm(
-        provider="ollama", model="phi4:14b", context_window=6144, log_dir=llm_log_path
+        provider="ollama", model="phi4:14b", context_window=6144,
+        log_dir=llm_log_path, cache_name="extraction",
     )
     analysis_llm = get_llm(
-        provider="ollama", model="phi4:14b", context_window=512, log_dir=llm_log_path
+        provider="ollama", model="phi4:14b", context_window=512,
+        log_dir=llm_log_path, cache_name="intent",
     )
     extractor = KnowledgeExtractor(
         llm_client=extraction_llm, prompt_manager=prompt_manager, context_limit=6144
@@ -89,6 +91,7 @@ def _build_reasoner(dataset_path: Path) -> tuple:
         model="deepseek-r1:14b",
         context_window=6144,
         log_dir=llm_log_path,
+        cache_name="synthesis",
     )
     reasoner = ReasoningEngine(
         llm_client=reasoning_llm,

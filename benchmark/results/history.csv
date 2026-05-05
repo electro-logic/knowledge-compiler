@@ -2,3 +2,7 @@ timestamp,dataset_name,total_time,question_count,avg_time_per_question,succeeded
 20260504T204132Z,dataset_local,777.24,13,59.79,13,0
 20260504T220707Z,dataset_mini,1104.40,19,58.13,19,0
 20260505T101557Z,dataset_mini,1245.00,19,65.53,19,0
+20260505T153911Z,dataset_mini,1103.50,19,58.08,19,0
+20260505T154713Z,dataset_mini,418.38,19,22.02,19,0
+20260505T161159Z,dataset_mini,1102.52,19,58.03,19,0
+20260505T161229Z,dataset_mini,0.37,19,0.02,19,0

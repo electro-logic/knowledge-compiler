@@ -102,7 +102,7 @@ class ReasoningEngine:
         #   UPSTREAM (pattern → prevents/fixes → failure) so we need backward
         #   traversal too.  "both" is safe because weight_decay prunes distant noise.
         direction = "backward" if intent == "root_cause" else "both"
-        subgraph = self._traversal.get_subgraph(list(entry_node_ids), direction)
+        subgraph = self._traversal.get_subgraph(sorted(entry_node_ids), direction)
 
         # 4. Ontology law enforcement.
         nodes, edges = self._enforcer.enforce(

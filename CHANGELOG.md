@@ -5,6 +5,41 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [7.1.5] — 2026-05-05  Phase 1.5: LLM Response & Embedding Cache
+
+### Added
+
+- **`graph/llm_cache.py`** — SQLite-backed two-table cache (`response_cache`,
+  `embedding_cache`).  Cache key for text calls is sha256 of canonicalized
+  `{model, prompt, params, prompts_version}` where `prompts_version` is the
+  sha256 of `domain_prompts.json` content — any prompt edit automatically
+  invalidates all stale extraction entries.  Embedding vectors stored as
+  float32 BLOB.  Methods: `lookup`, `store`, `record_hit`, `lookup_embedding`,
+  `store_embedding`, `stats`, `invalidate_model`, `invalidate_older_than`,
+  `clear`, `inspect`.
+
+- **`CachedLLMClient` in `llm_client.py`** — Transparent wrapper around any
+  `LLMClient` (Ollama or OpenAI).  On hit: returns cached response with no
+  network call.  On miss: calls inner client, stores result.  Falls through to
+  inner client on any cache error (corrupt DB, missing file).  `call_type`
+  parameter tags calls by role (`extraction`, `synthesis`, `intent`) for
+  per-type hit-rate stats.  `get_llm()` now respects `CACHE_ENABLED` env var
+  (default `true`); `CACHE_ENABLED=false` returns the raw inner client,
+  producing byte-identical output to v7.1.0-alpha.1.
+
+- **Embedding cache in `vector/embeddings.py`** — `OllamaEmbeddingModel`
+  checks SQLite before each `encode()` / `encode_batch()` call.  Batch path
+  splits the list into cached (instant) and uncached (fetched) subsets, so
+  partially-warm batches are still accelerated.  Controlled by the same
+  `CACHE_ENABLED` env var.
+
+- **`tools/cache_admin.py`** — CLI admin tool.  Subcommands: `--stats`,
+  `--clear`, `--invalidate-model MODEL`, `--invalidate-older-than N`,
+  `--inspect KEY`.  Reads from `data/llm_cache.db` by default (`--db` to
+  override).
+
+---
+
 ## [7.1.0-alpha.1] — 2026-05-05  Phase 1: Formula Fix, Schema Foundation, Linter
 
 ### Added
