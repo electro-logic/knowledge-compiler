@@ -47,10 +47,12 @@ class ReasoningEngine:
                 schema = json.load(f)
             layers = schema.get("hierarchy", {}).get("layers", {})
             structured_laws = schema.get("structured_laws", [])
+            physical_laws = schema.get("physical_laws", [])
         except Exception as e:
             self.logger.warning(f"Schema load failed: {e}. Defaulting to empty hierarchy.")
             layers = {}
             structured_laws = []
+            physical_laws = []
 
         # Compose behaviour from focused single-responsibility components.
         self._traversal = GraphTraversal(
@@ -60,7 +62,11 @@ class ReasoningEngine:
             max_depth=4,
             weight_decay=0.90,
         )
-        self._enforcer = LawEnforcer(structured_laws=structured_laws, layers=layers)
+        self._enforcer = LawEnforcer(
+            structured_laws=structured_laws,
+            layers=layers,
+            physical_laws=physical_laws,
+        )
         self._formatter = EvidenceFormatter()
 
     # ── Public API ────────────────────────────────────────────────────────────
@@ -118,6 +124,9 @@ class ReasoningEngine:
                 "nodes": list(entry_node_ids),
                 "edges": [],
             }
+
+        # 4b. Physical-law mediator smell test (warning only, never blocks answer).
+        self._enforcer.check_physical_laws(nodes, edges)
 
         # 5. Build evidence matrix and synthesise (deep model).
         evidence_matrix = self._formatter.format(nodes, edges, entry_node_ids=entry_node_ids)

@@ -8,7 +8,7 @@
     "02_natural_sciences": {
       "description": "Physics, chemistry, materials science",
       "valid_layers": ["physics", "timing"],
-      "valid_domains": ["aerospace_hardware", "digital_logic"]
+      "valid_domains": ["aerospace_hardware", "digital_logic", "classical_mechanics"]
     },
     "03_applied_sciences": {
       "description": "Engineering disciplines — hardware, software, systems",

@@ -1,12 +1,23 @@
 """
-Semantic canonicalizer for Knowledge Compiler v6.7.
+Semantic canonicalizer for Knowledge Compiler v7.2.
 
 Merges attributes from a new extraction into an existing canonical node,
 preventing graph fragmentation when the same concept is extracted with
 slightly different descriptions across multiple document chunks.
+
+v7.2 additions:
+  - check_alias_conflicts(): detects overlapping aliases across nodes.
+    Same-pillar overlap → deterministic merge by node_id.
+    Cross-pillar overlap → logged to data/alias_conflicts.log; no auto-merge.
+    Vector-similarity merging (>=0.90) remains active for prose nodes.
 """
+import json
 import logging
-from typing import Any, Dict
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+_ALIAS_CONFLICT_LOG = Path(__file__).resolve().parent.parent / "data" / "alias_conflicts.log"
+
 
 class Canonicalizer:
     def __init__(self, graph_store: Any, vector_store: Any) -> None:
@@ -60,3 +71,83 @@ class Canonicalizer:
         self.graph_store.upsert_nodes_batch([(existing_id, existing_data, node_type)])
         self.vector_store.upsert_node(existing_id, existing_data, node_type)
         self.logger.debug(f"Successfully merged metadata into canonical node: {existing_id}")
+
+    # ── Alias-based conflict detection (v7.2) ────────────────────────────────
+
+    def check_alias_conflicts(
+        self,
+        new_node_id: str,
+        new_aliases: List[str],
+        new_pillar: Optional[str],
+    ) -> List[Tuple[str, str, str]]:
+        """Checks whether the new node's aliases collide with any existing node.
+
+        Returns a list of (existing_node_id, conflicting_alias, conflict_type)
+        where conflict_type is "same_pillar" or "cross_pillar".
+
+        - same_pillar: the caller should merge the two nodes deterministically.
+        - cross_pillar: a warning is logged to data/alias_conflicts.log.
+          The two nodes are left intact (no auto-merge).
+
+        Vector-similarity merging for prose nodes is handled separately and
+        remains unaffected by this method.
+        """
+        if not new_aliases:
+            return []
+
+        new_aliases_lower = {str(a).lower().strip() for a in new_aliases}
+        conflicts: List[Tuple[str, str, str]] = []
+
+        for existing in self.graph_store.get_all_nodes():
+            existing_id = existing["id"]
+            if existing_id == new_node_id:
+                continue
+
+            try:
+                data = json.loads(existing.get("data") or "{}")
+            except (json.JSONDecodeError, TypeError):
+                data = {}
+
+            existing_aliases_lower = {
+                str(a).lower().strip() for a in data.get("aliases", [])
+            }
+            overlap = new_aliases_lower & existing_aliases_lower
+            if not overlap:
+                continue
+
+            existing_pillar = data.get("pillar")
+            for alias in overlap:
+                if existing_pillar is None or new_pillar is None:
+                    # One or both nodes lack a pillar (prose node) — safe to merge.
+                    conflict_type = "same_pillar"
+                elif existing_pillar == new_pillar:
+                    conflict_type = "same_pillar"
+                else:
+                    conflict_type = "cross_pillar"
+                    self._log_alias_conflict(new_node_id, existing_id, alias, new_pillar, existing_pillar)
+
+                conflicts.append((existing_id, alias, conflict_type))
+
+        return conflicts
+
+    def _log_alias_conflict(
+        self,
+        node_a: str,
+        node_b: str,
+        alias: str,
+        pillar_a: str,
+        pillar_b: str,
+    ) -> None:
+        """Appends a cross-pillar alias conflict record to the conflict log."""
+        _ALIAS_CONFLICT_LOG.parent.mkdir(parents=True, exist_ok=True)
+        msg = (
+            f"[AliasConflict] alias='{alias}' | "
+            f"node_a={node_a} (pillar={pillar_a}) | "
+            f"node_b={node_b} (pillar={pillar_b})\n"
+        )
+        with _ALIAS_CONFLICT_LOG.open("a", encoding="utf-8") as fh:
+            fh.write(msg)
+        self.logger.warning(
+            "Cross-pillar alias conflict: '%s' shared by %s (%s) and %s (%s) — nodes left intact.",
+            alias, node_a, pillar_a, node_b, pillar_b,
+        )

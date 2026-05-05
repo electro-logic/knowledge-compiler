@@ -6,3 +6,5 @@ timestamp,dataset_name,total_time,question_count,avg_time_per_question,succeeded
 20260505T154713Z,dataset_mini,418.38,19,22.02,19,0
 20260505T161159Z,dataset_mini,1102.52,19,58.03,19,0
 20260505T161229Z,dataset_mini,0.37,19,0.02,19,0
+20260505T204533Z,dataset_mechanics_mini,0.09,5,0.02,5,0
+20260505T204831Z,dataset_mini,0.40,19,0.02,19,0

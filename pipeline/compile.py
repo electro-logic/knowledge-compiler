@@ -2,21 +2,28 @@
 Knowledge graph compilation pipeline for Knowledge Compiler v7.
 
 KnowledgeCompiler is the single entry point for committing extracted knowledge
-into the persistent graph stores (SQLite + Qdrant).  It handles both LLM-fresh
-extractions (compile_chunk) and pre-extracted JSON bypass (compile_pre_extracted_batch).
+into the persistent graph stores (SQLite + Qdrant).  It handles LLM-fresh
+extractions (compile_chunk), pre-extracted JSON bypass
+(compile_pre_extracted_batch), and atomic YAML-frontmatter Markdown files
+(compile_atomic_batch — no LLM, with source-type weighting).
 
-Consensus formula (v7 Additive Bonus):
-  weight = min(1.0, confidence + 0.05 * (n_sources - 1))
-  Each additional corroborating source adds a flat +0.05 bonus, preserving
-  the extractor's calibrated confidence while rewarding multi-source agreement.
-  Examples:
-    confidence=0.95, n=1 → 0.95  (unchanged, physical law)
-    confidence=0.85, n=2 → 0.90  (strong consensus, two sources)
-    confidence=0.70, n=2 → 0.75  (Medium band, plausible)
-    confidence=0.65, n=1 → 0.65  (Low band, single weak source)
+Consensus formula (v7 Additive Bonus with source-type multiplier):
+  source_multiplier = {"primary": 1.0, "secondary": 0.85, "tertiary": 0.70}
+  weight = min(1.0, (confidence * source_multiplier) + 0.05 * (n_sources - 1))
+
+  Prose LLM extractions use source_type="secondary" (multiplier=0.85).
+  Hand-authored atomic files use the type declared in their YAML sources[0].type.
+  Examples (primary, n=1): confidence=0.95 → 0.95  (multiplier=1.0, unchanged)
+  Examples (secondary, n=1): confidence=0.95 → 0.8075
+  Examples (secondary, n=2): confidence=0.85 → 0.85*0.85+0.05 = 0.7725
 
 Edge identity is a deterministic MD5 hash of source_relation_target, so
 overlapping extractions across chunks naturally merge rather than duplicate.
+
+Post-batch sync assertion (v7.2):
+  verify_store_sync() compares SQLite node count vs Qdrant vector count.
+  Every node in SQLite must have a corresponding vector; mismatch is logged
+  as ERROR.  Call this after all ingestion phases complete.
 """
 import hashlib
 import json
@@ -24,6 +31,12 @@ import logging
 from typing import Any, Dict, List
 
 from ir.schema import IRBatch
+
+_SOURCE_MULTIPLIERS: Dict[str, float] = {
+    "primary": 1.0,
+    "secondary": 0.85,
+    "tertiary": 0.70,
+}
 
 
 class KnowledgeCompiler:
@@ -40,16 +53,87 @@ class KnowledgeCompiler:
     def compile_chunk(self, text: str, source: str, lexicon: str = "") -> IRBatch:
         """Extracts and commits a batch of knowledge from a raw text chunk."""
         batch = self.extractor.extract(text, lexicon=lexicon)
-        self._process_and_commit_batch(batch, source_file=source)
+        self._process_and_commit_batch(batch, source_file=source, source_type="secondary")
         return batch
 
     def compile_pre_extracted_batch(self, data: Dict[str, Any], source: str) -> IRBatch:
         """Directly ingests pre-extracted JSON, bypassing the LLM extraction loop."""
         batch = IRBatch(**data)
-        self._process_and_commit_batch(batch, source_file=source)
+        self._process_and_commit_batch(batch, source_file=source, source_type="secondary")
         return batch
 
-    def _process_and_commit_batch(self, batch: IRBatch, source_file: str) -> None:
+    def compile_atomic_batch(
+        self,
+        batch: IRBatch,
+        source: str,
+        source_type: str = "secondary",
+    ) -> IRBatch:
+        """Commits a pre-built IRBatch from an atomic Markdown file.
+
+        Applies source-type weighting (primary/secondary/tertiary multiplier)
+        to the consensus formula.  Runs alias conflict detection before committing.
+        No LLM call is made.
+        """
+        from graph.canonicalizer import Canonicalizer
+        canon = Canonicalizer(self.graph_store, self.vector_store)
+
+        # Alias conflict check for all nodes in the batch.
+        all_nodes_in_batch = (
+            list(batch.concepts) + list(batch.patterns) + list(batch.failures)
+        )
+        for node in all_nodes_in_batch:
+            pillar = getattr(node, "pillar", None) or (
+                batch.metadata.get("pillar") if batch.metadata else None
+            )
+            aliases = list(getattr(node, "aliases", []))
+            conflicts = canon.check_alias_conflicts(node.id, aliases, pillar)
+            for existing_id, alias, conflict_type in conflicts:
+                if conflict_type == "same_pillar":
+                    self.logger.info(
+                        "Alias match '%s': merging %s into %s", alias, node.id, existing_id
+                    )
+                    canon.merge_nodes(existing_id, node)
+                    # Redirect all relations from the new node to the canonical node.
+                    for rel in batch.relations:
+                        if rel.source == node.id:
+                            rel.source = existing_id
+                        if rel.target == node.id:
+                            rel.target = existing_id
+
+        self._process_and_commit_batch(batch, source_file=source, source_type=source_type)
+        return batch
+
+    def verify_store_sync(self) -> bool:
+        """Asserts that every SQLite node has a corresponding Qdrant vector.
+
+        Logs an ERROR identifying the mismatch if counts differ.
+        Returns True if stores are in sync, False otherwise.
+        """
+        sqlite_count = len(self.graph_store.get_all_nodes())
+        try:
+            result = self.vector_store.client.count(
+                collection_name=self.vector_store.collection_name, exact=True
+            )
+            qdrant_count = result.count
+        except Exception as exc:
+            self.logger.error("Cannot query Qdrant for sync check: %s", exc)
+            return False
+
+        if sqlite_count != qdrant_count:
+            self.logger.error(
+                "STORE SYNC MISMATCH: SQLite has %d nodes but Qdrant has %d vectors. "
+                "Some nodes are missing embeddings.",
+                sqlite_count,
+                qdrant_count,
+            )
+            return False
+
+        self.logger.info("Store sync OK: %d nodes in SQLite == %d vectors in Qdrant", sqlite_count, qdrant_count)
+        return True
+
+    def _process_and_commit_batch(
+        self, batch: IRBatch, source_file: str, source_type: str = "secondary"
+    ) -> None:
         """Commits nodes and edges using Source-Normalized Consensus logic."""
         node_groups = [
             ("concept", batch.concepts),
@@ -84,14 +168,18 @@ class KnowledgeCompiler:
                 f"{rel.source}_{rel.relation}_{rel.target}".encode()
             ).hexdigest()[:12]
 
+            multiplier = _SOURCE_MULTIPLIERS.get(source_type, 0.85)
             existing = self.graph_store.get_edge(deterministic_id)
             if existing:
                 sources = set(json.loads(existing.get("source_files", "[]")))
                 sources.add(source_file)
                 new_citation_count = existing["citation_count"] + 1
-                # Additive Bonus Consensus (v7): preserves extractor calibration,
-                # flat +0.05 per additional corroborating source.
-                new_weight = min(1.0, rel.confidence + 0.05 * (len(sources) - 1))
+                # v7.2 Additive Bonus with source-type multiplier:
+                # weight = min(1.0, (confidence * multiplier) + 0.05*(n-1))
+                new_weight = min(
+                    1.0,
+                    (rel.confidence * multiplier) + 0.05 * (len(sources) - 1),
+                )
                 self.graph_store.update_edge_consensus(
                     deterministic_id,
                     weight=new_weight,
@@ -101,7 +189,7 @@ class KnowledgeCompiler:
             else:
                 rel.id = deterministic_id
                 rel_data = rel.model_dump()
-                rel_data["weight"] = rel.confidence  # n=1: no bonus yet
+                rel_data["weight"] = rel.confidence * multiplier  # n=1: multiplier only
                 rel_data["source_files"] = json.dumps([source_file])
                 rel_data["dataset_name"] = self.dataset_name
                 self.graph_store.insert_edge(rel_data)

@@ -37,7 +37,8 @@
       "fpga_fabric",
       "asic_design",
       "aerospace_hardware",
-      "mechanical_logic"
+      "mechanical_logic",
+      "classical_mechanics"
     ]
   },
   "allowed_verbs": [
@@ -50,6 +51,19 @@
     "Functional Law: Concepts with role 'power' cannot fix Failures with role 'reset' unless explicitly bridged.",
     "Arbitration Law: A Pattern in 'asic_design' cannot override an Anti-Pattern in 'fpga_fabric' when the context is FPGA.",
     "Domain Affinity Law: Nodes in 'mechanical_logic' cannot interact with 'aerospace_hardware' (e.g., radiation) without a direct >0.95 confidence edge."
+  ],
+  "physical_laws": [
+    {
+      "id": "newton_second_law",
+      "description": "F = m * a; force equals mass times acceleration. The causal chain force→acceleration must traverse the mass mediator.",
+      "condition": {
+        "source_node": "concept_force",
+        "target_node": "concept_acceleration",
+        "must_traverse_through": ["concept_mass"]
+      },
+      "violation_action": "log_warning",
+      "violation_message": "Force-to-acceleration causal chain skipped Mass mediator (Newton's 2nd Law requires F=ma)"
+    }
   ],
   "structured_laws": [
     {

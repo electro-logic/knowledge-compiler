@@ -157,6 +157,18 @@ class SQLiteGraphStore:
             row = cursor.fetchone()
             return dict(row) if row else None
 
+    def get_concept_context(self, node_id: str) -> Optional[Dict[str, Any]]:
+        """Returns {'node': data_dict, 'type': node_type} for the given node_id, or None."""
+        with sqlite3.connect(self.db_path) as conn:
+            conn.row_factory = sqlite3.Row
+            cursor = conn.cursor()
+            cursor.execute("SELECT * FROM nodes WHERE id = ?", (node_id,))
+            row = cursor.fetchone()
+            if not row:
+                return None
+            data = json.loads(row["data"]) if row["data"] else {}
+            return {"node": data, "type": row["type"]}
+
     def get_all_nodes(self) -> List[Dict[str, Any]]:
         with sqlite3.connect(self.db_path) as conn:
             conn.row_factory = sqlite3.Row

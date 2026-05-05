@@ -43,6 +43,7 @@ CoercedLayer = Annotated[
 class BaseNode(BaseModel):
     id: CoercedStr
     name: CoercedStr
+    pillar: Optional[str] = Field(default=None)
     domain: CoercedStr = Field(default="digital_logic")
     layer: CoercedLayer = Field(default="rtl")
     functional_role: Optional[CoercedStr] = Field(default=None)

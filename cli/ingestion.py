@@ -1,9 +1,20 @@
 """
 Ingestion queue orchestration: file hashing, chunk dispatch, and worker pooling.
 
-Handles both raw text documents (chunked via SemanticChunker) and pre-extracted
-JSON datasets (bypasses LLM, injected directly into the graph).  Tracks file
-hashes in SQLite so unchanged files are skipped on incremental runs.
+Handles atomic YAML-frontmatter Markdown files (direct IRBatch, no LLM),
+pre-extracted JSON datasets (bypasses LLM), and prose Markdown/PDF documents
+(chunked via SemanticChunker + LLM extraction).  Tracks file hashes in SQLite
+so unchanged files are skipped on incremental runs.
+
+File routing uses a Protocol-based dispatch (v7.2):
+
+    LOADERS = [AtomicMarkdownLoader, JSONBatchLoader, ProseMarkdownLoader, PDFLoader]
+
+    route(path) iterates LOADERS in order and returns the IRBatch from the
+    first loader whose can_handle() returns True.  AtomicMarkdownLoader is
+    listed first so .md files with YAML frontmatter are captured before the
+    prose loader.  Loaders that need chunked LLM processing (prose/PDF) return
+    None from load(); the dispatcher falls back to the chunked path for those.
 
 # TODO(v6.8): Replace ThreadPoolExecutor with asyncio + httpx so Ollama API
 # calls are truly non-blocking. Current threading still holds the GIL during
@@ -15,17 +26,83 @@ import logging
 import os
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
-from typing import List
+from typing import List, Optional, Protocol, runtime_checkable
 
 from tqdm import tqdm
 
+from ir.schema import IRBatch
 from pipeline.compile import KnowledgeCompiler
 from graph.sqlite_store import SQLiteGraphStore
+from ingestion.atomic_md_loader import AtomicMarkdownLoader
 from ingestion.chunker import SemanticChunker
 from ingestion.pdf_loader import PDFLoader
 from ingestion.md_loader import MarkdownLoader
 
 logger = logging.getLogger("cli.ingestion")
+
+
+# ── FileLoader Protocol ───────────────────────────────────────────────────────
+
+@runtime_checkable
+class FileLoader(Protocol):
+    """Minimal interface for all file-type loaders."""
+
+    def can_handle(self, path: Path) -> bool:
+        """Returns True if this loader knows how to process the given path."""
+        ...
+
+    def load(self, path: Path) -> Optional[IRBatch]:
+        """Loads the file and returns an IRBatch, or None for the chunked path."""
+        ...
+
+
+class UnsupportedFileTypeError(Exception):
+    def __init__(self, path: Path) -> None:
+        super().__init__(f"No loader found for: {path}")
+        self.path = path
+
+
+class _JSONBatchLoader:
+    """Loader for pre-extracted JSON KIR batches (bypasses LLM)."""
+
+    def can_handle(self, path: Path) -> bool:
+        return path.suffix.lower() == ".json"
+
+    def load(self, path: Path) -> Optional[IRBatch]:
+        try:
+            with path.open("r", encoding="utf-8") as fh:
+                data = json.load(fh)
+            return IRBatch(**data)
+        except Exception as exc:
+            logger.error("Failed to load JSON batch '%s': %s", path.name, exc)
+            return None
+
+
+class _ProseMarkdownLoader:
+    """Loader for prose .md files without YAML frontmatter (chunked LLM path)."""
+
+    def can_handle(self, path: Path) -> bool:
+        if path.suffix.lower() != ".md":
+            return False
+        try:
+            with path.open("r", encoding="utf-8") as fh:
+                return fh.read(3) != "---"
+        except OSError:
+            return False
+
+    def load(self, path: Path) -> Optional[IRBatch]:
+        # Signal to the dispatcher: use the chunked LLM extraction path.
+        return None
+
+
+class _PDFFileLoader:
+    """Loader for PDF documents (chunked LLM path)."""
+
+    def can_handle(self, path: Path) -> bool:
+        return path.suffix.lower() == ".pdf"
+
+    def load(self, path: Path) -> Optional[IRBatch]:
+        return None
 
 
 def _is_meta_path(path: Path) -> bool:
@@ -44,6 +121,31 @@ def calculate_file_hash(file_path: str) -> str:
     return hash_md5.hexdigest()
 
 
+# ── Protocol-based loader dispatch (v7.2) ────────────────────────────────────
+
+def _make_loader_registry(dataset_path: Optional[Path] = None) -> List[FileLoader]:
+    """Returns the ordered loader list.  AtomicMarkdownLoader is first so .md
+    files with YAML frontmatter are captured before the prose loader."""
+    atomic = AtomicMarkdownLoader(dataset_path=dataset_path)
+    return [
+        atomic,
+        _JSONBatchLoader(),
+        _ProseMarkdownLoader(),
+        _PDFFileLoader(),
+    ]
+
+
+def route(path: Path, loaders: List[FileLoader]) -> Optional[IRBatch]:
+    """Returns the IRBatch from the first matching loader, or None for chunked path.
+
+    Raises UnsupportedFileTypeError if no loader claims the file.
+    """
+    for loader in loaders:
+        if loader.can_handle(path):
+            return loader.load(path)
+    raise UnsupportedFileTypeError(path)
+
+
 def process_ingestion_queue(
     paths: List[str],
     loader_pdf: PDFLoader,
@@ -55,19 +157,19 @@ def process_ingestion_queue(
     source: str = "dataset",
     lexicon: str = "",
     dataset_name: str = "unknown",
+    dataset_path: Optional[Path] = None,
 ) -> None:
     """Builds and dispatches an ingestion task queue for the given file list.
 
-    Two task types:
+    Three task types (v7.2 Protocol dispatch):
+    - Atomic MD: YAML-frontmatter .md files — IRBatch built without LLM.
     - JSON: pre-extracted KIR batches injected directly (no LLM call).
-    - Text (MD/PDF): split into semantic chunks and extracted via LLM.
+    - Text (prose MD/PDF): split into semantic chunks and extracted via LLM.
 
     Unchanged files (matched by MD5 hash stored in SQLite) are always skipped.
     Callers that need a full reprocess should delete the database first (--rebuild).
-
-    Note: the old is_densify parameter that bypassed the hash check has been
-    removed. It caused every file to re-queue when --densify was passed alone.
     """
+    loaders = _make_loader_registry(dataset_path)
     all_tasks: List[dict] = []
 
     for doc_path in paths:
@@ -85,11 +187,29 @@ def process_ingestion_queue(
         if graph_store.get_file_hash(doc_path) == current_hash:
             continue
 
-        if doc_path.lower().endswith(".json"):
-            all_tasks.extend(
-                _build_json_tasks(doc_path, current_hash)
+        p = Path(doc_path)
+        try:
+            ir_batch = route(p, loaders)
+        except UnsupportedFileTypeError:
+            logger.debug("No loader for '%s' — skipping", p.name)
+            continue
+
+        if ir_batch is not None:
+            # Direct-injection path (atomic MD or JSON) — single task per file.
+            source_type = (
+                ir_batch.metadata.get("source_type", "secondary")
+                if ir_batch.metadata else "secondary"
             )
+            all_tasks.append({
+                "is_direct": True,
+                "batch": ir_batch,
+                "source_type": source_type,
+                "doc_name": p.name,
+                "doc_path": doc_path,
+                "doc_hash": current_hash,
+            })
         else:
+            # Chunked LLM path (prose MD or PDF).
             all_tasks.extend(
                 _build_text_tasks(doc_path, current_hash, loader_pdf, loader_md, chunker)
             )
@@ -107,11 +227,12 @@ def process_ingestion_queue(
         with ThreadPoolExecutor(max_workers=workers) as pool:
             futures = {}
             for task in all_tasks:
-                if task.get("is_json"):
+                if task.get("is_direct"):
                     fut = pool.submit(
-                        compiler.compile_pre_extracted_batch,
-                        task["data"],
-                        "cloud_dataset",
+                        compiler.compile_atomic_batch,
+                        task["batch"],
+                        source,
+                        task.get("source_type", "secondary"),
                     )
                 else:
                     fut = pool.submit(
@@ -146,23 +267,6 @@ def process_ingestion_queue(
 
 
 # ── Private helpers ───────────────────────────────────────────────────────────
-
-def _build_json_tasks(doc_path: str, current_hash: str) -> List[dict]:
-    """Loads a pre-extracted JSON file and returns a single injection task."""
-    try:
-        with open(doc_path, "r", encoding="utf-8") as fh:
-            data = json.load(fh)
-        return [{
-            "is_json": True,
-            "data": data,
-            "doc_name": Path(doc_path).name,
-            "doc_path": doc_path,
-            "doc_hash": current_hash,
-        }]
-    except Exception as e:
-        logger.error(f"Failed to load JSON '{Path(doc_path).name}': {e}")
-        return []
-
 
 def _build_text_tasks(
     doc_path: str,

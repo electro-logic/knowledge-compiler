@@ -5,6 +5,104 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [7.2.0] — 2026-05-05  Phase 2: Atomic Ingestion Path
+
+### Added
+
+- **`ingestion/atomic_md_loader.py`** — `AtomicMarkdownLoader` class that loads
+  YAML-frontmatter Markdown files directly into `IRBatch` without any LLM call.
+  Validates against `schemas/atomic_node.schema.json` (via jsonschema) and
+  `schemas/pillar_taxonomy.json`.  Derives deterministic string node IDs via
+  `{node_type}_{slug(name)}`.  Resolves integer `target_node_id` fields to
+  string IDs by lazily scanning the dataset directory.  Per-file failures logged
+  to `data/ingest_failures.log`; batch continues for remaining files.
+
+- **`FileLoader` Protocol in `cli/ingestion.py`** — Runtime-checkable protocol
+  (`can_handle(path) -> bool` + `load(path) -> Optional[IRBatch]`).  Replaces
+  ad-hoc extension checks with a loader registry returned by
+  `_make_loader_registry(dataset_path)`.  Order: `AtomicMarkdownLoader`,
+  `_JSONBatchLoader`, `_ProseMarkdownLoader`, `_PDFFileLoader`.  Tasks with
+  `is_direct=True` call `compiler.compile_atomic_batch()`; prose/PDF tasks use
+  the existing chunked LLM path.  Added `UnsupportedFileTypeError` sentinel.
+
+- **`compile_atomic_batch()` in `pipeline/compile.py`** — Commits a pre-built
+  `IRBatch` from an atomic Markdown file with source-type weighting.  Runs
+  `Canonicalizer.check_alias_conflicts()` for each node before committing.
+
+- **Source-type weighting in consensus formula** (`pipeline/compile.py`) —
+  `_SOURCE_MULTIPLIERS = {primary: 1.0, secondary: 0.85, tertiary: 0.70}`.
+  New weight: `min(1.0, confidence * multiplier + 0.05*(n−1))`.  Prose and
+  JSON-batch paths default to `secondary`; atomic files carry their declared
+  source type from frontmatter.
+
+- **`check_alias_conflicts()` in `graph/canonicalizer.py`** — Scans all
+  existing nodes for alias overlap with a new node.  Same-pillar match → caller
+  merges deterministically.  Cross-pillar match → logs to
+  `data/alias_conflicts.log` and emits a WARNING; nodes are left intact.
+
+- **`physical_laws` array in `domain_schema.json`** — Mediator-path law
+  definitions.  First entry: `newton_second_law` (Force → Acceleration must
+  traverse Mass).
+
+- **`check_physical_laws()` in `reasoning/law_enforcer.py`** — Post-traversal
+  diagnostic: emits WARNING when a source→target pair declared in
+  `physical_laws` has a direct edge in the subgraph but the required mediator
+  node is absent.  Never blocks the answer.
+
+- **`verify_store_sync()` in `pipeline/compile.py`** — Asserts SQLite node
+  count equals Qdrant vector count after each build; logs ERROR on mismatch.
+
+- **`_purge_orphaned_vectors()` in `main.py`** — Scrolls Qdrant after
+  `merge_duplicate_nodes` and deletes any point whose payload `id` is no longer
+  in SQLite, keeping stores in sync.
+
+- **`dataset_mechanics_mini/`** — Hand-authored atomic corpus: 10 YAML-
+  frontmatter Markdown nodes (Force, Mass, Acceleration, Newton's Second Law,
+  Kinetic/Static Friction, Normal Force, Inclined Plane, Free Body Diagram,
+  Unit Consistency Failure) plus `glossary.md`, `_meta/questions.md`,
+  `_meta/test_matrix.json`, and `_meta/README.md`.
+
+- **`must_compute` numeric validation in `benchmark/run_benchmark.py`** — Loads
+  `_meta/test_matrix.json`; for questions with a `must_compute` block, applies
+  `extraction_pattern` regex to the answer text and checks the extracted value
+  against `expected_value ± tolerance`.  Summary table added to results
+  Markdown.
+
+- **`classical_mechanics` domain** — Added to `domain_schema.json`
+  `tags.domains` and to `schemas/pillar_taxonomy.json`
+  `02_natural_sciences.valid_domains`.
+
+- **`pillar` field in `ir/schema.py` `BaseNode`** — Optional field added so
+  atomic nodes carry their taxonomy pillar through ingestion into the graph
+  store and alias-conflict detection.
+
+### Fixed
+
+- **`get_concept_context()` missing from `graph/sqlite_store.py`** — Referenced
+  by `Canonicalizer.merge_nodes()` but never defined.  Added method that returns
+  `{"node": data_dict, "type": node_type}` or `None`.
+
+- **Orphaned Qdrant vectors after merge** — `merge_duplicate_nodes()` removed
+  SQLite nodes without cleaning Qdrant, causing sync mismatch.  Fixed by
+  calling `_purge_orphaned_vectors()` immediately after cleanup and moving
+  `verify_store_sync()` to after the purge.
+
+- **`pillar` not stored in node data JSON** — `AtomicMarkdownLoader` validated
+  the `pillar` field but omitted it from `base_fields`, causing
+  `check_alias_conflicts` to treat every atomic node as pillar-less and
+  triggering spurious same-pillar merges.  Fixed by adding `pillar` to
+  `base_fields`.
+
+### Benchmark results
+
+- `dataset_mechanics_mini`: 5/5 questions OK, 3/3 numeric checks PASS (Q1 10.0 m/s²,
+  Q2 16.0 N, Q3 29.4 N).  Baselines saved to
+  `benchmark/results/baseline_mechanics_v7alpha2.md`.
+- `dataset_mini`: 19/19 questions OK, 0 failures.  Baselines saved to
+  `benchmark/results/baseline_mini_v7alpha2.md`.
+
+---
+
 ## [7.1.5] — 2026-05-05  Phase 1.5: LLM Response & Embedding Cache
 
 ### Added

@@ -14,6 +14,8 @@ import os
 import sys
 import shutil
 import logging
+from pathlib import Path
+from typing import Any
 
 from llm_client import get_llm
 from extraction.prompt_templates import IRPrompts
@@ -29,6 +31,45 @@ from ingestion.md_loader import MarkdownLoader
 from glossary_loader import GlossaryLoader
 import cli_runner
 from graph.merge_util import merge_duplicate_nodes, print_merge_summary, remove_null_edges
+
+def _purge_orphaned_vectors(graph_store: Any, vector_store: Any) -> None:
+    """Deletes Qdrant vectors for nodes that no longer exist in SQLite.
+
+    Called after merge_duplicate_nodes to keep the two stores in sync.
+    """
+    import logging
+    logger = logging.getLogger("main")
+    try:
+        from qdrant_client.http import models as qdrant_models
+        sqlite_ids = {n["id"] for n in graph_store.get_all_nodes()}
+        # Scroll through all Qdrant points to find orphans.
+        orphan_uuids = []
+        offset = None
+        while True:
+            result, next_offset = vector_store.client.scroll(
+                collection_name=vector_store.collection_name,
+                limit=100,
+                offset=offset,
+                with_payload=True,
+                with_vectors=False,
+            )
+            for point in result:
+                node_id = (point.payload or {}).get("id") or (point.payload or {}).get("metadata", {}).get("id")
+                if node_id and node_id not in sqlite_ids:
+                    orphan_uuids.append(point.id)
+            if next_offset is None:
+                break
+            offset = next_offset
+
+        if orphan_uuids:
+            vector_store.client.delete(
+                collection_name=vector_store.collection_name,
+                points_selector=qdrant_models.PointIdsList(points=orphan_uuids),
+            )
+            print(f"[SYNC] Purged {len(orphan_uuids)} orphaned Qdrant vectors.")
+    except Exception as exc:
+        logger.warning("Could not purge orphaned vectors: %s", exc)
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Knowledge Compiler CLI v6.7")
@@ -117,13 +158,15 @@ def main() -> None:
         lexicon_string = loader.load_lexicon(strip_comments=True, terms_only=False)
         print(f"[INFO] Loaded Lexicon ({len(lexicon_string)} characters)")
 
+    dataset_dir = Path(args.path).resolve()
+
     # Phase 1: Glossary Ingestion
     if glossary_path:
         cli_runner.process_ingestion_queue(
             paths=[glossary_path], loader_pdf=loader_pdf, loader_md=loader_md,
             chunker=chunker, compiler=compiler, graph_store=graph_store,
             workers=args.workers, source="glossary", lexicon=lexicon_string,
-            dataset_name=dataset_name,
+            dataset_name=dataset_name, dataset_path=dataset_dir,
         )
 
     # Phase 2: Dataset Ingestion (--densify alone skips this if no files changed)
@@ -132,7 +175,7 @@ def main() -> None:
             paths=dataset_paths, loader_pdf=loader_pdf, loader_md=loader_md,
             chunker=chunker, compiler=compiler, graph_store=graph_store,
             workers=args.workers, source="dataset", lexicon=lexicon_string,
-            dataset_name=dataset_name,
+            dataset_name=dataset_name, dataset_path=dataset_dir,
         )
 
     # Phase 3: Densification (Pruning) — runs regardless of whether ingestion ran
@@ -147,6 +190,14 @@ def main() -> None:
             print(f"[CLEANUP] Removed {n_null} null-endpoint edges.")
         summary = merge_duplicate_nodes(sqlite_path)
         print_merge_summary(summary)
+        # After merging, purge orphaned Qdrant vectors so counts stay in sync.
+        _purge_orphaned_vectors(graph_store, vector_store)
+
+    # Post-cleanup: verify SQLite ↔ Qdrant sync.
+    if args.rebuild or dataset_paths:
+        in_sync = compiler.verify_store_sync()
+        if not in_sync:
+            print("[WARNING] Store sync mismatch — see log for details.")
 
     # Phase 4b: Vector-similarity synonym resolution (optional, independent of --cleanup).
     if getattr(args, "resolve_synonyms", False):

@@ -4,6 +4,11 @@ Structured law enforcement for the reasoning engine.
 Prunes edges that violate domain physics or ontology rules defined in
 domain_schema.json. Keeps `contradicts` edges inviolate — they carry the
 cross-domain arbitration signal that synthesis depends on.
+
+Physical-law mediator check (v7.2): after traversal, scans the subgraph for
+source/target pairs declared in domain_schema.physical_laws. If the required
+mediator node is absent from the traversed path, emits a WARNING — does NOT
+block the answer.
 """
 import logging
 from typing import Any, Dict, List, Set, Tuple
@@ -27,8 +32,10 @@ class LawEnforcer:
         self,
         structured_laws: List[Dict[str, Any]],
         layers: Dict[str, Any],
+        physical_laws: List[Dict[str, Any]] | None = None,
     ) -> None:
         self.structured_laws = structured_laws
+        self.physical_laws: List[Dict[str, Any]] = physical_laws or []
         # Convert each layer entry to its integer rank for fast comparison.
         self.layer_ranks: Dict[str, int] = {
             name: (
@@ -173,3 +180,50 @@ class LawEnforcer:
                     return True
 
         return False
+
+    # ── Physical law mediator checks ─────────────────────────────────────────
+
+    def check_physical_laws(
+        self,
+        nodes: List[Dict],
+        edges: List[Dict],
+    ) -> None:
+        """Emits WARNING-level log entries for violated physical-law mediator conditions.
+
+        Does NOT modify nodes or edges — purely diagnostic. Fires when a
+        source→target pair declared in physical_laws exists in the subgraph but
+        the required mediator node is absent from the traversed node set.
+        """
+        if not self.physical_laws:
+            return
+
+        node_ids: Set[str] = {n["id"] for n in nodes}
+        edge_pairs: Set[Tuple[str, str]] = {
+            (e["source"], e["target"]) for e in edges
+        }
+
+        for law in self.physical_laws:
+            cond = law.get("condition", {})
+            src_node = cond.get("source_node")
+            tgt_node = cond.get("target_node")
+            mediators: List[str] = cond.get("must_traverse_through", [])
+
+            if not src_node or not tgt_node:
+                continue
+
+            # Only trigger if both endpoints are present in this subgraph.
+            if src_node not in node_ids or tgt_node not in node_ids:
+                continue
+
+            # Check if a direct src→tgt edge exists (skipping mediators).
+            direct_edge_present = (src_node, tgt_node) in edge_pairs
+
+            # Check if mediators are missing from the traversed node set.
+            missing_mediators = [m for m in mediators if m not in node_ids]
+
+            if direct_edge_present and missing_mediators:
+                self.logger.warning(
+                    "[PHYSICAL LAW VIOLATION] %s — missing mediators: %s",
+                    law.get("violation_message", law["id"]),
+                    missing_mediators,
+                )
