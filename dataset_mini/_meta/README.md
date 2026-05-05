@@ -23,7 +23,7 @@ capabilities. Each file is intentionally narrow in scope.
 | `mini_cloud_data.json` | Pre-extracted KIR batch (TMR, SEU, configuration scrubbing) — exercises the JSON injection bypass and aerospace_hardware domain |
 | `mini_team_dynamics.md` | Cross-pillar bridge content (organizational/behavioral influence on engineering outcomes) — v7 architecture validation |
 | `mini_uncertain_evidence.md` | Single-source weakly-supported claim — tests that the synthesis layer expresses appropriate uncertainty rather than fabricating corroboration |
-| `questions.md` | The benchmark question set, organized by topic group |
+| `_meta/questions.md` | The benchmark question set, organized by topic group |
 
 ## Why a Reference Benchmark, Not a Production Corpus
 
@@ -95,10 +95,10 @@ distinguish strongly-supported claims from weakly-supported ones.
 
 ## Running the Benchmark
 
-python benchmark/run_benchmark.py 
---dataset ./dataset_mini 
---questions ./dataset_mini/questions.md 
---output-dir ./benchmark/results
+python benchmark/run_benchmark.py \
+    --dataset ./dataset_mini \
+    --questions ./dataset_mini/_meta/questions.md \
+    --output-dir ./benchmark/results
 
 Compare the resulting timestamped output file against the locked baseline
 at `benchmark/results/baseline_v68.md` (or the most recent locked baseline

@@ -8,8 +8,8 @@ pipeline, captures per-question trace metadata, and writes:
 
 Usage:
     python benchmark/run_benchmark.py \
-        --dataset ./dataset_local \
-        --questions ./benchmark/questions_v1.md \
+        --dataset ./dataset_mini \
+        --questions ./dataset_mini/_meta/questions.md \
         --output-dir ./benchmark/results/
 """
 import argparse

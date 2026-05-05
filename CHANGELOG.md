@@ -40,6 +40,26 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [7.1.5.1] — 2026-05-05  Hotfix: questions.md Relocation & questions_v1 Cleanup
+
+### Changed
+
+- **`dataset_mini/questions.md` → `dataset_mini/_meta/questions.md`** — Moved
+  the benchmark question file into the `_meta/` directory so it is excluded
+  from ingestion by the `_is_meta_path()` guard introduced in Phase 1.  The
+  old location at `dataset_mini/questions.md` was already excluded by the
+  basename filter in `main.py`, but the move removes the second exclusion point
+  and keeps all benchmark metadata co-located under `_meta/`.  All references
+  updated: `benchmark/run_benchmark.py` (docstring), `dataset_mini/_meta/README.md`
+  (table and run example).
+
+### Removed
+
+- **`benchmark/questions_v1.md`** — Deleted stale first-draft question file.
+  Superseded by `dataset_mini/_meta/questions.md` and `dataset_mini/_meta/test_matrix.json`.
+
+---
+
 ## [7.1.0-alpha.1] — 2026-05-05  Phase 1: Formula Fix, Schema Foundation, Linter
 
 ### Added
