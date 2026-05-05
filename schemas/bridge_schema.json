@@ -1,0 +1,28 @@
+{
+  "description": "Rules for edges whose source and target are in different pillars",
+  "verb_whitelist": ["causes", "enables", "prevents", "influences"],
+  "causality_types": {
+    "hard": "Physics/mechanics → failure. Strict validation.",
+    "soft": "Process/behavior → schedule/outcome. Probabilistic.",
+    "correlative": "Statistical association. No direct mechanism."
+  },
+  "traversal": {
+    "proposal_confidence_threshold": 0.65,
+    "traversal_weight_threshold": 0.85,
+    "primary_source_promotion_rule": "One primary source counts as two secondary sources for promotion eligibility",
+    "promotion_eligibility": [
+      "2 secondary sources",
+      "1 primary + 1 secondary source",
+      "1 primary source with citation_count >= 3"
+    ],
+    "bridge_traversal_multiplier": 1.15,
+    "bridge_traversal_multiplier_note": "Configurable. Set to 1.0 to disable. Phase 5 will tune empirically.",
+    "max_bridge_hops": null,
+    "bridge_depth_penalty": "0.7 ^ max(0, bridge_hops - 1)",
+    "bridge_depth_penalty_note": "Replaces hard hop cap. First bridge hop is free. Penalty compounds after."
+  },
+  "merge_rules": {
+    "alias_collision_policy": "cross_pillar_aliases_require_manual_resolution",
+    "alias_collision_action": "log_to_data/alias_conflicts.log and skip merge"
+  }
+}

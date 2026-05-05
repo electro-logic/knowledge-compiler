@@ -1,16 +1,19 @@
 """
-Knowledge graph compilation pipeline for Knowledge Compiler v6.8.
+Knowledge graph compilation pipeline for Knowledge Compiler v7.
 
 KnowledgeCompiler is the single entry point for committing extracted knowledge
 into the persistent graph stores (SQLite + Qdrant).  It handles both LLM-fresh
 extractions (compile_chunk) and pre-extracted JSON bypass (compile_pre_extracted_batch).
 
-Consensus formula (v6.8 Logarithmic-Scaled):
-  boost   = log1p(n_sources) / log1p(5)          # 0 at n=1, 1.0 at n=5+
-  weight  = min(1.0, confidence * (1 + 0.2 * boost))
-  Max boost: +20% for 5+ corroborating sources.
-  This grows much more slowly than the old Bayesian formula so weight
-  distribution stays meaningful (old formula: 96% of edges hit 1.0).
+Consensus formula (v7 Additive Bonus):
+  weight = min(1.0, confidence + 0.05 * (n_sources - 1))
+  Each additional corroborating source adds a flat +0.05 bonus, preserving
+  the extractor's calibrated confidence while rewarding multi-source agreement.
+  Examples:
+    confidence=0.95, n=1 → 0.95  (unchanged, physical law)
+    confidence=0.85, n=2 → 0.90  (strong consensus, two sources)
+    confidence=0.70, n=2 → 0.75  (Medium band, plausible)
+    confidence=0.65, n=1 → 0.65  (Low band, single weak source)
 
 Edge identity is a deterministic MD5 hash of source_relation_target, so
 overlapping extractions across chunks naturally merge rather than duplicate.
@@ -18,7 +21,6 @@ overlapping extractions across chunks naturally merge rather than duplicate.
 import hashlib
 import json
 import logging
-import math
 from typing import Any, Dict, List
 
 from ir.schema import IRBatch
@@ -87,10 +89,9 @@ class KnowledgeCompiler:
                 sources = set(json.loads(existing.get("source_files", "[]")))
                 sources.add(source_file)
                 new_citation_count = existing["citation_count"] + 1
-                # Logarithmic-Scaled Consensus (v6.8): grows slowly so weights stay
-                # meaningful; old Bayesian formula saturated 96% of edges to 1.0.
-                boost = math.log1p(len(sources)) / math.log1p(5)
-                new_weight = min(1.0, rel.confidence * (1.0 + 0.2 * boost))
+                # Additive Bonus Consensus (v7): preserves extractor calibration,
+                # flat +0.05 per additional corroborating source.
+                new_weight = min(1.0, rel.confidence + 0.05 * (len(sources) - 1))
                 self.graph_store.update_edge_consensus(
                     deterministic_id,
                     weight=new_weight,
@@ -100,6 +101,7 @@ class KnowledgeCompiler:
             else:
                 rel.id = deterministic_id
                 rel_data = rel.model_dump()
+                rel_data["weight"] = rel.confidence  # n=1: no bonus yet
                 rel_data["source_files"] = json.dumps([source_file])
                 rel_data["dataset_name"] = self.dataset_name
                 self.graph_store.insert_edge(rel_data)

@@ -20,10 +20,20 @@ First-class relation type for cross-domain conflicts. Example: Clock Gating is a
 
 ## 2. Consensus Math
 
-**Bounded Bayesian Consensus Formula**
-`weight = min(1.0, 1 - (1 - confidence)^n_sources)`
+**Additive Bonus Consensus Formula (v7)**
+`weight = min(1.0, confidence + 0.05 * (n_sources - 1))`
 
-Each new supporting source increases the edge weight toward 1.0 with diminishing returns. Values are always in `[0, 1]`. Replaces the previous unbounded log formula `confidence * (1 + ln(n_sources))` which produced weights > 1.0.
+Each additional corroborating source adds a flat +0.05 bonus to the extractor's calibrated confidence. This preserves the distribution the extractor emits (unlike the previous logarithmic and Bayesian formulas which collapsed 100% of edges into the ≥0.90 bucket) while giving multi-source agreement a meaningful but proportionate boost.
+
+Examples:
+- `confidence=0.95, n=1 → 0.95` (physical law, unchanged)
+- `confidence=0.85, n=2 → 0.90` (strong consensus)
+- `confidence=0.70, n=2 → 0.75` (Medium band, plausible)
+- `confidence=0.65, n=1 → 0.65` (Low band, single weak source)
+
+Previous formulas (archived):
+- v6.8 Logarithmic-Scaled: `weight = min(1.0, confidence * (1 + 0.2 * log1p(n)/log1p(5)))`
+- v6.7 Bounded Bayesian: `weight = min(1.0, 1 - (1 - confidence)^n_sources)`
 
 **Probabilistic Scoring Tiers**
 

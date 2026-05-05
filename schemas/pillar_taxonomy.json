@@ -1,0 +1,42 @@
+{
+  "pillars": {
+    "01_formal_sciences": {
+      "description": "Mathematics, logic, computer science theory",
+      "valid_layers": ["physics", "timing", "architecture", "rtl"],
+      "valid_domains": ["digital_logic", "formal_methods"]
+    },
+    "02_natural_sciences": {
+      "description": "Physics, chemistry, materials science",
+      "valid_layers": ["physics", "timing"],
+      "valid_domains": ["aerospace_hardware", "digital_logic"]
+    },
+    "03_applied_sciences": {
+      "description": "Engineering disciplines — hardware, software, systems",
+      "valid_layers": ["physics", "timing", "architecture", "rtl"],
+      "valid_domains": [
+        "fpga_fabric",
+        "asic_design",
+        "digital_logic",
+        "aerospace_hardware",
+        "mechanical_logic"
+      ]
+    },
+    "04_social_sciences": {
+      "description": "Psychology, organizational behavior, economics",
+      "valid_layers": ["architecture"],
+      "valid_domains": ["organizational", "behavioral"]
+    },
+    "99_cross_cutting": {
+      "description": "Concepts that genuinely span multiple pillars",
+      "valid_layers": ["physics", "timing", "architecture", "rtl"],
+      "valid_domains": [
+        "digital_logic",
+        "fpga_fabric",
+        "asic_design",
+        "aerospace_hardware",
+        "organizational",
+        "behavioral"
+      ]
+    }
+  }
+}

@@ -1,3 +1,4 @@
 timestamp,dataset_name,total_time,question_count,avg_time_per_question,succeeded,failed
 20260504T204132Z,dataset_local,777.24,13,59.79,13,0
 20260504T220707Z,dataset_mini,1104.40,19,58.13,19,0
+20260505T101557Z,dataset_mini,1245.00,19,65.53,19,0

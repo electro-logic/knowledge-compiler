@@ -1,0 +1,307 @@
+"""
+YAML frontmatter linter for Knowledge Compiler v7 atomic corpus.
+
+Validates each Markdown file in a dataset directory against the
+atomic_node.schema.json JSON Schema and pillar_taxonomy.json rules.
+
+Usage:
+  python tools/yaml_linter.py --dataset ./dataset_v7
+  python tools/yaml_linter.py --file ./dataset_v7/03_applied_sciences/0001_metastability.md
+  python tools/yaml_linter.py --dataset ./dataset_v7 --schema ./schemas
+"""
+import argparse
+import json
+import logging
+import re
+import sys
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Set, Tuple
+
+import yaml
+
+try:
+    import jsonschema
+    from jsonschema import validate, ValidationError as JsonSchemaValidationError
+except ImportError:
+    print("ERROR: jsonschema is required. Run: pip install jsonschema", file=sys.stderr)
+    sys.exit(1)
+
+logging.basicConfig(level=logging.WARNING, format="%(levelname)s: %(message)s")
+logger = logging.getLogger("yaml_linter")
+
+_REPO_ROOT = Path(__file__).resolve().parent.parent
+_DEFAULT_SCHEMA_DIR = _REPO_ROOT / "schemas"
+_ALIAS_CONFLICT_LOG = _REPO_ROOT / "data" / "alias_conflicts.log"
+
+
+def _is_meta_path(path: Path) -> bool:
+    """Returns True if any path component starts with underscore."""
+    return any(part.startswith("_") for part in path.parts)
+
+
+def _load_json(path: Path) -> Any:
+    with open(path, "r", encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def _extract_frontmatter(text: str) -> Tuple[Optional[str], str]:
+    """Splits a Markdown file into (yaml_block, body).
+
+    Returns (None, full_text) if no YAML frontmatter is detected.
+    """
+    if not text.startswith("---"):
+        return None, text
+    end = text.find("\n---", 3)
+    if end == -1:
+        return None, text
+    yaml_block = text[3:end].strip()
+    body = text[end + 4:].strip()
+    return yaml_block, body
+
+
+def _collect_node_ids(md_files: List[Path]) -> Dict[int, Path]:
+    """Builds a map of node_id → file path across all files."""
+    ids: Dict[int, Path] = {}
+    for f in md_files:
+        text = f.read_text(encoding="utf-8")
+        yaml_block, _ = _extract_frontmatter(text)
+        if yaml_block is None:
+            continue
+        try:
+            fm = yaml.safe_load(yaml_block)
+            if isinstance(fm, dict) and "node_id" in fm:
+                ids[int(fm["node_id"])] = f
+        except Exception:
+            pass
+    return ids
+
+
+def _collect_aliases(md_files: List[Path]) -> Dict[str, List[Path]]:
+    """Builds alias → [files] map for cross-pillar collision detection."""
+    alias_map: Dict[str, List[Path]] = {}
+    for f in md_files:
+        text = f.read_text(encoding="utf-8")
+        yaml_block, _ = _extract_frontmatter(text)
+        if yaml_block is None:
+            continue
+        try:
+            fm = yaml.safe_load(yaml_block)
+            if not isinstance(fm, dict):
+                continue
+            for alias in fm.get("aliases", []):
+                alias_lower = str(alias).lower().strip()
+                alias_map.setdefault(alias_lower, []).append(f)
+        except Exception:
+            pass
+    return alias_map
+
+
+def _pillar_from_path(file_path: Path, schema_dir: Path) -> Optional[str]:
+    """Returns the pillar key detected in the file's directory path, or None."""
+    taxonomy = _load_json(schema_dir / "pillar_taxonomy.json")
+    valid_pillars = set(taxonomy["pillars"].keys())
+    for part in file_path.parts:
+        if part in valid_pillars:
+            return part
+    return None
+
+
+def lint_file(
+    file_path: Path,
+    node_schema: Dict[str, Any],
+    pillar_taxonomy: Dict[str, Any],
+    schema_dir: Path,
+    all_node_ids: Dict[int, Path],
+    errors: List[str],
+    warnings: List[str],
+) -> bool:
+    """Validates a single Markdown file. Returns True if all checks pass."""
+    ok = True
+
+    text = file_path.read_text(encoding="utf-8")
+    yaml_block, body = _extract_frontmatter(text)
+
+    # Files without frontmatter are skipped silently (not all .md files are nodes).
+    if yaml_block is None:
+        return True
+
+    # ── Parse YAML ────────────────────────────────────────────────────────────
+    try:
+        fm = yaml.safe_load(yaml_block)
+    except yaml.YAMLError as exc:
+        errors.append(f"{file_path}: YAML parse error: {exc}")
+        return False
+
+    if not isinstance(fm, dict):
+        errors.append(f"{file_path}: frontmatter is not a YAML mapping")
+        return False
+
+    # ── JSON Schema validation ────────────────────────────────────────────────
+    try:
+        validate(instance=fm, schema=node_schema)
+    except JsonSchemaValidationError as exc:
+        errors.append(f"{file_path}: schema violation: {exc.message}")
+        ok = False
+
+    # ── Pillar field vs taxonomy ──────────────────────────────────────────────
+    valid_pillars = set(pillar_taxonomy["pillars"].keys())
+    node_pillar = fm.get("pillar", "")
+    if node_pillar not in valid_pillars:
+        errors.append(
+            f"{file_path}: pillar '{node_pillar}' is not a valid key in pillar_taxonomy.json"
+        )
+        ok = False
+
+    # ── Pillar field vs directory path ────────────────────────────────────────
+    dir_pillar = _pillar_from_path(file_path, schema_dir)
+    if dir_pillar is not None and node_pillar != dir_pillar:
+        errors.append(
+            f"{file_path}: pillar field '{node_pillar}' does not match directory pillar '{dir_pillar}'"
+        )
+        ok = False
+
+    # ── Exactly one H1 heading in body ───────────────────────────────────────
+    h1_matches = re.findall(r"^# .+", body, re.MULTILINE)
+    if len(h1_matches) == 0:
+        errors.append(f"{file_path}: no H1 heading found in Markdown body")
+        ok = False
+    elif len(h1_matches) > 1:
+        errors.append(
+            f"{file_path}: {len(h1_matches)} H1 headings found — each file must define exactly one concept"
+        )
+        ok = False
+
+    # ── Validate relation target_node_id references ───────────────────────────
+    for rel in fm.get("relations", []):
+        if not isinstance(rel, dict):
+            continue
+        tid = rel.get("target_node_id")
+        if tid is not None and int(tid) not in all_node_ids:
+            errors.append(
+                f"{file_path}: relation references unknown target_node_id={tid}"
+            )
+            ok = False
+
+    return ok
+
+
+def _check_alias_conflicts(
+    alias_map: Dict[str, List[Path]],
+    pillar_taxonomy: Dict[str, Any],
+    schema_dir: Path,
+) -> List[str]:
+    """Returns warnings for aliases shared across different pillars."""
+    conflicts: List[str] = []
+    for alias, files in alias_map.items():
+        if len(files) < 2:
+            continue
+        pillars_seen = set()
+        for f in files:
+            p = _pillar_from_path(f, schema_dir)
+            if p:
+                pillars_seen.add(p)
+        if len(pillars_seen) > 1:
+            conflicts.append(
+                f"Alias '{alias}' appears in multiple pillars {sorted(pillars_seen)}: "
+                + ", ".join(str(f) for f in files)
+            )
+    return conflicts
+
+
+def run_lint(
+    files: List[Path],
+    schema_dir: Path,
+) -> Tuple[int, int]:
+    """Lints all provided files. Returns (passed, failed) counts."""
+    node_schema = _load_json(schema_dir / "atomic_node.schema.json")
+    pillar_taxonomy = _load_json(schema_dir / "pillar_taxonomy.json")
+
+    all_node_ids = _collect_node_ids(files)
+    alias_map = _collect_aliases(files)
+
+    alias_conflicts = _check_alias_conflicts(alias_map, pillar_taxonomy, schema_dir)
+    if alias_conflicts:
+        _ALIAS_CONFLICT_LOG.parent.mkdir(parents=True, exist_ok=True)
+        with open(_ALIAS_CONFLICT_LOG, "a", encoding="utf-8") as log_fh:
+            for msg in alias_conflicts:
+                log_fh.write(msg + "\n")
+                print(f"  [WARN] {msg}", file=sys.stderr)
+
+    passed = 0
+    failed = 0
+
+    for f in files:
+        errors: List[str] = []
+        warnings: List[str] = []
+        try:
+            ok = lint_file(
+                file_path=f,
+                node_schema=node_schema,
+                pillar_taxonomy=pillar_taxonomy,
+                schema_dir=schema_dir,
+                all_node_ids=all_node_ids,
+                errors=errors,
+                warnings=warnings,
+            )
+        except Exception as exc:
+            errors.append(f"{f}: unexpected linter error: {exc}")
+            ok = False
+
+        for w in warnings:
+            print(f"  [WARN] {w}", file=sys.stderr)
+        if ok:
+            passed += 1
+            print(f"  [PASS] {f}")
+        else:
+            failed += 1
+            for err in errors:
+                print(f"  [FAIL] {err}")
+
+    return passed, failed
+
+
+def _collect_files(root: Path) -> List[Path]:
+    """Recursively collects .md files under root, skipping _meta/ paths."""
+    return [
+        f for f in root.rglob("*.md")
+        if not _is_meta_path(f.relative_to(root))
+    ]
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(
+        description="Lint Knowledge Compiler v7 atomic YAML corpus files."
+    )
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument("--file", type=Path, help="Single file to validate")
+    group.add_argument("--dataset", type=Path, help="Dataset directory to validate recursively")
+    parser.add_argument(
+        "--schema",
+        type=Path,
+        default=_DEFAULT_SCHEMA_DIR,
+        help=f"Schema directory (default: {_DEFAULT_SCHEMA_DIR})",
+    )
+    args = parser.parse_args()
+
+    schema_dir: Path = args.schema.resolve()
+    if not schema_dir.is_dir():
+        print(f"ERROR: schema directory not found: {schema_dir}", file=sys.stderr)
+        sys.exit(1)
+
+    if args.file:
+        files = [args.file.resolve()]
+    else:
+        files = _collect_files(args.dataset.resolve())
+
+    if not files:
+        print("No .md files found.", file=sys.stderr)
+        sys.exit(0)
+
+    passed, failed = run_lint(files, schema_dir)
+
+    print(f"\n{passed} passed / {failed} failed / {passed + failed} total")
+    sys.exit(0 if failed == 0 else 1)
+
+
+if __name__ == "__main__":
+    main()

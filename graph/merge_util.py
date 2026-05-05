@@ -11,11 +11,15 @@ Algorithm (merge_duplicate_nodes):
   - Groups nodes by normalised name (lowercase, collapse non-alphanumeric to space).
   - For each group with >1 member: elects the node with the most edges as canonical.
   - Redirects every edge that touches a non-canonical node to the canonical ID.
-  - Merges source_files, sums citation_count, and re-runs Bounded Bayesian Consensus
+  - Merges source_files, sums citation_count, and re-runs Additive Bonus Consensus
     on weight for edges that now share the same (source, relation, target) triple.
   - Removes resulting self-loops.
   - Promotes functional_role and layer from non-canonical nodes if canonical lacks them.
   - Deletes all non-canonical duplicate nodes from the DB.
+
+Schema resilience: edge SELECT/INSERT uses PRAGMA table_info(edges) so future
+columns (is_bridge, causality_type, etc.) are preserved automatically during
+the wipe-and-reinsert deduplication pass.
 """
 import json
 import logging
@@ -35,9 +39,9 @@ def _normalise(name: str) -> str:
 
 # ── Consensus weight helper ───────────────────────────────────────────────────
 
-def _consensus_weight(citation_count: int, base_confidence: float = 0.70) -> float:
-    """Bounded Bayesian Consensus: weight = min(1.0, 1-(1-conf)^n)."""
-    return min(1.0, 1.0 - (1.0 - base_confidence) ** citation_count)
+def _consensus_weight(confidence: float, n_sources: int) -> float:
+    """Additive Bonus Consensus (v7): weight = min(1.0, confidence + 0.05*(n-1))."""
+    return min(1.0, confidence + 0.05 * (n_sources - 1))
 
 
 # ── Main public function ──────────────────────────────────────────────────────
@@ -174,9 +178,10 @@ def merge_duplicate_nodes(db_path: str) -> Dict[str, Any]:
 
     nodes_removed_count = len(redirect)
 
-    # ── 4. Load all edges ─────────────────────────────────────────────────────
-    cursor.execute("SELECT id, source, target, relation, weight, citation_count, source_files, data, dataset_name FROM edges")
-    all_edges = [dict(r) for r in cursor.fetchall()]
+    # ── 4. Load all edges (columns discovered dynamically to survive schema additions) ──
+    edge_cols = [row[1] for row in cursor.execute("PRAGMA table_info(edges)")]
+    cursor.execute(f"SELECT {', '.join(edge_cols)} FROM edges")
+    all_edges = [dict(zip(edge_cols, row)) for row in cursor.fetchall()]
 
     # ── 5. Redirect edge endpoints ────────────────────────────────────────────
     edges_redirected = 0
@@ -211,8 +216,17 @@ def merge_duplicate_nodes(db_path: str) -> Dict[str, Any]:
                 existing["source_files"] = json.dumps(sorted(sf_existing | sf_new))
             except (json.JSONDecodeError, TypeError):
                 pass
-            # Re-run consensus.
-            existing["weight"] = _consensus_weight(existing["citation_count"])
+            # Re-run consensus using the original confidence from the data blob.
+            try:
+                _d = json.loads(existing["data"])
+                _confidence = float(_d.get("confidence", existing["weight"]))
+            except (json.JSONDecodeError, TypeError, KeyError):
+                _confidence = existing["weight"]
+            try:
+                _n_sources = len(json.loads(existing.get("source_files") or "[]"))
+            except (json.JSONDecodeError, TypeError):
+                _n_sources = max(1, existing["citation_count"])
+            existing["weight"] = _consensus_weight(_confidence, max(1, _n_sources))
             # Update the data blob.
             try:
                 d = json.loads(existing["data"])
@@ -225,14 +239,17 @@ def merge_duplicate_nodes(db_path: str) -> Dict[str, Any]:
     deduped_edges = list(canonical_edge.values())
     edges_deduplicated = len(all_edges) - len(deduped_edges)
 
-    # ── 8. Write merged edges back ────────────────────────────────────────────
-    # Ensure every dict has dataset_name (guard for edges pre-dating v7 migration).
+    # ── 8. Write merged edges back (dynamic columns — schema-resilient) ──────
+    # Fill any missing columns with None so named-placeholder INSERT works even
+    # for columns added after the edges were originally written.
     for _e in deduped_edges:
-        _e.setdefault("dataset_name", "unknown")
+        for _col in edge_cols:
+            _e.setdefault(_col, None)
+    placeholders = ", ".join(f":{c}" for c in edge_cols)
+    col_list_str = ", ".join(edge_cols)
     cursor.execute("DELETE FROM edges")
     cursor.executemany(
-        "INSERT INTO edges (id, source, target, relation, weight, citation_count, source_files, data, dataset_name) "
-        "VALUES (:id, :source, :target, :relation, :weight, :citation_count, :source_files, :data, :dataset_name)",
+        f"INSERT INTO edges ({col_list_str}) VALUES ({placeholders})",
         deduped_edges,
     )
 

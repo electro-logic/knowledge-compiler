@@ -28,8 +28,15 @@ from ingestion.md_loader import MarkdownLoader
 logger = logging.getLogger("cli.ingestion")
 
 
+def _is_meta_path(path: Path) -> bool:
+    """Skip _meta/, _archive/, _drafts/, any underscore-prefixed dir."""
+    return any(part.startswith('_') for part in path.parts)
+
+
 def calculate_file_hash(file_path: str) -> str:
     """Returns the MD5 hex digest of a file for incremental-build tracking."""
+    if _is_meta_path(Path(file_path)):
+        raise ValueError(f"Refusing to hash meta path: {file_path}")
     hash_md5 = hashlib.md5()
     with open(file_path, "rb") as fh:
         for chunk in iter(lambda: fh.read(4096), b""):
@@ -64,6 +71,9 @@ def process_ingestion_queue(
     all_tasks: List[dict] = []
 
     for doc_path in paths:
+        if _is_meta_path(Path(doc_path)):
+            logger.debug(f"Skipping meta path: {doc_path}")
+            continue
         try:
             current_hash = calculate_file_hash(doc_path)
         except OSError as e:
