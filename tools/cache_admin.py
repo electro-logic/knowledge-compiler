@@ -1,5 +1,5 @@
 """
-Cache administration tool for Knowledge Compiler v7.1.5.
+Cache administration tool for Knowledge Compiler v7.2.5.
 
 Subcommands:
   --stats                      Show hit rates, entry counts, DB size
@@ -7,6 +7,8 @@ Subcommands:
   --invalidate-model MODEL     Remove all entries for a specific model
   --invalidate-older-than N    Remove entries older than N days
   --inspect KEY                Show full prompt and response for a cache key
+  --compilation-stats          Show .kir.json artifact counts, sizes, stale counts
+  --recompile DATASET          Force recompile a dataset (deletes its compiled artifacts)
 """
 
 import argparse
@@ -17,19 +19,73 @@ from pathlib import Path
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="LLM cache admin for Knowledge Compiler",
+        description="LLM + compilation cache admin for Knowledge Compiler",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument(
         "--db", default="data/llm_cache.db",
-        help="Path to cache DB (default: data/llm_cache.db)",
+        help="Path to LLM cache DB (default: data/llm_cache.db)",
     )
-    parser.add_argument("--stats", action="store_true", help="Show cache statistics")
-    parser.add_argument("--clear", action="store_true", help="Wipe all cache entries")
-    parser.add_argument("--invalidate-model", metavar="MODEL", help="Remove entries for MODEL")
-    parser.add_argument("--invalidate-older-than", metavar="N", type=int, help="Remove entries older than N days")
+    parser.add_argument(
+        "--data-dir", default="data",
+        help="Root data directory for compiled artifacts (default: data)",
+    )
+    parser.add_argument("--stats", action="store_true", help="Show LLM cache statistics")
+    parser.add_argument("--clear", action="store_true", help="Wipe all LLM cache entries")
+    parser.add_argument("--invalidate-model", metavar="MODEL", help="Remove LLM cache entries for MODEL")
+    parser.add_argument("--invalidate-older-than", metavar="N", type=int, help="Remove LLM cache entries older than N days")
     parser.add_argument("--inspect", metavar="KEY", help="Show full record for a cache key")
+    parser.add_argument("--compilation-stats", action="store_true", help="Show compiled artifact counts, sizes, and stale counts")
+    parser.add_argument("--recompile", metavar="DATASET", help="Delete compiled artifacts for DATASET, forcing a full recompile on next rebuild")
     args = parser.parse_args()
+
+    sys.path.insert(0, str(Path(__file__).parent.parent))
+
+    # ── Compilation-cache subcommands (no LLM DB needed) ─────────────────────
+
+    if args.compilation_stats:
+        try:
+            from graph.compilation_cache import CompilationCache
+        except ImportError as e:
+            print(f"[cache_admin] Cannot import CompilationCache: {e}")
+            sys.exit(1)
+
+        cc = CompilationCache(data_dir=Path(args.data_dir))
+        stats = cc.compilation_stats()
+        if not stats:
+            print("[cache_admin] No compiled artifacts found.")
+            return
+
+        print("\n=== Compilation Cache Statistics ===")
+        total_artifacts = 0
+        total_mb = 0.0
+        total_stale = 0
+        for dataset, s in stats.items():
+            print(f"\n  Dataset: {dataset}")
+            print(f"    Artifacts : {s['artifact_count']}")
+            print(f"    Size      : {s['total_size_mb']} MB")
+            print(f"    Stale     : {s['stale_count']}")
+            print(f"    Manifest  : {'yes' if s['manifest_exists'] else 'missing'}")
+            total_artifacts += s["artifact_count"]
+            total_mb += s["total_size_mb"]
+            total_stale += s["stale_count"]
+        print(f"\n  TOTAL: {total_artifacts} artifacts, {total_mb:.3f} MB, {total_stale} stale")
+        print()
+        return
+
+    if args.recompile:
+        try:
+            from graph.compilation_cache import CompilationCache
+        except ImportError as e:
+            print(f"[cache_admin] Cannot import CompilationCache: {e}")
+            sys.exit(1)
+
+        cc = CompilationCache(data_dir=Path(args.data_dir))
+        cc.clean_dataset(args.recompile)
+        print(f"[cache_admin] Compiled artifacts for '{args.recompile}' deleted. Next --rebuild will recompile all files.")
+        return
+
+    # ── LLM-cache subcommands ────────────────────────────────────────────────
 
     db_path = Path(args.db)
     if not db_path.exists():
@@ -37,7 +93,6 @@ def main() -> None:
         sys.exit(0)
 
     try:
-        sys.path.insert(0, str(Path(__file__).parent.parent))
         from graph.llm_cache import LLMCache
     except ImportError as e:
         print(f"[cache_admin] Cannot import LLMCache: {e}")
@@ -60,7 +115,7 @@ def main() -> None:
 
     elif args.clear:
         cache.clear()
-        print("[cache_admin] All cache entries wiped.")
+        print("[cache_admin] All LLM cache entries wiped.")
 
     elif args.invalidate_model:
         n = cache.invalidate_model(args.invalidate_model)

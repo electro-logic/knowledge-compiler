@@ -107,6 +107,42 @@ class IRBatch(BaseModel):
     relations: List[RelationEdge] = Field(default_factory=list)
     metadata: Optional[Dict[str, Any]] = Field(default_factory=dict)
 
+    def to_json(self) -> Dict[str, Any]:
+        """Returns a JSON-serializable dict; round-trips through from_json()."""
+        return self.model_dump(mode="json")
+
+    @classmethod
+    def from_json(cls, data: Dict[str, Any]) -> "IRBatch":
+        """Reconstructs an IRBatch from a dict produced by to_json()."""
+        return cls.model_validate(data)
+
+    @classmethod
+    def merge(cls, batches: "List[IRBatch]") -> "IRBatch":
+        """Concatenates all nodes and relations from multiple batches into one.
+
+        Does NOT deduplicate — _process_and_commit_batch handles upsert/update
+        for nodes and the consensus formula for repeated edges.
+        """
+        concepts: List[ConceptNode] = []
+        patterns: List[PatternNode] = []
+        failures: List[FailureNode] = []
+        relations: List[RelationEdge] = []
+        combined_meta: Dict[str, Any] = {}
+        for b in batches:
+            concepts.extend(b.concepts)
+            patterns.extend(b.patterns)
+            failures.extend(b.failures)
+            relations.extend(b.relations)
+            if b.metadata:
+                combined_meta.update(b.metadata)
+        return cls(
+            concepts=concepts,
+            patterns=patterns,
+            failures=failures,
+            relations=relations,
+            metadata=combined_meta,
+        )
+
     @model_validator(mode="before")
     @classmethod
     def drop_null_relations(cls, data: Any) -> Any:

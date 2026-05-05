@@ -103,6 +103,25 @@ class KnowledgeCompiler:
         self._process_and_commit_batch(batch, source_file=source, source_type=source_type)
         return batch
 
+    def link_artifact(
+        self,
+        batch: IRBatch,
+        ingestion_source: str,
+        source_type: str = "secondary",
+        is_atomic: bool = False,
+    ) -> None:
+        """Links a pre-compiled IRBatch into SQLite + Qdrant (link phase).
+
+        For atomic-file artifacts (is_atomic=True) the full compile_atomic_batch
+        path runs, including alias-conflict detection.  For prose/JSON artifacts
+        _process_and_commit_batch is called directly (no alias check — prose nodes
+        are not expected to carry curated alias sets).
+        """
+        if is_atomic:
+            self.compile_atomic_batch(batch, ingestion_source, source_type)
+        else:
+            self._process_and_commit_batch(batch, source_file=ingestion_source, source_type=source_type)
+
     def verify_store_sync(self) -> bool:
         """Asserts that every SQLite node has a corresponding Qdrant vector.
 

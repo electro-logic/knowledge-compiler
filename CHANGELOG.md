@@ -5,6 +5,66 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [7.2.5] — 2026-05-05  Phase 2.5: Incremental Compilation via .kir.json Artifacts
+
+### Added
+
+- **`graph/compilation_cache.py`** — `CompilationCache` class: manifest I/O,
+  staleness check, artifact read/write.  `compilation_version = SHA-256(domain_prompts.json
+  || ir/schema.py)`.  Deterministic artifacts (atomic `.md`) immune to
+  compilation_version changes.  Methods: `get_artifact`, `load_artifact_with_meta`,
+  `write_artifact`, `list_stale_artifacts`, `prune_orphaned_artifacts`,
+  `clean_dataset`, `compilation_stats`.
+
+- **`IRBatch.to_json()`, `IRBatch.from_json()`, `IRBatch.merge()`** in
+  `ir/schema.py` — JSON serialization round-trip and multi-batch concatenation
+  for the compile cache.
+
+- **`KnowledgeCompiler.link_artifact()`** in `pipeline/compile.py` — dispatches
+  an artifact's IRBatch to `compile_atomic_batch` (with alias checking) for
+  deterministic files or `_process_and_commit_batch` for prose/JSON files.
+
+- **`_process_with_cache()` in `cli/ingestion.py`** — two-phase cache-aware
+  ingestion.  Compile phase: for each stale/missing file, extract → write
+  `.kir.json`.  Link phase: load all artifacts for the phase's paths → commit
+  to SQLite + Qdrant.  Activated when `compilation_cache` is not None.
+
+- **`--recompile` flag** in `main.py` — forces recompile of all artifacts before
+  re-linking (use with `--rebuild`).
+
+- **`--clean` flag** in `main.py` — deletes `data/compiled/{dataset}/` before
+  recompile, triggering a full cold rebuild (use with `--rebuild`).
+
+- **`--compilation-stats`** in `tools/cache_admin.py` — shows artifact count,
+  size, and stale count per dataset.
+
+- **`--recompile DATASET`** in `tools/cache_admin.py` — force-cleans compiled
+  artifacts for a dataset, equivalent to `--rebuild --clean`.
+
+- **Section 3.1 in `docs/development.md`** — documents the compile/link phase
+  split, staleness rules, CLI flags, key classes, and performance profile.
+
+### Changed
+
+- `main.py` — `--rebuild` now uses the compilation cache: compile stale files
+  only, then link all artifacts.  Prior full-recompile behavior is preserved
+  via `--rebuild --recompile`.  `--rebuild --clean` also clears compiled
+  artifacts before recompiling.
+
+- `cli/ingestion.py` — `process_ingestion_queue` accepts two new optional
+  parameters: `compilation_cache` and `force_recompile`.  Backward-compatible:
+  when `compilation_cache=None` the old SQLite-hash incremental path runs.
+
+### Acceptance criteria results
+- A. Cold rebuild (`data/compiled/` deleted): 20 nodes, 29 edges — matches v7.2.0 baseline ✓
+- B. Warm rebuild (all cached): **9 seconds** — well under 30 s target ✓
+- C. Single-file change: only that file's `.kir.json` updated (mtime verified) ✓
+- D. File deletion: artifact pruned, node/edge counts reflect removal ✓
+- E. Prompt change: 1 prose artifact marked stale, 10 atomic unaffected ✓
+- F. Benchmark identity: mechanics 5/5 OK, numeric 3/3 PASS ✓
+
+---
+
 ## [7.2.0] — 2026-05-05  Phase 2: Atomic Ingestion Path
 
 ### Added

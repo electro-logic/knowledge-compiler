@@ -23,6 +23,7 @@ from extraction.extractor import KnowledgeExtractor
 from pipeline.compile import KnowledgeCompiler
 from reasoner import ReasoningEngine
 from graph.sqlite_store import SQLiteGraphStore
+from graph.compilation_cache import CompilationCache
 from vector.qdrant_store import QdrantVectorStore
 from vector.embeddings import OllamaEmbeddingModel
 from ingestion.chunker import SemanticChunker
@@ -83,7 +84,9 @@ def main() -> None:
     parser.add_argument("--workers", type=int, default=1, help="Parallel workers")
     parser.add_argument("--ctx", type=int, default=6144, help="LLM context window for extraction and synthesis")
     parser.add_argument("--analysis-ctx", type=int, default=512, help="LLM context window for intent/entity analysis (small prompts only)")
-    parser.add_argument("--rebuild", action="store_true", help="Delete and rebuild databases")
+    parser.add_argument("--rebuild", action="store_true", help="Clear databases and re-link from compiled artifacts (compile stale files only)")
+    parser.add_argument("--recompile", action="store_true", help="Force recompile all artifacts before re-linking (use with --rebuild)")
+    parser.add_argument("--clean", action="store_true", help="Delete compiled artifacts before rebuild, triggering full recompile (use with --rebuild)")
     parser.add_argument("--densify", action="store_true", help="Run densification pass")
     parser.add_argument("--cleanup", action="store_true", help="Merge duplicate nodes and remove self-loops")
     parser.add_argument("--resolve-synonyms", action="store_true", help="Merge near-duplicate nodes via vector similarity")
@@ -98,8 +101,17 @@ def main() -> None:
     report_path = os.path.join(args.db, "report.json")
     llm_log_path = os.path.join(args.db, "llm_logs")
     assets_path = os.path.join(args.db, "assets")
+    dataset_name = os.path.basename(os.path.normpath(args.path))
+
+    # Compilation cache — always created; only used when --rebuild is passed.
+    compilation_cache = CompilationCache(data_dir=Path(args.db))
 
     if args.rebuild:
+        # --rebuild --clean: wipe compiled artifacts → forces full recompile.
+        if getattr(args, "clean", False):
+            compilation_cache.clean_dataset(dataset_name)
+            print(f"[INFO] Compiled artifacts for '{dataset_name}' cleared.")
+        # Clear SQLite + Qdrant so the link phase starts from a fresh graph.
         for p in [sqlite_path, qdrant_path, llm_log_path, assets_path]:
             if os.path.exists(p):
                 if os.path.isdir(p): shutil.rmtree(p)
@@ -138,8 +150,6 @@ def main() -> None:
     loader_md = MarkdownLoader()
     chunker = SemanticChunker(embedding_model=embedding_model, max_chars=1500)
 
-    dataset_name = os.path.basename(os.path.normpath(args.path))
-
     # Walk subdirectories so the 16-domain folder hierarchy is fully traversed.
     files: list[str] = []
     for root, _dirs, filenames in os.walk(args.path):
@@ -160,6 +170,10 @@ def main() -> None:
 
     dataset_dir = Path(args.path).resolve()
 
+    # Use compilation cache when rebuilding; fall back to legacy hash-skip otherwise.
+    active_cache = compilation_cache if args.rebuild else None
+    force_recompile = getattr(args, "recompile", False) or getattr(args, "clean", False)
+
     # Phase 1: Glossary Ingestion
     if glossary_path:
         cli_runner.process_ingestion_queue(
@@ -167,6 +181,7 @@ def main() -> None:
             chunker=chunker, compiler=compiler, graph_store=graph_store,
             workers=args.workers, source="glossary", lexicon=lexicon_string,
             dataset_name=dataset_name, dataset_path=dataset_dir,
+            compilation_cache=active_cache, force_recompile=force_recompile,
         )
 
     # Phase 2: Dataset Ingestion (--densify alone skips this if no files changed)
@@ -176,7 +191,20 @@ def main() -> None:
             chunker=chunker, compiler=compiler, graph_store=graph_store,
             workers=args.workers, source="dataset", lexicon=lexicon_string,
             dataset_name=dataset_name, dataset_path=dataset_dir,
+            compilation_cache=active_cache, force_recompile=force_recompile,
         )
+
+    # Prune orphaned artifacts once, with the full combined file list.
+    # Must run after both phases so glossary artifacts are not pruned by the
+    # dataset phase (which only knows its own file subset).
+    if active_cache is not None:
+        all_ingested_paths = (
+            ([Path(glossary_path)] if glossary_path else [])
+            + [Path(p) for p in dataset_paths]
+        )
+        pruned = active_cache.prune_orphaned_artifacts(dataset_name, all_ingested_paths)
+        if pruned:
+            print(f"[CACHE] Pruned {pruned} orphaned artifact(s).")
 
     # Phase 3: Densification (Pruning) — runs regardless of whether ingestion ran
     if args.densify:

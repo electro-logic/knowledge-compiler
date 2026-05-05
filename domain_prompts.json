@@ -59,7 +59,11 @@
               "functional_role": "timing",
               "description": "A condition where a signal fails to settle into a stable state within one clock period.",
               "domain": "digital_logic",
-              "aliases": ["meta", "metastable state", "flip-flop metastability"]
+              "aliases": [
+                "meta",
+                "metastable state",
+                "flip-flop metastability"
+              ]
             },
             {
               "id": "concept_setup_hold_times",
@@ -68,7 +72,11 @@
               "functional_role": "timing",
               "description": "Timing constraints required for stable flip-flop capture relative to the clock edge.",
               "domain": "digital_logic",
-              "aliases": ["setup time", "hold time", "timing margins"]
+              "aliases": [
+                "setup time",
+                "hold time",
+                "timing margins"
+              ]
             }
           ],
           "patterns": [
@@ -85,7 +93,11 @@
                 "Minimal area cost"
               ],
               "domain": "fpga_fabric",
-              "aliases": ["2FF sync", "double flop synchronizer", "dual-FF sync"]
+              "aliases": [
+                "2FF sync",
+                "double flop synchronizer",
+                "dual-FF sync"
+              ]
             }
           ],
           "failures": [],

@@ -16,6 +16,20 @@ File routing uses a Protocol-based dispatch (v7.2):
     prose loader.  Loaders that need chunked LLM processing (prose/PDF) return
     None from load(); the dispatcher falls back to the chunked path for those.
 
+Incremental compilation (v7.2.5):
+
+    When a CompilationCache is provided, process_ingestion_queue runs in two
+    phases:
+      Compile phase — for each file, check the manifest; recompile only stale
+                      or missing artifacts and write them to .kir.json.
+      Link phase    — load all artifacts for the given paths and commit them to
+                      SQLite + Qdrant.
+
+    Changing a single source file recompiles only that file's artifact; the
+    link phase still replays all artifacts (because the graph was cleared by
+    --rebuild).  The full extraction pipeline (LLM calls) is bypassed for
+    unchanged files on warm rebuilds, so the link phase completes in seconds.
+
 # TODO(v6.8): Replace ThreadPoolExecutor with asyncio + httpx so Ollama API
 # calls are truly non-blocking. Current threading still holds the GIL during
 # JSON parsing and SQLite writes, limiting multi-worker throughput.
@@ -33,6 +47,7 @@ from tqdm import tqdm
 from ir.schema import IRBatch
 from pipeline.compile import KnowledgeCompiler
 from graph.sqlite_store import SQLiteGraphStore
+from graph.compilation_cache import CompilationCache, _file_hash
 from ingestion.atomic_md_loader import AtomicMarkdownLoader
 from ingestion.chunker import SemanticChunker
 from ingestion.pdf_loader import PDFLoader
@@ -158,6 +173,8 @@ def process_ingestion_queue(
     lexicon: str = "",
     dataset_name: str = "unknown",
     dataset_path: Optional[Path] = None,
+    compilation_cache: Optional[CompilationCache] = None,
+    force_recompile: bool = False,
 ) -> None:
     """Builds and dispatches an ingestion task queue for the given file list.
 
@@ -166,9 +183,32 @@ def process_ingestion_queue(
     - JSON: pre-extracted KIR batches injected directly (no LLM call).
     - Text (prose MD/PDF): split into semantic chunks and extracted via LLM.
 
-    Unchanged files (matched by MD5 hash stored in SQLite) are always skipped.
-    Callers that need a full reprocess should delete the database first (--rebuild).
+    When compilation_cache is provided (v7.2.5):
+      Compile phase: for each stale/missing file, extract → write .kir.json.
+      Link phase: load all artifacts for paths → commit to SQLite + Qdrant.
+
+    When compilation_cache is None:
+      Unchanged files (matched by MD5 hash stored in SQLite) are skipped.
+      Callers that need a full reprocess should delete the database first.
     """
+    if compilation_cache is not None:
+        _process_with_cache(
+            paths=paths,
+            loader_pdf=loader_pdf,
+            loader_md=loader_md,
+            chunker=chunker,
+            compiler=compiler,
+            graph_store=graph_store,
+            workers=workers,
+            source=source,
+            lexicon=lexicon,
+            dataset_name=dataset_name,
+            dataset_path=dataset_path,
+            cache=compilation_cache,
+            force_recompile=force_recompile,
+        )
+        return
+
     loaders = _make_loader_registry(dataset_path)
     all_tasks: List[dict] = []
 
@@ -311,3 +351,184 @@ def _update_progress(pbar: tqdm, batch: object, doc_name: str) -> None:
             f"\n  [WARNING] Context Critical ({usage:.1f}%) in {doc_name}. "
             "Data loss likely — increase --ctx."
         )
+
+
+# ── Compilation-cache path (v7.2.5) ──────────────────────────────────────────
+
+def _compile_single_file(
+    path: Path,
+    loaders: List,
+    compiler: KnowledgeCompiler,
+    loader_pdf: PDFLoader,
+    loader_md: MarkdownLoader,
+    chunker: SemanticChunker,
+    lexicon: str = "",
+) -> Optional[IRBatch]:
+    """Extracts an IRBatch from a source file WITHOUT committing to stores.
+
+    - Atomic/JSON files: routed directly → single IRBatch.
+    - Prose/PDF files: chunked → per-chunk LLM extraction → merged IRBatch.
+
+    Returns None if the file cannot be processed.
+    """
+    try:
+        ir_batch = route(path, loaders)
+    except UnsupportedFileTypeError:
+        logger.debug("No loader for '%s' — skipping", path.name)
+        return None
+
+    if ir_batch is not None:
+        return ir_batch
+
+    # Prose/PDF: chunk + LLM extraction
+    try:
+        pages = (
+            loader_pdf.load(str(path))
+            if path.suffix.lower() == ".pdf"
+            else loader_md.load(str(path))
+        )
+        chunks = chunker.chunk_pages(pages)
+    except Exception as exc:
+        logger.error("Failed to load/chunk '%s': %s", path.name, exc)
+        return None
+
+    batches: List[IRBatch] = []
+    for chunk in chunks:
+        try:
+            batch = compiler.extractor.extract(chunk["text"], lexicon=lexicon)
+            batches.append(batch)
+        except Exception as exc:
+            logger.warning("Extraction failed for chunk of '%s': %s", path.name, exc)
+
+    if not batches:
+        return None
+    return IRBatch.merge(batches)
+
+
+def _is_deterministic_path(path: Path, loaders: List) -> bool:
+    """Returns True if the file is loaded by AtomicMarkdownLoader (no LLM call)."""
+    try:
+        ir_batch = route(path, loaders)
+        return ir_batch is not None
+    except UnsupportedFileTypeError:
+        return False
+
+
+def _process_with_cache(
+    paths: List[str],
+    loader_pdf: PDFLoader,
+    loader_md: MarkdownLoader,
+    chunker: SemanticChunker,
+    compiler: KnowledgeCompiler,
+    graph_store: SQLiteGraphStore,
+    workers: int,
+    source: str,
+    lexicon: str,
+    dataset_name: str,
+    dataset_path: Optional[Path],
+    cache: CompilationCache,
+    force_recompile: bool,
+) -> None:
+    """Two-phase ingestion using .kir.json artifact cache.
+
+    Compile phase: for each stale/missing file, extract → write .kir.json.
+    Link phase:    for each path (in order), load artifact → commit to stores.
+    """
+    loaders = _make_loader_registry(dataset_path)
+    live_paths = []
+    for doc_path in paths:
+        p = Path(doc_path)
+        if _is_meta_path(p):
+            continue
+        live_paths.append(p)
+
+    if not live_paths:
+        print(f"[INFO] Phase {source.upper()}: No files to process.")
+        return
+
+    # ── Compile phase ─────────────────────────────────────────────────────────
+    stale_count = 0
+    cached_count = 0
+    compile_errors = 0
+
+    desc_compile = f"  [COMPILE] {source.upper()}"
+    with tqdm(total=len(live_paths), desc=desc_compile, unit="file", leave=True) as pbar:
+        for p in live_paths:
+            pbar.set_postfix_str(p.name[:30])
+            if not force_recompile:
+                cached = cache.get_artifact(p, dataset_name, dataset_path)
+                if cached is not None:
+                    cached_count += 1
+                    pbar.update(1)
+                    continue
+
+            # Need to (re)compile this file.
+            try:
+                file_hash = _file_hash(p)
+            except OSError as exc:
+                logger.error("Cannot hash '%s': %s", p.name, exc)
+                compile_errors += 1
+                pbar.update(1)
+                continue
+
+            batch = _compile_single_file(p, loaders, compiler, loader_pdf, loader_md, chunker, lexicon)
+            if batch is None:
+                compile_errors += 1
+                pbar.update(1)
+                continue
+
+            is_det = _is_deterministic_path(p, _make_loader_registry(dataset_path))
+            src_type = (
+                batch.metadata.get("source_type", "secondary")
+                if batch.metadata else "secondary"
+            )
+            cache.write_artifact(
+                source_path=p,
+                dataset_name=dataset_name,
+                batch=batch,
+                file_hash=file_hash,
+                is_deterministic=is_det,
+                source_type=src_type,
+                ingestion_source=source,
+                dataset_path=dataset_path,
+            )
+            stale_count += 1
+            pbar.update(1)
+
+    recompiled_label = f"{stale_count} recompiled" if stale_count else "0 recompiled"
+    cached_label = f"{cached_count} from cache"
+    if compile_errors:
+        recompiled_label += f", {compile_errors} errors"
+    tqdm.write(f"  [CACHE] {source.upper()}: {recompiled_label}, {cached_label}")
+
+    # ── Link phase ────────────────────────────────────────────────────────────
+    compiler.dataset_name = dataset_name
+    compiler.reset_stats()
+
+    desc_link = f"  [LINK]    {source.upper()}"
+    with tqdm(total=len(live_paths), desc=desc_link, unit="file", leave=True) as pbar:
+        for p in live_paths:
+            pbar.set_postfix_str(p.name[:30])
+            result = cache.load_artifact_with_meta(p, dataset_name, dataset_path)
+            if result is None:
+                logger.warning("No artifact available for '%s' — skipping link.", p.name)
+                pbar.update(1)
+                continue
+
+            batch, meta = result
+            compiler.link_artifact(
+                batch=batch,
+                ingestion_source=meta["ingestion_source"],
+                source_type=meta["source_type"],
+                is_atomic=meta["is_deterministic"],
+            )
+            graph_store.update_file_record(str(p), _file_hash(p))
+            pbar.update(1)
+
+    stats = compiler.stats
+    drop_rate = (
+        stats["edges_dropped"] / stats["edges_processed"] * 100
+        if stats["edges_processed"] > 0
+        else 0
+    )
+    print(f"  [ONTOLOGY] Cleaned {stats['edges_dropped']} relations ({drop_rate:.1f}% drop rate).")

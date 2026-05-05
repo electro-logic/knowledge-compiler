@@ -47,6 +47,52 @@ All node types inherit from `BaseNode`:
 
 ## 3. Pipeline (Data Flow)
 
+### 3.1 Incremental Compilation (v7.2.5)
+
+Ingestion now follows a **compile → link** model, analogous to a C compiler's
+two-pass build.
+
+#### Compile phase
+Each source file is compiled to an intermediate `.kir.json` artifact stored in:
+
+```
+data/compiled/{dataset_name}/
+    {slug}.kir.json      # serialised IRBatch for that file
+    _manifest.json       # { source_path → { hash, kir_version, compiled_at } }
+```
+
+The compile phase is **idempotent and incremental**: a file is recompiled only
+when its MD5 hash changes or (for prose/PDF files) when the
+`compilation_version` changes.  `compilation_version = SHA-256(domain_prompts.json
+|| ir/schema.py)`.  Deterministic files (atomic `.md` with YAML frontmatter)
+are immune to `compilation_version` changes because they bypass the LLM.
+
+#### Link phase
+All `.kir.json` artifacts for the given dataset are loaded and committed to
+SQLite + Qdrant.  The link phase runs every rebuild from a cleared graph, so
+consensus weights and edge counts are always reproducible.
+
+#### CLI flags
+| Flag | Effect |
+|---|---|
+| `--rebuild` | Clear SQLite+Qdrant, compile stale files only, then link all artifacts |
+| `--rebuild --recompile` | Force recompile **all** files before linking (prior behavior) |
+| `--rebuild --clean` | Also delete `data/compiled/{dataset}/` before recompile |
+
+#### Key classes
+- `graph/compilation_cache.py` — `CompilationCache`: manifest I/O, staleness check, artifact read/write
+- `ir/schema.py` — `IRBatch.to_json()`, `IRBatch.from_json()`, `IRBatch.merge()`
+- `pipeline/compile.py` — `KnowledgeCompiler.link_artifact(batch, source, source_type, is_atomic)`
+- `cli/ingestion.py` — `_process_with_cache()` orchestrates compile + link phases
+- `tools/cache_admin.py` — `--compilation-stats`, `--recompile DATASET`
+
+#### Performance profile
+| Scenario | Time |
+|---|---|
+| Cold rebuild (no artifacts, LLM on) | ~10 min (unchanged from v7.2) |
+| Warm rebuild (all artifacts fresh) | < 30 s (link + cached embeddings only) |
+| Single-file change rebuild | ≈ LLM extraction time for that file only |
+
 ### Phase A — Layout-Aware ETL
 `ingestion/pdf_loader.py` (IBM Docling), `ingestion/md_loader.py`, `ingestion/chunker.py`.
 
