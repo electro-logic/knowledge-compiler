@@ -140,13 +140,15 @@ class SQLiteGraphStore:
         except sqlite3.Error as e:
             self.logger.error(f"Database error during edge insertion: {e}")
 
-    def update_edge_consensus(self, edge_id: str, weight: float, citation_count: int, source_files: str) -> None:
+    def update_edge_consensus(self, edge_id: str, weight: float, citation_count: int, source_files: str, confidence: float = 0.0) -> None:
         """Updates an edge with aggregated consensus weights and source lists."""
         with sqlite3.connect(self.db_path) as conn:
             cursor = conn.cursor()
             cursor.execute("""
-                UPDATE edges SET weight = ?, citation_count = ?, source_files = ? WHERE id = ?
-            """, (weight, citation_count, source_files, edge_id))
+                UPDATE edges SET weight = ?, citation_count = ?, source_files = ?,
+                data = json_set(data, '$.confidence', MAX(CAST(json_extract(data, '$.confidence') AS REAL), ?))
+                WHERE id = ?
+            """, (weight, citation_count, source_files, confidence, edge_id))
             conn.commit()
 
     def get_edge(self, edge_id: str) -> Optional[Dict[str, Any]]:

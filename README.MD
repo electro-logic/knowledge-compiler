@@ -1,4 +1,4 @@
-# 🧠 Knowledge Compiler (v6.7: Grounded Authority)
+# 🧠 Knowledge Compiler (v7.2.5)
 
 A modular, autonomous, local-first system that transforms raw engineering documents into a structured, queryable knowledge graph. It moves beyond traditional Vector RAG by acting as a **Probabilistic Neuro-Symbolic Consensus Engine** — compiling text into a Knowledge Intermediate Representation (KIR) that enforces strict domain physics, tracks weighted causal relationships, and mathematically arbitrates industry consensus across conflicting sources.
 
@@ -12,13 +12,13 @@ Imagine you feed your AI an ASIC manual from 2004 and a modern Xilinx FPGA manua
 > *"Clock gating is an effective way to reduce dynamic power consumption. However, it can also introduce clock skew. You should use it carefully."*
 > *(Result: Conflicting, non-committal text snippets that mix architectural domains.)*
 
-✅ **The Knowledge Compiler (v6.7):**
+✅ **The Knowledge Compiler (v7.2.5):**
 > *"DOMAIN CONFLICT: Clock Gating is standard practice in ASIC design [asic_design] but **CONTRADICTS** Clock Enable (CE) in FPGA fabric [fpga_fabric]. **DO NOT** use Clock Gating in an FPGA. The FPGA routing interconnect cannot guarantee balanced timing for gated clock signals, causing clock skew and metastability (confidence: 0.90, FPGA Fabric context). Use the dedicated Clock Enable (CE) pin instead, which suppresses register updates without altering the clock network."*
 > *(Result: Context-aware arbitration with explicit conflict detection, backed by a weighted causal path and enforceable domain laws.)*
 
 ---
 
-## 🚀 Core Architecture (The v6.7 Pillars)
+## 🚀 Core Architecture (The v7.2.5 Pillars)
 
 ### 1. Physics-Aware Layered Hierarchy
 The engine enforces "Laws of the Land" via `domain_schema.json`.
@@ -26,28 +26,39 @@ The engine enforces "Laws of the Land" via `domain_schema.json`.
 - **Causal Enforcement:** Architectural abstractions are mathematically forbidden from "causing" fundamental physical phenomena.
 
 ### 2. Structured Law Enforcement
-Domain laws are now machine-readable objects in `domain_schema.json`, not text strings.
+Domain laws are machine-readable objects in `domain_schema.json`, not text strings.
 - **`ontology_law_no_phoenix`:** Failure nodes cannot be the source of curative relations (`fixes`, `mitigates`, `prevents`).
 - **`functional_law_power_reset_isolation`:** Power-role nodes cannot directly fix reset-role failures.
 - **`arbitration_law_fpga_supremacy`:** In FPGA-context queries, ASIC curative edges are suppressed when a `contradicts` edge exists for that node.
 
 ### 3. Domain Conflict Detection & Arbitration
-The v6.7 extraction and reasoning pipeline is built around the `contradicts` relation.
+The extraction and reasoning pipeline is built around the `contradicts` relation.
 - **Extraction:** Three few-shot examples teach the LLM to detect cross-domain contradictions (e.g., "Clock Gating is an ASIC pattern but an FPGA anti-pattern") and emit a `contradicts` edge.
 - **Evidence Matrix:** Conflicting edges appear in a dedicated **DOMAIN CONFLICTS DETECTED** section, shown before causal evidence so the synthesis LLM reads the conflict first.
 - **Synthesis Rules:** Seven explicit arbitration rules instruct the model to use authority language (`DO NOT`, `MUST NOT`) and follow a hierarchy: FPGA Fabric > ASIC Design > Digital Logic.
 
-### 4. Source-Normalized Consensus
-The graph survives hallucination through multi-source agreement.
-- **Bounded Bayesian Update:** `weight = min(1.0, 1 - (1 - confidence)^n_sources)`. Edge weights are always in `[0, 1]`.
-- **Deterministic Hashing:** Relations use MD5 hashes (`source_relation_target`) to merge overlapping extractions without key collisions.
+### 4. Source-Normalized Consensus (v7.2)
+The graph survives hallucination through multi-source agreement with source-authority weighting.
+- **Source-Type Weighted Formula:** `weight = min(1.0, confidence * multiplier + 0.05 * (n_sources - 1))`
+  - `multiplier = {primary: 1.0, secondary: 0.85, tertiary: 0.70}` — glossary nodes carry full authority; prose extractions are scaled.
+  - Each additional corroborating chunk adds +0.05, preserving the extractor's calibrated confidence distribution.
+- **Deterministic Hashing:** Relations use full 32-char MD5 hashes of `source_relation_target` to merge overlapping extractions without key collisions.
 
-### 5. Intent-Aware Functional Filtering
+### 5. Incremental Compilation (v7.2.5)
+Each source file compiles to a `.kir.json` artifact. On `--rebuild`, only stale files are re-extracted by the LLM; all artifacts link in seconds.
+- **Cold rebuild** (no artifacts): ~10 min.
+- **Warm rebuild** (all fresh): < 30 s.
+- **Single-file change**: ≈ LLM extraction time for that file only.
+
+### 6. Atomic Markdown Ingestion (v7.2)
+YAML-frontmatter `.md` files bypass the LLM entirely for deterministic, curated knowledge injection — no GPU required, no prompt sensitivity, recompile-immune.
+
+### 7. Intent-Aware Functional Filtering
 - A fast, lightweight model (`phi4:14b`) classifies query intent and extracts entities.
 - The deep reasoning model (`deepseek-r1:14b`) is reserved only for final synthesis.
 - Functional roles (`power`, `reset`, `cdc`, etc.) bias retrieval to prevent semantic cross-contamination.
 
-### 6. White-Box Traceability (The Provenance Matrix)
+### 8. White-Box Traceability (The Provenance Matrix)
 Every answer is fully auditable.
 - **Evidence Matrix:** A Markdown table with Source/Target nodes, Consensus Weights, Citation counts, and Context Scope is injected into the synthesis prompt.
 - **Conflict Section:** `contradicts` edges appear in a separate arbitration table before causal evidence.
@@ -57,13 +68,14 @@ Every answer is fully auditable.
 
 ## ⚙️ The Pipeline Flow
 
-1. **Ingestion:** `PDFLoader` (via IBM Docling) and `MarkdownLoader` extract text and complex layouts.
-2. **Semantic Chunking:** `SemanticChunker` groups sentences by numpy-accelerated centroid drift, protecting hardware-specific regex (e.g., `1.2V`).
-3. **Extraction:** LLM generates a structured `IRBatch` (JSON) with `layer`, `domain`, `functional_role`, and `context_scope` on every node and relation. Three few-shot examples cover basic physics, cross-domain contradictions, and failure-fix patterns.
-4. **Batch Commit:** Nodes are bulk-upserted to SQLite and Qdrant in a single transaction per chunk (not per node), eliminating per-node HTTP round-trips.
-5. **Ontology Gatekeeper:** Relations are validated against `domain_schema.json` structured laws before storage.
-6. **Densification:** A pruner pass removes low-consensus, single-source noise from the graph.
-7. **Reasoning:** An intent-aware directional walk synthesizes a physics-compliant, arbitrated response using a split fast/deep model architecture.
+1. **Ingestion:** `PDFLoader` (via IBM Docling) and `MarkdownLoader` extract text and complex layouts. `AtomicMarkdownLoader` parses YAML-frontmatter `.md` files directly to KIR — no LLM call.
+2. **Compile Phase:** Each file is compiled to a `.kir.json` artifact. Only stale files are re-extracted. Artifacts are stored in `data/compiled/{dataset_name}/`.
+3. **Semantic Chunking:** `SemanticChunker` groups sentences by numpy-accelerated centroid drift, protecting hardware-specific regex (e.g., `1.2V`).
+4. **Extraction:** LLM generates a structured `IRBatch` (JSON) with `layer`, `domain`, `functional_role`, and `context_scope` on every node and relation. Three few-shot examples cover basic physics, cross-domain contradictions, and failure-fix patterns.
+5. **Link Phase:** All `.kir.json` artifacts are loaded and bulk-committed to SQLite + Qdrant from a cleared graph. Consensus weights and citation counts are always reproducible from artifacts.
+6. **Ontology Gatekeeper:** Relations are validated against `domain_schema.json` structured laws before storage.
+7. **Densification:** A pruner pass removes low-consensus, single-source noise from the graph.
+8. **Reasoning:** An intent-aware directional walk synthesizes a physics-compliant, arbitrated response using a split fast/deep model architecture.
 
 ---
 
@@ -75,8 +87,9 @@ Every answer is fully auditable.
 | Reasoning LLM | Ollama `deepseek-r1:14b` |
 | Analysis LLM | Ollama `phi4:14b` (reused, avoids reasoning-model overhead for intent classification) |
 | Embeddings | `mxbai-embed-large` via Ollama `/api/embed` (native GPU batch) |
-| Vector Store | Qdrant (local persistent) |
-| Graph Store | SQLite 3 with WAL journal mode |
+| Vector Store | Qdrant (local persistent, `data/qdrant_data/`) |
+| Graph Store | SQLite 3 with WAL journal mode (`data/knowledge_compiler.db`) |
+| Artifact Cache | `.kir.json` files in `data/compiled/` with SHA-256 compilation versioning |
 | Validation | Pydantic v2 with `BeforeValidator` defensive coercion |
 | UI | Streamlit + PyVis |
 
@@ -99,7 +112,10 @@ ollama pull mxbai-embed-large
 
 ### 3. Build the knowledge graph
 ```bash
-# Full rebuild with densification pass
+# First build (compiles all files + links)
+python main.py --path ./dataset_local --rebuild --densify
+
+# Subsequent builds (only recompiles changed files)
 python main.py --path ./dataset_local --rebuild --densify
 ```
 
@@ -124,19 +140,25 @@ Required:
   --path PATH          Directory containing .md, .pdf, or .json dataset files
 
 Build options:
-  --rebuild            Delete and rebuild databases from scratch
+  --rebuild            Clear graph, compile stale files only, then link all artifacts
+  --recompile          Force recompile all files before linking (use with --rebuild)
+  --clean              Delete compiled artifacts before rebuild, forcing full recompile (use with --rebuild)
   --densify            Run the graph densification (pruning) pass after ingestion
+  --cleanup            Merge duplicate nodes and remove self-loops
+  --resolve-synonyms   Merge near-duplicate nodes via vector similarity
   --workers N          Parallel ingestion workers (default: 1)
-  --ctx N              LLM context window size in tokens (default: 6144)
+  --ctx N              LLM context window for extraction/synthesis (default: 6144)
+  --analysis-ctx N     LLM context window for intent/entity analysis only (default: 512)
 
 Model options:
-  --model MODEL        Extraction model (default: phi4:14b)
-  --reasoner MODEL     Reasoning model (default: deepseek-r1:14b)
+  --model MODEL        Extraction + analysis model (default: phi4:14b)
+  --reasoner MODEL     Deep synthesis model (default: deepseek-r1:14b)
   --embedding MODEL    Embedding model (default: mxbai-embed-large)
 
 Query options:
   --query "QUESTION"   Run a single query and exit
   --batch FILE         Path to a .md file with one question per line
+  --diagnose           Run calibration and structural diagnostic after build
 ```
 
 ---
@@ -148,7 +170,20 @@ Place documents in your dataset directory. Supported formats:
 | File | Purpose |
 |---|---|
 | `glossary.md` | Canonical vocabulary — nodes extracted here are "glossary-protected" and override dataset extractions |
-| `*.md` | Primary source documents for knowledge extraction |
+| `*.md` (prose) | Primary source documents — chunked and sent to the LLM for extraction |
+| `*.md` (atomic) | YAML-frontmatter structured files — parsed directly to KIR without LLM, deterministic |
 | `*.pdf` | PDF documents (requires Docling / Tesseract) |
 | `*.json` | Pre-extracted KIR batches (bypass LLM, inject directly) |
 | `questions.md` | One question per line — auto-runs as batch queries after build |
+
+---
+
+## 📚 Documentation
+
+| Document | Contents |
+|---|---|
+| [`docs/getting_started.md`](docs/getting_started.md) | Installation, build workflow, CLI reference, dataset format |
+| [`docs/development.md`](docs/development.md) | Architecture deep-dive, KIR schema, pipeline phases, developer invariants |
+| [`docs/architecture_glossary.md`](docs/architecture_glossary.md) | Consensus math, query pipeline concepts, ingestion and cache concepts |
+| [`docs/release notes.md`](docs/release%20notes.md) | Per-version changelog with rationale |
+| [`CHANGELOG.md`](CHANGELOG.md) | Technical changelog (developer-facing) |

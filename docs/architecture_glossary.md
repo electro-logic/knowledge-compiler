@@ -1,14 +1,15 @@
-# Architecture Glossary (v6.7)
+# Architecture Glossary (v7.2.5)
 
 ---
 
 ## 1. Knowledge Representation
 
-**Knowledge Intermediate Representation (KIR) v6.7**
-The internal structured schema for all extracted hardware engineering entities. Defined in `ir/schema.py` via Pydantic v2. Every node carries `layer`, `functional_role`, `domain`, and `context_scope` fields.
+**Knowledge Intermediate Representation (KIR) v7.2.5**
+The internal structured schema for all extracted hardware engineering entities. Defined in `ir/schema.py` via Pydantic v2. Every node carries `layer`, `functional_role`, `domain`, `context_scope`, and `pillar` fields.
 
 - **Node Types:** `ConceptNode` (principles/components), `PatternNode` (verified design solutions), `FailureNode` (hazards/symptoms/anti-patterns).
 - **RelationEdge:** Probabilistic directed link between two nodes. Carries `confidence` (LLM-assigned), `weight` (computed consensus), `citation_count`, `context_scope`, and `reasoning` (white-box justification).
+- **`pillar`:** Optional free-text domain pillar tag on every node (e.g., `digital_logic`, `classical_mechanics`). Used by alias conflict detection to classify conflicts as same-pillar (deterministic merge) vs. cross-pillar (logged to `data/alias_conflicts.log`).
 
 **Probabilistic Knowledge Graph (PKG)**
 A hybrid database where relationships are mathematical probabilities, not binary facts. Edges survive or die through consensus accumulation and law enforcement.
@@ -20,18 +21,24 @@ First-class relation type for cross-domain conflicts. Example: Clock Gating is a
 
 ## 2. Consensus Math
 
-**Additive Bonus Consensus Formula (v7)**
-`weight = min(1.0, confidence + 0.05 * (n_sources - 1))`
+**Source-Type Weighted Consensus Formula (v7.2)**
 
-Each additional corroborating source adds a flat +0.05 bonus to the extractor's calibrated confidence. This preserves the distribution the extractor emits (unlike the previous logarithmic and Bayesian formulas which collapsed 100% of edges into the ≥0.90 bucket) while giving multi-source agreement a meaningful but proportionate boost.
+```
+multiplier = {primary: 1.0, secondary: 0.85, tertiary: 0.70}[source_type]
+weight = min(1.0, confidence * multiplier + 0.05 * (n_sources - 1))
+```
 
-Examples:
-- `confidence=0.95, n=1 → 0.95` (physical law, unchanged)
-- `confidence=0.85, n=2 → 0.90` (strong consensus)
-- `confidence=0.70, n=2 → 0.75` (Medium band, plausible)
-- `confidence=0.65, n=1 → 0.65` (Low band, single weak source)
+The formula has two components:
+- **Source authority multiplier:** Scales the base confidence by the authority tier of the ingestion source. Glossary nodes use `primary` (1.0×); standard dataset files use `secondary` (0.85×); supplementary or derived sources use `tertiary` (0.70×).
+- **Corroboration bonus:** Each additional independent chunk agreeing on this edge adds +0.05. This preserves the calibrated confidence distribution the extractor emits while rewarding multi-source agreement.
+
+Examples (secondary source, multiplier=0.85):
+- `confidence=0.95, n=1 → 0.81` (strong evidence from secondary source)
+- `confidence=0.85, n=2 → 0.77` (corroborated plausible fact)
+- `confidence=0.95, n=1, primary → 0.95` (glossary-protected physical law, unchanged)
 
 Previous formulas (archived):
+- v7.0 Additive Bonus: `weight = min(1.0, confidence + 0.05 * (n_sources - 1))` — no source authority weighting
 - v6.8 Logarithmic-Scaled: `weight = min(1.0, confidence * (1 + 0.2 * log1p(n)/log1p(5)))`
 - v6.7 Bounded Bayesian: `weight = min(1.0, 1 - (1 - confidence)^n_sources)`
 
@@ -142,6 +149,15 @@ Layout-aware PDF parsing that extracts text, Markdown tables, and architectural 
 **Semantic Cosine Chunking**
 Groups sentences into "atomic idea" chunks based on cosine similarity drops between rolling centroid embeddings. Uses numpy-vectorized operations for centroid accumulation and similarity calculation. Hardware-safe regex preserves tokens like `1.2V` and `DDR4`.
 
+**Atomic Markdown Ingestion (v7.2)**
+YAML-frontmatter `.md` files are parsed directly into an `IRBatch` without LLM involvement. The `AtomicMarkdownLoader` reads structured fields (`id`, `name`, `node_type`, `layer`, `pillar`, `relations`, etc.) deterministically. Atomic files are immune to `compilation_version` changes and recompile only when their file hash changes.
+
+**FileLoader Protocol**
+`ingestion/loaders.py` defines a `FileLoader` Protocol with two methods: `can_handle(path) → bool` and `load(path) → Optional[IRBatch]`. Loaders are checked in priority order — `AtomicMarkdownLoader` is checked before `MarkdownLoader` so structured files are never sent to the LLM.
+
+**Alias Conflict Detection**
+`graph/canonicalizer.py` checks whether a new node's `id` (slug) collides with an existing node. Same-pillar collisions are silently merged (deterministic resolution). Cross-pillar collisions are flagged and logged to `data/alias_conflicts.log` for manual review, preventing unintended cross-domain concept merges.
+
 **Deterministic Edge Hashing**
 Edge IDs are MD5 hashes of `source_relation_target`. Ensures identical LLM extractions across multiple chunks merge into the same edge row rather than creating duplicates, eliminating `UNIQUE constraint failed` SQLite errors.
 
@@ -150,3 +166,25 @@ Nodes extracted from `glossary.md` are tagged as canonical. They take precedence
 
 **Batch Upsert**
 All nodes from a compilation batch are written to SQLite in a single `executemany` call and to Qdrant in a single HTTP batch request. Eliminates N×(network round-trip + embedding) overhead per batch.
+
+---
+
+## 9. Compilation Cache Concepts (v7.2.5)
+
+**Compile → Link Model**
+Ingestion is split into two phases analogous to a C compiler. The **compile phase** extracts knowledge from each source file and serializes it as a `.kir.json` artifact. The **link phase** reads all artifacts and commits them to SQLite + Qdrant from a cleared graph. This separation makes individual file recompilation possible without re-linking the entire dataset.
+
+**`.kir.json` Artifact**
+A JSON file storing one serialized `IRBatch` per source file. Includes metadata: `kir_version`, `compiled_at`, `source_hash`, `is_deterministic`, `source_type`, and `ingestion_source`. Stored under `data/compiled/{dataset_name}/`.
+
+**Compilation Version**
+`SHA-256(domain_prompts.json || ir/schema.py)` — a hash of the prompt config and schema. When this changes, all non-deterministic (prose/PDF/JSON) artifacts are considered stale and will be recompiled on next `--rebuild`. Atomic `.md` artifacts are immune.
+
+**Staleness Check**
+An artifact is stale if: (1) the source file's MD5 hash changed, OR (2) the file is non-deterministic AND the `compilation_version` changed. Stale artifacts are recompiled; fresh artifacts are loaded directly in the link phase.
+
+**Warm Rebuild**
+A `--rebuild` where all artifacts are fresh. Only the link phase runs (load artifacts → commit to graph). Observed time: < 30 s on a 10-file mechanics dataset (link + cached embeddings only), vs. ~10 min for a cold rebuild.
+
+**`CompilationCache`**
+`graph/compilation_cache.py`. Manages the manifest, staleness checks, artifact reads/writes, and orphan pruning. Key methods: `get_artifact()`, `write_artifact()`, `prune_orphaned_artifacts()`, `compilation_stats()`, `clean_dataset()`.

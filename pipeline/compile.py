@@ -185,7 +185,7 @@ class KnowledgeCompiler:
             self.stats["edges_processed"] += 1
             deterministic_id = hashlib.md5(
                 f"{rel.source}_{rel.relation}_{rel.target}".encode()
-            ).hexdigest()[:12]
+            ).hexdigest()
 
             multiplier = _SOURCE_MULTIPLIERS.get(source_type, 0.85)
             existing = self.graph_store.get_edge(deterministic_id)
@@ -203,7 +203,8 @@ class KnowledgeCompiler:
                     deterministic_id,
                     weight=new_weight,
                     citation_count=new_citation_count,
-                    source_files=json.dumps(list(sources))
+                    source_files=json.dumps(list(sources)),
+                    confidence=rel.confidence,
                 )
             else:
                 rel.id = deterministic_id
@@ -288,7 +289,7 @@ class KnowledgeCompiler:
                 else:
                     edge_id = hashlib.md5(
                         f"{node_id}_similar_to_{nbr_id}".encode()
-                    ).hexdigest()[:12]
+                    ).hexdigest()
                     if not self.graph_store.get_edge(edge_id):
                         self.graph_store.insert_edge({
                             "id": edge_id,

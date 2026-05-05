@@ -1,4 +1,4 @@
-# Knowledge Compiler (v6.7) — Developer Reference
+# Knowledge Compiler (v7.2.5) — Developer Reference
 
 > **System Prompt Directive:** If you are an AI reading this file at the start of a new session, this document serves as the ground truth for the Knowledge Compiler architecture. Do not suggest standard RAG architectures (LangChain/LlamaIndex vector retrieval) as replacements. This is a **Probabilistic Neuro-Symbolic Consensus Engine** with domain conflict arbitration.
 
@@ -15,7 +15,7 @@ The Knowledge Compiler compiles raw engineering documents into a structured **Kn
 
 ---
 
-## 2. Key Data Structures (KIR v6.7)
+## 2. Key Data Structures (KIR v7.2.5)
 
 Defined in `ir/schema.py` using Pydantic v2 with `BeforeValidator` defensive coercion.
 
@@ -31,8 +31,9 @@ All node types inherit from `BaseNode`:
 - `name`: Human-readable label.
 - `layer`: `physics | timing | architecture | rtl`. Validated as Pydantic `Literal`.
 - `functional_role`: `power | timing | reset | cdc | radiation_hardening | null`.
-- `domain`: `fpga_fabric | asic_design | digital_logic | mechanical_logic | aerospace`.
+- `domain`: `fpga_fabric | asic_design | digital_logic | mechanical_logic | aerospace | classical_mechanics`.
 - `context_scope`: Free-text scope tag (e.g., `FPGA Fabric`, `ASIC Design`).
+- `pillar`: Optional free-text domain pillar tag (e.g., `digital_logic`, `classical_mechanics`). Used by alias conflict detection to distinguish same-pillar merges from cross-pillar conflicts.
 
 ### `RelationEdge`
 - `source`, `target`: Node IDs.
@@ -107,7 +108,14 @@ consensus weights and edge counts are always reproducible.
 1. Accumulates all nodes from the batch into a single list.
 2. Calls `graph_store.upsert_nodes_batch(all_nodes)` — one `executemany` to SQLite.
 3. Calls `vector_store.upsert_nodes_batch(all_nodes)` — one HTTP call to Qdrant with GPU-batch embeddings.
-4. For each `RelationEdge`, computes the deterministic MD5 hash `source_relation_target`, checks for an existing edge, and either inserts or applies the bounded Bayesian update: `weight = min(1.0, 1 - (1 - confidence)^n_sources)`.
+4. For each `RelationEdge`, computes the deterministic MD5 hash `source_relation_target`, checks for an existing edge, and either inserts or applies the **source-type weighted consensus formula**:
+
+```
+multiplier = {primary: 1.0, secondary: 0.85, tertiary: 0.70}[source_type]
+weight = min(1.0, confidence * multiplier + 0.05 * (n_sources - 1))
+```
+
+Source type reflects the authority of the ingestion source (e.g., glossary = primary). The +0.05 per additional corroborating source preserves the extractor's calibrated confidence distribution while rewarding multi-source agreement.
 
 ### Phase D — Ontology Gatekeeper
 `graph/ontology_validator.py` validates relations against `domain_schema.json` structured laws before insertion. The same laws are re-applied at query time in `reasoner.py`.
@@ -184,12 +192,16 @@ Key sections:
 
 1. **Never break `IRBatch.metadata`:** The CLI progress bar depends on `usage_pct`. If you update `schema.py` or `extractor.py`, ensure telemetry flows through.
 2. **Never drop `confidence` and `reasoning`:** The probabilistic engine and provenance traces require them. `extractor.py` must capture them; `sqlite_store.py` must persist them.
-3. **Consensus weights must stay in `[0, 1]`:** Always use `min(1.0, 1 - (1 - confidence)^n_sources)`. Never use additive or log-multiplicative formulas.
+3. **Consensus weights must stay in `[0, 1]`:** Always use the source-type weighted formula: `weight = min(1.0, confidence * multiplier + 0.05*(n-1))`. Never use raw Bayesian or log-multiplicative formulas.
 4. **Batch SQL only:** `sqlite_store.py` and `qdrant_store.py` use `executemany` / `upsert_nodes_batch`. Do not revert to single-insert loops.
 5. **Glossary protection:** Nodes extracted from `glossary.md` have overriding authority. Never overwrite glossary data with standard dataset extraction.
 6. **`contradicts` edges are never pruned:** `_enforce_ontology_laws` must always pass `contradicts` edges through. They carry arbitration signal for the synthesis LLM.
 7. **`_node_type` injection:** `get_decayed_subgraph` must inject `node_data["_node_type"] = n_row["type"]` when loading each node. Structured laws rely on this field.
 8. **Split LLM client:** `ReasoningEngine.__init__` accepts `analysis_llm_client` separately. Simple JSON tasks (intent analysis) use `phi4:14b`; synthesis uses `deepseek-r1:14b`.
+9. **`pillar` field must be preserved:** `BaseNode.pillar` and its equivalent in node data JSON must propagate through atomic loaders and LLM extraction. `graph/canonicalizer.py`'s alias conflict check reads `data.get("pillar")` — if missing, cross-pillar conflicts are silently treated as same-pillar merges.
+10. **Prune orphaned artifacts once, after all phases:** `CompilationCache.prune_orphaned_artifacts()` must be called with the full combined `glossary + dataset` path list after both ingestion phases complete. Calling it per-phase causes the glossary artifact to be pruned when the dataset phase runs (dataset phase's file list doesn't include glossary).
+11. **Artifact link phase always runs from cleared graph:** On `--rebuild`, SQLite+Qdrant are wiped before the link phase so consensus weights and citation counts are always reproducible. Never link artifacts into a non-empty graph.
+12. **`IRBatch.merge()` does not deduplicate:** Merging multiple chunk batches into one artifact concatenates all nodes and edges. Deduplication and consensus accumulation happen in `_process_and_commit_batch` during the link phase. Do not add dedup logic to `merge()`.
 
 ---
 
@@ -197,10 +209,12 @@ Key sections:
 
 | Store | Path |
 |---|---|
-| SQLite graph | `./data/knowledge_graph.db` |
-| Qdrant vectors | `./qdrant_data/` |
-| LLM logs | `./llm_logs/` |
+| SQLite graph | `./data/knowledge_compiler.db` |
+| Qdrant vectors | `./data/qdrant_data/` |
+| LLM logs | `./data/llm_logs/` |
 | PDF figure assets | `./data/assets/` |
+| Compiled artifacts | `./data/compiled/{dataset_name}/` |
+| Manifest | `./data/compiled/{dataset_name}/_manifest.json` |
 
 ---
 

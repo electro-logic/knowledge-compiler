@@ -1,4 +1,4 @@
-# Knowledge Compiler: Getting Started Guide (v6.7)
+# Knowledge Compiler: Getting Started Guide (v7.2.5)
 
 ## Prerequisites
 
@@ -36,8 +36,12 @@ knowledge-compiler/
 ├── domain_prompts.json     # Extraction few-shots + synthesis rules
 ├── dataset_local/          # Your source documents (.md, .pdf, .json)
 ├── data/
-│   ├── knowledge_graph.db  # SQLite graph store
-│   └── qdrant_data/        # Qdrant vector store (persistent)
+│   ├── knowledge_compiler.db  # SQLite graph store
+│   ├── qdrant_data/           # Qdrant vector store (persistent)
+│   └── compiled/              # .kir.json incremental compilation artifacts
+│       └── {dataset_name}/
+│           ├── {slug}.kir.json
+│           └── _manifest.json
 └── docs/                   # This documentation
 ```
 
@@ -51,8 +55,32 @@ knowledge-compiler/
 python main.py --path ./dataset_local --rebuild --densify
 ```
 
-- `--rebuild` drops and recreates both databases from scratch.
+- `--rebuild` clears the SQLite graph and Qdrant store, compiles only stale files, then links all artifacts.
 - `--densify` runs the graph pruning pass after ingestion to remove low-consensus noise.
+
+### Warm rebuild (only recompile changed files)
+
+```bash
+python main.py --path ./dataset_local --rebuild --densify
+```
+
+After the first cold build, subsequent `--rebuild` calls skip files whose `.kir.json` artifact is still fresh. Only files with changed content (or a changed prompt/schema version) are re-extracted by the LLM. Unchanged files link in seconds from cached artifacts.
+
+### Force recompile everything
+
+```bash
+python main.py --path ./dataset_local --rebuild --recompile --densify
+```
+
+`--recompile` forces the LLM extraction phase to run for all files regardless of artifact freshness. Use this after modifying `domain_prompts.json` or `domain_schema.json` when you want to regenerate all KIR artifacts.
+
+### Wipe compiled artifacts and rebuild from scratch
+
+```bash
+python main.py --path ./dataset_local --rebuild --clean --densify
+```
+
+`--clean` deletes `data/compiled/{dataset}/` before the build, triggering a full cold recompile. Equivalent to `--recompile` plus pruning orphaned artifacts.
 
 ### Incremental update (skip already-processed files)
 
@@ -60,7 +88,7 @@ python main.py --path ./dataset_local --rebuild --densify
 python main.py --path ./dataset_local --densify
 ```
 
-The compiler tracks file hashes in SQLite; unchanged files are skipped automatically.
+Without `--rebuild`, the compiler uses the legacy SQLite hash check to skip unchanged files. The compilation cache is not used in this mode.
 
 ### Parallel ingestion (multiple workers)
 
@@ -107,10 +135,15 @@ Required:
   --path PATH          Directory containing .md, .pdf, or .json dataset files
 
 Build options:
-  --rebuild            Delete and rebuild databases from scratch
+  --rebuild            Clear databases, compile stale files only, then link all artifacts
+  --recompile          Force recompile all files before linking (use with --rebuild)
+  --clean              Delete compiled artifacts before rebuild, forcing full recompile (use with --rebuild)
   --densify            Run the graph densification (pruning) pass after ingestion
+  --cleanup            Merge duplicate nodes and remove self-loops
+  --resolve-synonyms   Merge near-duplicate nodes via vector similarity
   --workers N          Parallel ingestion workers (default: 1)
-  --ctx N              LLM context window size in tokens (default: 6144)
+  --ctx N              LLM context window size in tokens for extraction/synthesis (default: 6144)
+  --analysis-ctx N     LLM context window for intent/entity analysis only (default: 512)
 
 Model options:
   --model MODEL        Extraction + analysis model (default: phi4:14b)
@@ -120,6 +153,7 @@ Model options:
 Query options:
   --query "QUESTION"   Run a single query and exit
   --batch FILE         Path to a .md file with one question per line
+  --diagnose           Run calibration and structural diagnostic after build
 ```
 
 ---
@@ -131,10 +165,41 @@ Place source documents in your dataset directory:
 | File | Purpose |
 |---|---|
 | `glossary.md` | Canonical vocabulary — nodes extracted here are glossary-protected and take precedence over dataset extractions |
-| `*.md` | Primary source documents |
+| `*.md` (prose) | Primary source documents — chunked and sent to the LLM for extraction |
+| `*.md` (atomic) | YAML-frontmatter structured files — parsed directly into KIR without LLM, deterministic and fast |
 | `*.pdf` | PDF documents (requires Docling / Tesseract) |
 | `*.json` | Pre-extracted KIR batches — bypass LLM and inject directly into the graph |
 | `questions.md` | One question per line — auto-runs as batch queries after build |
+
+### Atomic Markdown Format
+
+Atomic `.md` files with YAML frontmatter bypass the LLM entirely and produce deterministic, repeatable output:
+
+```yaml
+---
+id: setup_time_violation
+name: Setup Time Violation
+node_type: failure
+layer: timing
+functional_role: timing
+domain: digital_logic
+pillar: digital_logic
+context_scope: Digital Logic
+confidence: 0.97
+sources:
+  - type: primary
+    citation: "Digital Systems Engineering, Dally & Poulton"
+relations:
+  - target: metastability
+    relation: causes
+    confidence: 0.97
+    reasoning: "Setup violation propagates an indeterminate voltage into the next stage."
+---
+
+Body text (optional — used as description if present).
+```
+
+Atomic files are immune to `compilation_version` changes (prompt/schema updates do not trigger recompilation), making them ideal for curated, high-confidence knowledge.
 
 ---
 
@@ -155,12 +220,34 @@ After a build, the CLI prints a telemetry summary:
 
 ---
 
+## Compilation Cache Administration
+
+Use `tools/cache_admin.py` to inspect or manage compiled artifacts and the LLM response cache:
+
+```bash
+# Show .kir.json artifact counts, sizes, and stale counts per dataset
+python tools/cache_admin.py --compilation-stats
+
+# Delete compiled artifacts for a dataset (forces full recompile on next --rebuild)
+python tools/cache_admin.py --recompile dataset_local
+
+# Show LLM cache hit rates and DB size
+python tools/cache_admin.py --stats
+
+# Invalidate cached responses for a specific model
+python tools/cache_admin.py --invalidate-model phi4:14b
+```
+
+---
+
 ## Troubleshooting
 
 | Symptom | Cause | Fix |
 |---|---|---|
 | `Connection refused` on startup | Ollama not running | Run `ollama serve` in a separate terminal |
 | `Context Critical (>95%)` warning | Chunk too dense for `--ctx` | Increase `--ctx` (e.g., `--ctx 8192`) or reduce chunk size |
-| All queries return "Insufficient verified knowledge" | Empty or failed build | Run with `--rebuild` and check extraction logs in `./llm_logs/` |
+| All queries return "Insufficient verified knowledge" | Empty or failed build | Run with `--rebuild` and check extraction logs in `./data/llm_logs/` |
 | Graph shows only isolated nodes | Build ran without `--densify` | Re-run with `--densify` flag |
-| Web UI cannot connect to graph | Wrong Qdrant path | Ensure Qdrant data is at `./qdrant_data/` (not `./vector_store/`) |
+| Web UI cannot connect to graph | Wrong Qdrant path | Ensure Qdrant data is at `./data/qdrant_data/` |
+| Warm rebuild still re-extracting all files | Prompt/schema changed | Run `--rebuild --recompile` once; subsequent rebuilds will be warm again |
+| Store sync mismatch warning after rebuild | Orphaned vectors in Qdrant | Run `--rebuild --cleanup` to merge duplicates and purge orphaned vectors |
