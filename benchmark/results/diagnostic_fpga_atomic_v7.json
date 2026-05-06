@@ -1,0 +1,148 @@
+{
+  "edge_weight_histogram": [
+    0,
+    0,
+    1,
+    1,
+    1,
+    4,
+    4,
+    27,
+    62,
+    38
+  ],
+  "edge_weight_total": 138,
+  "edge_confidence_histogram": [
+    0,
+    0,
+    0,
+    1,
+    0,
+    2,
+    1,
+    8,
+    32,
+    94
+  ],
+  "edge_confidence_total": 138,
+  "edge_confidence_calibration_note": "If >=0.80 bucket dominates, the extractor is not emitting calibrated uncertainty.",
+  "edge_count_by_relation": {
+    "causes": 36,
+    "fixes": 17,
+    "depends_on": 17,
+    "prevents": 15,
+    "used_in": 11,
+    "increases": 8,
+    "similar_to": 7,
+    "mitigates": 7,
+    "implies": 4,
+    "implements": 4,
+    "contradicts": 3,
+    "part_of": 2,
+    "enables": 2,
+    "decreases": 2,
+    "trades_off": 1,
+    "minimizes": 1,
+    "extends": 1
+  },
+  "contradicts_count": 3,
+  "isolated_node_count": 22,
+  "total_node_count": 113,
+  "isolated_by_type": {
+    "concept": 19,
+    "pattern": 1,
+    "failure": 2
+  },
+  "isolated_node_ids_sample": [
+    "concept_aasd_reset_pattern",
+    "concept_asynchronous_fifo",
+    "concept_cdc_failures",
+    "concept_configuration_scrubbing",
+    "concept_estimation_bias",
+    "concept_finite_state_machine",
+    "concept_fpga_atomic_corpus_glossary",
+    "concept_handshake_synchronizer",
+    "concept_indeterminate_data_propagation",
+    "concept_input_synchronizer",
+    "concept_missed_constraints",
+    "concept_multi_bit_cdc_corruption",
+    "concept_negative_slack",
+    "concept_power_domain_boundary",
+    "concept_recovery_time_violation",
+    "concept_reset_synchronizer",
+    "concept_setup_hold_times",
+    "concept_sta",
+    "concept_triple_modular_redundancy",
+    "failure_hold_violation"
+  ],
+  "top_nodes_by_citation": [
+    {
+      "node_id": "concept_metastability",
+      "citations": 38
+    },
+    {
+      "node_id": "pattern_reset_synchronizer",
+      "citations": 23
+    },
+    {
+      "node_id": "failure_negative_slack",
+      "citations": 22
+    },
+    {
+      "node_id": "concept_soft_error",
+      "citations": 22
+    },
+    {
+      "node_id": "concept_single_event_upset",
+      "citations": 22
+    },
+    {
+      "node_id": "pattern_asynchronous_fifo",
+      "citations": 18
+    },
+    {
+      "node_id": "failure_x_propagation",
+      "citations": 18
+    },
+    {
+      "node_id": "failure_multi_bit_cdc_corruption",
+      "citations": 16
+    },
+    {
+      "node_id": "concept_clock_skew",
+      "citations": 16
+    },
+    {
+      "node_id": "pattern_two_flip_flop_synchronizer",
+      "citations": 15
+    }
+  ],
+  "threshold_analysis": {
+    "0.65": {
+      "surviving": 129,
+      "pruned": 9,
+      "pct_surviving": 93.5
+    },
+    "0.7": {
+      "surviving": 127,
+      "pruned": 11,
+      "pct_surviving": 92.0
+    },
+    "0.72": {
+      "surviving": 126,
+      "pruned": 12,
+      "pct_surviving": 91.3
+    },
+    "0.75": {
+      "surviving": 111,
+      "pruned": 27,
+      "pct_surviving": 80.4
+    },
+    "0.8": {
+      "surviving": 100,
+      "pruned": 38,
+      "pct_surviving": 72.5
+    }
+  },
+  "generated_at": "2026-05-06T02:46:49.016755"
+}

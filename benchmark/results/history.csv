@@ -11,3 +11,6 @@ timestamp,dataset_name,total_time,question_count,avg_time_per_question,succeeded
 20260505T213824Z,dataset_mechanics_mini,313.99,5,62.80,5,0
 20260505T213845Z,dataset_mechanics_mini,66.46,5,13.29,5,0
 20260505T213906Z,dataset_mechanics_mini,219.08,5,43.82,5,0
+20260506T005338Z,dataset_fpga_atomic,0.47,19,0.02,19,0
+20260506T010437Z,dataset_mechanics_mini,42.26,5,8.45,5,0
+20260506T010943Z,dataset_mechanics_mini,0.10,5,0.02,5,0
