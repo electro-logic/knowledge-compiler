@@ -18,3 +18,4 @@ timestamp,dataset_name,total_time,question_count,avg_time_per_question,succeeded
 20260506T091905Z,dataset_v7,108.58,5,21.72,5,0
 20260506T100336Z,dataset_v7,164.41,19,8.65,19,0
 20260506T100411Z,dataset_v7,22.92,5,4.58,5,0
+20260506T144056Z,dataset_v7,1228.18,37,33.19,37,0
