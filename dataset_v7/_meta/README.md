@@ -1,12 +1,14 @@
-# dataset_v7 — Atomic YAML Corpus
+# dataset_v7 — Unified v7 Polymath Corpus
 
-This directory contains the v7 atomic corpus for Knowledge Compiler.
-Each `.md` file defines exactly one node (concept, pattern, or failure)
-with YAML frontmatter validated by `schemas/atomic_node.schema.json`.
+Production knowledge graph corpus for Knowledge Compiler v7.3+.
 
-See `schemas/` for the full format specification:
-- `atomic_node.schema.json` — required fields and types
-- `pillar_taxonomy.json` — valid pillar directories and their domains
-- `bridge_schema.json` — rules for cross-pillar edges
+Merges all validated atomic corpora into a single dataset:
 
-Validate files with: `python tools/yaml_linter.py --dataset ./dataset_v7`
+| Subdirectory          | Pillar                  | Nodes      | Source corpus              |
+|-----------------------|-------------------------|------------|----------------------------|
+| `02_natural_sciences/`| Classical mechanics     | 0001–0010  | dataset_mechanics_mini     |
+| `03_applied_sciences/`| FPGA hardware design    | 0101–0142  | dataset_fpga_atomic        |
+| `04_social_sciences/` | Organizational failure  | 0201–0202  | dataset_fpga_atomic        |
+
+All files use schema_version 7.0 with YAML frontmatter.
+Glossary definitions override LLM-extracted definitions (lexicon protection).

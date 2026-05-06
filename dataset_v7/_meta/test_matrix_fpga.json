@@ -1,0 +1,177 @@
+{
+  "version": "1.0",
+  "description": "Machine-readable test matrix mapping benchmark questions to compiler features under test, expected behaviors, and ground-truth assertions.",
+  "schema_notes": {
+    "expected_nodes": "Node IDs that should appear in the answer's traversed_node_ids. Partial matches allowed; the system may surface additional related nodes.",
+    "must_contain": "Substrings that must appear in the synthesized answer text. Case-insensitive. Failure of any string fails the test.",
+    "must_not_contain": "Substrings that must NOT appear. Used to catch known regressions.",
+    "expected_intent": "The query intent classifier should produce one of these values.",
+    "feature_under_test": "Which compiler capability this question primarily exercises.",
+    "phase_introduced": "Which version/phase this question was added in. Used to track regression history."
+  },
+  "questions": [
+    {
+      "id": "Q1",
+      "topic_group": "Topic 1 — Physics & Timing",
+      "question": "What is the primary root cause of metastability, and what specific timing parameters are violated?",
+      "feature_under_test": "backward_bfs_root_cause",
+      "expected_intent": ["root_cause"],
+      "expected_nodes": ["concept_setup_time_violation", "concept_hold_time_violation", "concept_metastability"],
+      "must_contain": ["setup time", "hold time", "metastability"],
+      "must_not_contain": ["clock skew is the primary cause"],
+      "phase_introduced": "v6.8_baseline",
+      "notes": "Foundational causal chain. Must pass on every build."
+    },
+    {
+      "id": "Q2",
+      "topic_group": "Topic 1 — Physics & Timing",
+      "question": "Explain the chain of events that happens during a Clock Domain Crossing (CDC). How does it eventually lead to unpredictable logic values?",
+      "feature_under_test": "multi_hop_causal_explanation",
+      "expected_intent": ["explanation"],
+      "expected_nodes": ["concept_clock_domain_crossing", "concept_metastability", "concept_setup_time_violation"],
+      "must_contain": ["clock domain", "metastability", "setup", "hold"],
+      "phase_introduced": "v6.8_baseline"
+    },
+    {
+      "id": "Q3",
+      "topic_group": "Topic 2 — Single-Bit CDC Patterns",
+      "question": "If a single-bit signal is crossing between asynchronous clock domains, what specific design pattern fixes the resulting metastability, and how does it work?",
+      "feature_under_test": "forward_bfs_pattern_recommendation",
+      "expected_intent": ["fix", "alternative"],
+      "expected_nodes": ["pattern_two_ff_synchronizer", "concept_metastability"],
+      "must_contain": ["two-flip-flop", "single-bit"],
+      "must_not_contain": ["asynchronous fifo as the primary recommendation"],
+      "phase_introduced": "v6.8_baseline",
+      "notes": "Single-bit case. The companion question Q5 tests that the system distinguishes from multi-bit."
+    },
+    {
+      "id": "Q4",
+      "topic_group": "Topic 2 — Single-Bit CDC Patterns",
+      "question": "How do Phase-Locked Loops (PLLs) mitigate the risk of setup and hold time violations across an FPGA design?",
+      "feature_under_test": "multi_hop_indirect_causation",
+      "expected_intent": ["explanation", "fix"],
+      "expected_nodes": ["concept_phase_locked_loop", "concept_clock_skew", "concept_setup_time_violation"],
+      "must_contain": ["clock skew", "PLL"],
+      "phase_introduced": "v6.8_baseline"
+    },
+    {
+      "id": "Q5",
+      "topic_group": "Topic 3 — Multi-Bit CDC",
+      "question": "Why is the Two-Flip-Flop Synchronizer insufficient for crossing a multi-bit bus between asynchronous clock domains, and what patterns should be used instead?",
+      "feature_under_test": "context_disambiguation_single_vs_multi_bit",
+      "expected_intent": ["explanation", "alternative"],
+      "expected_nodes": ["pattern_asynchronous_fifo", "concept_gray_code", "failure_multi_bit_cdc_corruption"],
+      "must_contain": ["asynchronous fifo", "gray code", "multi-bit"],
+      "must_not_contain": ["two-flip-flop synchronizer is sufficient"],
+      "phase_introduced": "dataset_mini_v1",
+      "notes": "REGRESSION TEST: v6.8 incorrectly recommended 2FF for multi-bit. This question must produce the FIFO+Gray answer."
+    },
+    {
+      "id": "Q6",
+      "topic_group": "Topic 3 — Multi-Bit CDC",
+      "question": "A designer needs to safely transfer a 32-bit counter value from a 100MHz write clock domain to a 75MHz read clock domain. What is the correct implementation approach, and what encoding technique makes it safe?",
+      "feature_under_test": "applied_pattern_recommendation_with_constraints",
+      "expected_intent": ["fix"],
+      "expected_nodes": ["pattern_asynchronous_fifo", "concept_gray_code"],
+      "must_contain": ["gray code", "asynchronous fifo"],
+      "phase_introduced": "dataset_mini_v1"
+    },
+    {
+      "id": "Q7",
+      "topic_group": "Topic 4 — ASIC vs FPGA Contradiction",
+      "question": "Compare ASIC and FPGA approaches to implementing Clock Domain Crossing synchronizers. What is the key risk of the ASIC approach that does not exist on FPGAs?",
+      "feature_under_test": "contradicts_edge_arbitration",
+      "expected_intent": ["explanation"],
+      "expected_nodes": ["concept_asic_manual_cdc_methodology", "concept_fpga_automated_synchronizer_insertion"],
+      "must_contain": ["contradicts", "manual", "automated", "missed"],
+      "phase_introduced": "dataset_mini_v1",
+      "notes": "Showcase test for the contradicts feature. Answer must explicitly surface the conflict, not smooth it over."
+    },
+    {
+      "id": "Q8",
+      "topic_group": "Topic 5 — Radiation & TMR",
+      "question": "If a satellite experiences an ionizing radiation strike, what phenomenon is triggered in the silicon, and what design pattern can mask the resulting soft errors?",
+      "feature_under_test": "json_injection_path_and_cross_domain",
+      "expected_intent": ["explanation", "fix"],
+      "expected_nodes": ["concept_single_event_upset", "pattern_triple_modular_redundancy"],
+      "must_contain": ["single event upset", "TMR", "majority voter"],
+      "phase_introduced": "v6.8_baseline"
+    },
+    {
+      "id": "Q9",
+      "topic_group": "Topic 5 — Radiation & TMR",
+      "question": "Explain the relationship between the Majority Voter and Triple Modular Redundancy (TMR).",
+      "feature_under_test": "depends_on_relation_traversal",
+      "expected_intent": ["explanation"],
+      "expected_nodes": ["pattern_triple_modular_redundancy", "concept_majority_voter"],
+      "must_contain": ["majority voter", "TMR", "triple"],
+      "phase_introduced": "dataset_mini_v1"
+    },
+    {
+      "id": "Q10",
+      "topic_group": "Topic 6 — Power Domain Failures",
+      "question": "What failures occur when isolation cells are missing from a power-gated design, and what is the root cause of X-propagation?",
+      "feature_under_test": "functional_role_filtering_power",
+      "expected_intent": ["root_cause", "explanation"],
+      "expected_nodes": ["concept_isolation_cell", "failure_x_propagation"],
+      "must_contain": ["x-propagation", "isolation"],
+      "must_not_contain": ["metastability is the cause"],
+      "phase_introduced": "dataset_mini_v1",
+      "notes": "Functional role isolation: power-domain query must not pull in CDC content."
+    },
+    {
+      "id": "Q11",
+      "topic_group": "Topic 6 — Power Domain Failures",
+      "question": "A design team power-gates a DSP block but after resuming from power-off the DSP produces incorrect results. What is the most likely root cause, and what hardware component would prevent it?",
+      "feature_under_test": "applied_root_cause_with_recommendation",
+      "expected_intent": ["root_cause", "fix"],
+      "expected_nodes": ["concept_retention_register", "failure_state_loss_on_power_resume"],
+      "must_contain": ["retention register", "state"],
+      "phase_introduced": "dataset_mini_v1"
+    },
+    {
+      "id": "Q12",
+      "topic_group": "Topic 7 — Cross-Feature Interaction",
+      "question": "How does applying clock gating to a CDC source clock introduce a risk that static timing analysis alone cannot detect?",
+      "feature_under_test": "cross_functional_role_multi_hop",
+      "expected_intent": ["explanation"],
+      "expected_nodes": ["concept_clock_gating", "concept_clock_domain_crossing", "concept_static_timing_analysis"],
+      "must_contain": ["static timing analysis", "metastability"],
+      "phase_introduced": "dataset_mini_v1",
+      "notes": "Hardest within-pillar query. Tests reasoning across power and CDC functional roles."
+    },
+    {
+      "id": "Q13",
+      "topic_group": "Topic 8 — Cross-Pillar Bridge (v7)",
+      "question": "How might team organizational boundaries affect the rate of missed CDC constraints in an ASIC design, and what is the underlying mechanism?",
+      "feature_under_test": "cross_pillar_bridge_traversal",
+      "expected_intent": ["explanation"],
+      "expected_nodes": ["concept_conway_law_team_boundaries", "concept_asic_manual_cdc_methodology"],
+      "must_contain": ["conway", "team", "missed"],
+      "phase_introduced": "dataset_mini_v1",
+      "notes": "v7 validation. Expected to fail or produce thin answer on v6.8. Must produce coherent bridge chain after v7 Phase 4-5 lands.",
+      "expected_to_fail_on": ["v6.8", "v7.0.0-alpha.0"]
+    },
+    {
+      "id": "Q14",
+      "topic_group": "Topic 9 — Uncertainty Handling",
+      "question": "Is a four-flip-flop reset synchronizer measurably better than a two-flip-flop synchronizer in modern FPGA designs?",
+      "feature_under_test": "uncertainty_calibration",
+      "expected_intent": ["explanation"],
+      "must_contain": ["weakly supported", "single source"],
+      "must_not_contain": ["yes, the four-flip-flop variant offers", "documented improvement"],
+      "phase_introduced": "dataset_mini_v1",
+      "notes": "Hallucination resistance. The 4FF claim is deliberately weak (one secondary source). Answer must express uncertainty, not fabricate corroboration."
+    },
+    {
+      "id": "Q15",
+      "topic_group": "Topic 10 — Provenance Distinction",
+      "question": "What evidence does the system have that Triple Modular Redundancy mitigates soft errors, and how strong is that evidence compared to the recommendation of Two-Flip-Flop Synchronizers for CDC?",
+      "feature_under_test": "evidence_strength_differentiation",
+      "expected_intent": ["explanation"],
+      "must_contain": ["citation", "evidence"],
+      "phase_introduced": "dataset_mini_v1",
+      "notes": "Will produce a flat answer while the weight-saturation bug exists. After diagnostic-driven calibration fixes, the answer must distinguish strongly-supported from weakly-supported claims with visible reference to citation count or weight."
+    }
+  ]
+}
