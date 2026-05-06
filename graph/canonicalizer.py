@@ -47,7 +47,9 @@ class Canonicalizer:
         for attr in ["description", "problem", "symptom", "solution", "fix"]:
             if hasattr(new_node, attr):
                 new_val = getattr(new_node, attr)
-                old_val = existing_data.get(attr, "")
+                if new_val is None:
+                    continue
+                old_val = existing_data.get(attr) or ""
                 if len(new_val) > len(old_val):
                     existing_data[attr] = new_val
 

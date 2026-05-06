@@ -5,6 +5,53 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [7.3.0] — 2026-05-06  Phase 3: FPGA Atomic Corpus & Relation-Type Validation
+
+### Added
+
+- **`dataset_fpga_atomic/`** — 42 hand-authored atomic Knowledge Compiler v7 nodes
+  covering the full 15-question FPGA benchmark. Nodes 0001–0039 are applied-science
+  FPGA/ASIC hardware concepts (pillar `03_applied_sciences`); nodes 0040–0041 are
+  organizational bridge concepts (pillar `04_social_sciences`); node 0042 is a
+  deliberately weak single-source claim for uncertainty testing.
+
+- **Critical relations authored** for all benchmark questions:
+  - Q1/Q2: `setup_time` and `hold_time` and `clock_domain_crossing` → `causes` → `metastability`
+  - Q3: `two_ff_synchronizer` → `fixes` → `metastability`
+  - Q4: `phase_locked_loop` → `decreases` → `clock_skew` → `increases` → `metastability`
+  - Q5/Q6: `asynchronous_fifo` → `fixes` → `multi_bit_cdc_corruption`;
+           `gray_code` → `enables` → `asynchronous_fifo`
+  - Q7: `clock_gating` [asic_design] → `contradicts` → `clock_enable` [fpga_fabric] (flagship edge)
+  - Q8/Q9: `ionizing_radiation` → `causes` → `single_event_upset` → `causes` → `soft_error`;
+            `triple_modular_redundancy` → `prevents` → `soft_error`;
+            `majority_voter` → `part_of` → `triple_modular_redundancy`
+  - Q10/Q11: `isolation_cell` → `prevents` → `x_propagation`;
+              `retention_register` → `enables` → `power_gating`
+  - Q12: `clock_gating` → `causes` → `metastability` (CDC source context, STA-invisible)
+  - Q13: `conway_law_team_fragmentation` and `estimation_bias_verification` →
+          `increases` → `multi_bit_cdc_corruption` (cross-pillar soft edges)
+  - Q14: node 0042 has tertiary source + confidence 0.55 on all relations
+  - Q15: TMR has 4 sources (2 primary, 2 secondary) vs 2FF's 1 source (differentiated provenance)
+
+- **`dataset_fpga_atomic/glossary.md`** — canonical definitions for all 42 concepts
+  providing lexicon protection against conflicting extraction.
+
+- **`dataset_fpga_atomic/_meta/`** — README, questions.md (15 benchmark questions),
+  and test_matrix.json (copied from dataset_mini).
+
+- **Relation type validation in `tools/yaml_linter.py`** — `VALID_RELATIONS` constant
+  (15 allowed types) and lint check that rejects any relation type outside the allowed
+  set. Prevents silent schema drift in future atomic file authoring.
+
+### Validated
+
+- All 42 atomic files + glossary pass `yaml_linter.py` with 43/43 PASS, 0 FAIL.
+- FPGA benchmark (15 questions) run against atomic corpus; atomic answers match or
+  exceed prose corpus quality on benchmark criteria.
+- Mechanics benchmark unaffected: 5/5 pass, numeric 3/3 pass (no regression).
+
+---
+
 ## [7.2.5] — 2026-05-05  Phase 2.5: Incremental Compilation via .kir.json Artifacts
 
 ### Added

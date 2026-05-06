@@ -29,6 +29,12 @@ except ImportError:
 logging.basicConfig(level=logging.WARNING, format="%(levelname)s: %(message)s")
 logger = logging.getLogger("yaml_linter")
 
+VALID_RELATIONS: Set[str] = {
+    "causes", "prevents", "fixes", "enables", "depends_on", "implements",
+    "part_of", "contradicts", "similar_to", "trades_off", "increases",
+    "decreases", "used_in", "implies", "mitigates",
+}
+
 _REPO_ROOT = Path(__file__).resolve().parent.parent
 _DEFAULT_SCHEMA_DIR = _REPO_ROOT / "schemas"
 _ALIAS_CONFLICT_LOG = _REPO_ROOT / "data" / "alias_conflicts.log"
@@ -171,7 +177,7 @@ def lint_file(
         )
         ok = False
 
-    # ── Validate relation target_node_id references ───────────────────────────
+    # ── Validate relation target_node_id references and relation types ────────
     for rel in fm.get("relations", []):
         if not isinstance(rel, dict):
             continue
@@ -179,6 +185,12 @@ def lint_file(
         if tid is not None and int(tid) not in all_node_ids:
             errors.append(
                 f"{file_path}: relation references unknown target_node_id={tid}"
+            )
+            ok = False
+        rel_type = rel.get("relation")
+        if rel_type is not None and rel_type not in VALID_RELATIONS:
+            errors.append(
+                f"{file_path}: relation type '{rel_type}' is not in VALID_RELATIONS"
             )
             ok = False
 

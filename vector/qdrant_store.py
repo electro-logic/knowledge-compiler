@@ -43,19 +43,35 @@ class QdrantVectorStore:
         """Generates a deterministic UUID for node stability across rebuilds."""
         return str(uuid.uuid5(uuid.NAMESPACE_DNS, node_id))
 
-    def _build_dense_content(self, metadata: Dict[str, Any]) -> str:
-        """Aggregates metadata fields into a searchable dense string."""
+    def _build_dense_content(self, metadata: Dict[str, Any], max_chars: int = 600) -> str:
+        """Aggregates metadata fields into a searchable dense string.
+
+        Truncates each content field to max_chars before joining to keep the
+        total text within the embedding model's context window (mxbai-embed-large
+        supports 512 tokens; 600 chars per field ~= 80-100 tokens each).
+        """
         content_parts = [metadata.get('name', ''), metadata.get('description', '')]
-        
-        # Capture pattern/failure specific context for better semantic matching
+
+        # Capture pattern/failure specific context for better semantic matching.
+        # Only include the first rich-text field (problem/symptom) to avoid
+        # duplicating body text for pattern nodes that store body in both
+        # problem and solution fields.
+        first_body_included = False
         for key in ['problem', 'solution', 'symptom', 'root_cause', 'fix']:
-            if metadata.get(key):
-                content_parts.append(f"{key.replace('_', ' ').capitalize()}: {metadata[key]}")
-        
+            val = metadata.get(key)
+            if not val:
+                continue
+            val_str = str(val)[:max_chars]
+            if key in ('problem', 'solution', 'symptom') and first_body_included:
+                continue  # skip duplicate body fields for pattern/failure nodes
+            content_parts.append(f"{key.replace('_', ' ').capitalize()}: {val_str}")
+            if key in ('problem', 'solution', 'symptom'):
+                first_body_included = True
+
         if isinstance(metadata.get('tradeoffs'), list):
-            content_parts.append(f"Tradeoffs: {', '.join(metadata['tradeoffs'])}")
-            
-        return " | ".join([str(p).strip() for p in content_parts if p])
+            content_parts.append(f"Tradeoffs: {', '.join(metadata['tradeoffs'])[:200]}")
+
+        return " | ".join([str(p).strip() for p in content_parts if p])[:1500]
 
     def upsert_nodes_batch(self, nodes_data: List[Tuple[str, Dict[str, Any], str]]) -> None:
         """Batch upserts nodes while enforcing Glossary Protection rules."""
