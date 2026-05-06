@@ -1,270 +1,423 @@
 # Knowledge Compiler — Dataset Authoring Guide
 
 **File:** `docs/dataset.md`  
-**Purpose:** Complete reference for authoring atomic knowledge files.
-Copy the prompt template at the end and replace the topic list only.
+**Purpose:** Complete reference for authoring atomic knowledge files and operating the compiler.  
+Copy the AI prompt at the end, replace the topic list only, and hand it to any AI assistant.
 
 ---
 
-## What Is This Dataset
+## What Is This System
 
-The Knowledge Compiler transforms atomic Markdown files into a 
-probabilistic knowledge graph. Each file represents exactly one 
-concept, pattern, or failure. The system extracts causal relations 
-between files and uses them to answer multi-hop reasoning questions.
+The Knowledge Compiler transforms atomic Markdown files into a probabilistic knowledge graph. Each file represents exactly one concept, pattern, or failure. The compiler extracts causal relations between files and uses them to answer multi-hop reasoning questions with auditable provenance.
 
-The dataset is organized into five pillars following OECD academic 
-classification:
+The system supports two authoring modes:
 
-````
+- **Atomic path (preferred):** Hand-authored `.md` files with YAML frontmatter. Deterministic, no LLM extraction needed, compiles in milliseconds per file.
+- **Prose path (legacy):** Free-form documents chunked and extracted by a local LLM. Used for existing documentation where atomic authoring is impractical.
+
+---
+
+## Folder Taxonomy
+
+The dataset follows OECD academic classification mapped to university department structure. When adding a new topic, place it in the deepest existing folder that matches, or create a new subfolder following the numbering pattern. Folder names match Wikipedia's main category structure for that discipline.
+
+```
 dataset_v7/
-├── 01_formal_sciences/          Mathematics, logic, CS theory
-│   └── 01_mathematics/
-│       ├── 01_geometry_and_topology/
-│       ├── 02_linear_algebra/
-│       ├── 03_analytic_geometry/
-│       └── 04_calculus_and_analysis/
-├── 02_natural_sciences/         Physics, chemistry, materials
-│   └── 01_classical_mechanics/
-├── 03_applied_sciences/         Engineering disciplines
-│   └── 01_computer_engineering/
-│       └── 01_digital_logic/
-├── 04_social_sciences/          Psychology, economics, org behavior
-│   └── 01_cognitive_psychology/
-└── 99_cross_cutting/            Bridge concepts spanning pillars
-````
+│
+├── 01_formal_sciences/
+│   ├── 01_mathematics/
+│   │   ├── 01_geometry_and_topology/     Euclidean geometry, trigonometry, topology
+│   │   ├── 02_linear_algebra/            Vectors, matrices, determinants, systems
+│   │   ├── 03_analytic_geometry/         Coordinate geometry, conic sections
+│   │   ├── 04_calculus_and_analysis/     Limits, derivatives, integrals, series
+│   │   ├── 05_probability_and_statistics/ Probability, distributions, inference
+│   │   ├── 06_discrete_mathematics/      Combinatorics, graph theory, logic
+│   │   └── 07_number_theory/             Primes, modular arithmetic, divisibility
+│   ├── 02_logic_and_foundations/         Propositional logic, set theory, proofs
+│   └── 03_computer_science_theory/
+│       ├── 01_algorithms_and_complexity/ Big-O, sorting, dynamic programming
+│       ├── 02_formal_languages/          Automata, grammars, regular expressions
+│       └── 03_computability_theory/      Turing machines, decidability, halting
+│
+├── 02_natural_sciences/
+│   ├── 01_classical_mechanics/           Newton's laws, kinematics, statics
+│   ├── 02_electromagnetism/              Maxwell's equations, circuits, fields
+│   ├── 03_thermodynamics/                Laws of thermodynamics, entropy
+│   ├── 04_quantum_physics/               Wave-particle duality, uncertainty
+│   ├── 05_optics_and_waves/              Wave behavior, interference, lenses
+│   └── 06_materials_science/            Crystallography, band theory, defects
+│
+├── 03_applied_sciences/
+│   ├── 01_computer_engineering/
+│   │   ├── 01_digital_logic/            Boolean algebra, flip-flops, CDC, FPGA
+│   │   ├── 02_fpga_and_asic_design/      Synthesis, timing closure, power
+│   │   ├── 03_computer_architecture/     ISA, pipelines, cache, memory hierarchy
+│   │   ├── 04_embedded_systems/          RTOS, peripherals, firmware
+│   │   ├── 05_operating_systems/         Scheduling, memory management, IPC
+│   │   └── 06_computer_networks/         TCP/IP, routing, protocols
+│   ├── 02_electrical_engineering/
+│   │   ├── 01_circuit_theory/            Ohm's law, Kirchhoff, op-amps
+│   │   ├── 02_signal_processing/         Fourier, filters, sampling
+│   │   ├── 03_rf_and_communications/     Modulation, antennas, link budget
+│   │   └── 04_control_systems/           PID, stability, Laplace domain
+│   ├── 03_software_engineering/
+│   │   ├── 01_algorithms_and_data_structures/
+│   │   ├── 02_programming_paradigms/
+│   │   └── 03_software_architecture/
+│   ├── 04_systems_engineering/           Requirements, integration, verification
+│   └── 05_aerospace_engineering/         Orbital mechanics, radiation hardening
+│
+├── 04_social_sciences/
+│   ├── 01_cognitive_psychology/          Bias, memory, decision-making
+│   ├── 02_organizational_behavior/       Team dynamics, Conway's Law
+│   ├── 03_economics/
+│   │   ├── 01_microeconomics/
+│   │   ├── 02_macroeconomics/
+│   │   └── 03_behavioral_economics/
+│   └── 04_decision_science/              Game theory, utility, risk
+│
+└── 99_cross_cutting/                     Concepts genuinely spanning multiple pillars
+```
 
 Each subdirectory contains:
-- Atomic `.md` files (one concept per file)
-- `_meta/` directory with questions, test matrix, and local glossary
-- `_schema/domain_schema.json` for domain-specific validation rules
+- Atomic `.md` files (numbered, one concept each)
+- `_meta/` directory: `questions.md`, `test_matrix.json`, `glossary.md`
+- `_schema/domain_schema.json` inheriting from the parent schema
+
+**The `_meta/` and `_schema/` directories are never ingested.** They use underscore prefixes which the ingestion pipeline skips automatically.
 
 ---
 
 ## Atomic File Format
 
-Every file must follow this exact structure:
+Every file must follow this exact structure. No extra fields. No missing required fields.
 
-````yaml
+```yaml
 ---
-node_id: "01.01.01.0301"       # Hierarchical string ID (see ID Registry)
-name: "Right Triangle"          # Human-readable concept name
+node_id: "01.01.02.0413"       # See ID Assignment section below
+name: "Matrix Definition"
 node_type: concept              # concept | pattern | failure
-pillar: 01_formal_sciences      # Must match directory
-layer: axiomatic                # See layer enum below
-domain: euclidean_geometry      # Must be registered in domain_schema.json
-functional_role: null           # null or: timing|power|cdc|reset|
-                                # radiation_hardening|organizational
-aliases: ["alias1", "alias2"]   # Array, may be empty []
+pillar: 01_formal_sciences      # Top-level directory, must match
+layer: axiomatic                # See Layer Enum below
+domain: linear_algebra          # Matches _schema/domain_schema.json
+functional_role: null           # null | timing | power | cdc | reset |
+                                # radiation_hardening | organizational
+aliases: ["matrix", "rectangular array"]
 sources:
   - type: secondary             # primary | secondary | tertiary
-    citation: "Author, Title, Edition. Publisher, Year."
+    citation: "Strang, G. (2016). Introduction to Linear Algebra, 5th ed."
 schema_version: "7.0"
 relations:
-  - target_node_id: "01.01.01.0302"
-    relation: enables           # See valid relation types
-    confidence: 0.95            # 0.0–1.0, LLM certainty
-    causality_type: hard        # hard | soft | correlative
-    reasoning: "One sentence. Specific. No padding."
+  - target_node_id: "01.01.02.0414"
+    relation: enables
+    confidence: 0.95
+    causality_type: hard
+    reasoning: "One precise sentence. No padding."
 ---
 
-# Concept Name
+# Matrix Definition
 
-Prose body here. 180-250 words exactly.
-````
+Prose body here. 180–250 words exactly.
+```
+
+---
+
+## ID Assignment
+
+Node IDs use the format: `{pillar}.{subdomain_path}.{sequence:04d}`
+
+The prefix comes from the directory numbers joined by dots:
+
+```
+01_formal_sciences/01_mathematics/02_linear_algebra/  →  prefix 01.01.02
+02_natural_sciences/01_classical_mechanics/            →  prefix 02.01
+03_applied_sciences/01_computer_engineering/01_digital_logic/  →  prefix 03.01.01
+```
+
+**To find the next available ID in a folder:**
+1. List all `.md` files in the target directory (not `_meta/`)
+2. Extract the 4-digit sequence from each filename (the number after the last dot in the prefix)
+3. Take the maximum sequence number found
+4. Use max + 1 as the next ID
+
+Example: if the folder contains `01.01.02.0412_determinant_2x2.md`, the next file gets ID `01.01.02.0413`.
+
+If the folder is empty, start at `0001` for that subdomain.
+
+**File naming:** `{node_id}_{slug}.md` where slug is the concept name lowercased with underscores. Example: `01.01.02.0413_matrix_definition.md`
+
+**Rules:**
+- Never renumber existing files — append only
+- IDs encode creation order, not conceptual order. Use file names and directories for navigation.
+- The linter validates that the ID prefix matches the file's directory path.
 
 ---
 
 ## Layer Enum
 
-Seven values representing abstraction level:
+Seven values representing the abstraction level of the concept:
 
 | Layer | Rank | Use for |
 |-------|------|---------|
-| `axiomatic` | 0 | Definitions, theorems, formal proofs |
-| `empirical` | 1 | Observed phenomena, measured quantities |
-| `mechanistic` | 2 | Causal models, physical laws |
+| `axiomatic` | 0 | Mathematical definitions, theorems, formal proofs |
+| `empirical` | 1 | Observed physical phenomena, measured quantities |
+| `mechanistic` | 2 | Causal models and laws explaining empirical observations |
 | `computational` | 3 | Algorithms, procedures, step-by-step methods |
-| `systemic` | 4 | Composed systems (CPU, market, ecosystem) |
-| `behavioral` | 5 | Decisions, psychology, social patterns |
+| `systemic` | 4 | Composed systems of interacting components |
+| `behavioral` | 5 | Agent decisions, psychology, social patterns |
 | `applied` | 6 | Domain-specific engineering applications |
 
-**Mapping by node_type:**
-- Concepts are usually `axiomatic` (math definitions) or `empirical` (physics phenomena)
-- Patterns are usually `computational` (algorithms/procedures) or `mechanistic` (laws applied)
-- Failures are usually `applied` (domain-specific failure modes)
+**Assignment guide:**
+- Math **concepts** (definitions, theorems): `axiomatic`
+- Physics **concepts** (phenomena, measured properties): `empirical`
+- Applied physics **laws** (F=ma, Ohm's law): `mechanistic`
+- **Patterns** (algorithms, procedures): `computational`
+- **Failures** (domain-specific failure modes): `applied`
+- **Social/behavioral** concepts: `behavioral`
 
 ---
 
 ## Valid Relation Types
 
-Use **only** these values in the `relation` field:
+Use **only** these 15 values. The linter rejects anything else.
 
-````
-causes        prevents      fixes         enables       depends_on
-implements    part_of       contradicts   similar_to    trades_off
-increases     decreases     used_in       implies       mitigates
-````
+```
+causes      prevents    fixes       enables     depends_on
+implements  part_of     contradicts similar_to  trades_off
+increases   decreases   used_in     implies     mitigates
+```
 
-**Direction discipline:**
-- `enables` — A directly makes B possible (theorem → pattern that uses it)
-- `used_in` — A is an ingredient of B (hypotenuse used_in sine ratio)
-- `implements` — A is the procedural realization of B (pattern → concept)
-- `depends_on` — A requires B to be valid
-- `contradicts` — A and B are incompatible in certain contexts (add `context_scope`)
-- `similar_to` — A and B are conceptually analogous (always `causality_type: correlative`)
+**Direction discipline — the most common mistakes:**
+
+| Use | When |
+|-----|------|
+| `enables` | A directly makes B possible. Theorem → pattern that uses it. |
+| `used_in` | A is an ingredient of B. Hypotenuse is used_in the sine ratio. |
+| `implements` | A is the procedural realization of B. Pattern → concept it applies. |
+| `depends_on` | A requires B to be valid. Pythagorean theorem depends_on right triangle. |
+| `contradicts` | A and B are incompatible in specific contexts. Must add `context_scope`. |
+| `similar_to` | A and B are conceptually analogous. Always `causality_type: correlative`. |
 
 **Causality type rules:**
-- `hard` — mathematical/physical necessity. Use for proven theorems, physical laws.
-- `soft` — probabilistic influence. Use for behavioral, organizational, procedural.
-- `correlative` — statistical association without direct mechanism. Always use with `similar_to`.
-- Behavioral layer nodes MUST use `soft` or `correlative`, never `hard`.
+- `hard` — mathematical or physical necessity. Proven theorems, physical laws.
+- `soft` — probabilistic influence. Behavioral, organizational, procedural relationships.
+- `correlative` — statistical association without direct mechanism. **Required with `similar_to`.**
+- Behavioral layer nodes **must** use `soft` or `correlative`, never `hard`.
 
 ---
 
 ## Prose Body Rules
 
-1. **Length:** 180–250 words. Shorter = too thin for semantic embedding. 
-   Longer = truncated at 512-token embedding limit.
+1. **Length:** 180–250 words. Below 180 = too thin for semantic embedding. Above 250 = truncated at the embedding model's 512-token limit.
 
-2. **Structure:** definition → properties → significance → connections to adjacent domains
+2. **Structure:** definition → properties → significance → connection to adjacent domain
 
-3. **End with:** one sentence connecting to an adjacent discipline 
-   (physics, engineering, or another math subdomain). This anchors retrieval.
+3. **Final sentence:** Always connect to an adjacent discipline (physics, engineering, or another math subdomain). This improves cross-pillar retrieval.
 
-4. **Style:** State facts directly. Avoid: "strictly", "universally", 
-   "definitively", "absolutely", "rigidly", "unconditionally".
-   
-   BAD:  "The hypotenuse is strictly the longest side."
-   GOOD: "The hypotenuse is the longest side of a right triangle."
+4. **Style:** State facts directly. Remove filler adverbs.
 
-5. **Exactly one H1 heading** matching the concept name. No subheadings.
-   No bullet points or numbered lists.
+   | Avoid | Use instead |
+   |-------|-------------|
+   | "strictly defines" | "defines" |
+   | "universally accepted" | "accepted" |
+   | "definitively establishes" | "establishes" |
+   | "absolutely requires" | "requires" |
 
-6. **No LaTeX unless essential** — the embedding model tokenizes $ signs oddly.
-   Prefer prose: "a-squared plus b-squared equals c-squared" is fine.
+5. **Exactly one H1 heading** matching the concept name. No subheadings. No bullet points. No numbered lists.
 
----
-
-## Source Types
-
-| Type | Multiplier | Use when |
-|------|-----------|----------|
-| `primary` | 1.0 | Peer-reviewed papers, authoritative standards, original texts |
-| `secondary` | 0.85 | Textbooks, university lecture notes |
-| `tertiary` | 0.70 | Blogs, encyclopedias, unverified sources |
-
-Set confidence ≤ 0.60 for disputed or unverified claims.
+6. **Avoid LaTeX.** Write math in prose: `a squared plus b squared equals c squared`. The embedding model tokenizes dollar signs inconsistently.
 
 ---
 
-## Critical Relations Cheat Sheet
+## Source Types and Confidence
 
-These cross-pillar bridge relations must be present for the benchmark 
-to validate cross-domain reasoning. Do not omit them.
+| Type | Weight | Use when |
+|------|--------|----------|
+| `primary` | 1.0 | Peer-reviewed papers, original texts, authoritative standards |
+| `secondary` | 0.85 | Textbooks, university lecture notes, technical manuals |
+| `tertiary` | 0.70 | Encyclopedias, blog posts, unverified sources |
 
-**Sine function → inclined plane analysis (physics):**
-````yaml
-- target_node_id: "02.01.0008"
-  relation: implements
-  confidence: 0.95
-  causality_type: hard
-  reasoning: "sin(θ) computes F_parallel = mg·sin(θ) in inclined plane analysis."
-````
-
-**Cosine function → dot product:**
-````yaml
-- target_node_id: "01.01.02.0405"
-  relation: implements
-  confidence: 0.90
-  causality_type: hard
-  reasoning: "A·B = |A||B|cos(θ) makes cosine the analytical basis of dot product."
-````
-
-**Dot product → normal force (physics):**
-````yaml
-- target_node_id: "02.01.0007"
-  relation: enables
-  confidence: 0.88
-  causality_type: hard
-  reasoning: "A·B = 0 is the mathematical definition of orthogonality, which is
-              the geometric property that normal force satisfies with its surface."
-````
-
-**Euclidean ↔ Non-Euclidean geometry (contradicts pair):**
-Both files must declare contradicts in both directions with different context_scope.
+Set confidence ≤ 0.60 for disputed, unverified, or speculative claims. The system will express appropriate uncertainty in answers about these nodes.
 
 ---
 
 ## Benchmark Question Format
 
-Questions live in `_meta/questions.md`:
+Place questions in `_meta/questions.md`:
 
-````markdown
-# --- LABEL: Topic Description ---
-Question text?
-> expected_value: 5.0        # For numeric questions only
-> expected_unit: units
-> tolerance: 0.01
-> extraction_pattern: (\d+(?:\.\d+)?)
-````
+```markdown
+# --- LABEL: Short Description ---
+Full question text here?
+> expected_value: 49.0        # Numeric answer (omit for text questions)
+> expected_unit: N
+> tolerance: 0.1
+> extraction_pattern: (\d+(?:\.\d+)?)\s*N
+```
 
-Each `_meta/` should have:
-- `questions.md` — within-subdomain questions
-- `questions_integration.md` — cross-subdomain bridge questions
-- `test_matrix.json` — machine-readable rubric with must_contain/must_not_contain
+Each `_meta/` should contain:
+- `questions.md` — questions within this subdomain
+- `questions_integration.md` — questions spanning this subdomain and adjacent ones
+- `test_matrix.json` — machine-readable rubric with `must_contain`, `must_not_contain`, `must_compute`
 
-**Numeric question design principle:**  
-The answer must be unreachable by guessing. It should require traversing a 
-causal chain through at least two concept nodes. Single-operation questions 
-test retrieval; multi-step questions test chain traversal.
+**Numeric question design principle:** The answer must require traversing at least two concept nodes. It should be unreachable by guessing or by general LLM knowledge alone.
 
-Good templates:
-- "A right triangle has angle 30° and hypotenuse 10. Find the opposite side." (5.0)
-- "[2,3]·[4,1] = ?" (11.0 — dot product)
-- "10kg block, 30° incline, g=9.8. Find parallel gravity component." (49.0 N — bridge)
+```
+Good: "A 10kg block on a 30° incline — what is the parallel gravity component?"
+      Requires: sine_function → inclined_plane_analysis → calculation (49.0 N)
+
+Bad:  "What is 5 × 9?"
+      Tests a calculator, not the knowledge graph.
+```
 
 ---
 
-## Copy-Paste Prompt for Gemini / Another AI
+## Operator Workflow
 
-Replace `[TOPIC LIST]` and `[SUBDOMAIN INFO]` only. 
-Everything else is the authoring contract.
+### After receiving files from an AI authoring session
 
-````text
+```bash
+# 1. Place files in the correct dataset_v7 subdirectory
+#    (AI should have specified the correct path based on the taxonomy)
+
+# 2. Validate all files
+python tools/yaml_linter.py --dataset ./dataset_v7
+
+# 3. Compile (incremental — only new or changed files are reprocessed)
+python main.py --path ./dataset_v7 --rebuild --densify
+
+# 4. Run diagnostics to check graph health
+python main.py --path ./dataset_v7 --diagnose
+
+# 5. Run the relevant subdomain benchmark
+python benchmark/run_benchmark.py \
+  --dataset ./dataset_v7 \
+  --questions ./dataset_v7/01_formal_sciences/01_mathematics/02_linear_algebra/_meta/questions.md
+
+# 6. (Optional) Check cache statistics
+python tools/cache_admin.py --stats
+
+# 7. (Optional) Check bridge edge health across pillars
+python tools/bridge_health.py --dataset ./dataset_v7
+```
+
+### After a full rebuild from scratch
+
+```bash
+# Force recompile everything (ignores compilation cache)
+python main.py --path ./dataset_v7 --rebuild --recompile --densify
+
+# Run all benchmarks sequentially
+for questions_file in $(find ./dataset_v7 -name "questions.md" -path "*/_meta/*"); do
+  python benchmark/run_benchmark.py \
+    --dataset ./dataset_v7 \
+    --questions "$questions_file"
+done
+```
+
+### When adding a new subdomain
+
+```bash
+# 1. Create the directory structure
+mkdir -p dataset_v7/01_formal_sciences/01_mathematics/04_calculus_and_analysis/_meta
+mkdir -p dataset_v7/01_formal_sciences/01_mathematics/04_calculus_and_analysis/_schema
+
+# 2. Create the domain schema (copy nearest parent and customize)
+cp dataset_v7/01_formal_sciences/_schema/domain_schema.json \
+   dataset_v7/01_formal_sciences/01_mathematics/04_calculus_and_analysis/_schema/domain_schema.json
+
+# 3. Add the new domain string to domain_schema.json
+# 4. Run the linter to verify the new schema is valid
+python tools/yaml_linter.py --dataset ./dataset_v7
+```
+
+### Checking for regressions
+
+The primary regression contract is the FPGA and mechanics benchmarks:
+
+```bash
+# These must always pass — they are the locked baseline
+python benchmark/run_benchmark.py \
+  --dataset ./dataset_v7 \
+  --questions ./dataset_v7/03_applied_sciences/01_computer_engineering/01_digital_logic/_meta/questions.md
+
+python benchmark/run_benchmark.py \
+  --dataset ./dataset_v7 \
+  --questions ./dataset_v7/02_natural_sciences/01_classical_mechanics/_meta/questions.md
+```
+
+If either benchmark degrades after adding new content, investigate whether the new nodes are interfering with entry point retrieval or traversal scoring.
+
+---
+
+## AI Authoring Prompt
+
+Copy everything below the line. Replace only `[TOPIC LIST]`. Hand to any AI assistant.
+
+---
+
+```
 You are authoring atomic knowledge files for the Knowledge Compiler dataset.
-Read all instructions carefully before generating any files.
+Read all instructions before generating any file.
 
-SYSTEM RULES (non-negotiable):
+═══════════════════════════════════════════════
+AUTHORING RULES (all mandatory)
+═══════════════════════════════════════════════
 
-1. One concept per file. If you find yourself writing about two things, 
-   stop and split them into separate files.
+RULE 1 — One concept per file.
+If you find yourself writing about two distinct things, stop and split
+them into two files. File size is no indicator of quality.
 
-2. YAML frontmatter must exactly match the schema below. No extra fields. 
-   No missing required fields.
+RULE 2 — Determine the correct folder before writing any file.
+Use Wikipedia and university course catalogs to place the topic in the
+correct subdirectory of the taxonomy. The folder structure follows OECD
+academic classification. Common mappings:
+  Pure mathematics definitions → 01_formal_sciences/01_mathematics/
+  Observed physics phenomena  → 02_natural_sciences/
+  Engineering applications    → 03_applied_sciences/
+  Psychology, economics       → 04_social_sciences/
+  Concepts spanning pillars   → 99_cross_cutting/
 
-3. Every file must declare at least 2 relations. Important concepts should 
-   have 3-4.
+RULE 3 — Determine the correct node_id.
+Look at the existing files in the target folder. Find the highest
+4-digit sequence number. Use max + 1 as the sequence for the new file.
+Format: {pillar_code}.{subdomain_numbers_joined_by_dots}.{sequence:04d}
+Examples:
+  01_formal_sciences/01_mathematics/02_linear_algebra/ → prefix 01.01.02
+  02_natural_sciences/01_classical_mechanics/          → prefix 02.01
+If the folder is empty, start at 0001.
 
-4. Prose: 180-250 words. No subheadings. No bullet points. One H1 only.
-   Do not use: strictly, universally, definitively, absolutely, rigidly.
+RULE 4 — YAML frontmatter must match the schema exactly.
+No extra fields. No missing required fields. See template below.
 
-5. Use only these relation types:
-   causes | prevents | fixes | enables | depends_on | implements |
-   part_of | contradicts | similar_to | trades_off | increases |
-   decreases | used_in | implies | mitigates
+RULE 5 — Every file must declare at least 2 relations.
+Central concepts should have 3–4. Declare cross-pillar relations
+explicitly — these are the most valuable edges in the graph.
 
-6. causality_type rules:
-   - hard: mathematical necessity or physical law
-   - soft: probabilistic, procedural, behavioral
-   - correlative: always paired with similar_to relation
+RULE 6 — Use only these 15 relation types:
+  causes | prevents | fixes | enables | depends_on | implements |
+  part_of | contradicts | similar_to | trades_off | increases |
+  decreases | used_in | implies | mitigates
 
-7. After each batch of 4 files, output a CROSS-REFERENCE CHECK table 
-   listing every target_node_id used and confirming it exists in the 
-   provided registry or in the current batch. Fix dangling references 
-   before the next batch.
+RULE 7 — Apply causality_type correctly:
+  hard        → mathematical necessity or physical law
+  soft        → probabilistic, procedural, behavioral
+  correlative → statistical association (always paired with similar_to)
+  Behavioral layer nodes MUST use soft or correlative. Never hard.
 
-YAML TEMPLATE:
+RULE 8 — Prose: 180–250 words. One H1 heading. No subheadings.
+No bullet points. No numbered lists. End with a sentence connecting
+to an adjacent discipline. Avoid: strictly, universally, definitively,
+absolutely, rigidly, unconditionally.
+
+RULE 9 — Cross-reference check after every batch of 4 files.
+Output a table listing every target_node_id used and confirming it
+exists in the provided registry OR in the current batch.
+Fix dangling references before the next batch.
+
+═══════════════════════════════════════════════
+YAML TEMPLATE
+═══════════════════════════════════════════════
+
 ---
 node_id: "XX.XX.XX.XXXX"
 name: "Concept Name"
@@ -273,7 +426,7 @@ pillar: 01_formal_sciences
 layer: axiomatic
 domain: domain_name
 functional_role: null
-aliases: ["alias1"]
+aliases: ["alias1", "alias2"]
 sources:
   - type: secondary
     citation: "Author, Title, Edition. Publisher, Year."
@@ -283,44 +436,68 @@ relations:
     relation: depends_on
     confidence: 0.95
     causality_type: hard
-    reasoning: "One precise sentence. No padding."
+    reasoning: "One precise sentence explaining why this relation holds."
 ---
 
-EXISTING NODE IDs (cross-pillar bridges — reference these):
-  02.01.0001  force (empirical)
-  02.01.0002  mass (empirical)
-  02.01.0003  acceleration (empirical)
-  02.01.0004  newtons_second_law (pattern, mechanistic)
-  02.01.0007  normal_force (empirical)
-  02.01.0008  inclined_plane_analysis (pattern, mechanistic)
-  01.01.01.0301  right_triangle
-  01.01.01.0302  pythagorean_theorem
-  01.01.01.0305  sine_function
-  01.01.01.0306  cosine_function
-  01.01.02.0405  dot_product
-  01.01.02.0410  basis_vectors
-  01.01.02.0411  linear_independence
-  01.01.02.0412  determinant_2x2
+# Concept Name
 
-SUBDOMAIN FOR THIS BATCH:
-[SUBDOMAIN INFO — e.g., "01.01.02 linear_algebra, next available ID: 0413"]
+Prose body here. 180–250 words.
 
-TOPIC LIST (generate files in this exact order):
-[LIST EACH CONCEPT WITH: node_id, name, node_type, key_relations]
+═══════════════════════════════════════════════
+LAYER ENUM (use exactly one of these values)
+═══════════════════════════════════════════════
 
-Output complete .md file contents ready to save. Not summaries.
-Generate in batches. Include cross-reference check after each batch.
-````
+axiomatic      Math definitions, theorems, formal proofs
+empirical      Observed phenomena, measured quantities (physics, experiments)
+mechanistic    Causal models explaining empirical observations (F=ma, Ohm's law)
+computational  Algorithms, procedures, step-by-step methods (Gaussian elimination)
+systemic       Composed systems (CPU architecture, market economy)
+behavioral     Agent decisions, psychology, social patterns
+applied        Domain-specific engineering applications (FPGA timing closure)
+
+═══════════════════════════════════════════════
+BENCHMARK QUESTION FORMAT
+═══════════════════════════════════════════════
+
+For each batch, also generate 2–3 benchmark questions in this format.
+Include at least one must_compute numeric question per batch.
+
+# --- LABEL: Short Topic ---
+Full question text?
+> expected_value: 5.0
+> expected_unit: units
+> tolerance: 0.01
+> extraction_pattern: (\d+(?:\.\d+)?)
+
+Numeric questions must require traversing at least two concept nodes
+to answer. Single-operation guesses are not useful benchmarks.
+
+═══════════════════════════════════════════════
+TOPIC LIST
+═══════════════════════════════════════════════
+
+[REPLACE THIS SECTION]
+
+List each concept with:
+  - Suggested node_id (AI should verify by checking folder)
+  - Name
+  - node_type (concept | pattern | failure)
+  - Key relations to other concepts in this batch or existing nodes
+
+Generate complete .md file contents ready to save. Not summaries.
+Generate in batches of 4. Include cross-reference check after each batch.
+Output questions for the batch at the end.
+```
 
 ---
 
-## What to Bring Back After a Gemini Session
+## What to Bring Back After an AI Authoring Session
 
 Before handing files to Claude Code for ingestion:
-1. All files pass the cross-reference check (no dangling target_node_ids)
-2. Update `schemas/id_registry.json` `next_available` for the subdomain
-3. Include `_meta/questions.md` and `_meta/test_matrix.json` for new content
-4. Note any relations you were uncertain about — flag them for review
 
-Claude Code will run `python tools/yaml_linter.py --dataset ./dataset_v7` 
-before ingestion. Fix all linter errors before handing over.
+1. All files passed the cross-reference check (no dangling `target_node_id` values)
+2. Files are named correctly: `{node_id}_{slug}.md`
+3. Include `_meta/questions.md` and `_meta/test_matrix.json` if this is a new subdomain
+4. Note any relations you were uncertain about — flag them for human review
+
+Claude Code will run `python tools/yaml_linter.py --dataset ./dataset_v7` before ingestion. Fix all linter errors before handing over.

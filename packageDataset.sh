@@ -1,1 +1,3 @@
-python3 packager.py ./dataset_v7/01_formal_sciences package/01_formal_sciences.txt
+python3 packager.py ./dataset_v7/01_formal_sciences/01_mathematics/01_geometry_and_topology package/01_geometry_and_topology.txt
+python3 packager.py ./dataset_v7/01_formal_sciences/01_mathematics/02_linear_algebra package/02_linear_algebra.txt
+python3 packager.py ./dataset_v7/01_formal_sciences/01_mathematics/03_analytic_geometry package/03_analytic_geometry.txt
