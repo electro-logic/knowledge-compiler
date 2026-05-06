@@ -38,7 +38,7 @@
     {
       "id": "ANA-Q3",
       "topic_group": "Circle Equation Parameters",
-      "question": "Which two defining geometric parameters are explicitly represented in the standard algebraic equation of a Cartesian circle?",
+      "question": "Which two defining geometric parameters are directly represented in the standard algebraic equation of a Cartesian circle?",
       "feature_under_test": "concept_retrieval_circle_equation",
       "expected_nodes": ["01.01.03.0319", "01.01.03.0317"],
       "must_contain": ["center", "radius"]

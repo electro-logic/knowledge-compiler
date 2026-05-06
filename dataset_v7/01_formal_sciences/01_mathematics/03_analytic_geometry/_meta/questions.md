@@ -15,7 +15,7 @@ A line segment connects the coordinates (2, 4) and (8, 12). What is the y-coordi
 > extraction_pattern: (\d+(?:\.\d+)?)
 
 # --- ANA-Q3: Circle Equation Parameters ---
-Which two defining geometric parameters are explicitly represented in the standard algebraic equation of a Cartesian circle?
+Which two defining geometric parameters are directly represented in the standard algebraic equation of a Cartesian circle?
 
 # --- ANA-Q4: Triangle Area Computation ---
 A right triangle mapped to a Cartesian grid has a base of 6 units and a perpendicular height of 4 units. What is the enclosed area?

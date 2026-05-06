@@ -1,4 +1,5 @@
 # Linear Algebra Lexicon
+
 **Basis**: A set of linearly independent vectors that span a given vector space.
 **Consistent System**: A linear system that possesses at least one valid solution.
 **Cramer's Rule**: An explicit formula for solving a system of linear equations using ratios of determinants.
