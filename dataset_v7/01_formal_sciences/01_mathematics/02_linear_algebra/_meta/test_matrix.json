@@ -1,0 +1,178 @@
+{
+  "version": "1.0",
+  "description": "Benchmark question matrix for the linear algebra subdomain (01.01.02). Tests vector arithmetic, orthogonal projection, normalization, linear independence principles, matrix operations, and linear systems.",
+  "schema_notes": {
+    "must_compute": "Optional numeric validation block. extraction_pattern is a regex applied to the answer text; the first capture group is compared to expected_value within tolerance.",
+    "must_contain": "Case-insensitive substrings that must appear in the answer.",
+    "must_not_contain": "Substrings that must NOT appear."
+  },
+  "questions": [
+    {
+      "id": "VEC-Q1",
+      "topic_group": "Vector Addition Magnitude",
+      "question": "Two planar vectors [3, 0] and [0, 4] are added together. What is the scalar magnitude of the resultant vector?",
+      "feature_under_test": "numeric_vector_addition_magnitude",
+      "expected_nodes": ["01.01.02.0403", "01.01.02.0407", "01.01.02.0401"],
+      "must_contain": ["5"],
+      "must_compute": {
+        "expected_value": 5.0,
+        "expected_unit": "units",
+        "tolerance": 0.01,
+        "extraction_pattern": "(\\d+(?:\\.\\d+)?)"
+      }
+    },
+    {
+      "id": "VEC-Q2",
+      "topic_group": "Dot Product Calculation",
+      "question": "What is the dot product of two-dimensional vectors [2, 3] and [4, 1]?",
+      "feature_under_test": "numeric_dot_product_computation",
+      "expected_nodes": ["01.01.02.0405", "01.01.02.0401"],
+      "must_contain": ["11"],
+      "must_compute": {
+        "expected_value": 11.0,
+        "expected_unit": "scalar",
+        "tolerance": 0.01,
+        "extraction_pattern": "(\\d+(?:\\.\\d+)?)"
+      }
+    },
+    {
+      "id": "VEC-Q3",
+      "topic_group": "Cross Product Output",
+      "question": "Unlike the scalar result of a dot product, what specific mathematical construct does the cross product generate when operating on three-dimensional vectors?",
+      "feature_under_test": "concept_comparison_cross_vs_dot",
+      "expected_nodes": ["01.01.02.0406", "01.01.02.0405"],
+      "must_contain": ["vector", "perpendicular", "orthogonal"]
+    },
+    {
+      "id": "VEC-Q4",
+      "topic_group": "Unit Vector Normalization",
+      "question": "What precise algebraic operation is performed on a standard non-zero vector to convert it into a normalized unit vector?",
+      "feature_under_test": "concept_retrieval_normalization",
+      "expected_nodes": ["01.01.02.0408", "01.01.02.0407"],
+      "must_contain": ["divide", "magnitude", "length"]
+    },
+    {
+      "id": "VEC-Q5",
+      "topic_group": "Determinant and Linear Independence",
+      "question": "If the 2x2 determinant formed by two planar vectors evaluates to exactly zero, what does this mathematically confirm about their structural relationship?",
+      "feature_under_test": "concept_implication_determinant",
+      "expected_nodes": ["01.01.02.0412", "01.01.02.0411"],
+      "must_contain": ["dependent", "collinear"]
+    },
+    {
+      "id": "VEC-Q6",
+      "topic_group": "Vector Projection Metric",
+      "question": "What specific scalar metric represents the continuous length of the geometric shadow cast by one vector onto another during an orthogonal projection?",
+      "feature_under_test": "concept_retrieval_projection",
+      "expected_nodes": ["01.01.02.0409", "01.01.02.0405"],
+      "must_contain": ["scalar projection", "dot product"]
+    },
+    {
+      "id": "VEC-Q7",
+      "topic_group": "Scalar Multiplication Compression",
+      "question": "If a spatial vector is multiplied by a positive scalar value that falls strictly between zero and one, how does its physical geometric representation change?",
+      "feature_under_test": "concept_behavior_scalar_scaling",
+      "expected_nodes": ["01.01.02.0404"],
+      "must_contain": ["compress", "shorter", "decrease"]
+    },
+    {
+      "id": "VEC-Q8",
+      "topic_group": "Basis Vector Condition",
+      "question": "What is the primary mathematical condition required for a minimal set of vectors to serve as a valid spanning basis for a vector space?",
+      "feature_under_test": "concept_retrieval_basis_requirements",
+      "expected_nodes": ["01.01.02.0410", "01.01.02.0411"],
+      "must_contain": ["linear independence", "independent"]
+    },
+    {
+      "id": "SUP-VEC1",
+      "topic_group": "Deep Linear Algebra Traversal",
+      "question": "Trace the mathematical relationship starting from the calculation of a 2x2 determinant to confirm the linear independence of two planar vectors, explain how this independence qualifies them as basis vectors, and describe how these basis vectors can be scaled via scalar multiplication to construct any 2D vector in the coordinate space.",
+      "feature_under_test": "deep_chain_concept_traversal",
+      "expected_nodes": ["01.01.02.0412", "01.01.02.0411", "01.01.02.0410", "01.01.02.0404", "01.01.02.0401"],
+      "must_contain": ["determinant", "independent", "basis", "scalar", "combination"]
+    },
+    {
+      "id": "VEC-Q9",
+      "topic_group": "Matrix Multiplication",
+      "question": "Multiply matrix A = [[1, 2], [3, 4]] by matrix B = [[5, 6], [7, 8]]. What is the entry in the first row, first column of the resulting matrix?",
+      "feature_under_test": "numeric_matrix_multiplication",
+      "expected_nodes": ["01.01.02.0414"],
+      "must_compute": {
+        "expected_value": 19.0,
+        "expected_unit": "scalar",
+        "tolerance": 0.01,
+        "extraction_pattern": "(\\d+(?:\\.\\d+)?)"
+      }
+    },
+    {
+      "id": "VEC-Q10",
+      "topic_group": "3x3 Determinant",
+      "question": "Calculate the determinant of the 3x3 matrix [[1, 2, 3], [0, 1, 4], [5, 6, 0]].",
+      "feature_under_test": "numeric_3x3_determinant",
+      "expected_nodes": ["01.01.02.0412", "01.01.02.0418"],
+      "must_compute": {
+        "expected_value": 1.0,
+        "expected_unit": "scalar",
+        "tolerance": 0.01,
+        "extraction_pattern": "(\\d+(?:\\.\\d+)?)"
+      }
+    },
+    {
+      "id": "VEC-Q11",
+      "topic_group": "2x2 Matrix Inverse",
+      "question": "Find the inverse of the matrix [[4, 7], [2, 6]]. What is the entry in the first row, first column of the inverse matrix?",
+      "feature_under_test": "numeric_2x2_inverse",
+      "expected_nodes": ["01.01.02.0415", "01.01.02.0412"],
+      "must_compute": {
+        "expected_value": 0.6,
+        "expected_unit": "scalar",
+        "tolerance": 0.01,
+        "extraction_pattern": "(\\d+(?:\\.\\d+)?)"
+      }
+    },
+    {
+      "id": "VEC-Q12",
+      "topic_group": "Gaussian Elimination Solve",
+      "question": "Solve the system: 2x + y = 5 and x + 3y = 10. What is the value of x?",
+      "feature_under_test": "numeric_linear_system_solve",
+      "expected_nodes": ["01.01.02.0420", "01.01.02.0419"],
+      "must_contain": ["1"],
+      "must_compute": {
+        "expected_value": 1.0,
+        "expected_unit": "units",
+        "tolerance": 0.01,
+        "extraction_pattern": "(\\d+(?:\\.\\d+)?)"
+      }
+    },
+    {
+      "id": "VEC-Q13",
+      "topic_group": "Cramer's Rule Variable Solve",
+      "question": "Use Cramer's Rule to find the value of y in the system: 3x - 2y = 4 and x + y = 3. What is the value of y?",
+      "feature_under_test": "numeric_cramers_rule",
+      "expected_nodes": ["01.01.02.0422"],
+      "must_contain": ["1"],
+      "must_compute": {
+        "expected_value": 1.0,
+        "expected_unit": "units",
+        "tolerance": 0.01,
+        "extraction_pattern": "(\\d+(?:\\.\\d+)?)"
+      }
+    },
+    {
+      "id": "VEC-Q14",
+      "topic_group": "Solution Set Identification",
+      "question": "If a linear system in row-echelon form has 3 variables but only 2 pivots, what does this imply about the size of its solution set?",
+      "feature_under_test": "concept_solution_set_size",
+      "expected_nodes": ["01.01.02.0423", "01.01.02.0421"],
+      "must_contain": ["infinite", "free variable"]
+    },
+    {
+      "id": "SUP-VEC2",
+      "topic_group": "System and Solution Traversal",
+      "question": "Trace the path from a raw System of Linear Equations to its general Solution Set. Explain how Gaussian Elimination transforms the matrix into Row-Echelon Form and how the identification of pivots versus free variables determines if the system has a unique solution or infinitely many solutions.",
+      "feature_under_test": "deep_chain_concept_traversal",
+      "expected_nodes": ["01.01.02.0419", "01.01.02.0420", "01.01.02.0421", "01.01.02.0423"],
+      "must_contain": ["elimination", "row-echelon", "pivot", "free variable", "infinite"]
+    }
+  ]
+}

@@ -35,12 +35,12 @@ class IRPrompts:
         laws = "\n".join([f"- {l}" for l in ext_cfg.get("causal_laws", [])])
         scoring = "\n".join([f"- {s}" for s in ext_cfg.get("probabilistic_scoring", [])])
         
-        # Inject standard lexicon if provided [cite: 192]
+        # Inject standard lexicon if provided
         vocab_instruction = ""
         if lexicon_context:
             vocab_instruction = f"9. CANONICAL VOCABULARY: Prefer these standardized terms:\n{lexicon_context}"
 
-        # Assemble few-shot examples [cite: 175-191]
+        # Assemble few-shot examples
         examples_block = ""
         for i, ex in enumerate(ext_cfg.get("few_shot_examples", [])):
             examples_block += (

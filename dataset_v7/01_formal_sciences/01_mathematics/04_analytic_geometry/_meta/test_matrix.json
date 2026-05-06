@@ -1,0 +1,81 @@
+{
+  "version": "1.0",
+  "description": "Benchmark question matrix for the analytic geometry subdomain (01.01.03). Tests coordinate grid distance, spatial averaging, algebraic circle definitions, and deep chain traversals.",
+  "schema_notes": {
+    "must_compute": "Optional numeric validation block. extraction_pattern is a regex applied to the answer text; the first capture group is compared to expected_value within tolerance.",
+    "must_contain": "Case-insensitive substrings that must appear in the answer.",
+    "must_not_contain": "Substrings that must NOT appear."
+  },
+  "questions": [
+    {
+      "id": "ANA-Q1",
+      "topic_group": "Distance Calculation",
+      "question": "Two points on a Cartesian coordinate plane are located at (1, 2) and (4, 6). What is the Euclidean distance between these points?",
+      "feature_under_test": "numeric_distance_formula",
+      "expected_nodes": ["01.01.03.0317", "01.01.03.0316"],
+      "must_contain": ["5"],
+      "must_compute": {
+        "expected_value": 5.0,
+        "expected_unit": "units",
+        "tolerance": 0.01,
+        "extraction_pattern": "(\\d+(?:\\.\\d+)?)"
+      }
+    },
+    {
+      "id": "ANA-Q2",
+      "topic_group": "Midpoint Computation",
+      "question": "A line segment connects the coordinates (2, 4) and (8, 12). What is the y-coordinate of the geometric midpoint?",
+      "feature_under_test": "numeric_midpoint_computation",
+      "expected_nodes": ["01.01.03.0318", "01.01.03.0316"],
+      "must_contain": ["8"],
+      "must_compute": {
+        "expected_value": 8.0,
+        "expected_unit": "units",
+        "tolerance": 0.01,
+        "extraction_pattern": "(\\d+(?:\\.\\d+)?)"
+      }
+    },
+    {
+      "id": "ANA-Q3",
+      "topic_group": "Circle Equation Parameters",
+      "question": "Which two defining geometric parameters are explicitly represented in the standard algebraic equation of a Cartesian circle?",
+      "feature_under_test": "concept_retrieval_circle_equation",
+      "expected_nodes": ["01.01.03.0319", "01.01.03.0317"],
+      "must_contain": ["center", "radius"]
+    },
+    {
+      "id": "ANA-Q4",
+      "topic_group": "Triangle Area Computation",
+      "question": "A right triangle mapped to a Cartesian grid has a base of 6 units and a perpendicular height of 4 units. What is the enclosed area?",
+      "feature_under_test": "numeric_triangle_area",
+      "expected_nodes": ["01.01.03.0320"],
+      "must_contain": ["12"],
+      "must_compute": {
+        "expected_value": 12.0,
+        "expected_unit": "units",
+        "tolerance": 0.01,
+        "extraction_pattern": "(\\d+(?:\\.\\d+)?)"
+      }
+    },
+    {
+      "id": "ANA-Q5",
+      "topic_group": "Similar Triangles Property",
+      "question": "If two triangles are geometrically similar, what does this mathematically imply about the ratios of their corresponding side lengths?",
+      "feature_under_test": "concept_implication_similarity",
+      "expected_nodes": ["01.01.03.0321"],
+      "must_contain": ["proportional", "constant", "identical", "same"]
+    },
+    {
+      "id": "SUP-ANA1",
+      "topic_group": "Deep Analytic Traversal",
+      "question": "Trace the mathematical relationship starting from the Cartesian Coordinate System axes to the derivation of the Distance Formula, and explain how the Circle Equation utilizes this formula to constrain points to a constant radius.",
+      "feature_under_test": "deep_chain_concept_traversal",
+      "expected_nodes": [
+        "01.01.03.0316",
+        "01.01.03.0317",
+        "01.01.03.0319"
+      ],
+      "must_contain": ["orthogonal", "axes", "Pythagorean", "radius", "constant"]
+    }
+  ]
+}

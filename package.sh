@@ -1,1 +1,1 @@
-python3 packager.py --ignore data package dataset_local dataset_cloud dataset_mini docs -noEmptyLines -map . package/knowledge-compiler.txt
+python3 packager.py --ignore data package dataset_local dataset_cloud dataset_mini dataset_v7 dataset_mechanics_mini benchmark schemas dataset_fpga_atomic docs -noEmptyLines -map . package/knowledge-compiler.txt
