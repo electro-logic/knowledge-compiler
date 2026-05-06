@@ -22,8 +22,8 @@ dataset_v7/
 │   └── 01_mathematics/
 │       ├── 01_geometry_and_topology/
 │       ├── 02_linear_algebra/
-│       ├── 03_calculus_and_analysis/
-│       └── 04_analytic_geometry/
+│       ├── 03_analytic_geometry/
+│       └── 04_calculus_and_analysis/
 ├── 02_natural_sciences/         Physics, chemistry, materials
 │   └── 01_classical_mechanics/
 ├── 03_applied_sciences/         Engineering disciplines
@@ -119,29 +119,6 @@ increases     decreases     used_in       implies       mitigates
 - `soft` — probabilistic influence. Use for behavioral, organizational, procedural.
 - `correlative` — statistical association without direct mechanism. Always use with `similar_to`.
 - Behavioral layer nodes MUST use `soft` or `correlative`, never `hard`.
-
----
-
-## ID Registry
-
-Node IDs follow hierarchical format: `{pillar}.{subdomain}.{sequence:04d}`
-
-Current subdomain registry:
-
-````
-01.01.01  formal_sciences/mathematics/geometry_and_topology   next: 0315
-01.01.02  formal_sciences/mathematics/linear_algebra           next: 0413
-01.01.03  formal_sciences/mathematics/calculus_and_analysis   next: 0501
-01.01.04  formal_sciences/mathematics/analytic_geometry        next: 0322
-02.01     natural_sciences/classical_mechanics                 next: 0011
-03.01.01  applied_sciences/computer_engineering/digital_logic  next: 0143
-04.01     social_sciences/cognitive_psychology                 next: 0203
-````
-
-**Rules:**
-- Never renumber existing IDs — append only
-- Update `next_available` in `schemas/id_registry.json` after each batch
-- The linter validates ID format matches the file's directory
 
 ---
 
@@ -332,7 +309,7 @@ TOPIC LIST (generate files in this exact order):
 [LIST EACH CONCEPT WITH: node_id, name, node_type, key_relations]
 
 Output complete .md file contents ready to save. Not summaries.
-Generate in batches of 4. Include cross-reference check after each batch.
+Generate in batches. Include cross-reference check after each batch.
 ````
 
 ---
