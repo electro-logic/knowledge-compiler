@@ -1,0 +1,13 @@
+{
+  "extends": "../_schema/domain_schema.json",
+  "pillar": "99_cross_cutting",
+  "valid_layers": [
+    "empirical",
+    "mechanistic",
+    "computational",
+    "systemic",
+    "behavioral",
+    "applied"
+  ],
+  "notes": "Concepts that genuinely span multiple pillars."
+}

@@ -1,0 +1,23 @@
+{
+  "extends": "../_schema/domain_schema.json",
+  "pillar": "02_natural_sciences",
+  "valid_layers": [
+    "empirical",
+    "mechanistic"
+  ],
+  "physical_laws": [
+    {
+      "id": "newton_second_law",
+      "description": "F = m*a. Force\u2192acceleration must traverse mass mediator.",
+      "condition": {
+        "source_node": "02.01.0001",
+        "target_node": "02.01.0003",
+        "must_traverse_through": [
+          "02.01.0002"
+        ]
+      },
+      "violation_action": "log_warning",
+      "violation_message": "Force\u2192acceleration skipped mass mediator (Newton's 2nd Law)"
+    }
+  ]
+}

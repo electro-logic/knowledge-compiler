@@ -19,8 +19,9 @@
   "additionalProperties": true,
   "properties": {
     "node_id": {
-      "type": "integer",
-      "description": "Monotonically increasing integer, unique across the entire dataset."
+      "type": "string",
+      "pattern": "^\\d{2}(\\.\\d{2}){0,2}\\.\\d{4}$",
+      "description": "Hierarchical node ID: pillar.subdomain[.sub2].sequence (e.g. '02.01.0001')."
     },
     "name": {
       "type": "string",
@@ -29,7 +30,11 @@
     },
     "node_type": {
       "type": "string",
-      "enum": ["concept", "pattern", "failure"],
+      "enum": [
+        "concept",
+        "pattern",
+        "failure"
+      ],
       "description": "Ontological category of this node."
     },
     "pillar": {
@@ -39,8 +44,16 @@
     },
     "layer": {
       "type": "string",
-      "enum": ["physics", "timing", "architecture", "rtl"],
-      "description": "Abstraction layer rank used for causality enforcement."
+      "enum": [
+        "axiomatic",
+        "empirical",
+        "mechanistic",
+        "computational",
+        "systemic",
+        "behavioral",
+        "applied"
+      ],
+      "description": "Abstraction layer rank (7-level scientific hierarchy)."
     },
     "domain": {
       "type": "string",
@@ -48,7 +61,10 @@
       "description": "Engineering domain (must match a known domain in domain_schema.json)."
     },
     "functional_role": {
-      "type": ["string", "null"],
+      "type": [
+        "string",
+        "null"
+      ],
       "enum": [
         "power",
         "timing",
@@ -62,7 +78,9 @@
     },
     "aliases": {
       "type": "array",
-      "items": { "type": "string" },
+      "items": {
+        "type": "string"
+      },
       "description": "Alternative names or abbreviations for this node. May be empty."
     },
     "sources": {
@@ -70,11 +88,18 @@
       "minItems": 1,
       "items": {
         "type": "object",
-        "required": ["type", "citation"],
+        "required": [
+          "type",
+          "citation"
+        ],
         "properties": {
           "type": {
             "type": "string",
-            "enum": ["primary", "secondary", "tertiary"]
+            "enum": [
+              "primary",
+              "secondary",
+              "tertiary"
+            ]
           },
           "citation": {
             "type": "string",
@@ -88,17 +113,25 @@
     "schema_version": {
       "type": "string",
       "const": "7.0",
-      "description": "Schema version tag — must be '7.0'."
+      "description": "Schema version tag \u2014 must be '7.0'."
     },
     "relations": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["target_node_id", "relation", "confidence", "reasoning", "context_scope", "causality_type"],
+        "required": [
+          "target_node_id",
+          "relation",
+          "confidence",
+          "reasoning",
+          "context_scope",
+          "causality_type"
+        ],
         "properties": {
           "target_node_id": {
-            "type": "integer",
-            "description": "node_id of the target node (must exist in the dataset)."
+            "type": "string",
+            "pattern": "^\\d{2}(\\.\\d{2}){0,2}\\.\\d{4}$",
+            "description": "Hierarchical node ID of the target node."
           },
           "relation": {
             "type": "string",
@@ -119,7 +152,11 @@
           },
           "causality_type": {
             "type": "string",
-            "enum": ["hard", "soft", "correlative"]
+            "enum": [
+              "hard",
+              "soft",
+              "correlative"
+            ]
           }
         },
         "additionalProperties": false

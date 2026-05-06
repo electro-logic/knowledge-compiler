@@ -65,9 +65,12 @@ def _extract_frontmatter(text: str) -> Tuple[Optional[str], str]:
     return yaml_block, body
 
 
-def _collect_node_ids(md_files: List[Path]) -> Dict[int, Path]:
+HIER_ID_RE = re.compile(r"^\d{2}(\.\d{2}){0,2}\.\d{4}$")
+
+
+def _collect_node_ids(md_files: List[Path]) -> Dict[str, Path]:
     """Builds a map of node_id → file path across all files."""
-    ids: Dict[int, Path] = {}
+    ids: Dict[str, Path] = {}
     for f in md_files:
         text = f.read_text(encoding="utf-8")
         yaml_block, _ = _extract_frontmatter(text)
@@ -76,7 +79,7 @@ def _collect_node_ids(md_files: List[Path]) -> Dict[int, Path]:
         try:
             fm = yaml.safe_load(yaml_block)
             if isinstance(fm, dict) and "node_id" in fm:
-                ids[int(fm["node_id"])] = f
+                ids[str(fm["node_id"])] = f
         except Exception:
             pass
     return ids
@@ -117,7 +120,7 @@ def lint_file(
     node_schema: Dict[str, Any],
     pillar_taxonomy: Dict[str, Any],
     schema_dir: Path,
-    all_node_ids: Dict[int, Path],
+    all_node_ids: Dict[str, Path],
     errors: List[str],
     warnings: List[str],
 ) -> bool:
@@ -166,6 +169,33 @@ def lint_file(
         )
         ok = False
 
+    # ── Hierarchical node_id format + pillar prefix ───────────────────────────
+    raw_node_id = fm.get("node_id")
+    if raw_node_id is not None:
+        node_id_str = str(raw_node_id)
+        if not HIER_ID_RE.match(node_id_str):
+            errors.append(
+                f"{file_path}: node_id '{node_id_str}' does not match hierarchical format NN[.NN[.NN]].NNNN"
+            )
+            ok = False
+        elif dir_pillar is not None:
+            id_pillar_prefix = node_id_str.split(".")[0]
+            dir_pillar_num = dir_pillar.split("_")[0]
+            if id_pillar_prefix != dir_pillar_num:
+                errors.append(
+                    f"{file_path}: node_id pillar prefix '{id_pillar_prefix}' does not match directory pillar '{dir_pillar}'"
+                )
+                ok = False
+
+    # ── Behavioral layer + hard causality warning ─────────────────────────────
+    node_layer = fm.get("layer", "")
+    if node_layer == "behavioral":
+        for rel in fm.get("relations", []):
+            if isinstance(rel, dict) and rel.get("causality_type") == "hard":
+                warnings.append(
+                    f"{file_path}: behavioral layer node has causality_type=hard in relation to {rel.get('target_node_id')} — expected soft or correlative"
+                )
+
     # ── Exactly one H1 heading in body ───────────────────────────────────────
     h1_matches = re.findall(r"^# .+", body, re.MULTILINE)
     if len(h1_matches) == 0:
@@ -182,7 +212,7 @@ def lint_file(
         if not isinstance(rel, dict):
             continue
         tid = rel.get("target_node_id")
-        if tid is not None and int(tid) not in all_node_ids:
+        if tid is not None and str(tid) not in all_node_ids:
             errors.append(
                 f"{file_path}: relation references unknown target_node_id={tid}"
             )
@@ -238,6 +268,28 @@ def run_lint(
             for msg in alias_conflicts:
                 log_fh.write(msg + "\n")
                 print(f"  [WARN] {msg}", file=sys.stderr)
+
+    # ── Check _schema/ directories exist for all second-level subdirectories ──
+    if hasattr(files[0], 'parent') and files:
+        dataset_root = None
+        for f in files:
+            for parent in f.parents:
+                if (parent / "_schema").exists() or (parent / "_meta").exists():
+                    dataset_root = parent
+                    break
+            if dataset_root:
+                break
+        if dataset_root:
+            for sub in sorted(dataset_root.iterdir()):
+                if sub.is_dir() and not sub.name.startswith("_"):
+                    schema_dir_check = sub / "_schema"
+                    if not schema_dir_check.exists():
+                        warnings.append(f"Missing _schema/ directory in {sub}")
+                    for subsub in sorted(sub.iterdir()):
+                        if subsub.is_dir() and not subsub.name.startswith("_"):
+                            schema_dir_check2 = subsub / "_schema"
+                            if not schema_dir_check2.exists():
+                                warnings.append(f"Missing _schema/ directory in {subsub}")
 
     passed = 0
     failed = 0

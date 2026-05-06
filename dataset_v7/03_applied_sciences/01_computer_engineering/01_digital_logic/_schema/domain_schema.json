@@ -1,0 +1,11 @@
+{
+  "extends": "../_schema/domain_schema.json",
+  "subdomain": "01_digital_logic",
+  "valid_layers": [
+    "empirical",
+    "computational",
+    "systemic",
+    "applied"
+  ],
+  "notes": "FPGA/ASIC digital logic CDC, timing, radiation, power \u2014 all layer values except axiomatic/mechanistic/behavioral."
+}

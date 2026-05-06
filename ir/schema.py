@@ -23,20 +23,23 @@ NullSafeId = Annotated[str, BeforeValidator(reject_null_id)]
 
 def coerce_layer(value: Any) -> str:
     val = str(value).lower()
-    valid = ["physics", "timing", "architecture", "rtl"]
+    valid = ["axiomatic", "empirical", "mechanistic", "computational", "systemic", "behavioral", "applied"]
     if val in valid:
         return val
-    if any(x in val for x in ["phys", "device", "silicon", "semiconductor"]):
-        return "physics"
-    if any(x in val for x in ["time", "clock", "delay", "skew", "slack"]):
-        return "timing"
-    if any(x in val for x in ["arch", "logic", "system", "bus", "topology"]):
-        return "architecture"
-    return "rtl"
+    # Legacy fallback for old 4-value enum (LLM-extracted nodes, cached KIRs)
+    if val == "physics" or any(x in val for x in ["phys", "device", "silicon", "semiconductor"]):
+        return "empirical"
+    if val == "timing" or any(x in val for x in ["time", "clock", "delay", "skew", "slack"]):
+        return "computational"
+    if val == "architecture" or any(x in val for x in ["arch", "system", "bus", "topology"]):
+        return "systemic"
+    if val == "rtl" or "logic" in val:
+        return "computational"
+    return "computational"
 
 CoercedStr = Annotated[str, BeforeValidator(coerce_to_str)]
 CoercedLayer = Annotated[
-    Literal["physics", "timing", "architecture", "rtl"], 
+    Literal["axiomatic", "empirical", "mechanistic", "computational", "systemic", "behavioral", "applied"],
     BeforeValidator(coerce_layer)
 ]
 
@@ -45,7 +48,7 @@ class BaseNode(BaseModel):
     name: CoercedStr
     pillar: Optional[str] = Field(default=None)
     domain: CoercedStr = Field(default="digital_logic")
-    layer: CoercedLayer = Field(default="rtl")
+    layer: CoercedLayer = Field(default="computational")
     functional_role: Optional[CoercedStr] = Field(default=None)
     aliases: List[CoercedStr] = Field(default_factory=list)
 

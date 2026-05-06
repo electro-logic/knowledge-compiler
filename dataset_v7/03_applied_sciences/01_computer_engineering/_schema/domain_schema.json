@@ -1,0 +1,16 @@
+{
+  "extends": "../_schema/domain_schema.json",
+  "subdomain": "01_computer_engineering",
+  "valid_layers": [
+    "empirical",
+    "computational",
+    "systemic",
+    "applied"
+  ],
+  "arbitration_rules": [
+    {
+      "id": "fpga_vs_asic",
+      "fpga_node_wins_in_fpga_context": true
+    }
+  ]
+}

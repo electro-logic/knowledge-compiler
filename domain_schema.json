@@ -1,23 +1,35 @@
 {
-  "version": "6.6",
+  "version": "7.5",
   "ontology_name": "hardware_engineering_authoritative",
   "hierarchy": {
     "layers": {
-      "physics": { 
-        "rank": 0, 
-        "description": "Fundamental physical phenomena and states (e.g., Ionizing Radiation, Metastability, Bit Flips)." 
+      "axiomatic": {
+        "rank": 0,
+        "description": "Formal axioms, mathematical definitions, logical tautologies."
       },
-      "timing": { 
-        "rank": 1, 
-        "description": "Temporal constraints, parameters, and violations (e.g., Setup Time, Hold Time, Recovery/Removal)." 
+      "empirical": {
+        "rank": 1,
+        "description": "Physical phenomena, observed measurements, experimental facts."
       },
-      "architecture": { 
-        "rank": 2, 
-        "description": "High-level design structures, patterns, and scenarios (e.g., CDC, Clock Gating, TMR, AXI Bus)." 
+      "mechanistic": {
+        "rank": 2,
+        "description": "Mechanistic laws, causal models, physical equations (e.g. F=ma)."
       },
-      "rtl": { 
-        "rank": 3, 
-        "description": "Register-Transfer Level logic and gate implementations (e.g., FSMs, Latches, LUTs)." 
+      "computational": {
+        "rank": 3,
+        "description": "Timing, algorithms, digital computation, RTL/gate-level logic."
+      },
+      "systemic": {
+        "rank": 4,
+        "description": "System-level architecture, design patterns, protocols (e.g. CDC, AXI)."
+      },
+      "behavioral": {
+        "rank": 5,
+        "description": "Human/organizational behavior, cognitive biases, team dynamics."
+      },
+      "applied": {
+        "rank": 6,
+        "description": "Applied solutions, failure modes, field-observed failures."
       }
     }
   },
@@ -42,9 +54,20 @@
     ]
   },
   "allowed_verbs": [
-    "causes", "depends_on", "used_in", "fixes", "contradicts",
-    "part_of", "similar_to", "implements", "prevents",
-    "mitigates", "increases", "decreases", "trades_off", "enables"
+    "causes",
+    "depends_on",
+    "used_in",
+    "fixes",
+    "contradicts",
+    "part_of",
+    "similar_to",
+    "implements",
+    "prevents",
+    "mitigates",
+    "increases",
+    "decreases",
+    "trades_off",
+    "enables"
   ],
   "negative_constraints": [
     "Ontology Law: Failures and Phenomena cannot 'fix', 'mitigate', or 'prevent' anything.",
@@ -55,11 +78,13 @@
   "physical_laws": [
     {
       "id": "newton_second_law",
-      "description": "F = m * a; force equals mass times acceleration. The causal chain force→acceleration must traverse the mass mediator.",
+      "description": "F = m * a; force equals mass times acceleration. The causal chain force\u2192acceleration must traverse the mass mediator.",
       "condition": {
         "source_node": "concept_force",
         "target_node": "concept_acceleration",
-        "must_traverse_through": ["concept_mass"]
+        "must_traverse_through": [
+          "concept_mass"
+        ]
       },
       "violation_action": "log_warning",
       "violation_message": "Force-to-acceleration causal chain skipped Mass mediator (Newton's 2nd Law requires F=ma)"
@@ -70,8 +95,14 @@
       "id": "ontology_law_no_phoenix",
       "description": "Failure nodes cannot originate curative relations. Failures cannot fix, mitigate, or prevent other things.",
       "condition": {
-        "source_node_type": ["failure"],
-        "relation": ["fixes", "mitigates", "prevents"]
+        "source_node_type": [
+          "failure"
+        ],
+        "relation": [
+          "fixes",
+          "mitigates",
+          "prevents"
+        ]
       },
       "action": "prune"
     },
@@ -79,9 +110,16 @@
       "id": "functional_law_power_reset_isolation",
       "description": "Power-role nodes cannot directly fix or prevent reset-role failures. These are orthogonal functional domains.",
       "condition": {
-        "source_functional_role": ["power"],
-        "target_functional_role": ["reset"],
-        "relation": ["fixes", "prevents"]
+        "source_functional_role": [
+          "power"
+        ],
+        "target_functional_role": [
+          "reset"
+        ],
+        "relation": [
+          "fixes",
+          "prevents"
+        ]
       },
       "action": "prune"
     },
@@ -89,8 +127,14 @@
       "id": "arbitration_law_fpga_supremacy",
       "description": "In FPGA-context queries, curative relations from ASIC-domain nodes are suppressed if those nodes are involved in a 'contradicts' edge.",
       "condition": {
-        "source_domain": ["asic_design"],
-        "relation": ["fixes", "prevents", "mitigates"],
+        "source_domain": [
+          "asic_design"
+        ],
+        "relation": [
+          "fixes",
+          "prevents",
+          "mitigates"
+        ],
         "context_contains": "fpga",
         "source_has_contradiction": true
       },

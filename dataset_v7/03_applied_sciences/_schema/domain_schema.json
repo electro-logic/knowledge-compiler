@@ -1,0 +1,47 @@
+{
+  "extends": "../_schema/domain_schema.json",
+  "pillar": "03_applied_sciences",
+  "valid_layers": [
+    "empirical",
+    "mechanistic",
+    "computational",
+    "systemic",
+    "applied"
+  ],
+  "structured_laws": [
+    {
+      "id": "functional_law_power_reset_isolation",
+      "description": "Power-role nodes cannot directly fix or prevent reset-role failures.",
+      "condition": {
+        "source_functional_role": [
+          "power"
+        ],
+        "target_functional_role": [
+          "reset"
+        ],
+        "relation": [
+          "fixes",
+          "prevents"
+        ]
+      },
+      "action": "prune"
+    },
+    {
+      "id": "arbitration_law_fpga_supremacy",
+      "description": "In FPGA-context queries, curative ASIC-domain edges are suppressed when involved in contradicts.",
+      "condition": {
+        "source_domain": [
+          "asic_design"
+        ],
+        "relation": [
+          "fixes",
+          "prevents",
+          "mitigates"
+        ],
+        "context_contains": "fpga",
+        "source_has_contradiction": true
+      },
+      "action": "prune"
+    }
+  ]
+}

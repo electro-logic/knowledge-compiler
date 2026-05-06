@@ -1,0 +1,9 @@
+{
+  "extends": "../_schema/domain_schema.json",
+  "subdomain": "01_classical_mechanics",
+  "valid_layers": [
+    "empirical",
+    "mechanistic"
+  ],
+  "notes": "Classical Newtonian mechanics; deterministic, hard causality throughout."
+}

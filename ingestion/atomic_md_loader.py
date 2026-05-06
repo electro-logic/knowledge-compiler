@@ -9,9 +9,10 @@ Node-id derivation: {node_type}_{slug(name)}  where slug lowercases, strips
 punctuation, and collapses whitespace to underscores.  This is deterministic
 and reproducible, so the same name always maps to the same string ID.
 
-Relation target resolution: the YAML declares target_node_id as an integer.
-The loader builds a one-time scan map ({int → str}) from all .md files in the
-dataset directory so relation endpoints resolve to string IDs automatically.
+Relation target resolution: the YAML declares target_node_id as a hierarchical
+string ID (e.g. "02.01.0001").  The loader builds a one-time scan map
+({hier_id_str → kir_str}) from all .md files in the dataset directory so
+relation endpoints resolve to KIR string IDs automatically.
 Files that cannot be resolved are skipped with a warning rather than aborting
 the whole batch.
 
@@ -136,7 +137,7 @@ class AtomicMarkdownLoader:
 
     def __init__(self, dataset_path: Optional[Path] = None) -> None:
         self._dataset_path = dataset_path
-        self._node_id_map: Optional[Dict[int, str]] = None
+        self._node_id_map: Optional[Dict[str, str]] = None
         # Cache source_type from YAML for the compile path to consume.
         self._last_source_type: str = "secondary"
 
@@ -225,7 +226,7 @@ class AtomicMarkdownLoader:
             target_int_id = rel_spec.get("target_node_id")
             if target_int_id is None:
                 continue
-            target_str_id = id_map.get(int(target_int_id))
+            target_str_id = id_map.get(str(target_int_id))
             if target_str_id is None:
                 logger.warning(
                     "%s: cannot resolve target_node_id=%s — skipping relation",
@@ -257,8 +258,8 @@ class AtomicMarkdownLoader:
 
     # ── Node-id map ───────────────────────────────────────────────────────────
 
-    def _get_node_id_map(self) -> Dict[int, str]:
-        """Returns (and lazily builds) the int→str node_id resolution map.
+    def _get_node_id_map(self) -> Dict[str, str]:
+        """Returns (and lazily builds) the hier_id_str→kir_str node_id resolution map.
 
         Scans all .md files in the dataset directory for atomic frontmatter.
         """
@@ -275,11 +276,11 @@ class AtomicMarkdownLoader:
                 fm, _ = _parse_frontmatter(text)
                 if not isinstance(fm, dict):
                     continue
-                int_id = fm.get("node_id")
+                hier_id = fm.get("node_id")
                 node_type = fm.get("node_type", "concept")
                 name = fm.get("name", md_file.stem)
-                if int_id is not None:
-                    self._node_id_map[int(int_id)] = make_string_node_id(node_type, name)
+                if hier_id is not None:
+                    self._node_id_map[str(hier_id)] = make_string_node_id(node_type, name)
             except Exception as exc:
                 logger.debug("Cannot parse node_id map from %s: %s", md_file.name, exc)
         return self._node_id_map

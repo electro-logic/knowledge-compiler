@@ -5,6 +5,44 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [7.5.0-migration] — 2026-05-06
+
+### Migration: Pre-Geometry Corpus Restructuring (M.1–M.6)
+
+#### M.1 — Directory restructuring
+- dataset_v7/ reorganized into deep pillar/subdomain/specialty hierarchy
+- `02_natural_sciences/01_classical_mechanics/` (10 mechanics nodes)
+- `03_applied_sciences/01_computer_engineering/01_digital_logic/` (41 FPGA nodes)
+- `04_social_sciences/01_cognitive_psychology/` (2 social science nodes)
+- `_schema/` directories created at all levels
+
+#### M.2 — Layer enum replacement (4 values → 7-level scientific hierarchy)
+- Old: `physics`, `timing`, `architecture`, `rtl`
+- New: `axiomatic`(0), `empirical`(1), `mechanistic`(2), `computational`(3), `systemic`(4), `behavioral`(5), `applied`(6)
+- All 52 atomic files migrated; legacy coercion fallback kept in `ir/schema.py`
+
+#### M.3 — Hierarchical node IDs
+- Format: `{pillar_2d}[.{sub_2d}[.{sub2_2d}]].{seq_4d}` (e.g. `02.01.0001`, `03.01.01.0101`)
+- `schemas/atomic_node.schema.json`: node_id and target_node_id changed to string with regex pattern
+- `schemas/id_registry.json`: canonical ID → file path registry
+- All 52 files renamed and all `target_node_id` cross-references updated
+
+#### M.4 — Domain schema scaffolding
+- 10 `_schema/domain_schema.json` files created (global + per-pillar + per-subdomain)
+- Inheritance via `extends` field; child schema wins on conflict
+- Newton's Second Law mediator check updated to hierarchical node IDs
+
+#### M.5 — Ingestion skip rules
+- No code change required: existing `_is_meta_path()` already skips `_`-prefixed dirs
+
+#### M.6 — yaml_linter.py updates
+- Validates hierarchical node_id format against `^\d{2}(\.\d{2}){0,2}\.\d{4}$`
+- Validates pillar prefix of node_id matches directory path
+- Validates layer against new 7-value enum
+- Warns on behavioral layer node with `causality_type: hard`
+- Checks `_schema/` directories exist for all second-level subdirectories
+
+
 ## [7.3.0] — 2026-05-06  Phase 3: FPGA Atomic Corpus & Relation-Type Validation
 
 ### Added

@@ -1,0 +1,11 @@
+{
+  "extends": "../_schema/domain_schema.json",
+  "pillar": "04_social_sciences",
+  "valid_layers": [
+    "behavioral"
+  ],
+  "soft_causality_enforcement": {
+    "description": "Social science nodes use soft or correlative causality. Hard causality_type should trigger a linter warning.",
+    "warn_if": "causality_type == hard"
+  }
+}

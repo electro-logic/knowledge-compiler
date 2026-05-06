@@ -1,0 +1,59 @@
+{
+  "schema_version": "7.5",
+  "description": "Global domain schema for Knowledge Compiler v7.5 polymath corpus.",
+  "layer_hierarchy": {
+    "axiomatic": 0,
+    "empirical": 1,
+    "mechanistic": 2,
+    "computational": 3,
+    "systemic": 4,
+    "behavioral": 5,
+    "applied": 6
+  },
+  "valid_relation_types": [
+    "causes",
+    "prevents",
+    "fixes",
+    "enables",
+    "depends_on",
+    "implements",
+    "part_of",
+    "contradicts",
+    "similar_to",
+    "trades_off",
+    "increases",
+    "decreases",
+    "used_in",
+    "implies",
+    "mitigates"
+  ],
+  "global_laws": [
+    {
+      "id": "ontology_law_no_phoenix",
+      "description": "Failure nodes cannot originate curative relations.",
+      "condition": {
+        "source_node_type": [
+          "failure"
+        ],
+        "relation": [
+          "fixes",
+          "mitigates",
+          "prevents"
+        ]
+      },
+      "action": "prune"
+    },
+    {
+      "id": "causal_layer_ordering",
+      "description": "In root-cause queries, causes must come from layers 0-1 (axiomatic/empirical).",
+      "condition": {
+        "intent": "root_cause",
+        "max_source_layer_rank": 1,
+        "relation": [
+          "causes"
+        ]
+      },
+      "action": "prune"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "extends": "../_schema/domain_schema.json",
+  "pillar": "01_formal_sciences",
+  "valid_layers": [
+    "axiomatic",
+    "empirical"
+  ],
+  "axiomatic_laws": [
+    {
+      "id": "mathematical_consistency",
+      "description": "Formal proofs require consistent axioms."
+    }
+  ]
+}

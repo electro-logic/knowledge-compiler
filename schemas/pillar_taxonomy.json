@@ -2,17 +2,36 @@
   "pillars": {
     "01_formal_sciences": {
       "description": "Mathematics, logic, computer science theory",
-      "valid_layers": ["physics", "timing", "architecture", "rtl"],
-      "valid_domains": ["digital_logic", "formal_methods"]
+      "valid_layers": [
+        "axiomatic",
+        "empirical"
+      ],
+      "valid_domains": [
+        "digital_logic",
+        "formal_methods"
+      ]
     },
     "02_natural_sciences": {
       "description": "Physics, chemistry, materials science",
-      "valid_layers": ["physics", "timing"],
-      "valid_domains": ["aerospace_hardware", "digital_logic", "classical_mechanics"]
+      "valid_layers": [
+        "empirical",
+        "mechanistic"
+      ],
+      "valid_domains": [
+        "aerospace_hardware",
+        "digital_logic",
+        "classical_mechanics"
+      ]
     },
     "03_applied_sciences": {
-      "description": "Engineering disciplines — hardware, software, systems",
-      "valid_layers": ["physics", "timing", "architecture", "rtl"],
+      "description": "Engineering disciplines \u2014 hardware, software, systems",
+      "valid_layers": [
+        "empirical",
+        "mechanistic",
+        "computational",
+        "systemic",
+        "applied"
+      ],
       "valid_domains": [
         "fpga_fabric",
         "asic_design",
@@ -23,12 +42,24 @@
     },
     "04_social_sciences": {
       "description": "Psychology, organizational behavior, economics",
-      "valid_layers": ["architecture"],
-      "valid_domains": ["organizational", "behavioral"]
+      "valid_layers": [
+        "behavioral"
+      ],
+      "valid_domains": [
+        "organizational",
+        "behavioral"
+      ]
     },
     "99_cross_cutting": {
       "description": "Concepts that genuinely span multiple pillars",
-      "valid_layers": ["physics", "timing", "architecture", "rtl"],
+      "valid_layers": [
+        "empirical",
+        "mechanistic",
+        "computational",
+        "systemic",
+        "behavioral",
+        "applied"
+      ],
       "valid_domains": [
         "digital_logic",
         "fpga_fabric",
