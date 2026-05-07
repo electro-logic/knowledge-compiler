@@ -5,6 +5,51 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [7.6.0] — 2026-05-07
+
+### Added: Mathematics Corpus — Geometry, Linear Algebra, Analytic Geometry
+
+#### New atomic nodes (43 files across 3 subdomains)
+- **01_geometry_and_topology/** (14 nodes, `01.01.01.0301`–`01.01.01.0314`)
+  Right triangle, Pythagorean theorem (+ application), hypotenuse, sine/cosine/tangent
+  functions, angle/radians, unit circle, law of sines/cosines, triangle angle sum,
+  Euclidean geometry, non-Euclidean geometry
+- **02_linear_algebra/** (23 nodes, `01.01.02.0401`–`01.01.02.0423`)
+  2D/3D vectors, vector addition, scalar multiplication, dot product, cross product,
+  magnitude, unit vector, projection, basis vectors, linear independence,
+  2×2 determinant, matrix definition/multiplication/inverse/transpose/identity/square,
+  linear system, Gaussian elimination, row echelon form, Cramer's rule, solution set
+- **03_analytic_geometry/** (6 nodes, `01.01.03.0316`–`01.01.03.0321`)
+  Cartesian coordinate system, distance formula, midpoint formula, circle equation,
+  triangle area, similar triangles
+
+#### Domain schema scaffolding
+- `dataset_v7/01_formal_sciences/01_mathematics/_schema/domain_schema.json`
+- Per-subdomain `_schema/` files for geometry, linear algebra, analytic geometry
+
+#### Relation fixes
+- `01.01.02.0411_linear_independence`: `enables → used_in` for determinant relation
+- `01.01.02.0412_determinant_2x2`: `similar_to` causality_type `hard → correlative`
+
+#### Linter fix
+- Added `context_scope: Mathematics` to all 43 new file relations (field required by schema)
+
+#### Cross-pillar bridge edges
+- `concept_sine_function` → `pattern_inclined_plane_analysis`
+- `concept_cosine_function` → `pattern_inclined_plane_analysis`
+
+#### Contradicts pairs added
+- Euclidean Geometry ↔ Non-Euclidean Geometry
+- Non-Euclidean Geometry ↔ Triangle Angle Sum
+
+#### Benchmarks
+- `baseline_geometry_v7.md`: 37/37 succeeded (BRG-Q1 numeric check: 49.0 N ✓)
+- `baseline_linear_algebra_v7.md`: 44/44 succeeded
+- `baseline_analytic_geometry_v7.md`: 18/18 succeeded
+- FPGA regression: 19/19 ✓ — Mechanics regression: 5/5 ✓
+
+---
+
 ## [7.5.0-migration] — 2026-05-06
 
 ### Migration: Pre-Geometry Corpus Restructuring (M.1–M.6)
