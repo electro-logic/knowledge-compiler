@@ -155,6 +155,8 @@ def main() -> None:
     for root, _dirs, filenames in os.walk(args.path):
         for fname in filenames:
             files.append(os.path.join(root, fname))
+    # TODO(v7.6.1): Multi-glossary support. Walk all glossary.md files in the dataset
+    # and treat each as glossary-protected within its subtree. See sprint prompt.
     glossary_path = next((f for f in files if os.path.basename(f).lower() == "glossary.md"), None)
     dataset_paths = [
         f for f in files

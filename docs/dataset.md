@@ -81,10 +81,19 @@ dataset_v7/
 
 Each subdirectory contains:
 - Atomic `.md` files (numbered, one concept each)
-- `_meta/` directory: `questions.md`, `test_matrix.json`, `glossary.md`
+- `glossary.md` — sibling of the atomic files, ingested as part of the corpus (not metadata)
+- `_meta/` directory: `questions.md`, `test_matrix.json`
 - `_schema/domain_schema.json` inheriting from the parent schema
 
-**The `_meta/` and `_schema/` directories are never ingested.** They use underscore prefixes which the ingestion pipeline skips automatically.
+**The `_meta/` and `_schema/` directories are never ingested.** They use underscore prefixes which the ingestion pipeline skips automatically. `glossary.md` lives at the directory root, alongside the atomic files it describes.
+
+### Glossary Placement
+
+Every directory containing atomic `.md` files must have a sibling `glossary.md`. Glossaries are not metadata — they ride alongside the atomic files they describe and are ingested as part of the corpus. They live at the directory root, not under `_meta/`. The `_meta/` directory is reserved for compiler-ignored authoring artifacts (`questions.md`, `test_matrix.json`).
+
+Directories that contain only subdirectories (e.g. `01_mathematics/` which holds only `01_geometry_and_topology/`, `02_linear_algebra/`, etc.) do not currently carry an umbrella glossary. The compiler walks the tree and only finds glossaries at leaf subdomains. Whether umbrella glossaries earn their keep is a v7.7+ question.
+
+Glossary file format: `# {Subdomain Name} Lexicon` heading, then `**{Term}**: {definition}.` lines, alphabetical, one entry per line. The math glossaries (`01_formal_sciences/01_mathematics/02_linear_algebra/glossary.md` etc.) are the reference.
 
 ---
 
@@ -510,6 +519,7 @@ Before handing files to Claude Code for ingestion:
 1. All files passed the cross-reference check (no dangling `target_node_id` values)
 2. Files are named correctly: `{node_id}_{slug}.md`
 3. Include `_meta/questions.md` and `_meta/test_matrix.json` if this is a new subdomain
-4. Note any relations you were uncertain about — flag them for human review
+4. Include a sibling `glossary.md` at the subdomain root if this is a new subdomain (see Glossary Placement)
+5. Note any relations you were uncertain about — flag them for human review
 
 Claude Code will run `python tools/yaml_linter.py --dataset ./dataset_v7` before ingestion. Fix all linter errors before handing over.
