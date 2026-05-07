@@ -157,6 +157,15 @@
               "soft",
               "correlative"
             ]
+          },
+          "bridge_tier": {
+            "type": "string",
+            "enum": [
+              "same_subdomain",
+              "cross_subdomain",
+              "cross_pillar"
+            ],
+            "description": "Computed at compile time from the dotted node_id prefixes; authors normally do not set this manually."
           }
         },
         "additionalProperties": false

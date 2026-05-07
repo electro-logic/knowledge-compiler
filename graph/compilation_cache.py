@@ -56,11 +56,21 @@ def _kir_stem(source_path: Path, dataset_path: Optional[Path]) -> str:
     """Derives a safe filename from the source path relative to the dataset root."""
     if dataset_path is not None:
         try:
-            rel = source_path.resolve().relative_to(dataset_path.resolve())  # ← .resolve() on both
+            rel = source_path.resolve().relative_to(dataset_path.resolve())
             return str(rel).replace(os.sep, "__") + ".kir.json"
         except ValueError:
             pass
     return source_path.name + ".kir.json"
+
+
+def _manifest_key(source_path: Path, dataset_path: Optional[Path]) -> str:
+    """Stable manifest dict key: resolved-relative path, portable across cwds."""
+    if dataset_path is not None:
+        try:
+            return str(source_path.resolve().relative_to(dataset_path.resolve()))
+        except ValueError:
+            pass
+    return str(source_path)
 
 class CompilationCache:
     """Manages .kir.json artifacts and their manifest for a data directory."""
@@ -128,7 +138,16 @@ class CompilationCache:
         from ir.schema import IRBatch
 
         manifest = self._load_manifest(dataset_name)
-        entry = manifest.get("files", {}).get(str(source_path.resolve().relative_to(dataset_path.resolve())))
+        files = manifest.get("files", {})
+        entry = files.get(_manifest_key(source_path, dataset_path))
+        if not entry:
+            # Legacy fallback: pre-v7.6.1 manifests keyed by raw str(source_path).
+            entry = files.get(str(source_path))
+            if entry:
+                logger.info(
+                    "Migrating legacy manifest key for '%s' to resolved-relative form.",
+                    source_path.name,
+                )
         if not entry:
             return None
 
@@ -162,7 +181,10 @@ class CompilationCache:
         from ir.schema import IRBatch
 
         manifest = self._load_manifest(dataset_name)
-        entry = manifest.get("files", {}).get(str(source_path))
+        files = manifest.get("files", {})
+        entry = files.get(_manifest_key(source_path, dataset_path))
+        if not entry:
+            entry = files.get(str(source_path))  # legacy key fallback
         if not entry:
             return None
 
@@ -205,10 +227,11 @@ class CompilationCache:
         kir_path = artifact_dir / stem
 
         now = datetime.now(timezone.utc).isoformat()
+        key = _manifest_key(source_path, dataset_path)
         payload: Dict[str, Any] = {
             "kir_version": _KIR_VERSION,
             "compiled_at": now,
-            "source_path": str(source_path.resolve().relative_to(dataset_path.resolve())),
+            "source_path": key,
             "source_hash": file_hash,
             "is_deterministic": is_deterministic,
             "source_type": source_type,
@@ -219,7 +242,10 @@ class CompilationCache:
 
         manifest = self._load_manifest(dataset_name)
         manifest["compilation_version"] = self.compilation_version
-        manifest.setdefault("files", {})[str(source_path.resolve().relative_to(dataset_path.resolve()))] = {
+        files = manifest.setdefault("files", {})
+        # Drop any legacy key for the same source so the migration completes on save.
+        files.pop(str(source_path), None)
+        files[key] = {
             "hash": file_hash,
             "kir_path": stem,
             "compiled_at": now,
@@ -234,13 +260,14 @@ class CompilationCache:
         self,
         dataset_name: str,
         live_source_paths: List[Path],
+        dataset_path: Optional[Path] = None,
     ) -> List[Path]:
         """Returns source paths that need recompilation."""
         manifest = self._load_manifest(dataset_name)
         files = manifest.get("files", {})
         stale: List[Path] = []
         for p in live_source_paths:
-            entry = files.get(str(p))
+            entry = files.get(_manifest_key(p, dataset_path)) or files.get(str(p))
             if not entry:
                 stale.append(p)
                 continue
@@ -258,16 +285,18 @@ class CompilationCache:
         self,
         dataset_name: str,
         live_source_paths: List[Path],
+        dataset_path: Optional[Path] = None,
     ) -> int:
         """Removes .kir.json files for source files that no longer exist.
 
         Returns the count of pruned artifacts.
         """
-        live_strs = {str(p) for p in live_source_paths}
+        live_keys = {_manifest_key(p, dataset_path) for p in live_source_paths}
+        live_keys.update(str(p) for p in live_source_paths)  # tolerate legacy keys
         manifest = self._load_manifest(dataset_name)
         files = manifest.get("files", {})
         artifact_dir = self.artifact_dir(dataset_name)
-        to_remove = [k for k in files if k not in live_strs]
+        to_remove = [k for k in files if k not in live_keys]
         for k in to_remove:
             kir_stem = files[k].get("kir_path")
             if kir_stem:

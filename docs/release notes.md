@@ -2,6 +2,65 @@
 
 ---
 
+# v7.6.1 — Cache Hardening, Bridge Tier Tagging, Multi-Glossary Loader
+
+**Release Date:** May 2026
+**Theme:** Plumbing release. Six interlocking changes that all required a single cold rebuild — bundled into one sprint to amortise the rebuild cost.
+
+## Why This Release
+
+Three cracks were widening at the foundation. None were user-visible bugs yet; all would have become silent corruption risks as the corpus grew.
+
+**The `_kir_stem` cache-key bug.** Listing `data/compiled/dataset_v7/` showed flat basenames (`01.01.02.0405_dot_product.md.kir.json`) instead of the intended path-encoded form (`01_formal_sciences__01_mathematics__02_linear_algebra__01.01.02.0405_dot_product.md.kir.json`). The intent was to make path encoding uniqueify same-basename files across directories. The implementation had a `Path.relative_to` call that raised `ValueError` because one path was absolute and one was relative; the fallback returned the bare basename. Two `glossary.md` files in different directories would have silently overwritten each other's artifacts. Fixed by resolving both paths before `relative_to`. Already deployed in code; this release ensures the rebuild produces the path-encoded names on disk.
+
+**Manifest portability.** Manifest dict keys were `str(source_path)`, which meant absolute-vs-relative `--path` invocations or different cwds invalidated every entry. Run from `~/projects` and the cache hit rate is fine; run from `/tmp` and every file looks new. v7.6.1 routes every key through a `_manifest_key` helper that returns a stable resolved-relative form, with a one-shot legacy fallback that rewrites old keys on next save.
+
+**The `--rebuild` inversion.** The modern compilation cache was gated behind a flag named `--rebuild` — destructive-sounding, opt-in. Without it, a legacy SQLite-hash-skip path ran instead. v7.6.1 inverts this: the cache is always active, and the SQLite/Qdrant wipe (the actually-destructive part) is the default, gated by `--keep-graph` if you want incremental linking. The legacy hash-skip path is deleted entirely. `--rebuild` becomes a deprecated alias that prints a stderr notice and proceeds. Removed in v7.8.0.
+
+**The multi-glossary gap.** The pre-sprint authored eight glossaries — one root and seven subdomain — but the loader still picked the first one `os.walk` returned and dropped the rest. v7.6.1 walks every `glossary.md`, computes a directory-derived dotted scope prefix, and ingests each as its own `.kir.json` artifact. The path-encoding fix is what makes this safe: eight distinct glossary artifacts in `data/compiled/dataset_v7/`, no collisions.
+
+## Major Changes
+
+### 1. Path-encoded artifact filenames
+
+`data/compiled/dataset_v7/` now contains entries like `01_formal_sciences__01_mathematics__02_linear_algebra__01.01.02.0405_dot_product.md.kir.json`. The `__` separator encodes the directory hierarchy; same-basename collisions are structurally impossible.
+
+### 2. Portable manifest keys
+
+Manifests survive cwd changes, `--path` style changes (relative vs absolute), and project relocations. Legacy keys are migrated lazily on next save, with a one-line `INFO` log on first conversion so you can confirm the migration ran.
+
+### 3. `--rebuild` is now the default; `--keep-graph` is the opt-out
+
+`python main.py --path ./dataset_v7 --densify` is the canonical first-build invocation. `--keep-graph` skips the SQLite/Qdrant wipe for fast iteration. `--rebuild` still works but prints a deprecation notice.
+
+### 4. `bridge_tier` on every edge
+
+Every `RelationEdge` now carries `bridge_tier ∈ {same_subdomain, cross_subdomain, cross_pillar}`. Computed at link time from the dotted node_id prefixes; populated in SQLite via an idempotent `ALTER TABLE`. The v7.7 traversal layer will consume this for tiered decay penalties — this release is the data-side preparation.
+
+### 5. Multi-glossary loader
+
+`main.py` walks every `glossary.md`, derives a scope prefix from the directory's leading `NN_` digits, and ingests each as a separate artifact. The scope prefix is now plumbed through `process_ingestion_queue` for the v7.7 scoped-protection enforcement.
+
+### 6. Root glossary as cross-cutting only
+
+`dataset_v7/glossary.md` shrinks from 53 entries to 3 (`Dimensional Analysis`, `Newton (N)`, `SI Units`). Subdomain glossaries own the rest. The "most-specific glossary wins" rule means an expert curating one subdomain glossary cannot silently conflict with another. Demoted acronyms — `(F)`, `(m)`, `(a)`, `(FBD)`, `(BRAM)`, `(CDC)`, `(CE)`, `(LUTRAM)`, `(FSM)`, `(PLL)`, `(SEU)`, `(STA)`, `(TMR)`, `(N)` — are preserved as parenthesised glossary entry titles plus atomic-file alias frontmatter.
+
+## Migration
+
+One cold rebuild after upgrade:
+```
+python tools/cache_admin.py --recompile dataset_v7
+python main.py --path ./dataset_v7 --densify
+```
+
+The first command deletes existing `.kir.json` artifacts; the second compiles fresh ones with path-encoded names and `bridge_tier` populated.
+
+## What's Next
+
+v7.7 picks up the traversal-side work that consumes `bridge_tier`: tiered BFS decay, cross-pillar promotion gating, the `🌉 BRIDGE EVIDENCE` section in the Evidence Matrix, and the `prune_orphaned_nodes` follow-up for `--keep-graph`.
+
+---
+
 # v7.6.0 — Mathematics Corpus & Cross-Pillar Bridges
 
 **Release Date:** May 2026

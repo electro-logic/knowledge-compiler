@@ -1,5 +1,5 @@
 """
-CLI entry point for Knowledge Compiler v6.7.
+CLI entry point for Knowledge Compiler v7.6.1.
 
 Wires together all components (LLM clients, graph/vector stores, loaders,
 chunker, compiler, reasoner) and dispatches to the appropriate run mode:
@@ -11,11 +11,12 @@ build, densify, single query, batch query file, or interactive REPL.
 """
 import argparse
 import os
+import re
 import sys
 import shutil
 import logging
 from pathlib import Path
-from typing import Any
+from typing import Any, List, Optional, Tuple
 
 from llm_client import get_llm
 from extraction.prompt_templates import IRPrompts
@@ -32,6 +33,47 @@ from ingestion.md_loader import MarkdownLoader
 from glossary_loader import GlossaryLoader
 import cli_runner
 from graph.merge_util import merge_duplicate_nodes, print_merge_summary, remove_null_edges
+
+def _glossary_scope_prefix(glossary_path: Path, dataset_root: Path) -> str:
+    """Returns the dotted node_id prefix this glossary protects.
+
+    Root glossary returns "" (matches any node as fallback).
+    Subdomain glossaries return their dotted hierarchical prefix.
+
+    Example: dataset_v7/01_formal_sciences/01_mathematics/02_linear_algebra/glossary.md
+             → "01.01.02"
+    """
+    rel = glossary_path.parent.resolve().relative_to(dataset_root.resolve())
+    if rel == Path("."):
+        return ""
+    parts: List[str] = []
+    for component in rel.parts:
+        m = re.match(r"^(\d+)_", component)
+        if m is None:
+            logging.getLogger("main").warning(
+                "Glossary path '%s' has non-numbered component '%s' — treating as root scope.",
+                glossary_path, component,
+            )
+            return ""
+        parts.append(m.group(1))
+    return ".".join(parts)
+
+
+def find_protecting_glossary(
+    node_id: str,
+    glossaries: list,
+):
+    """Returns the most-specific glossary entries dict covering this node.
+
+    *glossaries* is a list of (scope, entries) tuples sorted by scope length
+    descending. Returns the first (longest-prefix) match, or the root entry
+    (scope="") as fallback.
+    """
+    for scope, entries in glossaries:
+        if scope == "" or node_id.startswith(scope + "."):
+            return entries
+    return None
+
 
 def _purge_orphaned_vectors(graph_store: Any, vector_store: Any) -> None:
     """Deletes Qdrant vectors for nodes that no longer exist in SQLite.
@@ -73,7 +115,7 @@ def _purge_orphaned_vectors(graph_store: Any, vector_store: Any) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Knowledge Compiler CLI v6.7")
+    parser = argparse.ArgumentParser(description="Knowledge Compiler CLI v7.6.1")
     parser.add_argument("--path", type=str, required=True, help="Path to input documents")
     parser.add_argument("--db", type=str, default="./data", help="Directory for databases")
     parser.add_argument("--schema", type=str, default="./domain_schema.json", help="Ontology schema")
@@ -84,9 +126,18 @@ def main() -> None:
     parser.add_argument("--workers", type=int, default=1, help="Parallel workers")
     parser.add_argument("--ctx", type=int, default=6144, help="LLM context window for extraction and synthesis")
     parser.add_argument("--analysis-ctx", type=int, default=512, help="LLM context window for intent/entity analysis (small prompts only)")
-    parser.add_argument("--rebuild", action="store_true", help="Clear databases and re-link from compiled artifacts (compile stale files only)")
-    parser.add_argument("--recompile", action="store_true", help="Force recompile all artifacts before re-linking (use with --rebuild)")
-    parser.add_argument("--clean", action="store_true", help="Delete compiled artifacts before rebuild, triggering full recompile (use with --rebuild)")
+    # TODO(v7.7): when --keep-graph is used, source files deleted between runs
+    # leave orphaned nodes and edges in SQLite. Add a prune_orphaned_nodes()
+    # analog of prune_orphaned_artifacts keyed on the source_files column.
+    parser.add_argument("--keep-graph", action="store_true",
+                        help="Skip the SQLite/Qdrant wipe before linking. Useful for fast iteration when "
+                             "you have not removed any files from the dataset. Note: orphaned nodes from "
+                             "deleted source files will not be cleaned up.")
+    parser.add_argument("--rebuild", action="store_true",
+                        help="[DEPRECATED] Now the default behaviour. Pass --keep-graph to opt out of the "
+                             "SQLite/Qdrant wipe. Will be removed in v7.8.0.")
+    parser.add_argument("--recompile", action="store_true", help="Force recompile all artifacts before re-linking")
+    parser.add_argument("--clean", action="store_true", help="Delete compiled artifacts before rebuild, triggering full recompile")
     parser.add_argument("--densify", action="store_true", help="Run densification pass")
     parser.add_argument("--cleanup", action="store_true", help="Merge duplicate nodes and remove self-loops")
     parser.add_argument("--resolve-synonyms", action="store_true", help="Merge near-duplicate nodes via vector similarity")
@@ -94,6 +145,12 @@ def main() -> None:
     parser.add_argument("--batch", type=str, help="Path to a specific file containing batch queries")
     parser.add_argument("--diagnose", action="store_true", help="Run calibration and structural diagnostic after build")
     args = parser.parse_args()
+
+    if args.rebuild:
+        print(
+            "[DEPRECATED] --rebuild is now the default. Use --keep-graph to skip the SQLite/Qdrant wipe.",
+            file=sys.stderr,
+        )
 
     os.makedirs(args.db, exist_ok=True)
     sqlite_path = os.path.join(args.db, "knowledge_compiler.db")
@@ -103,15 +160,18 @@ def main() -> None:
     assets_path = os.path.join(args.db, "assets")
     dataset_name = os.path.basename(os.path.normpath(args.path))
 
-    # Compilation cache — always created; only used when --rebuild is passed.
+    # Compilation cache is always active (v7.6.1); the modern artifact path is
+    # the only ingestion path remaining.
     compilation_cache = CompilationCache(data_dir=Path(args.db))
 
-    if args.rebuild:
-        # --rebuild --clean: wipe compiled artifacts → forces full recompile.
-        if getattr(args, "clean", False):
-            compilation_cache.clean_dataset(dataset_name)
-            print(f"[INFO] Compiled artifacts for '{dataset_name}' cleared.")
-        # Clear SQLite + Qdrant so the link phase starts from a fresh graph.
+    # --clean: wipe compiled artifacts → forces full recompile.
+    if args.clean:
+        compilation_cache.clean_dataset(dataset_name)
+        print(f"[INFO] Compiled artifacts for '{dataset_name}' cleared.")
+
+    # By default, wipe SQLite + Qdrant so the link phase starts from a fresh
+    # graph. --keep-graph opts out for fast incremental iteration.
+    if not args.keep_graph:
         for p in [sqlite_path, qdrant_path, llm_log_path, assets_path]:
             if os.path.exists(p):
                 if os.path.isdir(p): shutil.rmtree(p)
@@ -155,35 +215,61 @@ def main() -> None:
     for root, _dirs, filenames in os.walk(args.path):
         for fname in filenames:
             files.append(os.path.join(root, fname))
-    # TODO(v7.6.1): Multi-glossary support. Walk all glossary.md files in the dataset
-    # and treat each as glossary-protected within its subtree. See sprint prompt.
-    glossary_path = next((f for f in files if os.path.basename(f).lower() == "glossary.md"), None)
+
+    dataset_dir = Path(args.path).resolve()
+
+    # Multi-glossary support (v7.6.1). Walk every glossary.md in the dataset
+    # and treat each as glossary-protected within its subtree. The most-specific
+    # scope wins for any term that appears in multiple glossaries.
+    glossary_paths: List[str] = sorted(
+        f for f in files if os.path.basename(f).lower() == "glossary.md"
+    )
+    glossaries: List[Tuple[str, str]] = [
+        (_glossary_scope_prefix(Path(gp), dataset_dir), gp) for gp in glossary_paths
+    ]
+    # Sort by scope-prefix length descending so longest-match-wins lookup is
+    # a simple linear scan (root glossary, scope="", lands last).
+    glossaries.sort(key=lambda pair: len(pair[0]), reverse=True)
+
     dataset_paths = [
         f for f in files
         if f.lower().endswith((".md", ".pdf", ".json"))
         and os.path.basename(f).lower() not in {"glossary.md", "questions.md"}
     ]
 
-    lexicon_string = ""
-    if glossary_path:
-        loader = GlossaryLoader(glossary_path)
-        lexicon_string = loader.load_lexicon(strip_comments=True, terms_only=False)
-        print(f"[INFO] Loaded Lexicon ({len(lexicon_string)} characters)")
+    # Combined lexicon string: every glossary contributes its terms to the
+    # extraction-time vocabulary hint. Most-specific entries appear first so
+    # the prompt-truncation behaviour in the LLM still favours subdomain
+    # canonical terms over generic ones.
+    lexicon_parts: List[str] = []
+    for scope, gp in glossaries:
+        scope_label = scope or "<root>"
+        loader = GlossaryLoader(gp)
+        chunk = loader.load_lexicon(strip_comments=True, terms_only=False)
+        if chunk:
+            lexicon_parts.append(f"# Scope: {scope_label}\n{chunk}")
+    lexicon_string = "\n\n".join(lexicon_parts)
+    if lexicon_string:
+        print(
+            f"[INFO] Loaded {len(glossaries)} glossar{'y' if len(glossaries) == 1 else 'ies'} "
+            f"({len(lexicon_string)} characters total)."
+        )
 
-    dataset_dir = Path(args.path).resolve()
+    # Compilation cache is always active in v7.6.1.
+    active_cache = compilation_cache
+    force_recompile = args.recompile or args.clean
 
-    # Use compilation cache when rebuilding; fall back to legacy hash-skip otherwise.
-    active_cache = compilation_cache if args.rebuild else None
-    force_recompile = getattr(args, "recompile", False) or getattr(args, "clean", False)
-
-    # Phase 1: Glossary Ingestion
-    if glossary_path:
+    # Phase 1: Glossary Ingestion (one ingestion call per glossary so each
+    # produces its own .kir.json artifact; Change 1's path encoding makes the
+    # filenames unique).
+    for scope, gp in glossaries:
         cli_runner.process_ingestion_queue(
-            paths=[glossary_path], loader_pdf=loader_pdf, loader_md=loader_md,
+            paths=[gp], loader_pdf=loader_pdf, loader_md=loader_md,
             chunker=chunker, compiler=compiler, graph_store=graph_store,
             workers=args.workers, source="glossary", lexicon=lexicon_string,
             dataset_name=dataset_name, dataset_path=dataset_dir,
             compilation_cache=active_cache, force_recompile=force_recompile,
+            glossary_scope=scope,
         )
 
     # Phase 2: Dataset Ingestion (--densify alone skips this if no files changed)
@@ -199,22 +285,24 @@ def main() -> None:
     # Prune orphaned artifacts once, with the full combined file list.
     # Must run after both phases so glossary artifacts are not pruned by the
     # dataset phase (which only knows its own file subset).
-    if active_cache is not None:
-        all_ingested_paths = (
-            ([Path(glossary_path)] if glossary_path else [])
-            + [Path(p) for p in dataset_paths]
-        )
-        pruned = active_cache.prune_orphaned_artifacts(dataset_name, all_ingested_paths)
-        if pruned:
-            print(f"[CACHE] Pruned {pruned} orphaned artifact(s).")
+    all_ingested_paths = (
+        [Path(p) for p in glossary_paths]
+        + [Path(p) for p in dataset_paths]
+    )
+    pruned = active_cache.prune_orphaned_artifacts(
+        dataset_name, all_ingested_paths, dataset_path=dataset_dir
+    )
+    if pruned:
+        print(f"[CACHE] Pruned {pruned} orphaned artifact(s).")
 
     # Phase 3: Densification (Pruning) — runs regardless of whether ingestion ran
     if args.densify:
         compiler.densify_graph()
 
     # Phase 4: Graph cleanup — null edges first, then merge duplicate nodes.
-    # Always runs after a rebuild (entity fragmentation is guaranteed on fresh builds).
-    if args.cleanup or args.rebuild:
+    # Always runs after a graph wipe (entity fragmentation is guaranteed on fresh builds).
+    full_build = not args.keep_graph
+    if args.cleanup or full_build:
         n_null = remove_null_edges(sqlite_path)
         if n_null:
             print(f"[CLEANUP] Removed {n_null} null-endpoint edges.")
@@ -224,7 +312,7 @@ def main() -> None:
         _purge_orphaned_vectors(graph_store, vector_store)
 
     # Post-cleanup: verify SQLite ↔ Qdrant sync.
-    if args.rebuild or dataset_paths:
+    if full_build or dataset_paths:
         in_sync = compiler.verify_store_sync()
         if not in_sync:
             print("[WARNING] Store sync mismatch — see log for details.")

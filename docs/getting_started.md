@@ -57,51 +57,56 @@ knowledge-compiler/
 
 ## Build the Knowledge Graph
 
-### Full rebuild (recommended first run)
-
-```bash
-python main.py --path ./dataset_v7 --rebuild --densify
-```
-
-- `--rebuild` clears the SQLite graph and Qdrant store, compiles only stale files, then links all artifacts.
-- `--densify` runs the graph pruning pass after ingestion to remove low-consensus noise.
-
-### Warm rebuild (only recompile changed files)
-
-```bash
-python main.py --path ./dataset_v7 --rebuild --densify
-```
-
-After the first cold build, subsequent `--rebuild` calls skip files whose `.kir.json` artifact is still fresh. Only files with changed content (or a changed prompt/schema version) are re-extracted by the LLM. Unchanged files link in seconds from cached artifacts.
-
-### Force recompile everything
-
-```bash
-python main.py --path ./dataset_v7 --rebuild --recompile --densify
-```
-
-`--recompile` forces the LLM extraction phase to run for all files regardless of artifact freshness. Use this after modifying `domain_prompts.json` or `domain_schema.json` when you want to regenerate all KIR artifacts.
-
-### Wipe compiled artifacts and rebuild from scratch
-
-```bash
-python main.py --path ./dataset_v7 --rebuild --clean --densify
-```
-
-`--clean` deletes `data/compiled/{dataset}/` before the build, triggering a full cold recompile. Equivalent to `--recompile` plus pruning orphaned artifacts.
-
-### Incremental update (skip already-processed files)
+### First build (canonical invocation, v7.6.1+)
 
 ```bash
 python main.py --path ./dataset_v7 --densify
 ```
 
-Without `--rebuild`, the compiler uses the legacy SQLite hash check to skip unchanged files. The compilation cache is not used in this mode.
+- The compilation cache is always active; only stale files are recompiled.
+- SQLite + Qdrant are wiped before the link phase (the default), so consensus weights are reproducible from a clean slate.
+- `--densify` runs the graph pruning pass after ingestion to remove low-consensus noise.
+
+### Subsequent builds (incremental)
+
+```bash
+python main.py --path ./dataset_v7 --densify --keep-graph
+```
+
+`--keep-graph` skips the SQLite/Qdrant wipe and links new artifacts on top of the existing graph. Useful for fast iteration when no source files were deleted. (Note: orphaned nodes from deleted source files are not yet cleaned up; that's a v7.7 follow-up.)
+
+### Warm builds (only recompile changed files)
+
+```bash
+python main.py --path ./dataset_v7 --densify
+```
+
+After the first cold build, subsequent calls skip files whose `.kir.json` artifact is still fresh. Only files with changed content (or a changed prompt/schema version) are re-extracted by the LLM. Unchanged files link in seconds from cached artifacts.
+
+### Force recompile everything
+
+```bash
+python main.py --path ./dataset_v7 --recompile --densify
+```
+
+`--recompile` forces the LLM extraction phase to run for all files regardless of artifact freshness. Use this after modifying `domain_prompts.json` or `ir/schema.py` when you want to regenerate all KIR artifacts.
+
+### Wipe compiled artifacts and rebuild from scratch
+
+```bash
+python main.py --path ./dataset_v7 --clean --densify
+```
+
+`--clean` deletes `data/compiled/{dataset}/` before the build, triggering a full cold recompile.
+
+### `--rebuild` (deprecated)
+
+`--rebuild` is now the default behaviour and is no longer needed. Passing it still works but prints a deprecation notice on stderr. It will be removed in v7.8.0.
 
 ### Parallel ingestion (multiple workers)
 
 ```bash
-python main.py --path ./dataset_v7 --rebuild --densify --workers 4
+python main.py --path ./dataset_v7 --densify --workers 4
 ```
 
 Use `--workers N` with caution: each worker occupies a slice of GPU VRAM. On an RTX 3060 12GB, `--workers 2` is a safe maximum with `phi4:14b`.
@@ -143,9 +148,11 @@ Required:
   --path PATH          Directory containing .md, .pdf, or .json dataset files
 
 Build options:
-  --rebuild            Clear databases, compile stale files only, then link all artifacts
-  --recompile          Force recompile all files before linking (use with --rebuild)
-  --clean              Delete compiled artifacts before rebuild, forcing full recompile (use with --rebuild)
+  (default)            Use the compilation cache, recompile stale files, wipe SQLite+Qdrant before linking
+  --keep-graph         Skip the SQLite/Qdrant wipe (incremental linking on top of existing graph)
+  --recompile          Force recompile all files before linking
+  --clean              Delete compiled artifacts before rebuild, forcing full recompile
+  --rebuild            [DEPRECATED] Now the default; emits a stderr notice. Removed in v7.8.0.
   --densify            Run the graph densification (pruning) pass after ingestion
   --cleanup            Merge duplicate nodes and remove self-loops
   --resolve-synonyms   Merge near-duplicate nodes via vector similarity
@@ -241,8 +248,8 @@ Use `tools/cache_admin.py` to inspect or manage compiled artifacts and the LLM r
 # Show .kir.json artifact counts, sizes, and stale counts per dataset
 python tools/cache_admin.py --compilation-stats
 
-# Delete compiled artifacts for a dataset (forces full recompile on next --rebuild)
-python tools/cache_admin.py --recompile dataset_local
+# Delete compiled artifacts for a dataset (forces full recompile on next build)
+python tools/cache_admin.py --recompile dataset_v7
 
 # Show LLM cache hit rates and DB size
 python tools/cache_admin.py --stats
@@ -259,8 +266,8 @@ python tools/cache_admin.py --invalidate-model phi4:14b
 |---|---|---|
 | `Connection refused` on startup | Ollama not running | Run `ollama serve` in a separate terminal |
 | `Context Critical (>95%)` warning | Chunk too dense for `--ctx` | Increase `--ctx` (e.g., `--ctx 8192`) or reduce chunk size |
-| All queries return "Insufficient verified knowledge" | Empty or failed build | Run with `--rebuild` and check extraction logs in `./data/llm_logs/` |
+| All queries return "Insufficient verified knowledge" | Empty or failed build | Run `python main.py --path ./dataset_v7 --densify` and check extraction logs in `./data/llm_logs/` |
 | Graph shows only isolated nodes | Build ran without `--densify` | Re-run with `--densify` flag |
 | Web UI cannot connect to graph | Wrong Qdrant path | Ensure Qdrant data is at `./data/qdrant_data/` |
-| Warm rebuild still re-extracting all files | Prompt/schema changed | Run `--rebuild --recompile` once; subsequent rebuilds will be warm again |
-| Store sync mismatch warning after rebuild | Orphaned vectors in Qdrant | Run `--rebuild --cleanup` to merge duplicates and purge orphaned vectors |
+| Warm rebuild still re-extracting all files | Prompt/schema changed | Run `python main.py --path ./dataset_v7 --recompile` once; subsequent builds will be warm again |
+| Store sync mismatch warning after rebuild | Orphaned vectors in Qdrant | Run `python main.py --path ./dataset_v7 --cleanup --densify` to merge duplicates and purge orphaned vectors |

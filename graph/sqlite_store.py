@@ -59,6 +59,11 @@ class SQLiteGraphStore:
             existing_edge_cols = [row[1] for row in cursor.execute("PRAGMA table_info(edges)")]
             if "dataset_name" not in existing_edge_cols:
                 cursor.execute("ALTER TABLE edges ADD COLUMN dataset_name TEXT DEFAULT 'unknown'")
+            # v7.6.1: bridge_tier column for tiered traversal decay (Phase 4).
+            if "bridge_tier" not in existing_edge_cols:
+                cursor.execute(
+                    "ALTER TABLE edges ADD COLUMN bridge_tier TEXT DEFAULT 'same_subdomain'"
+                )
             conn.commit()
 
     def get_file_hash(self, file_path: str) -> Optional[str]:
@@ -125,8 +130,9 @@ class SQLiteGraphStore:
                 cursor = conn.cursor()
                 cursor.execute(
                     "INSERT INTO edges "
-                    "(id, source, target, relation, weight, citation_count, source_files, data, dataset_name) "
-                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    "(id, source, target, relation, weight, citation_count, source_files, data, "
+                    "dataset_name, bridge_tier) "
+                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                     (
                         edge_data["id"], edge_data["source"], edge_data["target"],
                         edge_data["relation"], edge_data.get("weight", 1.0),
@@ -134,6 +140,7 @@ class SQLiteGraphStore:
                         edge_data.get("source_files", "[]"),
                         json.dumps(edge_data),
                         edge_data.get("dataset_name", "unknown"),
+                        edge_data.get("bridge_tier", "same_subdomain"),
                     ),
                 )
                 conn.commit()

@@ -18,7 +18,7 @@ Algorithm (merge_duplicate_nodes):
   - Deletes all non-canonical duplicate nodes from the DB.
 
 Schema resilience: edge SELECT/INSERT uses PRAGMA table_info(edges) so future
-columns (is_bridge, causality_type, etc.) are preserved automatically during
+columns (bridge_tier, causality_type, etc.) are preserved automatically during
 the wipe-and-reinsert deduplication pass.
 """
 import json

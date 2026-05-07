@@ -102,6 +102,10 @@ class RelationEdge(BaseModel):
     confidence: float = Field(ge=0.0, le=1.0, default=0.5)
     reasoning: CoercedStr = Field(default="Inferred relation.")
     context_scope: CoercedStr = Field(default="Universal")
+    # bridge_tier is computed at link time from the dotted node_id prefixes;
+    # the default ensures backwards-compatible deserialisation of v7.6 .kir.json
+    # artifacts that pre-date this field. See pipeline.compile._compute_bridge_tier.
+    bridge_tier: Literal["same_subdomain", "cross_subdomain", "cross_pillar"] = "same_subdomain"
 
 class IRBatch(BaseModel):
     concepts: List[ConceptNode] = Field(default_factory=list)

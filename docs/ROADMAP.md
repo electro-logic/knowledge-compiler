@@ -1,7 +1,7 @@
 # Knowledge Compiler — Roadmap
 
 **Status:** Living document. Reflects intent, not commitment. Updated at the end of each shipped phase.
-**Current release:** v7.6.0 (Mathematics Corpus & Cross-Pillar Bridges)
+**Current release:** v7.6.1 (Cache Hardening, Bridge Tier Tagging, Multi-Glossary Loader)
 **Last updated:** 2026-05-07
 
 This document is forward-looking. The ground truth for what shipped is `CHANGELOG.md`; the rationale per release lives in `docs/release notes.md`.
@@ -10,25 +10,18 @@ The plan below replaces the previous v7.7-onward plan after considering the v8.0
 
 ---
 
-## v7.6.1 — Compilation Cache Hardening (housekeeping point release)
+## v7.6.1 — Cache Hardening, Bridge Tier Tagging, Multi-Glossary Loader ✅ shipped
 
-A targeted bug-fix release before Phase 4 work begins. No new features.
+Six interlocking changes bundled into one cold rebuild:
 
-### Issues fixed
+1. `_kir_stem` cache-key fix — both paths resolved before `relative_to`. Path-encoded artifact names land on disk.
+2. `_manifest_key` helper — manifest dict keys are resolved-relative strings, portable across cwds. Legacy keys auto-migrate on next save.
+3. `--rebuild` deprecated; cache always active; new `--keep-graph` to skip the SQLite/Qdrant wipe; legacy hash-skip path deleted.
+4. `bridge_tier` field on every `RelationEdge`, populated at link time. SQLite `edges.bridge_tier` column added via idempotent `ALTER`. Schema accepts it as optional.
+5. Multi-glossary loader: walks every `glossary.md`, derives a directory-based scope prefix, ingests each as a separate artifact.
+6. Root glossary cleanup: 53 → 3 entries (cross-cutting only); subdomain glossaries own everything else; demoted acronyms preserved as parenthesised entries plus atomic-file aliases.
 
-- **Cache-key path bug.** `_kir_stem` falls into its fallback branch whenever `--path` is relative because `Path.relative_to` does not normalise across relative-vs-absolute. Result: every `.kir.json` artifact is named with the bare basename instead of the path-encoded form. Two `.md` files with the same basename in different directories silently overwrite each other on disk. Fix: `.resolve()` both `source_path` and `dataset_path` before computing the relative path.
-- **Manifest portability.** The manifest currently uses `str(source_path)` as its dict key, so invoking `main.py` from a different cwd or with a different path style invalidates every cache entry. Fix: store the resolved-relative path string in the manifest key.
-- **`--rebuild` flag inversion.** The compilation cache is only active when `--rebuild` is passed. The modern caching path should be the default; `--rebuild` should only mean "wipe SQLite + Qdrant before linking" (which is what it currently does as a side effect). Fix: always activate the cache; rename `--rebuild` semantics; deprecate the legacy hash-skip path; add `--keep-graph` for incremental linking.
-
-### One-shot migration
-
-Existing `*.md.kir.json` artifacts in `data/compiled/dataset_v7/` use the old (broken) naming. The release ships with no automatic migration; the recommended path is `python tools/cache_admin.py --recompile dataset_v7` after upgrading. A documented warning surfaces if the old format is detected on disk.
-
-### Acceptance
-
-- Cold rebuild produces correctly path-encoded artifact names.
-- `python main.py --path ./dataset_v7 --densify` (no `--rebuild`) uses the cache and only recompiles stale files. Default invocation now does the right thing.
-- FPGA 19/19, mechanics 5/5, BRG-Q1 still pass.
+Migration: `python tools/cache_admin.py --recompile dataset_v7 && python main.py --path ./dataset_v7 --densify`.
 
 ---
 

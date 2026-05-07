@@ -39,6 +39,27 @@ _SOURCE_MULTIPLIERS: Dict[str, float] = {
 }
 
 
+def _compute_bridge_tier(source_node_id: str, target_node_id: str) -> str:
+    """Determines bridge tier from the dotted hierarchical node_id prefixes.
+
+    Format: pillar.subdomain[.specialty].seq → e.g. "01.01.02.0405" or "02.01.0001".
+    Returns one of "same_subdomain", "cross_subdomain", "cross_pillar".
+    """
+    src_parts = source_node_id.split(".")
+    tgt_parts = target_node_id.split(".")
+    if not src_parts or not tgt_parts:
+        return "same_subdomain"  # defensive default for malformed IDs
+    if src_parts[0] != tgt_parts[0]:
+        return "cross_pillar"
+    # Subdomain prefix: everything except the trailing sequence component.
+    # Handles 3-part (02.01.0001 → 02.01) and 4-part (03.01.01.0101 → 03.01.01) IDs.
+    src_subdomain = ".".join(src_parts[:-1])
+    tgt_subdomain = ".".join(tgt_parts[:-1])
+    if src_subdomain == tgt_subdomain:
+        return "same_subdomain"
+    return "cross_subdomain"
+
+
 class KnowledgeCompiler:
     """Commits IRBatch objects to the graph and vector stores with consensus tracking."""
 
@@ -187,6 +208,10 @@ class KnowledgeCompiler:
                 f"{rel.source}_{rel.relation}_{rel.target}".encode()
             ).hexdigest()
 
+            # Compute bridge tier from the dotted node_id prefixes. v7.7
+            # traversal logic consumes this to apply per-tier decay penalties.
+            rel.bridge_tier = _compute_bridge_tier(str(rel.source), str(rel.target))
+
             multiplier = _SOURCE_MULTIPLIERS.get(source_type, 0.85)
             existing = self.graph_store.get_edge(deterministic_id)
             if existing:
@@ -212,6 +237,7 @@ class KnowledgeCompiler:
                 rel_data["weight"] = rel.confidence * multiplier  # n=1: multiplier only
                 rel_data["source_files"] = json.dumps([source_file])
                 rel_data["dataset_name"] = self.dataset_name
+                rel_data["bridge_tier"] = rel.bridge_tier
                 self.graph_store.insert_edge(rel_data)
 
     def densify_graph(self) -> None:
@@ -303,6 +329,7 @@ class KnowledgeCompiler:
                             "citation_count": 1,
                             "source_files": "[]",
                             "data": "{}",
+                            "bridge_tier": _compute_bridge_tier(node_id, nbr_id),
                         })
                         similar_edges += 1
 

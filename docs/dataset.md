@@ -95,6 +95,18 @@ Directories that contain only subdirectories (e.g. `01_mathematics/` which holds
 
 Glossary file format: `# {Subdomain Name} Lexicon` heading, then `**{Term}**: {definition}.` lines, alphabetical, one entry per line. The math glossaries (`01_formal_sciences/01_mathematics/02_linear_algebra/glossary.md` etc.) are the reference.
 
+### Root vs Subdomain Glossaries (v7.6.1+)
+
+The multi-glossary loader assigns each `glossary.md` a directory-derived dotted scope prefix. The most-specific glossary wins for any node within its scope:
+
+- `dataset_v7/01_formal_sciences/01_mathematics/02_linear_algebra/glossary.md` protects nodes whose `node_id` starts with `01.01.02.`
+- `dataset_v7/02_natural_sciences/01_classical_mechanics/glossary.md` protects nodes starting with `02.01.`
+- `dataset_v7/glossary.md` is the **fallback for cross-cutting concepts only** — universal terms like `Dimensional Analysis`, `Newton (N)`, `SI Units` that span multiple pillars and don't belong to any single subdomain.
+
+**Edit-workflow note.** An expert curating one subdomain glossary cannot conflict with another subdomain — the scoping rule isolates them. To add a new term, edit the **most-specific** glossary that covers your node's scope. The root glossary is rarely the right answer; use it only for terms that genuinely span pillars (units, conventions, dimensional analysis).
+
+**Acronym handling.** Per-subdomain glossaries that own a term should mention the parenthesised acronym in the entry title where the acronym is in genuinely common technical use (`**Force (F)**:`, `**Block RAM (BRAM)**:`, `**Phase-Locked Loop (PLL)**:`). Always also list the acronym in the corresponding atomic file's `aliases:` frontmatter so query-side alias matching keeps working.
+
 ---
 
 ## Atomic File Format

@@ -1,4 +1,4 @@
-# 🧠 Knowledge Compiler (v7.6.0)
+# 🧠 Knowledge Compiler (v7.6.1)
 
 A modular, autonomous, local-first system that transforms raw engineering documents into a structured, queryable knowledge graph. It moves beyond traditional Vector RAG by acting as a **Probabilistic Neuro-Symbolic Consensus Engine** — compiling text into a Knowledge Intermediate Representation (KIR) that enforces strict domain physics, tracks weighted causal relationships, and mathematically arbitrates industry consensus across conflicting sources.
 
@@ -14,13 +14,13 @@ Imagine you feed your AI an ASIC manual from 2004 and a modern Xilinx FPGA manua
 > *"Clock gating is an effective way to reduce dynamic power consumption. However, it can also introduce clock skew. You should use it carefully."*
 > *(Result: Conflicting, non-committal text snippets that mix architectural domains.)*
 
-✅ **The Knowledge Compiler (v7.6.0):**
+✅ **The Knowledge Compiler (v7.6.1):**
 > *"DOMAIN CONFLICT: Clock Gating is standard practice in ASIC design [asic_design] but **CONTRADICTS** Clock Enable (CE) in FPGA fabric [fpga_fabric]. **DO NOT** use Clock Gating in an FPGA. The FPGA routing interconnect cannot guarantee balanced timing for gated clock signals, causing clock skew and metastability (confidence: 0.90, FPGA Fabric context). Use the dedicated Clock Enable (CE) pin instead, which suppresses register updates without altering the clock network."*
 > *(Result: Context-aware arbitration with explicit conflict detection, backed by a weighted causal path and enforceable domain laws.)*
 
 ---
 
-## 🚀 Core Architecture (The v7.6.0 Pillars)
+## 🚀 Core Architecture (The v7.6.1 Pillars)
 
 ### 1. Seven-Layer Scientific Hierarchy
 The engine enforces "Laws of the Land" via per-pillar `_schema/domain_schema.json` files that inherit from a global root via the `extends` field.
@@ -48,7 +48,7 @@ The graph survives hallucination through multi-source agreement with source-auth
 - **Deterministic Hashing:** Relations use full 32-char MD5 hashes of `source_relation_target` to merge overlapping extractions without key collisions.
 
 ### 5. Incremental Compilation (v7.2.5)
-Each source file compiles to a `.kir.json` artifact. On `--rebuild`, only stale files are re-extracted by the LLM; all artifacts link in seconds.
+Each source file compiles to a `.kir.json` artifact whose filename encodes the full dataset-relative path (`pillar__subdomain__file.md.kir.json`). On every build, only stale files are re-extracted by the LLM; all artifacts link in seconds. The compilation cache is always active in v7.6.1+.
 - **Cold rebuild** (no artifacts): ~10 min.
 - **Warm rebuild** (all fresh): < 30 s.
 - **Single-file change**: ≈ LLM extraction time for that file only.
@@ -119,10 +119,10 @@ ollama pull mxbai-embed-large
 ### 3. Build the knowledge graph
 ```bash
 # First build (compiles all files + links)
-python main.py --path ./dataset_v7 --rebuild --densify
+python main.py --path ./dataset_v7 --densify
 
-# Subsequent builds (only recompiles changed files)
-python main.py --path ./dataset_v7 --rebuild --densify
+# Subsequent builds — incremental, keep existing graph
+python main.py --path ./dataset_v7 --densify --keep-graph
 ```
 
 ### 4. Query the authority (CLI)
@@ -146,9 +146,11 @@ Required:
   --path PATH          Directory containing .md, .pdf, or .json dataset files
 
 Build options:
-  --rebuild            Clear graph, compile stale files only, then link all artifacts
-  --recompile          Force recompile all files before linking (use with --rebuild)
-  --clean              Delete compiled artifacts before rebuild, forcing full recompile (use with --rebuild)
+  (default)            Use the compilation cache, recompile stale files, wipe SQLite+Qdrant before linking
+  --keep-graph         Skip the SQLite/Qdrant wipe (incremental linking on top of existing graph)
+  --recompile          Force recompile all files before linking
+  --clean              Delete compiled artifacts before rebuild, forcing full recompile
+  --rebuild            [DEPRECATED] Now the default; emits a stderr notice. Removed in v7.8.0.
   --densify            Run the graph densification (pruning) pass after ingestion
   --cleanup            Merge duplicate nodes and remove self-loops
   --resolve-synonyms   Merge near-duplicate nodes via vector similarity

@@ -5,6 +5,46 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [7.6.1] — 2026-05-07
+
+### Cache Hardening, Bridge Tier Tagging, Multi-Glossary Loader
+
+#### Cache portability
+- **`_kir_stem`** (`graph/compilation_cache.py`): both `source_path` and `dataset_path` are now resolved before `relative_to` is computed, so `.kir.json` artifact filenames encode the full relative path (`pillar__subdomain__file.md.kir.json`). Same-basename collisions are no longer possible — required as a precondition for the multi-glossary loader.
+- **`_manifest_key`** (`graph/compilation_cache.py`): manifest dict keys are now resolved-relative path strings via a single helper. `get_artifact`, `load_artifact_with_meta`, `write_artifact`, `list_stale_artifacts`, and `prune_orphaned_artifacts` all route through it. Backwards-compatible read fallback rewrites legacy `str(source_path)` keys on next save; first conversion logs a one-line `INFO`.
+- The manifest is now portable across cwds and across relative-vs-absolute `--path` invocations.
+
+#### `--rebuild` deprecation, default invocation inversion
+- **`main.py`**: the compilation cache is always active. `--rebuild` is a deprecated alias that emits `[DEPRECATED] --rebuild is now the default. Use --keep-graph to skip the SQLite/Qdrant wipe.` on stderr, then proceeds. Will be removed in v7.8.0.
+- **New flag `--keep-graph`**: opts out of the SQLite/Qdrant wipe before linking, useful for fast incremental iteration when no source files were deleted. (Note: orphaned nodes from deleted source files are not yet cleaned up — `prune_orphaned_nodes` is a v7.7 task.)
+- **Canonical first build is now**: `python main.py --path ./dataset_v7 --densify`.
+- **Removed**: legacy SQLite-hash-skip path in `cli/ingestion.py:process_ingestion_queue`. The `compilation_cache is None` branch is now an explicit `ValueError`. Dead helpers `_build_text_tasks` and `_update_progress` deleted; unused `ThreadPoolExecutor`/`as_completed` imports removed.
+
+#### Bridge tier tagging on every edge
+- **`ir/schema.py`**: `RelationEdge.bridge_tier: Literal["same_subdomain", "cross_subdomain", "cross_pillar"] = "same_subdomain"`. Default ensures backwards-compatible deserialisation of v7.6 artifacts.
+- **`pipeline/compile.py`**: new `_compute_bridge_tier(source_node_id, target_node_id)` helper. Computes the tier from dotted node_id prefixes during `_process_and_commit_batch` before SQLite upsert. Handles 3-part (`02.01.0001`) and 4-part (`03.01.01.0101`) ID schemes via the "everything except the trailing sequence component" subdomain rule.
+- **`graph/sqlite_store.py`**: idempotent `ALTER TABLE edges ADD COLUMN bridge_tier TEXT DEFAULT 'same_subdomain'`. `insert_edge` writes the column. `get_decayed_subgraph` returns edges with `bridge_tier` populated for the v7.7 traversal layer.
+- **`schemas/atomic_node.schema.json`**: `bridge_tier` added as optional enum on every relation. Authors don't normally set it manually; it's compile-time-computed.
+
+#### Multi-glossary loader with scoped protection
+- **`main.py`**: walks every `glossary.md` in `dataset_v7/`, computes a directory-derived dotted scope prefix (`01.01.02` for linear algebra, `02.01` for mechanics, `""` for the root fallback), sorts longest-prefix-first, and ingests each glossary as a separate `.kir.json` artifact. The path-encoded artifact filenames from the cache fix make this safe.
+- **New helper `_glossary_scope_prefix`** derives the prefix from the directory's leading `NN_` digits.
+- **New helper `find_protecting_glossary(node_id, glossaries)`** does longest-match lookup over a sorted list of (scope, entries) tuples; v7.7 traversal will consume it for scoped protection.
+- **`process_ingestion_queue`** accepts a new `glossary_scope: str = ""` parameter; current behaviour logs the scope at ingestion time. Wiring for the v7.7 protection enforcement is now in place.
+
+#### Root glossary cleanup (data migration)
+- **`dataset_v7/glossary.md`**: trimmed from 53 entries to 3 genuinely cross-cutting entries (`Dimensional Analysis`, `Newton (N)`, `SI Units`). The remaining 50 entries duplicated terms that the per-subdomain glossaries now own; the most-specific glossary wins under the new scoping rule.
+- **Subdomain glossary entries** updated to mention the parenthesised acronym for high-recognition terms: `Force (F)`, `Mass (m)`, `Acceleration (a)`, `Free Body Diagram (FBD)`, `Normal Force (N)`, `Block RAM (BRAM)`, `Clock Domain Crossing (CDC)`, `Clock Enable (CE)`, `Distributed RAM (LUTRAM)`, `Finite State Machine (FSM)`, `Phase-Locked Loop (PLL)`, `Single Event Upset (SEU)`, `Static Timing Analysis (STA)`, `Triple Modular Redundancy (TMR)`.
+- **`03.01.01.0115_clock_enable.md`**: `CE` added to `aliases:` (was missing — the only acronym in the demotion set not already in atomic-file frontmatter).
+
+#### One-shot artifact migration after upgrade
+```
+python tools/cache_admin.py --recompile dataset_v7
+python main.py --path ./dataset_v7 --densify
+```
+
+---
+
 ## [7.6.0] — 2026-05-07
 
 ### Added: Mathematics Corpus — Geometry, Linear Algebra, Analytic Geometry
