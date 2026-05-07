@@ -2,10 +2,10 @@
 
 ---
 
-# v7.6.1 — Cache Hardening, Bridge Tier Tagging, Multi-Glossary Loader
+# v7.6.2 — Cache Hardening, Bridge Tier Tagging, Multi-Glossary Loader, `si_unit` Metadata
 
 **Release Date:** May 2026
-**Theme:** Plumbing release. Six interlocking changes that all required a single cold rebuild — bundled into one sprint to amortise the rebuild cost.
+**Theme:** Plumbing release. Seven interlocking changes that all share a single cold rebuild — bundled into one sprint to amortise the rebuild cost. Originally scheduled as v7.6.1 (cache + bridge_tier + glossaries) plus v7.6.2 (`si_unit`); merged into one release after both turned out to require the same `compilation_version` bump.
 
 ## Why This Release
 
@@ -45,6 +45,12 @@ Every `RelationEdge` now carries `bridge_tier ∈ {same_subdomain, cross_subdoma
 
 `dataset_v7/glossary.md` shrinks from 53 entries to 3 (`Dimensional Analysis`, `Newton (N)`, `SI Units`). Subdomain glossaries own the rest. The "most-specific glossary wins" rule means an expert curating one subdomain glossary cannot silently conflict with another. Demoted acronyms — `(F)`, `(m)`, `(a)`, `(FBD)`, `(BRAM)`, `(CDC)`, `(CE)`, `(LUTRAM)`, `(FSM)`, `(PLL)`, `(SEU)`, `(STA)`, `(TMR)`, `(N)` — are preserved as parenthesised glossary entry titles plus atomic-file alias frontmatter.
 
+### 7. `si_unit` metadata on concept nodes
+
+`ConceptNode` gains an optional `si_unit: Optional[str] = None` field, persisted as a `nodes.si_unit` column in SQLite. Twelve atomic files are backfilled — six mechanics quantities (force, mass, acceleration, kinetic/static friction, normal force) and six digital-logic timing intervals (setup time, hold time, clock skew, negative slack, recovery time, removal time). Format is SymPy-parseable: `"N"`, `"kg"`, `"m/s**2"`, `"s"`.
+
+The framing matters: Gemini surfaced the broader "physics compiler with dimensional traversal" idea, which is correctly v9.0+ R&D track territory and depends on the flattened-AST representation we explicitly deferred. The cheap subset — `si_unit` as plain metadata that travels with the concept — lands now and earns its keep when v7.10 (numeric guardrails) and v7.11 (equation nodes) consume it. v7.6.2 itself does no validation; it just stores the field.
+
 ## Migration
 
 One cold rebuild after upgrade:
@@ -57,7 +63,7 @@ The first command deletes existing `.kir.json` artifacts; the second compiles fr
 
 ## What's Next
 
-v7.7 picks up the traversal-side work that consumes `bridge_tier`: tiered BFS decay, cross-pillar promotion gating, the `🌉 BRIDGE EVIDENCE` section in the Evidence Matrix, and the `prune_orphaned_nodes` follow-up for `--keep-graph`.
+v7.7 picks up the traversal-side work that consumes `bridge_tier`: tiered BFS decay, cross-pillar promotion gating, the `🌉 BRIDGE EVIDENCE` section in the Evidence Matrix, and the `prune_orphaned_nodes` follow-up for `--keep-graph`. v7.10 introduces format normalisation and unit-mismatch detection over `si_unit`; v7.11 adds equation nodes that use `si_unit` for dimensional bookkeeping.
 
 ---
 

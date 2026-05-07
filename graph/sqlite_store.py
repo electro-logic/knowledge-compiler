@@ -59,11 +59,14 @@ class SQLiteGraphStore:
             existing_edge_cols = [row[1] for row in cursor.execute("PRAGMA table_info(edges)")]
             if "dataset_name" not in existing_edge_cols:
                 cursor.execute("ALTER TABLE edges ADD COLUMN dataset_name TEXT DEFAULT 'unknown'")
-            # v7.6.1: bridge_tier column for tiered traversal decay (Phase 4).
+            # v7.6.2: bridge_tier column for tiered traversal decay (Phase 4).
             if "bridge_tier" not in existing_edge_cols:
                 cursor.execute(
                     "ALTER TABLE edges ADD COLUMN bridge_tier TEXT DEFAULT 'same_subdomain'"
                 )
+            # v7.6.2: si_unit column on nodes for physical-quantity metadata.
+            if "si_unit" not in existing_node_cols:
+                cursor.execute("ALTER TABLE nodes ADD COLUMN si_unit TEXT")
             conn.commit()
 
     def get_file_hash(self, file_path: str) -> Optional[str]:
@@ -102,6 +105,7 @@ class SQLiteGraphStore:
                 data.get("domain", "digital_logic"),
                 json.dumps(data),
                 dataset_name,
+                data.get("si_unit"),
             )
             for node_id, data, node_type in nodes
         ]
@@ -109,8 +113,8 @@ class SQLiteGraphStore:
             with sqlite3.connect(self.db_path) as conn:
                 conn.executemany(
                     "INSERT OR REPLACE INTO nodes "
-                    "(id, name, type, layer, functional_role, domain, data, dataset_name) "
-                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                    "(id, name, type, layer, functional_role, domain, data, dataset_name, si_unit) "
+                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
                     rows,
                 )
         except sqlite3.Error as e:

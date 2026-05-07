@@ -95,7 +95,28 @@ Directories that contain only subdirectories (e.g. `01_mathematics/` which holds
 
 Glossary file format: `# {Subdomain Name} Lexicon` heading, then `**{Term}**: {definition}.` lines, alphabetical, one entry per line. The math glossaries (`01_formal_sciences/01_mathematics/02_linear_algebra/glossary.md` etc.) are the reference.
 
-### Root vs Subdomain Glossaries (v7.6.1+)
+### SI Units (v7.6.2+)
+
+Concept nodes representing physical quantities carry an optional `si_unit` string in their YAML frontmatter:
+
+```yaml
+name: Force
+node_type: concept
+si_unit: "N"
+```
+
+Format conventions:
+
+- **SymPy-parseable strings.** Multiplication is `*`, division is `/`, power is `**`. Example: `"kg*m/s**2"`.
+- **Common derived units are acceptable** when they're standard in the field: `N` (force), `J` (energy), `Hz` (frequency), `Pa` (pressure), `W` (power), `C` (charge), `V` (voltage), `A` (current); `"ohm"` for electrical resistance (ASCII-safe).
+- **Base SI units when no standard derived name applies**: `"kg"`, `"m"`, `"s"`, `"K"`, `"mol"`, `"cd"`, `"m/s**2"`, `"m**2"`, etc.
+- **Leave the field absent** (do not write `si_unit: null` explicitly) for concepts that are not physical quantities: mathematical objects, algorithms, geometric setups, failure modes, meta-concepts, organisational principles.
+
+Place the field next to `functional_role`, immediately above `aliases:` — that's the optional-metadata block.
+
+The field is currently informational only. v7.10 will add a numeric guardrail that uses `si_unit` for unit-mismatch detection in answers; v7.11 will use it for dimensional bookkeeping in equation nodes. Neither does validation today, so author with reasonable judgement and the v7.10 linter will catch format issues when they matter.
+
+### Root vs Subdomain Glossaries (v7.6.2+)
 
 The multi-glossary loader assigns each `glossary.md` a directory-derived dotted scope prefix. The most-specific glossary wins for any node within its scope:
 

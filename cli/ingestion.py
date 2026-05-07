@@ -186,12 +186,12 @@ def process_ingestion_queue(
     Compile phase: for each stale/missing file, extract → write .kir.json.
     Link phase:    load all artifacts for paths → commit to SQLite + Qdrant.
 
-    The compilation_cache argument is required as of v7.6.1; the legacy
+    The compilation_cache argument is required as of v7.6.2; the legacy
     SQLite-hash-skip path was removed.
     """
     if compilation_cache is None:
         raise ValueError(
-            "process_ingestion_queue requires a CompilationCache as of v7.6.1; "
+            "process_ingestion_queue requires a CompilationCache as of v7.6.2; "
             "the legacy SQLite-hash-skip path was removed."
         )
     _process_with_cache(

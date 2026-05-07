@@ -55,6 +55,14 @@ class BaseNode(BaseModel):
 class ConceptNode(BaseNode):
     sub_type: Optional[CoercedStr] = None
     description: CoercedStr = Field(default="No description provided.")
+    # SI unit of the quantity this concept represents, if any.
+    # Format: SymPy-parseable string. Multiplication is "*", division is "/",
+    # power is "**". Examples: "kg", "m/s**2", "kg*m/s**2", "s".
+    # Common derived units are also acceptable: "N", "J", "Hz", "Pa", "W".
+    # Leave as None for concepts that are not physical quantities (mathematical
+    # objects, algorithms, failure modes, geometric setups, meta-concepts).
+    # v7.10 will add a normaliser; v7.11 will add dimensional checking.
+    si_unit: Optional[str] = None
 
     @model_validator(mode='before')
     @classmethod

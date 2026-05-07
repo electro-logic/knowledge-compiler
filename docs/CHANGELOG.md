@@ -5,9 +5,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
-## [7.6.1] — 2026-05-07
+## [7.6.2] — 2026-05-07
 
-### Cache Hardening, Bridge Tier Tagging, Multi-Glossary Loader
+### Cache Hardening, Bridge Tier Tagging, Multi-Glossary Loader, `si_unit` Metadata
+
+> Bundles the v7.6.1 cache + bridge_tier + multi-glossary work with the v7.6.2 `si_unit` schema addition into a single release, so the corpus pays only one cold rebuild.
 
 #### Cache portability
 - **`_kir_stem`** (`graph/compilation_cache.py`): both `source_path` and `dataset_path` are now resolved before `relative_to` is computed, so `.kir.json` artifact filenames encode the full relative path (`pillar__subdomain__file.md.kir.json`). Same-basename collisions are no longer possible — required as a precondition for the multi-glossary loader.
@@ -37,7 +39,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - **Subdomain glossary entries** updated to mention the parenthesised acronym for high-recognition terms: `Force (F)`, `Mass (m)`, `Acceleration (a)`, `Free Body Diagram (FBD)`, `Normal Force (N)`, `Block RAM (BRAM)`, `Clock Domain Crossing (CDC)`, `Clock Enable (CE)`, `Distributed RAM (LUTRAM)`, `Finite State Machine (FSM)`, `Phase-Locked Loop (PLL)`, `Single Event Upset (SEU)`, `Static Timing Analysis (STA)`, `Triple Modular Redundancy (TMR)`.
 - **`03.01.01.0115_clock_enable.md`**: `CE` added to `aliases:` (was missing — the only acronym in the demotion set not already in atomic-file frontmatter).
 
+#### `si_unit` metadata on concept nodes
+- **`ir/schema.py`**: `ConceptNode.si_unit: Optional[str] = None`. SymPy-parseable string describing the SI unit of the physical quantity the concept represents. Absent for non-quantity concepts.
+- **`schemas/atomic_node.schema.json`**: `si_unit` accepted as an optional nullable string field. No format validation at this layer (deferred to v7.10).
+- **`graph/sqlite_store.py`**: idempotent `ALTER TABLE nodes ADD COLUMN si_unit TEXT` (matches the `bridge_tier` migration pattern). `upsert_nodes_batch` writes the column.
+- **`ingestion/atomic_md_loader.py`**: `si_unit` plumbed from frontmatter into `ConceptNode` for atomic files.
+- **Backfill** — 12 atomic concept nodes that represent physical quantities:
+  - Mechanics (6): force=`N`, mass=`kg`, acceleration=`m/s**2`, kinetic friction=`N`, static friction=`N`, normal force=`N`.
+  - Digital-logic timing (6): setup time, hold time, clock skew, negative slack, recovery time, removal time — all `s`.
+- **Skipped** by design: Newton's Second Law (a law, not a quantity — represented as an equation node in v7.11), Free Body Diagram and Inclined Plane (analytical patterns), Unit Consistency (meta-concept), all mathematics nodes (mathematical objects, not physical), all non-timing digital-logic nodes (circuit patterns / failure modes / resources), all cognitive-psychology nodes.
+- **Forward-references**: v7.10 (numeric guardrails) will add format normalisation and unit-mismatch detection in answers; v7.11 (equation nodes) will use `si_unit` for dimensional bookkeeping. v7.6.2 itself does no validation — it only stores the metadata.
+
 #### One-shot artifact migration after upgrade
+The `ir/schema.py` change bumps `compilation_version`, which invalidates non-deterministic artifacts:
 ```
 python tools/cache_admin.py --recompile dataset_v7
 python main.py --path ./dataset_v7 --densify

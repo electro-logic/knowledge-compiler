@@ -198,7 +198,10 @@ class AtomicMarkdownLoader:
         failures: List[FailureNode] = []
 
         if node_type == "concept":
-            concepts.append(ConceptNode(description=body, **base_fields))
+            concept_kwargs = dict(base_fields)
+            if "si_unit" in fm:
+                concept_kwargs["si_unit"] = fm.get("si_unit")
+            concepts.append(ConceptNode(description=body, **concept_kwargs))
         elif node_type == "pattern":
             patterns.append(PatternNode(
                 problem=body,

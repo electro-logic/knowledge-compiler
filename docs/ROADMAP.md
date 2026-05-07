@@ -1,7 +1,7 @@
 # Knowledge Compiler — Roadmap
 
 **Status:** Living document. Reflects intent, not commitment. Updated at the end of each shipped phase.
-**Current release:** v7.6.1 (Cache Hardening, Bridge Tier Tagging, Multi-Glossary Loader)
+**Current release:** v7.6.2 (Cache Hardening, Bridge Tier Tagging, Multi-Glossary Loader, `si_unit` Metadata)
 **Last updated:** 2026-05-07
 
 This document is forward-looking. The ground truth for what shipped is `CHANGELOG.md`; the rationale per release lives in `docs/release notes.md`.
@@ -10,9 +10,9 @@ The plan below replaces the previous v7.7-onward plan after considering the v8.0
 
 ---
 
-## v7.6.1 — Cache Hardening, Bridge Tier Tagging, Multi-Glossary Loader ✅ shipped
+## v7.6.2 — Cache Hardening, Bridge Tier Tagging, Multi-Glossary Loader, `si_unit` Metadata ✅ shipped
 
-Six interlocking changes bundled into one cold rebuild:
+Originally scheduled as v7.6.1 + v7.6.2; merged after both turned out to require the same `compilation_version` bump. Seven interlocking changes bundled into one cold rebuild:
 
 1. `_kir_stem` cache-key fix — both paths resolved before `relative_to`. Path-encoded artifact names land on disk.
 2. `_manifest_key` helper — manifest dict keys are resolved-relative strings, portable across cwds. Legacy keys auto-migrate on next save.
@@ -20,6 +20,7 @@ Six interlocking changes bundled into one cold rebuild:
 4. `bridge_tier` field on every `RelationEdge`, populated at link time. SQLite `edges.bridge_tier` column added via idempotent `ALTER`. Schema accepts it as optional.
 5. Multi-glossary loader: walks every `glossary.md`, derives a directory-based scope prefix, ingests each as a separate artifact.
 6. Root glossary cleanup: 53 → 3 entries (cross-cutting only); subdomain glossaries own everything else; demoted acronyms preserved as parenthesised entries plus atomic-file aliases.
+7. `si_unit` metadata field on `ConceptNode`. Optional, SymPy-parseable string. Twelve atomic files backfilled (6 mechanics, 6 timing). SQLite `nodes.si_unit` column added via idempotent `ALTER`. v7.10 / v7.11 will consume it.
 
 Migration: `python tools/cache_admin.py --recompile dataset_v7 && python main.py --path ./dataset_v7 --densify`.
 
@@ -71,7 +72,7 @@ The v7.6 ROADMAP scheduled calculus + probability + electromagnetism in one rele
 
 | Release | Subdomain | Target nodes | Notes |
 |---|---|---|---|
-| v7.8.0 | `01_formal_sciences/01_mathematics/02_linear_algebra` extension + `04_complex_analysis` (new) | already authored, ~20 nodes | The batch already in review. Merge after v7.6.1 ships. |
+| v7.8.0 | `01_formal_sciences/01_mathematics/02_linear_algebra` extension + `04_complex_analysis` (new) | already authored, ~20 nodes | The batch already in review. Merge after v7.6.2 ships. |
 | v7.8.1 | `01_formal_sciences/01_mathematics/05_calculus_and_analysis` | ~30 (limits, derivatives, integrals, fundamental theorem, Taylor series) | Adds rich material for cross-pillar bridges into mechanics (kinematics ↔ derivatives). |
 | v7.8.2 | `01_formal_sciences/01_mathematics/06_probability_and_statistics` | ~25 (random variables, distributions, CLT, hypothesis testing, Bayes) | Required by the v9.0 backlog's Dynamic Bayesian Truth Discovery; useful on its own. |
 | v7.8.3 | `02_natural_sciences/02_electromagnetism` | ~25 (Maxwell's four equations, Coulomb, Gauss, Ohm at the field level) | Unlocks complex-number → AC circuit phasor bridges. |
@@ -112,7 +113,7 @@ Promote the `must_compute` block from a benchmark-only check to a runtime guardr
 
 ### Planned work
 
-- **`pipeline/synthesis_linter.py`.** New module. After `deepseek-r1:14b` produces the final answer, regex-extract numeric values from the output and cross-check against the question's `expected_compute` block (when present) or against any equation node referenced in the evidence matrix.
+- **`pipeline/synthesis_linter.py`.** New module. After `deepseek-r1:14b` produces the final answer, regex-extract numeric values from the output and cross-check against the question's `expected_compute` block (when present) or against any equation node referenced in the evidence matrix. The `si_unit` metadata field (shipped in v7.6.2) gives this module dimensional awareness from day one — every concept's unit travels with the graph, ready to participate in unit-mismatch detection without a separate authoring pass.
 - **Atomic-node `expected_compute` schema.** Optional block on equation-typed nodes (precursor to v7.11). When the synthesis layer references an equation node, the linter binds variables from the question and verifies the LLM's stated answer matches the SymPy evaluation within tolerance.
 - **Mismatch behavior.** When a numeric mismatch is detected, the linter strips the offending sentence, appends a warning to the response, and surfaces the raw evidence matrix. The user sees: "the system computed X but the LLM said Y; here is the evidence the LLM had."
 - **CLI flag.** `--strict-numeric` makes a mismatch a hard error (exit non-zero) for batch / CI use.
@@ -133,7 +134,7 @@ This is the v8.0 `SymbolicModule` idea, *deliberately scoped down* to a tractabl
 
 The full v8.0 spec proposes flattening every equation into individual `SymbolicVariable` and `SymbolicOperator` nodes connected by `is_symbolic` edges. That's elegant — and it's also a year of work for marginal benefit on the current benchmarks. The mechanics benchmark already produces correct numerics including unit conversions. The critical missing capability is *deterministic computation when the LLM gets the algebra right but the arithmetic wrong*. A SymPy-evaluated equation node solves that without graph-topology changes.
 
-If quantitative trade-off questions later demand the full flattened AST (for symbolic inversion, dimensional checking, etc.), v7.11 stays compatible — the equation node already carries `sympy_repr`, which is exactly what a flattened AST would compile down to anyway.
+If quantitative trade-off questions later demand the full flattened AST (for symbolic inversion, dimensional checking, etc.), v7.11 stays compatible — the equation node already carries `sympy_repr`, which is exactly what a flattened AST would compile down to anyway. The `si_unit` field shipped in v7.6.2 lets the equation node's `variable_map` resolve each variable to its physical unit at evaluation time without any additional schema work.
 
 ### Planned work
 
@@ -255,9 +256,9 @@ Client-side Markov RWR with live recalculation as users tweak edge probabilities
 | Phase 3 — FPGA atomic corpus, relation validation | v7.3.0 | ✅ shipped |
 | Migration M.1–M.6 — Polymath restructure | v7.5.0 | ✅ shipped |
 | Phase 3.5 — Mathematics corpus & bridges | v7.6.0 | ✅ shipped |
-| Cache hardening & flag rationalisation | v7.6.1 | 🔜 next |
+| Cache hardening, bridge_tier, multi-glossary, `si_unit` metadata | v7.6.2 | ✅ shipped |
 | Bridge-aware traversal (3 tiers) | v7.7.0 | planned |
-| Linear algebra + complex analysis batch | v7.8.0 | authored, awaiting v7.6.1 |
+| Linear algebra + complex analysis batch | v7.8.0 | authored, awaiting v7.6.2 |
 | Calculus subdomain | v7.8.1 | planned |
 | Probability subdomain | v7.8.2 | planned |
 | Electromagnetism subdomain | v7.8.3 | planned |

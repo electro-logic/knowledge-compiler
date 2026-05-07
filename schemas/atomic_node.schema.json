@@ -76,6 +76,11 @@
       ],
       "description": "Primary functional role for reasoning queries, or null if inapplicable."
     },
+    "si_unit": {
+      "type": ["string", "null"],
+      "description": "SymPy-parseable SI unit string for concepts representing physical quantities (e.g. 'N', 'kg', 'm/s**2', 's'). Optional; absent for non-quantity concepts. See docs/dataset.md.",
+      "default": null
+    },
     "aliases": {
       "type": "array",
       "items": {

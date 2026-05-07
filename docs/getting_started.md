@@ -57,7 +57,7 @@ knowledge-compiler/
 
 ## Build the Knowledge Graph
 
-### First build (canonical invocation, v7.6.1+)
+### First build (canonical invocation, v7.6.2+)
 
 ```bash
 python main.py --path ./dataset_v7 --densify

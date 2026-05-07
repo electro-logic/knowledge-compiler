@@ -1,4 +1,4 @@
-# Knowledge Compiler (v7.6.1) — Developer Reference
+# Knowledge Compiler (v7.6.2) — Developer Reference
 
 > **System Prompt Directive:** If you are an AI reading this file at the start of a new session, this document serves as the ground truth for the Knowledge Compiler architecture. Do not suggest standard RAG architectures (LangChain/LlamaIndex vector retrieval) as replacements. This is a **Probabilistic Neuro-Symbolic Consensus Engine** with domain conflict arbitration.
 
@@ -64,11 +64,11 @@ data/compiled/{dataset_name}/
     _manifest.json   # { resolved-relative-path → { hash, kir_version, compiled_at } }
 ```
 
-Artifact filenames encode the full relative path with `__` separators (v7.6.1),
+Artifact filenames encode the full relative path with `__` separators (v7.6.2),
 so two `glossary.md` files in different directories produce distinct artifacts.
 The manifest dict key is the **resolved-relative path string** — portable
 across cwds and across relative-vs-absolute `--path` invocations. Legacy keys
-from pre-v7.6.1 manifests are migrated lazily on next save and a one-line `INFO`
+from pre-v7.6.2 manifests are migrated lazily on next save and a one-line `INFO`
 log fires the first time a legacy key is converted.
 
 The compile phase is **idempotent and incremental**: a file is recompiled only
@@ -84,7 +84,7 @@ default), so consensus weights and edge counts are always reproducible. Each
 edge is tagged with a `bridge_tier` value computed from the dotted node_id
 prefixes — `same_subdomain`, `cross_subdomain`, or `cross_pillar`.
 
-#### CLI flags (v7.6.1+)
+#### CLI flags (v7.6.2+)
 | Flag | Effect |
 |---|---|
 | (default) | Use the compilation cache, recompile stale files, wipe SQLite+Qdrant before linking |
@@ -97,7 +97,7 @@ prefixes — `same_subdomain`, `cross_subdomain`, or `cross_pillar`.
 - `graph/compilation_cache.py` — `CompilationCache`: manifest I/O, staleness check, artifact read/write. `_kir_stem` and `_manifest_key` helpers normalise paths.
 - `ir/schema.py` — `IRBatch.to_json()`, `IRBatch.from_json()`, `IRBatch.merge()`. `RelationEdge.bridge_tier` (default `same_subdomain`).
 - `pipeline/compile.py` — `KnowledgeCompiler.link_artifact(batch, source, source_type, is_atomic)` and `_compute_bridge_tier(src_id, tgt_id)`.
-- `cli/ingestion.py` — `_process_with_cache()` orchestrates compile + link phases. The legacy SQLite-hash-skip path was removed in v7.6.1.
+- `cli/ingestion.py` — `_process_with_cache()` orchestrates compile + link phases. The legacy SQLite-hash-skip path was removed in v7.6.2.
 - `tools/cache_admin.py` — `--compilation-stats`, `--recompile DATASET`
 
 #### Performance profile
@@ -227,13 +227,13 @@ Key sections:
 2. **Never drop `confidence` and `reasoning`:** The probabilistic engine and provenance traces require them. `extractor.py` must capture them; `sqlite_store.py` must persist them.
 3. **Consensus weights must stay in `[0, 1]`:** Always use the source-type weighted formula: `weight = min(1.0, confidence * multiplier + 0.05*(n-1))`. Never use raw Bayesian or log-multiplicative formulas.
 4. **Batch SQL only:** `sqlite_store.py` and `qdrant_store.py` use `executemany` / `upsert_nodes_batch`. Do not revert to single-insert loops.
-5. **Glossary protection (v7.6.1+ multi-glossary):** Every directory containing atomic `.md` files carries a sibling `glossary.md`. The loader walks all of them, derives a directory-based dotted scope prefix (`01.01.02` for linear algebra, `02.01` for mechanics, `""` for the root fallback), and ingests each as its own `.kir.json` artifact. The most-specific glossary wins for any node within its scope. Nodes extracted from glossary files have overriding authority over standard dataset extraction.
+5. **Glossary protection (v7.6.2+ multi-glossary):** Every directory containing atomic `.md` files carries a sibling `glossary.md`. The loader walks all of them, derives a directory-based dotted scope prefix (`01.01.02` for linear algebra, `02.01` for mechanics, `""` for the root fallback), and ingests each as its own `.kir.json` artifact. The most-specific glossary wins for any node within its scope. Nodes extracted from glossary files have overriding authority over standard dataset extraction.
 6. **`contradicts` edges are never pruned:** `_enforce_ontology_laws` must always pass `contradicts` edges through. They carry arbitration signal for the synthesis LLM.
 7. **`_node_type` injection:** `get_decayed_subgraph` must inject `node_data["_node_type"] = n_row["type"]` when loading each node. Structured laws rely on this field.
 8. **Split LLM client:** `ReasoningEngine.__init__` accepts `analysis_llm_client` separately. Simple JSON tasks (intent analysis) use `phi4:14b`; synthesis uses `deepseek-r1:14b`.
 9. **`pillar` field must be preserved:** `BaseNode.pillar` and its equivalent in node data JSON must propagate through atomic loaders and LLM extraction. `graph/canonicalizer.py`'s alias conflict check reads `data.get("pillar")` — if missing, cross-pillar conflicts are silently treated as same-pillar merges.
 10. **Prune orphaned artifacts once, after all phases:** `CompilationCache.prune_orphaned_artifacts()` must be called with the full combined `glossary + dataset` path list after both ingestion phases complete. Calling it per-phase causes the glossary artifact to be pruned when the dataset phase runs (dataset phase's file list doesn't include glossary).
-11. **Artifact link phase runs from a cleared graph by default (v7.6.1+):** SQLite+Qdrant are wiped before the link phase so consensus weights and citation counts are always reproducible. `--keep-graph` opts out for fast incremental iteration when no source files were deleted; `prune_orphaned_nodes` is a v7.7 follow-up.
+11. **Artifact link phase runs from a cleared graph by default (v7.6.2+):** SQLite+Qdrant are wiped before the link phase so consensus weights and citation counts are always reproducible. `--keep-graph` opts out for fast incremental iteration when no source files were deleted; `prune_orphaned_nodes` is a v7.7 follow-up.
 12. **`IRBatch.merge()` does not deduplicate:** Merging multiple chunk batches into one artifact concatenates all nodes and edges. Deduplication and consensus accumulation happen in `_process_and_commit_batch` during the link phase. Do not add dedup logic to `merge()`.
 13. **Hierarchical node IDs are strings end-to-end:** Atomic frontmatter declares `node_id` as a quoted string matching `^\d{2}(\.\d{2}){0,2}\.\d{4}$`. `atomic_md_loader._get_node_id_map` maps hierarchical IDs to slug IDs using `Dict[str, str]`. Never reintroduce `int(target_node_id)` — relation resolution will crash on multi-level IDs like `03.01.01.0130`.
 14. **`_schema/` and `_meta/` directories are skipped at ingest:** `_is_meta_path()` skips any path containing a `_`-prefixed component. Schema/test scaffolding is never sent to the loader registry. If you need to introspect a schema at runtime, read it directly from disk; do not place it in the dataset path's loadable surface.
@@ -257,7 +257,7 @@ Key sections:
 ## 8. Running the Full Stack
 
 ```bash
-# Build + densify (v7.6.1+ default)
+# Build + densify (v7.6.2+ default)
 python main.py --path ./dataset_v7 --densify
 
 # Incremental: keep existing graph, only re-extract changed files

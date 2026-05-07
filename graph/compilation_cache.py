@@ -141,7 +141,7 @@ class CompilationCache:
         files = manifest.get("files", {})
         entry = files.get(_manifest_key(source_path, dataset_path))
         if not entry:
-            # Legacy fallback: pre-v7.6.1 manifests keyed by raw str(source_path).
+            # Legacy fallback: pre-v7.6.2 manifests keyed by raw str(source_path).
             entry = files.get(str(source_path))
             if entry:
                 logger.info(

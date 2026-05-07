@@ -1,4 +1,4 @@
-# Architecture Glossary (v7.6.1)
+# Architecture Glossary (v7.6.2)
 
 ---
 
@@ -177,10 +177,13 @@ YAML-frontmatter `.md` files are parsed directly into an `IRBatch` without LLM i
 **Deterministic Edge Hashing**
 Edge IDs are MD5 hashes of `source_relation_target`. Ensures identical LLM extractions across multiple chunks merge into the same edge row rather than creating duplicates, eliminating `UNIQUE constraint failed` SQLite errors.
 
-**Glossary Protection (v7.6.1+ multi-glossary)**
+**Glossary Protection (v7.6.2+ multi-glossary)**
 Nodes extracted from any `glossary.md` are tagged as canonical and take precedence over conflicting dataset extractions. Every directory with atomic `.md` files carries a sibling `glossary.md`; the loader walks them all and assigns each a directory-derived dotted scope prefix.
 
-**Scoped Glossary Protection (v7.6.1+)**
+**`si_unit` (v7.6.2+)**
+Optional field on `ConceptNode`. SymPy-parseable string describing the SI unit of the physical quantity the concept represents. Absent for non-quantity concepts. Format: `"kg"`, `"m/s**2"`, `"N"`, `"s"`, etc. Stored in the SQLite `nodes.si_unit` column for queryability. v7.10 introduces normalisation; v7.11 introduces dimensional checking. Currently informational only — no traversal, retrieval, or synthesis path consumes it yet.
+
+**Scoped Glossary Protection (v7.6.2+)**
 A glossary at directory `D` protects nodes whose `node_id` hierarchical prefix matches `D`'s position in the dataset tree. The most-specific glossary wins for any node within its scope. Worked example: `01_formal_sciences/01_mathematics/02_linear_algebra/glossary.md` protects nodes starting with `01.01.02.`; `dataset_v7/glossary.md` is the fallback for cross-cutting concepts not covered by any subdomain glossary. The directory hierarchy itself is the source of truth for scope assignment — the helper `_glossary_scope_prefix` derives the prefix from each component's leading `NN_` digits.
 
 **Batch Upsert**
@@ -188,16 +191,16 @@ All nodes from a compilation batch are written to SQLite in a single `executeman
 
 ---
 
-## 9. Compilation Cache Concepts (v7.2.5+, hardened in v7.6.1)
+## 9. Compilation Cache Concepts (v7.2.5+, hardened in v7.6.2)
 
 **Compile → Link Model**
-Ingestion is split into two phases analogous to a C compiler. The **compile phase** extracts knowledge from each source file and serializes it as a `.kir.json` artifact. The **link phase** reads all artifacts and commits them to SQLite + Qdrant from a cleared graph (the v7.6.1 default; opt out with `--keep-graph`). This separation makes individual file recompilation possible without re-linking the entire dataset.
+Ingestion is split into two phases analogous to a C compiler. The **compile phase** extracts knowledge from each source file and serializes it as a `.kir.json` artifact. The **link phase** reads all artifacts and commits them to SQLite + Qdrant from a cleared graph (the v7.6.2 default; opt out with `--keep-graph`). This separation makes individual file recompilation possible without re-linking the entire dataset.
 
 **`.kir.json` Artifact**
-A JSON file storing one serialized `IRBatch` per source file. As of v7.6.1 the filename encodes the full dataset-relative path with `__` separators (e.g. `01_formal_sciences__01_mathematics__02_linear_algebra__01.01.02.0405_dot_product.md.kir.json`), so files with the same basename in different directories produce distinct artifacts. Includes metadata: `kir_version`, `compiled_at`, `source_hash`, `is_deterministic`, `source_type`, and `ingestion_source`. Stored under `data/compiled/{dataset_name}/`.
+A JSON file storing one serialized `IRBatch` per source file. As of v7.6.2 the filename encodes the full dataset-relative path with `__` separators (e.g. `01_formal_sciences__01_mathematics__02_linear_algebra__01.01.02.0405_dot_product.md.kir.json`), so files with the same basename in different directories produce distinct artifacts. Includes metadata: `kir_version`, `compiled_at`, `source_hash`, `is_deterministic`, `source_type`, and `ingestion_source`. Stored under `data/compiled/{dataset_name}/`.
 
-**Manifest key (v7.6.1)**
-The manifest dict key is the resolved-relative path string — portable across cwds and across relative-vs-absolute `--path` invocations. Pre-v7.6.1 manifests keyed by raw `str(source_path)` are migrated lazily on next save; the first conversion logs a one-line `INFO`.
+**Manifest key (v7.6.2)**
+The manifest dict key is the resolved-relative path string — portable across cwds and across relative-vs-absolute `--path` invocations. Pre-v7.6.2 manifests keyed by raw `str(source_path)` are migrated lazily on next save; the first conversion logs a one-line `INFO`.
 
 **Compilation Version**
 `SHA-256(domain_prompts.json || ir/schema.py)` — a hash of the prompt config and schema. When this changes, all non-deterministic (prose/PDF/JSON) artifacts are considered stale and will be recompiled on next build. Atomic `.md` artifacts are immune.
@@ -231,7 +234,7 @@ Each pillar/subdomain/specialty owns a `_schema/domain_schema.json` with an `ext
 
 ---
 
-## 11. Bridge Edges (v7.6.1+)
+## 11. Bridge Edges (v7.6.2+)
 
 **Bridge tier**
 Every `RelationEdge` carries a `bridge_tier` field in one of three values, computed at link time from the dotted node_id prefixes via `pipeline.compile._compute_bridge_tier`:
@@ -245,12 +248,12 @@ Every `RelationEdge` carries a `bridge_tier` field in one of three values, compu
 The 3-part natural-sciences (`02.01.0001`) and 4-part applied-sciences (`03.01.01.0101`) ID schemes are both handled by the "everything except the trailing sequence component" subdomain rule.
 
 **Where it lives**
-- `RelationEdge.bridge_tier` (Pydantic, defaulted to `same_subdomain` for backwards-compatible deserialisation of pre-v7.6.1 artifacts).
+- `RelationEdge.bridge_tier` (Pydantic, defaulted to `same_subdomain` for backwards-compatible deserialisation of pre-v7.6.2 artifacts).
 - SQLite `edges.bridge_tier` column (idempotent `ALTER TABLE` on store init).
 - `atomic_node.schema.json` accepts it as an optional enum, though authors normally don't set it manually — it's compile-time-computed.
 
 **Why it matters**
-Bridge edges let a single traversal compose a mathematical theorem, a physical law, and an engineering pattern into one chain of evidence. The BRG-Q1 benchmark ("parallel gravity component on a 30° incline") exercises this: entry nodes include `concept_sine_function` and `pattern_inclined_plane_analysis`, and the synthesis produces 49.0 N from the composed chain. v7.6.1 formalises what was previously detected ad-hoc; v7.7 adds the traversal-side decay and promotion logic that consumes it.
+Bridge edges let a single traversal compose a mathematical theorem, a physical law, and an engineering pattern into one chain of evidence. The BRG-Q1 benchmark ("parallel gravity component on a 30° incline") exercises this: entry nodes include `concept_sine_function` and `pattern_inclined_plane_analysis`, and the synthesis produces 49.0 N from the composed chain. v7.6.2 formalises what was previously detected ad-hoc; v7.7 adds the traversal-side decay and promotion logic that consumes it.
 
 **Contradicts pairs across pillars**
 Cross-pillar `contradicts` edges encode genuine paradigm splits — e.g., Euclidean Geometry ↔ Non-Euclidean Geometry, where the same statement (triangle angle sum = 180°) is true in one frame and false in another. The synthesis prompt sees these in the DOMAIN CONFLICTS section.

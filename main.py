@@ -1,5 +1,5 @@
 """
-CLI entry point for Knowledge Compiler v7.6.1.
+CLI entry point for Knowledge Compiler v7.6.2.
 
 Wires together all components (LLM clients, graph/vector stores, loaders,
 chunker, compiler, reasoner) and dispatches to the appropriate run mode:
@@ -115,7 +115,7 @@ def _purge_orphaned_vectors(graph_store: Any, vector_store: Any) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Knowledge Compiler CLI v7.6.1")
+    parser = argparse.ArgumentParser(description="Knowledge Compiler CLI v7.6.2")
     parser.add_argument("--path", type=str, required=True, help="Path to input documents")
     parser.add_argument("--db", type=str, default="./data", help="Directory for databases")
     parser.add_argument("--schema", type=str, default="./domain_schema.json", help="Ontology schema")
@@ -160,7 +160,7 @@ def main() -> None:
     assets_path = os.path.join(args.db, "assets")
     dataset_name = os.path.basename(os.path.normpath(args.path))
 
-    # Compilation cache is always active (v7.6.1); the modern artifact path is
+    # Compilation cache is always active (v7.6.2); the modern artifact path is
     # the only ingestion path remaining.
     compilation_cache = CompilationCache(data_dir=Path(args.db))
 
@@ -218,7 +218,7 @@ def main() -> None:
 
     dataset_dir = Path(args.path).resolve()
 
-    # Multi-glossary support (v7.6.1). Walk every glossary.md in the dataset
+    # Multi-glossary support (v7.6.2). Walk every glossary.md in the dataset
     # and treat each as glossary-protected within its subtree. The most-specific
     # scope wins for any term that appears in multiple glossaries.
     glossary_paths: List[str] = sorted(
@@ -255,7 +255,7 @@ def main() -> None:
             f"({len(lexicon_string)} characters total)."
         )
 
-    # Compilation cache is always active in v7.6.1.
+    # Compilation cache is always active in v7.6.2.
     active_cache = compilation_cache
     force_recompile = args.recompile or args.clean
 
