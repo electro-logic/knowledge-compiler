@@ -241,9 +241,13 @@ increases   decreases   used_in     implies     mitigates
 | `implements` | A is the procedural realization of B. Pattern → concept it applies. |
 | `depends_on` | A requires B to be valid. Pythagorean theorem depends_on right triangle. |
 | `contradicts` | A and B are incompatible in specific contexts. Must add `context_scope`. |
-| `similar_to` | A and B are conceptually analogous. Always `causality_type: correlative`. |
+| `similar_to` | A and B are conceptually analogous. Omit `causality_type` (similarity has no causal semantics). |
 
-**Causality type rules** (v7.6.4 — `soft` is no longer permitted):
+**Causality type rules** (v7.6.4 — canonical, runtime-enforced):
+
+> **Allowed values: `hard` or `correlative` only.** The field is optional.
+> **`soft` is rejected** by the linter, the Pydantic model (`Optional[Literal["hard", "correlative"]]`), and the JSON schema enum. Do not author it. If you encounter it in legacy material, replace with `correlative`.
+
 - `hard` — mathematical or physical necessity. Proven theorems, physical laws.
 - `correlative` — observed association, including "best practice" / "often required" patterns and statistical correlations. Use this for any relation that isn't strictly mechanical.
 - **Field is optional.** Omit entirely on `similar_to` and `trades_off` (no causality semantics) and on relations where the association isn't inherently causal.

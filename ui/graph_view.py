@@ -106,6 +106,7 @@ def _add_nodes(
             },
             font={"size": 13, "color": "white"},
             title=tooltip,
+            prov_html=tooltip,
         )
         added_ids.add(nid)
 
@@ -213,6 +214,21 @@ def _inject_inspector(html: str, focus_target: str) -> str:
         )
 
     inject_js = f"""
+    function kcHtmlTitle(html) {{
+        var container = document.createElement("div");
+        container.innerHTML = html;
+        return container;
+    }}
+    nodes.forEach(function(n) {{
+        if (typeof n.title === "string") {{
+            nodes.update({{id: n.id, title: kcHtmlTitle(n.title)}});
+        }}
+    }});
+    edges.forEach(function(e) {{
+        if (typeof e.title === "string") {{
+            edges.update({{id: e.id, title: kcHtmlTitle(e.title)}});
+        }}
+    }});
     network.once("afterDrawing", function() {{ {focus_js} }});
     network.on("click", function(params) {{
         var overlay  = document.getElementById("kc-overlay");
@@ -229,7 +245,7 @@ def _inject_inspector(html: str, focus_target: str) -> str:
             var node = nodes.get(params.nodes[0]);
             if (node) {{
                 title_el.innerHTML = "Node Inspector";
-                content.innerHTML  = node.title || "<b>" + node.label + "</b>";
+                content.innerHTML  = node.prov_html || "<b>" + node.label + "</b>";
                 overlay.style.display = "block";
             }}
         }} else {{
@@ -258,7 +274,13 @@ def _inject_inspector(html: str, focus_target: str) -> str:
     """
 
     html = html.replace("<body>", f"<body>\n{overlay_html}")
-    html = html.replace("</script>", f"{inject_js}\n</script>", 1)
+    # Inject before the LAST </script> — that's the one PyVis emits after
+    # drawGraph(); has run, so `nodes`, `edges`, and `network` are defined as
+    # globals at that point. Targeting the first </script> lands inside a
+    # tiny helper block at the top of the file, before any of them exist.
+    last_close = html.rfind("</script>")
+    if last_close != -1:
+        html = html[:last_close] + inject_js + "\n" + html[last_close:]
     return html
 
 
