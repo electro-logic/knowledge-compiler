@@ -15,7 +15,7 @@ from typing import Any, Dict, List, Set
 
 from pyvis.network import Network
 
-from ui.constants import NODE_COLORS, RELATION_COLORS
+from ui.constants import NODE_COLORS, RELATION_COLORS, BRIDGE_TIER_COLORS
 
 
 def build_graph_html(
@@ -31,6 +31,7 @@ def build_graph_html(
     gravity: int,
     spring_len: int,
     show_labels: bool,
+    color_by_tier: bool = False,
 ) -> str:
     """Generates a self-contained vis.js HTML string from the graph data.
 
@@ -54,7 +55,8 @@ def build_graph_html(
 
     _add_nodes(net, nodes, selected_types, selected_domains, search_query,
                show_only_path, highlight_set, added_ids)
-    _add_edges(net, edges, added_ids, show_only_path, highlight_edge_set, show_labels)
+    _add_edges(net, edges, added_ids, show_only_path, highlight_edge_set,
+               show_labels, color_by_tier)
 
     html = net.generate_html()
     html = _inject_inspector(html, focus_target)
@@ -115,6 +117,7 @@ def _add_edges(
     show_only_path: bool,
     highlight_edge_set: Set[tuple],
     show_labels: bool,
+    color_by_tier: bool,
 ) -> None:
     for e in edges:
         src, tgt = e["source"], e["target"]
@@ -126,7 +129,11 @@ def _add_edges(
             continue
 
         rel = e["relation"]
-        base_color = RELATION_COLORS.get(rel, "#64748b")
+        if color_by_tier:
+            tier = e["meta"].get("bridge_tier", "same_subdomain")
+            base_color = BRIDGE_TIER_COLORS.get(tier, "#64748b")
+        else:
+            base_color = RELATION_COLORS.get(rel, "#64748b")
         tooltip = _build_edge_tooltip(e)
         width = min(10.0, max(1.5, e["weight"] * 2.5)) + (3.5 if is_active else 0)
 
@@ -146,6 +153,7 @@ def _add_edges(
 
 def _build_node_tooltip(label: str, meta: dict, ntype: str, ndomain: str) -> str:
     desc = meta.get("description") or meta.get("problem") or meta.get("symptom") or ""
+    si_unit = meta.get("si_unit")
     base = (
         f"<b style='color:#38bdf8'>{label}</b><br>"
         f"<span style='color:#94a3b8'>Type:</span> {ntype.title()}<br>"
@@ -153,6 +161,11 @@ def _build_node_tooltip(label: str, meta: dict, ntype: str, ndomain: str) -> str
         f"<span style='color:#94a3b8'>Domain:</span> {ndomain}<br>"
         f"<span style='color:#94a3b8'>Role:</span> {meta.get('functional_role') or '—'}"
     )
+    if si_unit:
+        base += (
+            f"<br><span style='color:#94a3b8'>Unit:</span> "
+            f"<code style='color:#fbbf24'>{si_unit}</code>"
+        )
     if desc:
         snippet = desc[:140] + ("…" if len(desc) > 140 else "")
         base += (
@@ -166,11 +179,20 @@ def _build_edge_tooltip(e: dict) -> str:
     rel = e["relation"]
     scope = e["meta"].get("context_scope", "Universal")
     reasoning = e["meta"].get("reasoning", "")
+    bridge_tier = e["meta"].get("bridge_tier", "same_subdomain")
+    causality_type = e["meta"].get("causality_type")
+    tier_label = bridge_tier.replace("_", " ")
     base = (
         f"<b style='color:#facc15'>{rel}</b><br>"
         f"Weight: <b>{e['weight']:.3f}</b> &nbsp;|&nbsp; Citations: <b>{e['citations']}</b><br>"
-        f"Scope: <span style='color:#fb923c'>{scope}</span>"
+        f"Scope: <span style='color:#fb923c'>{scope}</span><br>"
+        f"Tier: <span style='color:#a78bfa'>{tier_label}</span>"
     )
+    if causality_type:
+        base += (
+            f" &nbsp;|&nbsp; Causality: "
+            f"<span style='color:#34d399'>{causality_type}</span>"
+        )
     if reasoning:
         snippet = reasoning[:160] + ("…" if len(reasoning) > 160 else "")
         base += (

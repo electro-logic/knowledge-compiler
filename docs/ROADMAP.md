@@ -284,6 +284,7 @@ Client-side Markov RWR with live recalculation as users tweak edge probabilities
 | Cache hardening, bridge_tier, multi-glossary, `si_unit` metadata | v7.6.2 | ✅ shipped |
 | Bug fixes from rebuild verification (bridge_tier hier-ID, si_unit on BaseNode) | v7.6.3 | ✅ shipped |
 | Validation tightening (causality_type, context_scope, confidence) | v7.6.4 | ✅ shipped |
+| Web UI v6.8 (Cleanup tab, v7.6.x field surfacing, linter --json) | webui v6.8 | ✅ shipped |
 | Bridge-aware traversal (3 tiers) | v7.7.0 | planned |
 | Linear algebra + complex analysis batch | v7.8.0 | authored, awaiting v7.6.2 |
 | Calculus subdomain | v7.8.1 | planned |

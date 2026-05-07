@@ -31,6 +31,16 @@ RELATION_COLORS: Dict[str, str] = {
     "decreases":    "#22c55e",
     "trades_off":   "#a855f7",
     "used_in":      "#94a3b8",
+    "implies":      "#7c3aed",
+}
+
+# v6.8: bridge-tier coloring is an alternate edge palette toggled from the
+# sidebar. Same-subdomain edges fade into neutral grey; cross-subdomain bridges
+# are visible-but-not-loud cyan; cross-pillar bridges are attention-getting rose.
+BRIDGE_TIER_COLORS: Dict[str, str] = {
+    "same_subdomain":  "#64748b",
+    "cross_subdomain": "#06b6d4",
+    "cross_pillar":    "#f43f5e",
 }
 
 NODE_COLORS: Dict[str, str] = {

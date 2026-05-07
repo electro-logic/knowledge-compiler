@@ -2,6 +2,54 @@
 
 ---
 
+# Web UI v6.8 — Dataset Cleanup Tab + v7.6.x Field Surfacing
+
+**Release Date:** May 2026
+**Theme:** Make the existing Streamlit dashboard genuinely useful for the active dataset cleanup work. The FPGA-only-era domain filter is gone; the v7.6.x metadata fields are visible; and there's a third tab dedicated to the linter output.
+
+## Why This Release
+
+v7.6.4 surfaced 28 linter warnings the user is now actively cleaning. Reading them as raw stdout is friction the dashboard should remove. v6.8 brings the linter into the UI, and while it's open it also fixes a few stale pieces that the polymath corpus expansion exposed.
+
+The relation between v7.6.x and v6.8 is symbiotic: v7.6.x added the schema fields (`bridge_tier`, `causality_type`, `si_unit`) and tightened the lint-time checks, and v6.8 makes that work *visible* — fields appear in tooltips, the bridge-tier toggle reveals the corpus's cross-pillar topology at a glance, and the Cleanup tab turns the linter output into actionable rows.
+
+## What's New
+
+### 1. Dataset Cleanup tab
+
+Third tab alongside Graph + Statistics. Runs `python tools/yaml_linter.py --dataset dataset_v7 --json` on first render, caches results, and displays findings as a filterable list. Filters compose: severity (error / warning), file substring, message substring. Each row shows a severity icon, the last 3 path segments, and the message; a Focus button (when the file resolves to a graph node) centers the graph view on that node, and a Show path button reveals the full path for manual copy.
+
+Re-run linter button clears the cache and re-runs the subprocess — useful after fixing a finding externally and wanting to see it disappear.
+
+### 2. v7.6.x fields in tooltips
+
+- **Edge tooltip** now shows `bridge_tier` (with underscore-stripped label) and `causality_type` (when present) alongside the existing relation/weight/citations/scope/reasoning fields.
+- **Node tooltip** shows `si_unit` (code-formatted, e.g. `kg·m/s`) when the field is populated. Non-quantity nodes are unchanged.
+
+### 3. Color edges by bridge tier (toggle)
+
+New sidebar toggle. When active, edges color via a tier-aware palette: neutral grey for same-subdomain, cyan for cross-subdomain, rose for cross-pillar. The legend swaps to match. With v7.6.3's bridge_tier fix in place (363/19/9 distribution) the toggle gives an at-a-glance view of where the cross-pillar topology lives — most of the graph fades into background grey, the few bridges into mathematics or mechanics pop.
+
+### 4. Dynamic domain filter
+
+The sidebar's domain multiselect is now populated from the loaded graph rather than a hardcoded list. Loading the dashboard on `dataset_v7` shows linear_algebra, geometry_and_topology, complex_analysis, classical_mechanics, digital_logic, cognitive_psychology, analytic_geometry — actual corpus content, not stale FPGA-era values.
+
+### 5. Linter `--json` flag
+
+`python tools/yaml_linter.py --dataset dataset_v7 --json` emits a structured JSON document on stdout. Existing CLI behaviour is preserved when `--json` is omitted; both modes share the same finding logic so they can't drift.
+
+## Verification
+
+- Streamlit boots cleanly (`/` HTTP 200, `/_stcore/health` `ok`).
+- All UI modules import cleanly; `web_ui.py` parses; `legend_html`, `get_distinct_domains`, `_try_resolve_node` smoke-tested with stand-in data.
+- `--json` output: 28 warnings, summary `135/0/135` (matches the human-readable `--dataset` invocation).
+
+## What's Next
+
+v6.9 or v7.7 candidate features deferred from v6.8: Bridge Health summary card in the Stats tab, confidence-threshold slider, linter→fix buttons. The full 4-panel editor (Wikipedia + AI + text + graph) is a separate sprint and a separate conversation.
+
+---
+
 # v7.6.4 — Validation Tightening
 
 **Release Date:** May 2026

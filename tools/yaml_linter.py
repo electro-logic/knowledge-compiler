@@ -385,8 +385,15 @@ def _check_alias_conflicts(
 def run_lint(
     files: List[Path],
     schema_dir: Path,
+    emit_json: bool = False,
 ) -> Tuple[int, int]:
-    """Lints all provided files. Returns (passed, failed) counts."""
+    """Lints all provided files. Returns (passed, failed) counts.
+
+    When emit_json=True (v6.8): structured findings are collected during the
+    lint pass and dumped to stdout as a single JSON object after all files
+    are validated. Stderr warnings and stdout per-file PASS lines are
+    suppressed in JSON mode so the output is parseable.
+    """
     node_schema = _load_json(schema_dir / "atomic_node.schema.json")
     pillar_taxonomy = _load_json(schema_dir / "pillar_taxonomy.json")
 
@@ -394,16 +401,25 @@ def run_lint(
     alias_map = _collect_aliases(files)
     canonical_context = _build_canonical_context_map(files)
 
+    findings: List[Dict[str, Any]] = []
+
     alias_conflicts = _check_alias_conflicts(alias_map, pillar_taxonomy, schema_dir)
     if alias_conflicts:
         _ALIAS_CONFLICT_LOG.parent.mkdir(parents=True, exist_ok=True)
         with open(_ALIAS_CONFLICT_LOG, "a", encoding="utf-8") as log_fh:
             for msg in alias_conflicts:
                 log_fh.write(msg + "\n")
-                print(f"  [WARN] {msg}", file=sys.stderr)
+                if not emit_json:
+                    print(f"  [WARN] {msg}", file=sys.stderr)
+                findings.append({
+                    "severity": "warning",
+                    "file_path": "",
+                    "message": msg,
+                })
 
     # ── Check _schema/ directories exist for all second-level subdirectories ──
-    if hasattr(files[0], 'parent') and files:
+    schema_warnings: List[str] = []
+    if files and hasattr(files[0], 'parent'):
         dataset_root = None
         for f in files:
             for parent in f.parents:
@@ -415,14 +431,16 @@ def run_lint(
         if dataset_root:
             for sub in sorted(dataset_root.iterdir()):
                 if sub.is_dir() and not sub.name.startswith("_"):
-                    schema_dir_check = sub / "_schema"
-                    if not schema_dir_check.exists():
-                        warnings.append(f"Missing _schema/ directory in {sub}")
+                    if not (sub / "_schema").exists():
+                        schema_warnings.append(f"Missing _schema/ directory in {sub}")
                     for subsub in sorted(sub.iterdir()):
                         if subsub.is_dir() and not subsub.name.startswith("_"):
-                            schema_dir_check2 = subsub / "_schema"
-                            if not schema_dir_check2.exists():
-                                warnings.append(f"Missing _schema/ directory in {subsub}")
+                            if not (subsub / "_schema").exists():
+                                schema_warnings.append(f"Missing _schema/ directory in {subsub}")
+    for msg in schema_warnings:
+        if not emit_json:
+            print(f"  [WARN] {msg}", file=sys.stderr)
+        findings.append({"severity": "warning", "file_path": "", "message": msg})
 
     passed = 0
     failed = 0
@@ -446,14 +464,39 @@ def run_lint(
             ok = False
 
         for w in warnings:
-            print(f"  [WARN] {w}", file=sys.stderr)
+            if not emit_json:
+                print(f"  [WARN] {w}", file=sys.stderr)
+            # File path is the fixed leading "<path>: " portion of the message.
+            file_path_str, _, msg = str(w).partition(": ")
+            findings.append({
+                "severity": "warning",
+                "file_path": file_path_str,
+                "message": msg or str(w),
+            })
         if ok:
             passed += 1
-            print(f"  [PASS] {f}")
+            if not emit_json:
+                print(f"  [PASS] {f}")
         else:
             failed += 1
             for err in errors:
-                print(f"  [FAIL] {err}")
+                if not emit_json:
+                    print(f"  [FAIL] {err}")
+                file_path_str, _, msg = str(err).partition(": ")
+                findings.append({
+                    "severity": "error",
+                    "file_path": file_path_str,
+                    "message": msg or str(err),
+                })
+
+    if emit_json:
+        json.dump(
+            {"findings": findings, "summary": {"passed": passed, "failed": failed}},
+            sys.stdout,
+            indent=2,
+            ensure_ascii=False,
+        )
+        sys.stdout.write("\n")
 
     return passed, failed
 
@@ -479,6 +522,11 @@ def main() -> None:
         default=_DEFAULT_SCHEMA_DIR,
         help=f"Schema directory (default: {_DEFAULT_SCHEMA_DIR})",
     )
+    parser.add_argument(
+        "--json",
+        action="store_true",
+        help="Emit findings as a JSON document on stdout (suppresses human-readable lines)",
+    )
     args = parser.parse_args()
 
     schema_dir: Path = args.schema.resolve()
@@ -495,9 +543,10 @@ def main() -> None:
         print("No .md files found.", file=sys.stderr)
         sys.exit(0)
 
-    passed, failed = run_lint(files, schema_dir)
+    passed, failed = run_lint(files, schema_dir, emit_json=args.json)
 
-    print(f"\n{passed} passed / {failed} failed / {passed + failed} total")
+    if not args.json:
+        print(f"\n{passed} passed / {failed} failed / {passed + failed} total")
     sys.exit(0 if failed == 0 else 1)
 
 

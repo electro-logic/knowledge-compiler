@@ -6,7 +6,7 @@ Update this file to retheme the dashboard without touching business logic.
 """
 import streamlit as st
 
-from ui.constants import NODE_COLORS, RELATION_COLORS
+from ui.constants import NODE_COLORS, RELATION_COLORS, BRIDGE_TIER_COLORS
 
 # ── CSS ───────────────────────────────────────────────────────────────────────
 
@@ -78,19 +78,32 @@ def _dot(color: str, label: str, rect: bool = False) -> str:
     return f"<span class='{cls}' style='background:{color}'></span>{label}"
 
 
-def legend_html() -> str:
-    """Returns an HTML legend row for node types and key relation colours."""
+def legend_html(color_by_tier: bool = False) -> str:
+    """Returns an HTML legend row for node types and key edge colours.
+
+    When color_by_tier=True (v6.8 sidebar toggle), the relation legend swaps
+    out for the three bridge_tier colours so the visual cue matches the graph.
+    """
     parts = [
         _dot(NODE_COLORS["concept"], "Concept"),
         _dot(NODE_COLORS["pattern"], "Pattern"),
         _dot(NODE_COLORS["failure"], "Failure"),
         "<span style='color:#475569;margin:0 6px'>│</span>",
-        _dot(RELATION_COLORS["causes"],      "causes",      rect=True),
-        _dot(RELATION_COLORS["fixes"],       "fixes",       rect=True),
-        _dot(RELATION_COLORS["contradicts"], "contradicts", rect=True),
-        _dot(RELATION_COLORS["depends_on"],  "depends_on",  rect=True),
-        _dot(RELATION_COLORS["prevents"],    "prevents",    rect=True),
     ]
+    if color_by_tier:
+        parts.extend([
+            _dot(BRIDGE_TIER_COLORS["same_subdomain"],  "same subdomain",  rect=True),
+            _dot(BRIDGE_TIER_COLORS["cross_subdomain"], "cross subdomain", rect=True),
+            _dot(BRIDGE_TIER_COLORS["cross_pillar"],    "cross pillar",    rect=True),
+        ])
+    else:
+        parts.extend([
+            _dot(RELATION_COLORS["causes"],      "causes",      rect=True),
+            _dot(RELATION_COLORS["fixes"],       "fixes",       rect=True),
+            _dot(RELATION_COLORS["contradicts"], "contradicts", rect=True),
+            _dot(RELATION_COLORS["depends_on"],  "depends_on",  rect=True),
+            _dot(RELATION_COLORS["prevents"],    "prevents",    rect=True),
+        ])
     return (
         "<div style='font-size:0.8em;color:#cbd5e1;margin-bottom:8px;"
         "display:flex;gap:10px;flex-wrap:wrap;align-items:center'>"

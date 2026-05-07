@@ -1,5 +1,5 @@
 """
-Knowledge Compiler Enterprise Dashboard — entry point (v6.7).
+Knowledge Compiler Enterprise Dashboard — entry point (v6.8).
 
 This file owns only page configuration, sidebar controls, session-state
 initialisation, and top-level layout routing.  All heavy logic lives in ui/.
@@ -8,10 +8,11 @@ import streamlit as st
 
 from ui.constants import RELATION_COLORS
 from ui.styles import inject_css, legend_html
-from ui.system import load_system, load_graph_data
+from ui.system import load_system, load_graph_data, get_distinct_domains
 from ui.graph_view import build_graph_html
 from ui.stats_view import render_stats_tab
 from ui.chat_view import render_chat_panel
+from ui.cleanup_view import render_cleanup_tab
 
 # ── Page config (must be first Streamlit call) ────────────────────────────────
 
@@ -26,6 +27,10 @@ inject_css()
 # ── System boot ───────────────────────────────────────────────────────────────
 
 graph_store, reasoner, lexicon = load_system()
+
+# ── Data load (must run before sidebar so the domain filter is dynamic) ───────
+
+nodes_data, edges_data = load_graph_data(graph_store.db_path)
 
 # ── Session state defaults ────────────────────────────────────────────────────
 
@@ -46,7 +51,7 @@ for _k, _v in _DEFAULTS.items():
 
 with st.sidebar:
     st.markdown("## 🧠 Knowledge Compiler")
-    st.caption("v6.7 · Grounded Authority Engine")
+    st.caption("v6.8 · Grounded Authority Engine")
     st.divider()
 
     st.markdown("**Layout**")
@@ -56,9 +61,10 @@ with st.sidebar:
     )
     _RATIOS = {"Balanced": [1, 1], "Wide Graph": [1.7, 1], "Wide Chat": [1, 1.7]}
 
-    is_fullscreen  = st.toggle("Fullscreen Graph",     value=False)
-    show_only_path = st.toggle("Isolate Reasoning Path", value=False)
+    is_fullscreen  = st.toggle("Fullscreen Graph",        value=False)
+    show_only_path = st.toggle("Isolate Reasoning Path",  value=False)
     show_labels    = st.toggle("Show Edge Labels",        value=False)
+    color_by_tier  = st.toggle("Color Edges by Bridge Tier", value=False)
 
     st.markdown("**Filter Nodes**")
     selected_types = st.multiselect(
@@ -66,10 +72,8 @@ with st.sidebar:
         default=["concept", "pattern", "failure"],
         label_visibility="collapsed",
     )
-    _all_domains = [
-        "digital_logic", "fpga_fabric", "asic_design",
-        "aerospace_hardware", "mechanical_logic",
-    ]
+    # v6.8: domains derived from the actual loaded graph, not hardcoded.
+    _all_domains = get_distinct_domains(nodes_data)
     selected_domains = st.multiselect(
         "Domains", _all_domains, default=_all_domains,
         label_visibility="collapsed",
@@ -124,16 +128,14 @@ with st.sidebar:
     except Exception:
         st.warning("Graph metrics unavailable")
 
-# ── Data load ─────────────────────────────────────────────────────────────────
-
-nodes_data, edges_data = load_graph_data(graph_store.db_path)
-
 # ── Full-screen graph mode (no chat column) ───────────────────────────────────
 
 if is_fullscreen:
-    tab_graph, tab_stats = st.tabs(["🕸 Knowledge Graph", "📊 Statistics"])
+    tab_graph, tab_stats, tab_cleanup = st.tabs([
+        "🕸 Knowledge Graph", "📊 Statistics", "🧹 Dataset Cleanup",
+    ])
     with tab_graph:
-        st.markdown(legend_html(), unsafe_allow_html=True)
+        st.markdown(legend_html(color_by_tier=color_by_tier), unsafe_allow_html=True)
         graph_html = build_graph_html(
             nodes_data, edges_data,
             selected_types, selected_domains,
@@ -142,10 +144,13 @@ if is_fullscreen:
             st.session_state.highlight_edges,
             st.session_state.focus_target,
             gravity, spring_len, show_labels,
+            color_by_tier=color_by_tier,
         )
         st.iframe(graph_html, height=720)
     with tab_stats:
         render_stats_tab(nodes_data, edges_data, graph_store)
+    with tab_cleanup:
+        render_cleanup_tab(nodes_data, edges_data, dataset_root="dataset_v7")
     st.stop()
 
 # ── Split layout: graph + chat ────────────────────────────────────────────────
@@ -153,10 +158,12 @@ if is_fullscreen:
 col_graph, col_chat = st.columns(_RATIOS[layout_preset], gap="medium")
 
 with col_graph:
-    tab_graph, tab_stats = st.tabs(["🕸 Knowledge Graph", "📊 Statistics"])
+    tab_graph, tab_stats, tab_cleanup = st.tabs([
+        "🕸 Knowledge Graph", "📊 Statistics", "🧹 Dataset Cleanup",
+    ])
 
     with tab_graph:
-        st.markdown(legend_html(), unsafe_allow_html=True)
+        st.markdown(legend_html(color_by_tier=color_by_tier), unsafe_allow_html=True)
         graph_html = build_graph_html(
             nodes_data, edges_data,
             selected_types, selected_domains,
@@ -165,11 +172,15 @@ with col_graph:
             st.session_state.highlight_edges,
             st.session_state.focus_target,
             gravity, spring_len, show_labels,
+            color_by_tier=color_by_tier,
         )
         st.iframe(graph_html, height=680)
 
     with tab_stats:
         render_stats_tab(nodes_data, edges_data, graph_store)
+
+    with tab_cleanup:
+        render_cleanup_tab(nodes_data, edges_data, dataset_root="dataset_v7")
 
 with col_chat:
     render_chat_panel(reasoner, lexicon, nodes_data, edges_data)

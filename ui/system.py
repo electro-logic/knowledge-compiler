@@ -118,6 +118,18 @@ def load_graph_data(db_path: str) -> Tuple[Dict, List]:
     return nodes, edges
 
 
+def get_distinct_domains(nodes: dict) -> List[str]:
+    """Returns sorted unique domain values present in the loaded graph.
+
+    Used by the sidebar to populate the domain multiselect dynamically rather
+    than from a hardcoded list — the corpus is no longer FPGA-only.
+    """
+    return sorted({
+        meta.get("domain") for meta in nodes.values()
+        if meta.get("domain")
+    })
+
+
 def compute_statistics(nodes: dict, edges: list, raw_stats: dict) -> dict:
     """Aggregates node/edge metadata into counts suitable for bar charts."""
     type_counts: Dict[str, int] = {}

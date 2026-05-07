@@ -5,6 +5,36 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [Web UI v6.8] — 2026-05-07
+
+### Dataset Cleanup tab + v7.6.x field surfacing
+
+The dashboard sat at v6.7 since the FPGA-only era. The hardcoded domain filter couldn't filter the polymath corpus, the `bridge_tier` / `causality_type` / `si_unit` fields the v7.6.x sprints added were invisible in tooltips, and the user was reviewing v7.6.4's 28 linter warnings by reading raw stdout. v6.8 closes those gaps.
+
+#### Changes
+- **Dynamic domain filter** (`ui/system.py:get_distinct_domains`, `web_ui.py`): the multiselect is now populated from the actual loaded graph rather than a stale hardcoded list. The data load was moved before the sidebar so the domain set is available at render time.
+- **Edge tooltip** surfaces `bridge_tier` (with the underscore-stripped human label) and `causality_type` (when present) alongside the existing relation/weight/citations/scope/reasoning fields.
+- **Node tooltip** surfaces `si_unit` (with a code-formatted unit string) when the field is populated. Non-quantity nodes still render the prior tooltip.
+- **Bridge-tier coloring toggle** (`Color Edges by Bridge Tier` sidebar toggle): when active, edges color via the new `BRIDGE_TIER_COLORS` palette — neutral grey for same-subdomain, cyan for cross-subdomain, rose for cross-pillar. The legend swaps to match.
+- **`tools/yaml_linter.py --json` flag**: emits a structured `{findings: [...], summary: {...}}` JSON document instead of human-readable lines. Enables clean integration with the new Cleanup tab. Existing CLI usage unchanged when `--json` is omitted.
+- **Dataset Cleanup tab** (`ui/cleanup_view.py`): third tab alongside Graph + Statistics. Runs the linter as a subprocess on first render and caches results in session state (Re-run linter button to refresh). Displays findings as filterable rows — by severity, by file substring, by message substring. Each finding has a Focus button that, when the file resolves to a node in the graph, sets `st.session_state.focus_target` so the graph view centers on that node. A Show path button reveals the full file path in a code block for manual copy.
+- **Version label bumped** v6.7 → v6.8 in the sidebar caption.
+- **Pre-existing `RELATION_COLORS` gap fixed**: added `implies` (was missing despite being one of the 15 valid relation types).
+
+#### Verification
+- `tools/yaml_linter.py --dataset dataset_v7 --json` → valid JSON, 28 warnings, summary 135/0/135 ✓
+- `streamlit run web_ui.py` boots cleanly; `/` returns HTTP 200, `/_stcore/health` returns `ok`.
+- All `ui/*` modules import cleanly.
+- Helper sanity tests pass: `get_distinct_domains` deduplicates and sorts; `legend_html(color_by_tier=True)` swaps to tier palette; `_try_resolve_node` correctly maps atomic file paths to slug-form node IDs (4/4 cases including the no-resolution fallback).
+
+#### Out of scope (deferred)
+- Bridge health summary card in the Stats tab — v6.9 or v7.7 candidate.
+- Confidence-threshold slider for edge filtering — sidebar is already busy.
+- Linter finding → "apply fix" buttons — risk-prone, defer until standalone editor exists.
+- Full 4-panel editor (Wikipedia + AI + text + graph) — different sprint.
+
+---
+
 ## [7.6.4] — 2026-05-07
 
 ### Validation tightening: linter, Pydantic, JSON schema, corpus migration
