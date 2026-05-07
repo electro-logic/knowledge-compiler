@@ -112,6 +112,7 @@ relations:
     relation: enables
     confidence: 0.95
     causality_type: hard
+    context_scope: Mathematics
     reasoning: "One precise sentence. No padding."
 ---
 
@@ -119,6 +120,8 @@ relations:
 
 Prose body here. 180–250 words exactly.
 ```
+
+**Every relation must declare a `context_scope`.** This is a required field on each relation per `schemas/atomic_node.schema.json`; omitting it fails the linter. Use the scope tag that matches the relation's domain (`Mathematics`, `Classical Mechanics`, `FPGA Fabric`, `Digital Logic`, etc.). For cross-pillar bridge edges, use the *target's* domain — the relation lives in the target's reasoning context.
 
 ---
 
@@ -404,6 +407,14 @@ RULE 7 — Apply causality_type correctly:
   correlative → statistical association (always paired with similar_to)
   Behavioral layer nodes MUST use soft or correlative. Never hard.
 
+RULE 7b — Every relation MUST declare a context_scope.
+  This is a required schema field. Use the scope tag matching the
+  relation's reasoning context: "Mathematics", "Classical Mechanics",
+  "FPGA Fabric", "Digital Logic", "Cognitive Psychology", etc.
+  For cross-pillar bridge edges, use the target node's scope —
+  the relation lives in the target's reasoning context.
+  Omitting context_scope fails the linter.
+
 RULE 8 — Prose: 180–250 words. One H1 heading. No subheadings.
 No bullet points. No numbered lists. End with a sentence connecting
 to an adjacent discipline. Avoid: strictly, universally, definitively,
@@ -436,6 +447,7 @@ relations:
     relation: depends_on
     confidence: 0.95
     causality_type: hard
+    context_scope: Mathematics
     reasoning: "One precise sentence explaining why this relation holds."
 ---
 

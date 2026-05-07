@@ -1,7 +1,7 @@
 {
-  "schema_version": "7.0",
+  "schema_version": "7.1",
   "extends": "../../_schema/domain_schema.json",
   "domain": "mathematics",
-  "valid_layers": ["axiomatic", "empirical", "mechanistic"],
-  "notes": "Axiomatic layer enforced. Formal proofs and definitions only. Behavioral causality law applies."
+  "valid_layers": ["axiomatic", "empirical", "mechanistic", "computational"],
+  "notes": "Concepts and theorems are axiomatic; algorithmic procedures (Gaussian elimination, complex multiplication, conjugate operations, etc.) are computational. Empirical/mechanistic reserved for derived numerical methods. Behavioral causality law applies."
 }

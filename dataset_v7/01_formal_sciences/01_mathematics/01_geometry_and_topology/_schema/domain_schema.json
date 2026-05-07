@@ -1,6 +1,6 @@
 {
   "schema_version": "7.0",
-  "extends": "../../../_schema/domain_schema.json",
+  "extends": "../../_schema/domain_schema.json",
   "domain": "mathematics",
   "subdomain": "geometry_and_topology",
   "notes": "Axiomatic layer enforced. Behavioral causality law applies."

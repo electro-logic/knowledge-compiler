@@ -4,122 +4,180 @@
 **Current release:** v7.6.0 (Mathematics Corpus & Cross-Pillar Bridges)
 **Last updated:** 2026-05-07
 
-This document is a forward-looking plan. The ground truth for what shipped is `CHANGELOG.md`; the rationale per release lives in `docs/release notes.md`.
+This document is forward-looking. The ground truth for what shipped is `CHANGELOG.md`; the rationale per release lives in `docs/release notes.md`.
+
+The plan below replaces the previous v7.7-onward plan after considering the v8.0 / v9.0 strategic specs. The decision was to **defer the full v8.0 strategic redesign** (full flattened-AST `SymbolicModule`, damped exponential consensus formula, MoE federation, sandboxed Conjecture Engine, strict SVG pipeline) and instead cherry-pick two specific, low-risk ideas from it. The rest is parked under a v9.0 R&D track to be revisited when the corpus and hardware envelope warrant it. See "Deferred Work" at the bottom for rationale.
 
 ---
 
-## Phase 4 — Bridge-Aware Traversal (v7.7, next)
+## v7.6.1 — Compilation Cache Hardening (housekeeping point release)
 
-The v7.6 corpus contains hand-authored cross-pillar bridge edges (math → mechanics) and proves they work end-to-end (BRG-Q1 = 49.0 N). Phase 4 makes them first-class citizens in the reasoner.
+A targeted bug-fix release before Phase 4 work begins. No new features.
+
+### Issues fixed
+
+- **Cache-key path bug.** `_kir_stem` falls into its fallback branch whenever `--path` is relative because `Path.relative_to` does not normalise across relative-vs-absolute. Result: every `.kir.json` artifact is named with the bare basename instead of the path-encoded form. Two `.md` files with the same basename in different directories silently overwrite each other on disk. Fix: `.resolve()` both `source_path` and `dataset_path` before computing the relative path.
+- **Manifest portability.** The manifest currently uses `str(source_path)` as its dict key, so invoking `main.py` from a different cwd or with a different path style invalidates every cache entry. Fix: store the resolved-relative path string in the manifest key.
+- **`--rebuild` flag inversion.** The compilation cache is only active when `--rebuild` is passed. The modern caching path should be the default; `--rebuild` should only mean "wipe SQLite + Qdrant before linking" (which is what it currently does as a side effect). Fix: always activate the cache; rename `--rebuild` semantics; deprecate the legacy hash-skip path; add `--keep-graph` for incremental linking.
+
+### One-shot migration
+
+Existing `*.md.kir.json` artifacts in `data/compiled/dataset_v7/` use the old (broken) naming. The release ships with no automatic migration; the recommended path is `python tools/cache_admin.py --recompile dataset_v7` after upgrading. A documented warning surfaces if the old format is detected on disk.
+
+### Acceptance
+
+- Cold rebuild produces correctly path-encoded artifact names.
+- `python main.py --path ./dataset_v7 --densify` (no `--rebuild`) uses the cache and only recompiles stale files. Default invocation now does the right thing.
+- FPGA 19/19, mechanics 5/5, BRG-Q1 still pass.
+
+---
+
+## v7.7 — Bridge-Aware Traversal (Phase 4)
+
+Make bridge edges first-class in the reasoner. This was the original plan and remains the highest-priority feature: the mechanics benchmark already shows entry-node retrieval over-reaching into the formal pillar (Q3 surfaces `concept_cartesian_coordinate_system` and `concept_unit_circle` for a kinetic-friction question). Bridge-aware decay closes that gap.
 
 ### Planned work
 
-- **`is_bridge` tagging at compile time.** Detect when an edge's `source.pillar != target.pillar` and set `is_bridge=true` on the `RelationEdge`. Persist in SQLite and the `.kir.json` artifact.
-- **Bridge-aware BFS decay.** Replace the uniform `0.85^depth` decay with a compound decay that adds a per-bridge-hop penalty:
+- **Three-tier `is_bridge` tagging at compile time.** Detect bridge depth on every `RelationEdge` and persist it in SQLite + the `.kir.json` artifact:
+  - `same_subdomain`: source and target share full `node_id` prefix through subdomain (e.g., `01.01.02.*` ↔ `01.01.02.*`).
+  - `cross_subdomain`: same pillar, different subdomain (e.g., the `roots_of_unity → unit_circle` edge in the new complex-analysis batch).
+  - `cross_pillar`: different pillars (e.g., `concept_sine_function → pattern_inclined_plane_analysis`).
+
+  This refines the original v7.6 binary `is_bridge` plan based on the complex-analysis batch findings.
+
+- **Tiered BFS decay.** Replace the uniform `0.85^depth` decay with a compound decay that adds a per-tier penalty:
   ```
-  bridge_decay = 0.7 ^ max(0, bridge_hops − 1)
-  total_weight = base_weight × (0.85 ^ depth) × bridge_decay
+  tier_decay = {same_subdomain: 1.00, cross_subdomain: 0.85, cross_pillar: 0.70}
+  total_weight = base_weight × (0.85 ^ depth) × ∏ tier_decay
   ```
-  First bridge hop is free; subsequent bridge hops compound. A 3-bridge chain at depth 4 yields weight 0.255 — visible as weak evidence rather than silently truncated.
-- **Bridge promotion rule.** A bridge edge becomes traversable only when supported by:
+  A 3-cross-pillar chain at depth 4 yields weight ≈ 0.18 — visible as weak evidence rather than silently truncated.
+
+- **Bridge promotion rule.** A `cross_pillar` edge becomes traversable only when supported by:
   - 2 secondary sources, OR
   - 1 primary + 1 secondary source, OR
   - 1 primary source with citation_count ≥ 3.
-  Single-source bridges are stored but not traversed. Catches the consensus-starvation failure mode for genuinely novel cross-domain insights.
-- **Dedicated Bridge section in the Evidence Matrix.** New `🌉 BRIDGE EVIDENCE` table appears between DOMAIN CONFLICTS and CAUSAL EVIDENCE. Each row tagged `[BRIDGE: pillar_A → pillar_B]` with the source/target pillars and `causality_type`.
-- **`tools/bridge_health.py`.** Diagnostic that reports: total bridges, bridges traversable under the promotion rule, longest bridge chain, top 10 bridges by composite weight, isolated bridges (one node missing).
+
+  Single-source cross-pillar bridges are stored but not traversed. `cross_subdomain` edges are not gated.
+
+- **🌉 BRIDGE EVIDENCE section in the matrix.** New table between DOMAIN CONFLICTS and CAUSAL EVIDENCE. Rows tagged `[BRIDGE: pillar_A → pillar_B]` or `[CROSS-SUBDOMAIN: subdomain_A → subdomain_B]`.
+
+- **`tools/bridge_health.py`.** Diagnostic that reports per-tier bridge counts, traversable-under-promotion-rule counts, longest bridge chain, top 10 by composite weight, and isolated bridges (one node missing).
 
 ### Acceptance
 
-- BRG-Q1 still resolves to 49.0 N. ✓ (already passes)
-- A new BRG-Q2 ("circle area from radius using π") composes geometry → analytic geometry through a bridge chain.
-- FPGA / mechanics regressions remain 19/19 and 5/5.
+- BRG-Q1 still resolves to 49.0 N (cross-pillar trig→mechanics chain still composes).
+- Mechanics Q3 (kinetic friction) **stops** surfacing `concept_cartesian_coordinate_system` and `concept_unit_circle` as top entry nodes — observable improvement in entry-node specificity.
+- A new BRG-Q2 covering complex-analysis composes `roots_of_unity → unit_circle → sine_function` through `cross_subdomain` edges and answers correctly.
+- FPGA 19/19, mechanics 5/5 remain green.
 
 ---
 
-## Phase 5 — Calculus, Probability, and Electromagnetism Corpus (v7.8)
+## v7.8 — Corpus Expansion (Phase 5, scoped down into smaller releases)
 
-Extend the formal- and natural-sciences pillars to give the bridge architecture more material to compose.
+The v7.6 ROADMAP scheduled calculus + probability + electromagnetism in one release. That's three separate authoring batches and was unrealistic. Split into three point releases.
 
-### Planned subdomains
+| Release | Subdomain | Target nodes | Notes |
+|---|---|---|---|
+| v7.8.0 | `01_formal_sciences/01_mathematics/02_linear_algebra` extension + `04_complex_analysis` (new) | already authored, ~20 nodes | The batch already in review. Merge after v7.6.1 ships. |
+| v7.8.1 | `01_formal_sciences/01_mathematics/05_calculus_and_analysis` | ~30 (limits, derivatives, integrals, fundamental theorem, Taylor series) | Adds rich material for cross-pillar bridges into mechanics (kinematics ↔ derivatives). |
+| v7.8.2 | `01_formal_sciences/01_mathematics/06_probability_and_statistics` | ~25 (random variables, distributions, CLT, hypothesis testing, Bayes) | Required by the v9.0 backlog's Dynamic Bayesian Truth Discovery; useful on its own. |
+| v7.8.3 | `02_natural_sciences/02_electromagnetism` | ~25 (Maxwell's four equations, Coulomb, Gauss, Ohm at the field level) | Unlocks complex-number → AC circuit phasor bridges. |
 
-| Pillar | Subdomain | Target nodes |
-|---|---|---|
-| `01_formal_sciences` | `04_calculus_and_analysis` | ~30 (limits, derivatives, integrals, fundamental theorem, Taylor series) |
-| `01_formal_sciences` | `05_probability_and_statistics` | ~25 (random variables, distributions, CLT, hypothesis testing, Bayes) |
-| `02_natural_sciences` | `02_electromagnetism` | ~25 (Maxwell's four equations, Coulomb, Gauss, Ohm at the field level) |
-| `99_cross_cutting` | bridges | Add probability ↔ FPGA radiation hardening, calculus ↔ control systems |
+Each release reuses the playbook: atomic file authoring → `yaml_linter` → `--rebuild --densify` → diagnostics → benchmark. Each ships with a per-subdomain `_meta/questions.md` and `_meta/test_matrix.json`. Each must include at least one `must_compute` numeric assertion to keep benchmarks honest.
 
-### Engineering work
+### Acceptance per point release
 
-- Reuse the v7.6 batch ingestion playbook (atomic file authoring → `yaml_linter` → `--rebuild --densify` → diagnostics → benchmark).
-- Add per-subdomain `_meta/questions.md` and `test_matrix.json`. Each must include at least one `must_compute` numeric assertion to keep benchmarks honest.
-- Stress-test the schema cascade with a fourth nesting level if any new subdomain warrants it.
-
-### Acceptance
-
-- Linter passes 0 errors on the merged corpus.
+- Linter: 0 errors on the merged corpus.
 - Subdomain benchmarks ≥ 90% pass rate.
-- BRG-Q1 still passes.
+- All previous benchmarks (FPGA, mechanics, BRG-Q1, BRG-Q2) still pass.
 - Graph diagnostics: isolated-node fraction stays under 25%.
 
 ---
 
-## Phase 6 — Multi-Document Conflict Scoring (v7.9)
+## v7.9 — Epistemic Schema Split (cherry-picked from v8.0)
 
-The current `contradicts` edge is binary. Two sources disagreeing weighs the same as twenty sources disagreeing. Phase 6 fixes this.
-
-### Planned changes
-
-- **Weighted `contradicts` edges.** Score conflicts by `n_sources_for / n_sources_against` and the source-authority multipliers on each side. The DOMAIN CONFLICTS table surfaces this ratio.
-- **Arbitration outcome.** Synthesis prompt receives an explicit verdict per conflict: `WINS_BY_AUTHORITY`, `WINS_BY_VOLUME`, `UNRESOLVED` (5%–95% on either side, no clear arbitration). The synthesis LLM uses authority language only for `WINS_BY_AUTHORITY`.
-- **Conflict explorer in the Web UI.** A new tab listing all `contradicts` edges with: source pair, context, weight ratio, arbitration verdict, and a click-through to the source files on each side.
-
-### Acceptance
-
-- A test corpus with 3-vs-1 source split on Clock Gating produces an arbitration verdict that scales with source count, not just confidence.
-- FPGA benchmark Q7 (Clock Gating) still passes.
-
----
-
-## Phase 7 — Quantitative Trade-off Calculations (v7.10)
-
-Currently the engine answers "should I do X?" qualitatively. The mechanics corpus and BRG-Q1 prove it can compose numerics across domains, but only for hand-authored equations. Phase 7 generalises this.
+The one schema change from v8.0 that's worth pulling forward: split *literature consensus* (how many sources cite a claim) from *physical probability* (how often an event occurs). These are different things and the current single-`weight` field conflates them.
 
 ### Planned work
 
-- **Equation nodes.** New `node_type: equation` carrying a SymPy-parseable `expression` field and a `variable_map`. Reasoner can substitute neighbour-node numeric values into the expression at synthesis time.
-- **Trade-off patterns.** Atomic files of `node_type: pattern` may declare a `tradeoff` block (`area`, `power`, `latency` deltas relative to the alternative). Synthesis prompt receives a Trade-off table when comparing alternatives.
+- **`RelationEdge.transition_probability`** (`Optional[float]`, default `None`). Used only on edges that model real-world frequencies — e.g., empirical failure rates, soft-error probabilities. Distinct from `weight` (literature consensus, computed by the existing source-weighted formula).
+- **`RelationEdge.epistemic_type`** (`Literal["descriptive", "empirical", "simulated"]`, default `"descriptive"`). Authors declare what kind of edge this is. Pydantic `@model_validator` raises if `epistemic_type == "empirical"` but `transition_probability` is `None`.
+- **No formula change.** The damped-exponential consensus formula proposed in the v8.0 spec is *not* adopted. Reasoning: it would silently invalidate every threshold currently tuned around the existing formula (the 0.85 / 0.95 authority cutoffs, the densifier prune threshold, the FPGA arbitration rules). The "infinite gradient" benefit is real in theory but no current query demonstrably fails because of saturation. Until one does, this is solving an unobserved problem at the cost of breaking observed working ones.
+- **Migration script** (`scripts/migrate_v79_epistemic.py`): backfill `transition_probability = None` and `epistemic_type = "descriptive"` on existing SQLite rows and `.kir.json` artifacts.
+
+### Acceptance
+
+- All existing benchmarks pass unchanged (no formula change, no behavioural delta).
+- Schema lints accept the new fields.
+- An authored test atomic file with `epistemic_type: "empirical"` and `transition_probability: 0.000005` round-trips through compile→link→query without losing the field.
+
+---
+
+## v7.10 — Numeric Guardrails (Post-Synthesis Linter)
+
+Promote the `must_compute` block from a benchmark-only check to a runtime guardrail. The numeric correctness of the mechanics benchmark answers (5/5 including the unit-conversion catch in Q5) is encouraging, but it's not protected by anything except the LLM's competence. Make it deterministic.
+
+### Planned work
+
+- **`pipeline/synthesis_linter.py`.** New module. After `deepseek-r1:14b` produces the final answer, regex-extract numeric values from the output and cross-check against the question's `expected_compute` block (when present) or against any equation node referenced in the evidence matrix.
+- **Atomic-node `expected_compute` schema.** Optional block on equation-typed nodes (precursor to v7.11). When the synthesis layer references an equation node, the linter binds variables from the question and verifies the LLM's stated answer matches the SymPy evaluation within tolerance.
+- **Mismatch behavior.** When a numeric mismatch is detected, the linter strips the offending sentence, appends a warning to the response, and surfaces the raw evidence matrix. The user sees: "the system computed X but the LLM said Y; here is the evidence the LLM had."
+- **CLI flag.** `--strict-numeric` makes a mismatch a hard error (exit non-zero) for batch / CI use.
+
+### Acceptance
+
+- The mechanics benchmark passes with `--strict-numeric` enabled.
+- A deliberately bad LLM response (e.g., "the answer is 42 N" when the equation gives 16 N) is caught and corrected.
+- No false positives on questions without `must_compute`.
+
+---
+
+## v7.11 — Equation Nodes (narrow `SymbolicModule`)
+
+This is the v8.0 `SymbolicModule` idea, *deliberately scoped down* to a tractable, low-risk implementation. Instead of a flattened-AST graph where variables, operators, and equations are all standard `ConceptNode`s, we add a single new `node_type: equation` carrying a `sympy_repr` string and a `variable_map`. The synthesis layer hands these to a sandboxed SymPy evaluator. No flattened AST. No graph-as-computational-graph. No symbolic inversion / dimensional traversal / autodiff. Just first-class equation nodes.
+
+### Why this scope, not the full SymbolicModule
+
+The full v8.0 spec proposes flattening every equation into individual `SymbolicVariable` and `SymbolicOperator` nodes connected by `is_symbolic` edges. That's elegant — and it's also a year of work for marginal benefit on the current benchmarks. The mechanics benchmark already produces correct numerics including unit conversions. The critical missing capability is *deterministic computation when the LLM gets the algebra right but the arithmetic wrong*. A SymPy-evaluated equation node solves that without graph-topology changes.
+
+If quantitative trade-off questions later demand the full flattened AST (for symbolic inversion, dimensional checking, etc.), v7.11 stays compatible — the equation node already carries `sympy_repr`, which is exactly what a flattened AST would compile down to anyway.
+
+### Planned work
+
+- **`atomic_node.schema.json`** extended: new `node_type: "equation"` with required fields `sympy_repr` (parseable by `sympy.sympify`) and `variable_map` (local var name → global node ID).
+- **`reasoning/equation_executor.py`.** Loads `sympy_repr` for an equation node, binds variables from the question intent + neighbour-node numeric values, computes the result, returns a `ComputeResult` (value, unit, provenance).
+- **Trade-off pattern support.** Atomic files of `node_type: pattern` may declare an optional `tradeoff` block (e.g., `power: -30%`, `area: +5%`). Synthesis prompt receives a Trade-off table when comparing alternatives via `trades_off` edges.
 - **Numeric provenance.** Every computed number cites the equation node, the variable bindings, and the source numeric values. Auditable end-to-end.
 
 ### Acceptance
 
 - "Estimate the dynamic power saved by clock gating an N-bit register at frequency f" returns a closed-form expression and a numeric estimate when N and f are bound.
-- Trade-off table appears for any `alternative_to` query with two competing patterns.
+- A new equation node `02.01.0011_kinetic_energy` with `sympy_repr: "Eq(KE, m*v**2/2)"` answers "What is the kinetic energy of a 5 kg object at 10 m/s?" with 250 J — verified by the v7.10 numeric linter.
+- v7.10's numeric linter integrates: equation-node-derived answers automatically pass the linter.
 
 ---
 
-## Phase 8 — Web UI Polish & Conflict Explorer (v7.11)
+## v7.12 — Web UI Polish & Explorers
 
 The current Streamlit UI shows the graph and chat well; conflict and bridge surfaces are not exposed.
 
 ### Planned work
 
-- **Bridge Explorer tab.** Ranked list of cross-pillar bridges with composite weight, hop chain, and a graph mini-map highlighting the bridge.
-- **Conflict Explorer tab.** Phase 6 verdicts surfaced with one-click navigation to source files on both sides.
-- **Pillar filter on the Graph tab.** Toggle pillars on/off for visual focus.
-- **Diagnostic panel.** `--diagnose` output rendered live: weight histogram, isolated-node list, threshold sensitivity curve.
+- **Bridge Explorer tab.** Ranked list of cross-pillar and cross-subdomain bridges with composite weight, hop chain, and a graph mini-map highlighting the bridge.
+- **Conflict Explorer tab.** All `contradicts` edges with one-click navigation to source files on both sides.
+- **Pillar / subdomain filter on the Graph tab.** Toggle pillars and subdomains on/off for visual focus.
+- **Live diagnostic panel.** `--diagnose` output rendered live: weight histogram, isolated-node list, threshold sensitivity curve, source-tier distribution.
 
 ---
 
-## Phase 9 — Backend Pluggability & Cloud Deployments (v8.0)
+## v8.0 — Backend Pluggability (renumbered from old v9.0 plan)
 
-Up to this point the system is local-first by design (Ollama, SQLite, Qdrant on disk). Phase 9 enables optional cloud deployment without compromising the local-first default.
+Optional cloud / alternative backends without compromising the local-first default.
 
 ### Planned work
 
 - **`LLMClient` Protocol implementations.** Reference implementations for Anthropic Claude API and a local vLLM endpoint. Selection via `--llm-backend ollama|anthropic|vllm`.
-- **Optional Postgres graph store.** `graph/postgres_store.py` mirroring the SQLite store API. Lets multi-user deployments share a graph.
+- **Optional Postgres graph store.** `graph/postgres_store.py` mirroring the SQLite store API. Multi-user deployments share a graph.
 - **Optional Qdrant Cloud.** Configurable Qdrant URL; falls back to the local persistent store when unset.
 - **Authentication & rate limits.** Only relevant in the cloud path. The local path stays unauthenticated.
 
@@ -135,7 +193,7 @@ These run alongside numbered phases.
 
 ### Determinism & Calibration
 
-- Every release reproduces a frozen baseline benchmark (FPGA 19/19 + mechanics 5/5 + the latest subdomain). Any drift is investigated before release.
+- Every release reproduces a frozen baseline benchmark (FPGA 19/19 + mechanics 5/5 + BRG-Q1 + the latest subdomain). Any drift is investigated before release.
 - Calibration drift (LLM emitting different confidence distributions) is detected via `--diagnose` confidence histograms; recalibration prompts are added to `domain_prompts.json` when histograms shift.
 
 ### Documentation
@@ -150,15 +208,45 @@ These run alongside numbered phases.
 
 ---
 
-## Out of Scope (for now)
+## Deferred Work — v9.0+ R&D Track
 
-These have been considered and intentionally deferred or declined.
+These ideas are well-articulated in the v8.0 / v9.0 strategic specs but were judged too expensive, too risky, or premature for a v7.x release. They are not declined — just parked. Each requires a specific unlock before it becomes worth committing engineering to.
 
-- **Hosted multi-tenant deployment.** Conflicts with the local-first ethos.
-- **Real-time graph editing UI.** Atomic files are the source of truth; editing through a UI would split that.
-- **Auto-generation of atomic files from LLM only.** The AI Authoring Prompt (`docs/dataset.md`) is intentionally human-in-the-loop. Fully automated authoring is a quality risk.
-- **Replacing Qdrant with a numpy-only ANN.** Qdrant earns its complexity for the persistence and metadata-filter features.
-- **Switching off SQLite for a graph DB (Neo4j, etc.).** SQLite + WAL handles the current scale fine and is zero-dep. Revisit when graph size > 10⁶ edges.
+### Full flattened-AST `SymbolicModule`
+
+Treating every variable and operator as a standard `ConceptNode` connected by `is_symbolic` edges. Real benefit (universal computational graph, symbolic inversion, autodiff, dimensional traversal, symbolic regression) but a year of work. **Unlock condition:** v7.11 equation nodes are in production and quantitative-trade-off queries explicitly demand symbolic inversion or dimensional checking that the narrower form cannot provide. Until then, equation nodes with `sympy_repr` cover 90% of the value at 10% of the cost.
+
+### Damped Exponential Consensus Formula `1 − exp(−λ·N·C)`
+
+Unbounded gradient instead of saturation at 1.0. **Unlock condition:** a query demonstrably fails because two edges with different evidence strengths score identically due to saturation. Currently no such query exists in the benchmark suite. Adopting this formula without a recalibration plan would silently invalidate every threshold tuned to the existing formula (authority language, densifier prune, FPGA arbitration).
+
+### Logical MoE Federation with 1-Hop Bridge Safeguard
+
+Pillar-restricted query subgraphs with explicit programmatic bridge expansion. **Unlock condition:** the graph reaches a size where loading all nodes into memory hits a real performance wall. Currently the graph is small enough that pillar filtering would be a query-time refinement, not a memory-management necessity. The 12GB VRAM ceiling concern in the v8.0 spec conflates *graph-in-RAM* with *model-weights-in-VRAM*; pillar filtering helps the former but not the latter.
+
+### Sandboxed Conjecture Engine (Night Shift Daemon)
+
+Background process that mines the graph for missing cross-domain edges, writes proposals to a quarantined `conjectures.db`, presents them in a UI tab for human review. **Unlock conditions, all required:** (a) corpus is large enough that latent intersections are signal not noise (rough estimate: 5,000+ nodes, vs current ~150), (b) hardware can run a generation model concurrently with the routing model (the v8.0 spec admits this needs a 32GB+ unified-memory machine), (c) v7.7's bridge-aware traversal has been in production long enough to validate the candidate-scoring heuristics.
+
+### Strict SVG Pipeline (Zero-VRAM Visual Reasoning)
+
+Hardware schematics and geometry diagrams parsed as XML DOMs into the LLM's text context, with client-side SVG rendering. **Unlock condition:** the corpus contains enough authored SVG diagrams to make the pipeline cost-effective. Currently zero. Authoring 10–20 reference SVGs in a v7.8.x release would be the natural precursor.
+
+### Dynamic Bayesian Truth Discovery
+
+Source credibility multipliers that update based on historical alignment with the rest of the graph. **Unlock condition:** the corpus reaches a size where individual source curation by hand is infeasible. Currently the source list per subdomain is short enough that authority decisions are best made manually.
+
+### Code Property Graphs (Verilog / VHDL / Python)
+
+Tree-sitter-based parsers ripping HDL into the same node/edge schema as math equations. **Unlock condition:** v7.11 equation nodes prove the SymPy-based execution model works, and v8.0 backend pluggability provides the parser-extension hook. The architecture absolutely supports this — but the ROI on a non-HDL corpus is zero today.
+
+### Temporal & Contextual Reasoning
+
+`effective_date` / `expiration_date` / `active_context` arrays on edges. **Unlock condition:** corpus contains content where truths are conditional (e.g., process-node-specific timing constraints). Current corpus does not.
+
+### Socratic Sandbox UI (Real-Time Slider-Driven Simulation)
+
+Client-side Markov RWR with live recalculation as users tweak edge probabilities. **Unlock condition:** v7.9's epistemic schema split is in production, and a use case demands real-time interactivity. The current UI is fast enough that page-reload-on-recompute is acceptable.
 
 ---
 
@@ -174,9 +262,15 @@ These have been considered and intentionally deferred or declined.
 | Phase 3 — FPGA atomic corpus, relation validation | v7.3.0 | ✅ shipped |
 | Migration M.1–M.6 — Polymath restructure | v7.5.0 | ✅ shipped |
 | Phase 3.5 — Mathematics corpus & bridges | v7.6.0 | ✅ shipped |
-| Phase 4 — Bridge-aware traversal | v7.7.0 | 🔜 next |
-| Phase 5 — Calculus / probability / EM corpus | v7.8.0 | planned |
-| Phase 6 — Multi-document conflict scoring | v7.9.0 | planned |
-| Phase 7 — Quantitative trade-offs | v7.10.0 | planned |
-| Phase 8 — Web UI polish, conflict explorer | v7.11.0 | planned |
-| Phase 9 — Backend pluggability, optional cloud | v8.0.0 | planned |
+| Cache hardening & flag rationalisation | v7.6.1 | 🔜 next |
+| Bridge-aware traversal (3 tiers) | v7.7.0 | planned |
+| Linear algebra + complex analysis batch | v7.8.0 | authored, awaiting v7.6.1 |
+| Calculus subdomain | v7.8.1 | planned |
+| Probability subdomain | v7.8.2 | planned |
+| Electromagnetism subdomain | v7.8.3 | planned |
+| Epistemic schema split | v7.9.0 | planned |
+| Numeric guardrails / synthesis linter | v7.10.0 | planned |
+| Equation nodes (narrow `SymbolicModule`) | v7.11.0 | planned |
+| Web UI polish, conflict & bridge explorers | v7.12.0 | planned |
+| Backend pluggability, optional cloud | v8.0.0 | planned |
+| v9.0+ R&D track (see Deferred Work) | — | research |

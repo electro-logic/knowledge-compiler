@@ -1,0 +1,7 @@
+{
+  "schema_version": "7.0",
+  "extends": "../../_schema/domain_schema.json",
+  "domain": "mathematics",
+  "subdomain": "complex_analysis",
+  "notes": "Axiomatic and computational layers. Foundational definitions (imaginary unit, complex number, complex plane, polar form, Euler's formula, roots of unity) are axiomatic concepts. Algebraic operations (complex conjugate, complex multiplication) are computational patterns. Behavioral causality law applies."
+}

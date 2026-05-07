@@ -52,17 +52,15 @@ def _file_hash(path: Path) -> str:
             h.update(chunk)
     return h.hexdigest()
 
-
 def _kir_stem(source_path: Path, dataset_path: Optional[Path]) -> str:
     """Derives a safe filename from the source path relative to the dataset root."""
     if dataset_path is not None:
         try:
-            rel = source_path.relative_to(dataset_path)
+            rel = source_path.resolve().relative_to(dataset_path.resolve())  # ← .resolve() on both
             return str(rel).replace(os.sep, "__") + ".kir.json"
         except ValueError:
             pass
     return source_path.name + ".kir.json"
-
 
 class CompilationCache:
     """Manages .kir.json artifacts and their manifest for a data directory."""
@@ -130,7 +128,7 @@ class CompilationCache:
         from ir.schema import IRBatch
 
         manifest = self._load_manifest(dataset_name)
-        entry = manifest.get("files", {}).get(str(source_path))
+        entry = manifest.get("files", {}).get(str(source_path.resolve().relative_to(dataset_path.resolve())))
         if not entry:
             return None
 
@@ -210,7 +208,7 @@ class CompilationCache:
         payload: Dict[str, Any] = {
             "kir_version": _KIR_VERSION,
             "compiled_at": now,
-            "source_path": str(source_path),
+            "source_path": str(source_path.resolve().relative_to(dataset_path.resolve())),
             "source_hash": file_hash,
             "is_deterministic": is_deterministic,
             "source_type": source_type,
@@ -221,7 +219,7 @@ class CompilationCache:
 
         manifest = self._load_manifest(dataset_name)
         manifest["compilation_version"] = self.compilation_version
-        manifest.setdefault("files", {})[str(source_path)] = {
+        manifest.setdefault("files", {})[str(source_path.resolve().relative_to(dataset_path.resolve()))] = {
             "hash": file_hash,
             "kir_path": stem,
             "compiled_at": now,

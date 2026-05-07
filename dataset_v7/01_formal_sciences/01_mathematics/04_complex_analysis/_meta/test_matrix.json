@@ -1,0 +1,118 @@
+{
+  "version": "1.0",
+  "description": "Benchmark question matrix for the complex analysis subdomain (01.01.04). Tests imaginary unit properties, complex conjugates, geometric transformations, polar forms, Euler's formula, and complex multiplication.",
+  "schema_notes": {
+    "must_compute": "Optional numeric validation block. extraction_pattern is a regex applied to the answer text; the first capture group is compared to expected_value within tolerance.",
+    "must_contain": "Case-insensitive substrings that must appear in the answer.",
+    "must_not_contain": "Substrings that must NOT appear."
+  },
+  "questions": [
+    {
+      "id": "CPLX-Q1",
+      "topic_group": "Imaginary Unit Exponentiation",
+      "question": "What specific algebraic outcome results from raising the imaginary unit 'i' to the power of two?",
+      "feature_under_test": "concept_behavior_imaginary_unit",
+      "expected_nodes": ["01.01.04.0001"],
+      "must_contain": ["-1", "negative one"],
+      "must_compute": {
+        "expected_value": -1.0,
+        "expected_unit": "scalar",
+        "tolerance": 0.01,
+        "extraction_pattern": "(-?\\d+(?:\\.\\d+)?)"
+      }
+    },
+    {
+      "id": "CPLX-Q2",
+      "topic_group": "Squared Modulus Computation",
+      "question": "A complex number is defined as 3 + 4i. What is the scalar result of multiplying this complex number by its complex conjugate?",
+      "feature_under_test": "numeric_complex_conjugate_modulus",
+      "expected_nodes": ["01.01.04.0004", "01.01.04.0002"],
+      "must_contain": ["25"],
+      "must_compute": {
+        "expected_value": 25.0,
+        "expected_unit": "scalar",
+        "tolerance": 0.01,
+        "extraction_pattern": "(\\d+(?:\\.\\d+)?)"
+      }
+    },
+    {
+      "id": "CPLX-Q3",
+      "topic_group": "Complex Plane Geometric Transformation",
+      "question": "If a complex number is plotted on an Argand diagram, what specific geometric transformation occurs to that coordinate point when its complex conjugate is calculated?",
+      "feature_under_test": "concept_geometric_mapping_conjugate",
+      "expected_nodes": ["01.01.04.0004", "01.01.04.0003"],
+      "must_contain": ["reflect", "real axis"]
+    },
+    {
+      "id": "CPLX-Q4",
+      "topic_group": "Polar Modulus Calculation",
+      "question": "What is the scalar modulus (r) of the complex number represented in rectangular form as 3 + 4i?",
+      "feature_under_test": "numeric_polar_conversion",
+      "expected_nodes": ["01.01.04.0005", "01.01.04.0002"],
+      "must_contain": ["5"],
+      "must_compute": {
+        "expected_value": 5.0,
+        "expected_unit": "units",
+        "tolerance": 0.01,
+        "extraction_pattern": "(\\d+(?:\\.\\d+)?)"
+      }
+    },
+    {
+      "id": "CPLX-Q5",
+      "topic_group": "Euler's Identity Output",
+      "question": "According to Euler's Identity, what is the exact scalar evaluation of the expression e^(iπ) + 1?",
+      "feature_under_test": "numeric_euler_identity",
+      "expected_nodes": ["01.01.04.0006"],
+      "must_contain": ["0", "zero"],
+      "must_compute": {
+        "expected_value": 0.0,
+        "expected_unit": "scalar",
+        "tolerance": 0.01,
+        "extraction_pattern": "(-?\\d+(?:\\.\\d+)?)"
+      }
+    },
+    {
+      "id": "CPLX-Q6",
+      "topic_group": "Complex Multiplication Rotation",
+      "question": "When multiplying two complex numbers with polar arguments of 30 degrees and 45 degrees, what is the geometric argument of the resulting product in degrees?",
+      "feature_under_test": "numeric_complex_multiplication_angle",
+      "expected_nodes": ["01.01.04.0007", "01.01.04.0005"],
+      "must_compute": {
+        "expected_value": 75.0,
+        "expected_unit": "degrees",
+        "tolerance": 0.1,
+        "extraction_pattern": "(\\d+(?:\\.\\d+)?)"
+      }
+    },
+    {
+      "id": "CPLX-Q7",
+      "topic_group": "Roots of Unity Geometry",
+      "question": "How many distinct fifth roots of unity exist on the complex plane, and what specific geometric arrangement do they form when plotted?",
+      "feature_under_test": "concept_roots_of_unity_geometry",
+      "expected_nodes": ["01.01.04.0008", "01.01.04.0003"],
+      "must_contain": ["five", "5", "regular", "polygon", "pentagon"],
+      "must_compute": {
+        "expected_value": 5.0,
+        "expected_unit": "roots",
+        "tolerance": 0.01,
+        "extraction_pattern": "(\\d+(?:\\.\\d+)?)"
+      }
+    },
+    {
+      "id": "SUP-CPLX1",
+      "topic_group": "Conjugate Modulus Bridge to Distance Formula",
+      "question": "Trace the relationship between the complex conjugate operation and the standard 2D distance formula. Explain why multiplying a complex number a + bi by its conjugate produces the squared Euclidean distance from the origin in the complex plane.",
+      "feature_under_test": "deep_chain_concept_traversal",
+      "expected_nodes": ["01.01.04.0004", "01.01.04.0002", "01.01.04.0003", "01.01.03.0317"],
+      "must_contain": ["conjugate", "modulus", "distance", "origin", "a^2", "b^2"]
+    },
+    {
+      "id": "SUP-CPLX2",
+      "topic_group": "Exponential Traversal",
+      "question": "Trace the mathematical relationship starting from the Cartesian rectangular form of a Complex Number to its Polar Form. Explain how Euler's Formula translates this geometric radius and angle into an exponential expression, and describe how this exponential form simplifies Complex Multiplication.",
+      "feature_under_test": "deep_chain_concept_traversal",
+      "expected_nodes": ["01.01.04.0002", "01.01.04.0005", "01.01.04.0006", "01.01.04.0007"],
+      "must_contain": ["rectangular", "radius", "angle", "exponential", "multiply"]
+    }
+  ]
+}
