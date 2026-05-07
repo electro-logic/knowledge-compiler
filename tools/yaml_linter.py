@@ -4,6 +4,18 @@ YAML frontmatter linter for Knowledge Compiler v7 atomic corpus.
 Validates each Markdown file in a dataset directory against the
 atomic_node.schema.json JSON Schema and pillar_taxonomy.json rules.
 
+Validation rules (v7.6.4):
+  - Hierarchical node_id format and pillar-prefix consistency.
+  - target_node_id existence (catches dangling cross-references).
+  - relation type ∈ VALID_RELATIONS.
+  - causality_type ∈ VALID_CAUSALITY_TYPES = {hard, correlative} when present
+    (optional; relation types like similar_to, trades_off omit it).
+  - context_scope of cross-pillar / cross-subdomain bridges should match the
+    target's canonical subdomain context (warning, derived from the directory
+    structure — no hardcoded list).
+  - confidence < 0.70 warns unless the slug ends with _unverified.
+  - Behavioral-layer nodes warn if a relation uses causality_type=hard.
+
 Usage:
   python tools/yaml_linter.py --dataset ./dataset_v7
   python tools/yaml_linter.py --file ./dataset_v7/03_applied_sciences/0001_metastability.md
@@ -35,6 +47,18 @@ VALID_RELATIONS: Set[str] = {
     "decreases", "used_in", "implies", "mitigates",
 }
 
+# v7.6.4: causality_type allowed values per docs/dataset.md.
+# "hard" — logical or physical necessity; one fact requires another.
+# "correlative" — observed association, including "best practice" or
+#                 "often required" patterns that aren't strictly mechanical.
+# Field is optional: relation types like similar_to and trades_off omit it.
+VALID_CAUSALITY_TYPES: Set[str] = {"hard", "correlative"}
+
+# v7.6.4: confidence values below this threshold are suspect — per dataset.md
+# they should be omitted unless the slug indicates speculative content
+# (e.g., a file named *_unverified.md).
+CONFIDENCE_LOW_THRESHOLD: float = 0.70
+
 _REPO_ROOT = Path(__file__).resolve().parent.parent
 _DEFAULT_SCHEMA_DIR = _REPO_ROOT / "schemas"
 _ALIAS_CONFLICT_LOG = _REPO_ROOT / "data" / "alias_conflicts.log"
@@ -43,6 +67,72 @@ _ALIAS_CONFLICT_LOG = _REPO_ROOT / "data" / "alias_conflicts.log"
 def _is_meta_path(path: Path) -> bool:
     """Returns True if any path component starts with underscore."""
     return any(part.startswith("_") for part in path.parts)
+
+
+def _id_subdomain_prefix(node_id: str) -> str:
+    """Returns the subdomain prefix of a hierarchical node_id.
+
+    "02.01.0001" → "02.01"            (3-part: pillar.subdomain.seq)
+    "03.01.01.0101" → "03.01.01"      (4-part: pillar.subdomain.specialty.seq)
+    """
+    parts = node_id.split(".")
+    return ".".join(parts[:-1]) if len(parts) > 1 else node_id
+
+
+def _build_canonical_context_map(md_files: List[Path]) -> Dict[str, str]:
+    """Maps each subdomain-prefix string to its canonical context name.
+
+    Derived from the directory structure: each leaf subdomain directory
+    (e.g. dataset_v7/02_natural_sciences/01_classical_mechanics) carries
+    files whose node_id share a subdomain prefix (02.01). We strip the
+    leading "NN_" from the leaf directory name and title-case the rest:
+        01_classical_mechanics → "Classical Mechanics"
+        01_digital_logic       → "Digital Logic"
+        01_geometry_and_topology → "Geometry And Topology"
+    """
+    context_map: Dict[str, str] = {}
+    for f in md_files:
+        text = f.read_text(encoding="utf-8")
+        yaml_block, _ = _extract_frontmatter(text)
+        if yaml_block is None:
+            continue
+        try:
+            fm = yaml.safe_load(yaml_block)
+        except Exception:
+            continue
+        if not isinstance(fm, dict):
+            continue
+        nid = fm.get("node_id")
+        if nid is None:
+            continue
+        prefix = _id_subdomain_prefix(str(nid))
+        if prefix in context_map:
+            continue
+        # Find the deepest non-meta directory the file lives in. Files at
+        # /dataset_v7/<pillar>/<sub>/<file.md> → use <sub>; if there's a
+        # specialty layer (FPGA), use that.
+        leaf = f.parent
+        while leaf.name.startswith("_"):
+            leaf = leaf.parent
+        m = re.match(r"^\d+_(.+)$", leaf.name)
+        if m is None:
+            continue
+        canonical = " ".join(w.capitalize() for w in m.group(1).split("_"))
+        context_map[prefix] = canonical
+    return context_map
+
+
+def _bridge_tier_for_lint(src_node_id: str, tgt_node_id: str) -> str:
+    """Linter-side mirror of pipeline.compile._compute_bridge_tier."""
+    src_parts = src_node_id.split(".")
+    tgt_parts = tgt_node_id.split(".")
+    if not src_parts or not tgt_parts:
+        return "same_subdomain"
+    if src_parts[0] != tgt_parts[0]:
+        return "cross_pillar"
+    if _id_subdomain_prefix(src_node_id) == _id_subdomain_prefix(tgt_node_id):
+        return "same_subdomain"
+    return "cross_subdomain"
 
 
 def _load_json(path: Path) -> Any:
@@ -121,6 +211,7 @@ def lint_file(
     pillar_taxonomy: Dict[str, Any],
     schema_dir: Path,
     all_node_ids: Dict[str, Path],
+    canonical_context: Dict[str, str],
     errors: List[str],
     warnings: List[str],
 ) -> bool:
@@ -193,7 +284,7 @@ def lint_file(
         for rel in fm.get("relations", []):
             if isinstance(rel, dict) and rel.get("causality_type") == "hard":
                 warnings.append(
-                    f"{file_path}: behavioral layer node has causality_type=hard in relation to {rel.get('target_node_id')} — expected soft or correlative"
+                    f"{file_path}: behavioral layer node has causality_type=hard in relation to {rel.get('target_node_id')} — expected 'correlative' or absent"
                 )
 
     # ── Exactly one H1 heading in body ───────────────────────────────────────
@@ -208,6 +299,9 @@ def lint_file(
         ok = False
 
     # ── Validate relation target_node_id references and relation types ────────
+    src_hier_id = str(fm.get("node_id")) if fm.get("node_id") is not None else None
+    file_slug = file_path.stem.lower()
+    is_unverified_slug = "_unverified" in file_slug
     for rel in fm.get("relations", []):
         if not isinstance(rel, dict):
             continue
@@ -223,6 +317,44 @@ def lint_file(
                 f"{file_path}: relation type '{rel_type}' is not in VALID_RELATIONS"
             )
             ok = False
+
+        # v7.6.4: causality_type enum (optional field; reject 'soft' and any other typo).
+        ctype = rel.get("causality_type")
+        if ctype is not None and ctype not in VALID_CAUSALITY_TYPES:
+            errors.append(
+                f"{file_path}: causality_type '{ctype}' is not in VALID_CAUSALITY_TYPES "
+                f"(must be 'hard', 'correlative', or absent)"
+            )
+            ok = False
+
+        # v7.6.4: cross-pillar / cross-subdomain bridges must use the target's
+        # canonical subdomain context, not the source's. Per docs/dataset.md.
+        if src_hier_id and tid is not None:
+            tier = _bridge_tier_for_lint(src_hier_id, str(tid))
+            if tier in ("cross_pillar", "cross_subdomain"):
+                tgt_prefix = _id_subdomain_prefix(str(tid))
+                expected_ctx = canonical_context.get(tgt_prefix)
+                actual_ctx = rel.get("context_scope")
+                if expected_ctx and actual_ctx and actual_ctx != expected_ctx:
+                    warnings.append(
+                        f"{file_path}: bridge edge to {tid} ({tier}) has context_scope="
+                        f"'{actual_ctx}' but target's canonical context is '{expected_ctx}'. "
+                        f"Per dataset.md, bridges should use the target's context."
+                    )
+
+        # v7.6.4: confidence below 0.70 should be omitted unless slug marks it speculative.
+        confidence = rel.get("confidence")
+        if (
+            confidence is not None
+            and isinstance(confidence, (int, float))
+            and confidence < CONFIDENCE_LOW_THRESHOLD
+            and not is_unverified_slug
+        ):
+            warnings.append(
+                f"{file_path}: relation to {tid} has confidence={confidence} "
+                f"(below {CONFIDENCE_LOW_THRESHOLD} threshold; per dataset.md "
+                f"these should be omitted unless the file is _unverified)"
+            )
 
     return ok
 
@@ -260,6 +392,7 @@ def run_lint(
 
     all_node_ids = _collect_node_ids(files)
     alias_map = _collect_aliases(files)
+    canonical_context = _build_canonical_context_map(files)
 
     alias_conflicts = _check_alias_conflicts(alias_map, pillar_taxonomy, schema_dir)
     if alias_conflicts:
@@ -304,6 +437,7 @@ def run_lint(
                 pillar_taxonomy=pillar_taxonomy,
                 schema_dir=schema_dir,
                 all_node_ids=all_node_ids,
+                canonical_context=canonical_context,
                 errors=errors,
                 warnings=warnings,
             )

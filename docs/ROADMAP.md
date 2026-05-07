@@ -1,12 +1,26 @@
 # Knowledge Compiler — Roadmap
 
 **Status:** Living document. Reflects intent, not commitment. Updated at the end of each shipped phase.
-**Current release:** v7.6.3 (Bug fixes from rebuild verification: bridge_tier hier-ID fix, si_unit moved to BaseNode)
+**Current release:** v7.6.4 (Validation tightening: linter + Pydantic + JSON schema agreement on causality_type, context_scope and confidence checks at lint time, soft → correlative corpus migration)
 **Last updated:** 2026-05-07
 
 This document is forward-looking. The ground truth for what shipped is `CHANGELOG.md`; the rationale per release lives in `docs/release notes.md`.
 
 The plan below replaces the previous v7.7-onward plan after considering the v8.0 / v9.0 strategic specs. The decision was to **defer the full v8.0 strategic redesign** (full flattened-AST `SymbolicModule`, damped exponential consensus formula, MoE federation, sandboxed Conjecture Engine, strict SVG pipeline) and instead cherry-pick two specific, low-risk ideas from it. The rest is parked under a v9.0 R&D track to be revisited when the corpus and hardware envelope warrant it. See "Deferred Work" at the bottom for rationale.
+
+---
+
+## v7.6.4 — Validation Tightening ✅ shipped
+
+The linter, JSON schema, and `dataset.md` had drifted on `causality_type`. Pydantic didn't validate it at all. v7.6.4 brings four sources into agreement and adds two new linter checks:
+
+1. `causality_type ∈ {hard, correlative}` enforced at three layers (JSON schema, Pydantic Literal, linter constant). The historically-permitted `soft` value is retired; 24 corpus instances across 19 files migrated to `correlative`.
+2. Cross-pillar / cross-subdomain bridge `context_scope` consistency: warns when an edge's scope doesn't match the target's canonical subdomain context. Canonical names derived from the directory structure, not hardcoded.
+3. Low-confidence warning: `confidence < 0.70` warns at lint time, with the established `_unverified` slug suffix as the legitimate exception.
+
+Pre-investigation confirmed the existing target-existence check works correctly (synthetic dangling-target probe caught as expected). Three synthetic acceptance probes verify the new checks fire correctly.
+
+Relink only (no LLM cost) via the v7.6.3 manifest restamp trick. Linter post-migration: 132/3/135 — the 3 remaining failures are pre-existing forward-reference dangling targets in mechanics files added between sessions, out of v7.6.4 scope. 28 new warnings — all genuine style issues that authoring discipline now catches automatically.
 
 ---
 
@@ -269,6 +283,7 @@ Client-side Markov RWR with live recalculation as users tweak edge probabilities
 | Phase 3.5 — Mathematics corpus & bridges | v7.6.0 | ✅ shipped |
 | Cache hardening, bridge_tier, multi-glossary, `si_unit` metadata | v7.6.2 | ✅ shipped |
 | Bug fixes from rebuild verification (bridge_tier hier-ID, si_unit on BaseNode) | v7.6.3 | ✅ shipped |
+| Validation tightening (causality_type, context_scope, confidence) | v7.6.4 | ✅ shipped |
 | Bridge-aware traversal (3 tiers) | v7.7.0 | planned |
 | Linear algebra + complex analysis batch | v7.8.0 | authored, awaiting v7.6.2 |
 | Calculus subdomain | v7.8.1 | planned |

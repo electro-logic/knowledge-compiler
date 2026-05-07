@@ -253,6 +253,7 @@ class AtomicMarkdownLoader:
                     confidence=float(rel_spec.get("confidence", 0.8)),
                     reasoning=rel_spec.get("reasoning", "Declared in atomic file."),
                     context_scope=rel_spec.get("context_scope", "Universal"),
+                    causality_type=rel_spec.get("causality_type"),
                     bridge_tier=bridge_tier,
                 ))
             except Exception as exc:

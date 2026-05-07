@@ -2,6 +2,67 @@
 
 ---
 
+# v7.6.4 — Validation Tightening
+
+**Release Date:** May 2026
+**Theme:** Make corpus-quality bugs catchable at lint time. The user was finding mechanical bugs by careful manual review that the tooling should have caught — `causality_type: soft` (invalid per `dataset.md` but historically advised by the linter), wrong `context_scope` on cross-pillar bridges, below-threshold `confidence`. v7.6.4 closes those gaps in one coordinated pass.
+
+## Why This Release
+
+Three things had drifted out of agreement:
+
+- **`dataset.md`** said: `causality_type` allowed values are `hard` or `correlative`. The field is optional (omitted for `similar_to`, `trades_off`).
+- **The linter** advised behavioral nodes to use `soft` or `correlative`, contradicting `dataset.md`.
+- **The JSON schema** required `causality_type` on every relation and accepted `hard | soft | correlative`.
+- **The Pydantic `RelationEdge`** had no `causality_type` field at all — accepted any string from YAML, never validated.
+
+The corpus accumulated 24 instances of `causality_type: soft` (across 19 files) by following the linter rather than `dataset.md`. The Pydantic gap meant nothing flagged the inconsistency at runtime. The JSON schema's "required" stance produced 4 false-positive linter failures on files using `similar_to` (which legitimately omits the field).
+
+The decision was the obvious one: `dataset.md` is canonical. v7.6.4 brings the linter, JSON schema, and Pydantic into agreement, migrates the corpus, and adds two new style checks that should also be at lint time.
+
+## Major Changes
+
+### 1. Pydantic enforces `causality_type`
+
+`RelationEdge.causality_type: Optional[Literal["hard", "correlative"]] = None`. Field is optional and validates strictly. The atomic loader plumbs the value through (previously silently dropped at the loader layer). Authoring `causality_type: soft` raises `ValidationError` at load time. The bug becomes uncatchable beyond authoring time.
+
+### 2. JSON schema corrected
+
+Removed `causality_type` from the relation `required` list (it's optional per `dataset.md`). Narrowed the enum from `[hard, soft, correlative]` to `[hard, correlative]`. The four pre-existing "missing causality_type" failures on files using `similar_to` (`vector_3d`, `sine_function`, `law_of_cosines`, `determinant_2x2`) are resolved structurally — the data was correct; the schema was wrong.
+
+### 3. Linter `VALID_CAUSALITY_TYPES` + corrected behavioral warning
+
+`tools/yaml_linter.py` now has a `VALID_CAUSALITY_TYPES = {"hard", "correlative"}` constant and validates every relation's `causality_type` against it. The behavioral warning text was updated from `"expected soft or correlative"` to `"expected 'correlative' or absent"`, aligning with `dataset.md`.
+
+### 4. Cross-pillar / cross-subdomain bridge consistency
+
+New linter warning: when a bridge edge's `context_scope` doesn't match the target's canonical subdomain context, fire a warning. The canonical context map is **derived from the directory structure** at lint time, not hardcoded — `01_classical_mechanics` → "Classical Mechanics", `01_digital_logic` → "Digital Logic". As the corpus grows new subdomains, the linter discovers their canonical names automatically.
+
+### 5. Low-confidence warning with `_unverified` exemption
+
+Relations with `confidence < 0.70` warn at lint time. The legitimate exception is files whose slug ends with `_unverified` (`03.01.01.0142_four_ff_synchronizer_unverified.md` is the established model). Speculative content stays speculative; everything else gets pushed toward proper sourcing.
+
+### 6. Corpus migration: 19 files, 24 instances
+
+`causality_type: soft` → `causality_type: correlative` corpus-wide. Mechanical rewrite; no body-text or other field changes. Coordinated with the user's parallel manual cleanup batches so no double-edits occurred. After migration: `grep -rl 'causality_type: soft' dataset_v7/` returns nothing.
+
+### 7. Synthetic acceptance tests
+
+Three throwaway test fixtures (in `/tmp/v7.6.4_synthetic/`) verify the new checks:
+- Dangling target → `[FAIL] unknown target_node_id` ✓
+- `causality_type: soft` → `[FAIL]` from both JSON schema and the new VALID_CAUSALITY_TYPES check ✓
+- Cross-pillar bridge with wrong `context_scope` → `[WARN]` naming the target's canonical context ✓
+
+## Rebuild Cost
+
+`ir/schema.py` change bumps `compilation_version`. The change is backwards-compatible (optional field, default `None`); used the v7.6.3 manifest restamp trick to preserve cached glossary artifacts. Net rebuild cost: relink only, ~30-60 seconds. No LLM re-extraction.
+
+## What's Next
+
+v7.7 picks up bridge-aware traversal (consuming the now-correct `bridge_tier` values) plus the deterministic glossary loader from the v7.6.2 backlog. The user's parallel cleanup of the 28 newly-flagged warnings (mostly cross-pillar `context_scope` mismatches the linter now catches) is independent of v7.7's code work and can land alongside it.
+
+---
+
 # v7.6.3 — Post-Rebuild Bug Fixes
 
 **Release Date:** May 2026

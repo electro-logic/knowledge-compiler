@@ -5,7 +5,7 @@
 **Cauchy-Schwarz Inequality**: A foundational theorem stating that the absolute value of the dot product of two vectors is bounded above by the product of their magnitudes, with equality if and only if the vectors are linearly dependent.
 **Characteristic Polynomial**: The polynomial in a scalar variable lambda defined as the determinant of A minus lambda times the identity matrix, whose roots are the eigenvalues of the square matrix A.
 **Consistent System**: A linear system that possesses at least one valid solution.
-**Cramer's Rule**: An explicit formula for solving a system of linear equations using ratios of determinants.
+**Cramer's Rule**: An explicit formula for solving a square linear system whose coefficient matrix has non-zero determinant; each component of the solution is expressed as a ratio of determinants.
 **Cross Product**: A vector-valued operation on two three-dimensional vectors producing a vector perpendicular to both, with magnitude equal to the product of the magnitudes and the sine of the included angle.
 **Determinant**: A scalar value characterising the signed volume scaling and invertibility of a square linear transformation; for a 2×2 matrix it evaluates to ad − bc, and for larger matrices it is computed by Laplace expansion or row reduction.
 **Dot Product**: A scalar-valued operation on two vectors equal to the sum of the products of their corresponding components; geometrically the product of magnitudes and the cosine of the included angle.
@@ -21,6 +21,7 @@
 **Linear Combination**: An expression constructed from a set of vectors by multiplying each by a constant and adding the results.
 **Linear Independence**: A property of a set of vectors stating that no vector in the set can be expressed as a linear combination of the others; equivalently, the only solution to their zero-sum equation is the trivial one.
 **Linear Span**: The complete set of all vectors that can be produced as linear combinations of a given set of vectors; the smallest subspace containing that set.
+**Linear System**: A finite collection of linear equations in shared unknown variables, equivalently the matrix equation Ax = b for a coefficient matrix A, an unknown vector x, and a constant vector b; the solution set is the intersection of hyperplanes defined by the equations.
 **Linear Transformation**: A mapping between two vector spaces that preserves vector addition and scalar multiplication; equivalently, a function satisfying the principle of superposition.
 **Matrix**: A rectangular array of numerical or symbolic entries organized into rows and columns; a matrix with equal row and column counts is called square. The set of m-by-n matrices forms a vector space, and matrices represent linear transformations between finite-dimensional vector spaces.
 **Matrix Diagonalization**: The decomposition of a square matrix as P D P inverse, where D is diagonal with the eigenvalues on its diagonal and P has the corresponding linearly independent eigenvectors as columns; possible if and only if the matrix admits a basis of eigenvectors.
@@ -46,5 +47,5 @@
 **Vector Addition**: The component-wise sum of two vectors of equal dimension, geometrically equivalent to the head-to-tail concatenation of their directed segments.
 **Vector Magnitude**: The non-negative scalar length of a vector, computed as the square root of the dot product of the vector with itself; equivalently the Euclidean norm or L2 norm.
 **Vector Projection**: The component of one vector lying along the direction of another, computed by scaling the unit vector of the target by the scalar projection.
-**Vector Space**: An algebraic structure equipped with vector addition and scalar multiplication satisfying the eight inner-product space axioms; the abstract setting in which all linear-algebra reasoning takes place.
+**Vector Space**: An algebraic structure consisting of a set with a vector-addition operation and a scalar-multiplication operation satisfying the eight vector-space axioms (four governing addition: closure, associativity, commutativity, identity, inverse; four governing scalar multiplication: closure, two distributivity laws, compatibility with field multiplication, and the unit-scalar identity); the abstract setting in which all linear-algebra reasoning takes place.
 **Vector Subspace**: A subset of a vector space that is itself a vector space under the inherited operations; equivalently, a subset closed under vector addition and scalar multiplication that contains the zero vector.

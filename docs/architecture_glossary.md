@@ -180,6 +180,9 @@ Edge IDs are MD5 hashes of `source_relation_target`. Ensures identical LLM extra
 **Glossary Protection (v7.6.2+ multi-glossary)**
 Nodes extracted from any `glossary.md` are tagged as canonical and take precedence over conflicting dataset extractions. Every directory with atomic `.md` files carries a sibling `glossary.md`; the loader walks them all and assigns each a directory-derived dotted scope prefix.
 
+**`causality_type` (v7.6.4+)**
+Optional field on `RelationEdge`. `Optional[Literal["hard", "correlative"]]`. `hard` = logical/physical necessity; `correlative` = observed association including best-practice and often-required patterns; absent = relation type without causality semantics (`similar_to`, `trades_off`). The previously-permitted `soft` value was retired; corpus migrated `soft → correlative` in v7.6.4. Validated at three layers: JSON schema (`atomic_node.schema.json`), Pydantic (`ir/schema.py`), and the linter's `VALID_CAUSALITY_TYPES` constant — all four sources (including `dataset.md`) now agree.
+
 **`si_unit` (v7.6.2+, moved to `BaseNode` in v7.6.3)**
 Optional field on `BaseNode` (and therefore on every node type — concept, pattern, failure). SymPy-parseable string describing the SI unit of the physical quantity the node represents. Absent for non-quantity nodes. Format: `"kg"`, `"m/s**2"`, `"N"`, `"s"`, etc. Orthogonal to `node_type`: a `FailureNode` like `negative_slack` legitimately carries `si_unit: "s"` because it represents a measurable quantity (timing margin shortage in seconds), even though it's classified as a failure mode for arbitration purposes. Stored in the SQLite `nodes.si_unit` column for queryability. v7.10 introduces normalisation; v7.11 introduces dimensional checking. Currently informational only — no traversal, retrieval, or synthesis path consumes it yet.
 

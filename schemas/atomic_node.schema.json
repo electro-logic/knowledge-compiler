@@ -129,8 +129,7 @@
           "relation",
           "confidence",
           "reasoning",
-          "context_scope",
-          "causality_type"
+          "context_scope"
         ],
         "properties": {
           "target_node_id": {
@@ -159,9 +158,9 @@
             "type": "string",
             "enum": [
               "hard",
-              "soft",
               "correlative"
-            ]
+            ],
+            "description": "Optional. Use 'hard' for logical/physical necessity or 'correlative' for observed associations (including best-practice and often-required patterns). Omit entirely for relation types like similar_to and trades_off that don't carry causality semantics. See docs/dataset.md."
           },
           "bridge_tier": {
             "type": "string",

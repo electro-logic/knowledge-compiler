@@ -112,6 +112,14 @@ class RelationEdge(BaseModel):
     confidence: float = Field(ge=0.0, le=1.0, default=0.5)
     reasoning: CoercedStr = Field(default="Inferred relation.")
     context_scope: CoercedStr = Field(default="Universal")
+    # causality_type is optional and validates against a strict enum.
+    # Allowed values: "hard" (logical/physical necessity) or "correlative"
+    # (observed association, including "best practice" or "often required" cases).
+    # The field may be omitted entirely for relation types that don't carry
+    # causality semantics (similar_to, trades_off). See docs/dataset.md.
+    # Authored as v7.6.4; "soft" was historically permitted by the linter and
+    # JSON schema and is now rejected — corpus migrated soft → correlative.
+    causality_type: Optional[Literal["hard", "correlative"]] = None
     # bridge_tier is computed at link time from the dotted node_id prefixes;
     # the default ensures backwards-compatible deserialisation of v7.6 .kir.json
     # artifacts that pre-date this field. See pipeline.compile._compute_bridge_tier.

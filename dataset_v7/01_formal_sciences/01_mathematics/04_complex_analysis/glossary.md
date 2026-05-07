@@ -10,6 +10,6 @@
 **Euler's Identity**: The special case of Euler's formula at θ = π, yielding e^(iπ) + 1 = 0; often cited as the most beautiful equation in mathematics for unifying e, i, π, 1, and 0.
 **Imaginary Unit**: A foundational mathematical entity denoted by i, defined by the property that its square evaluates to negative one.
 **Modulus**: The absolute scalar magnitude of a complex number, computed as the Euclidean distance from the origin in the complex plane; equal to the square root of the product of the number and its conjugate.
-**Polar Form**: A geometric representation of a complex number utilizing its absolute scalar distance from the origin (modulus) and its counterclockwise rotational angle from the positive real axis (argument).
+**Polar Form of a Complex Number**: A representation of a complex number using its modulus (Euclidean distance from the origin) and its argument (counter-clockwise angle from the positive real axis), written as z = r(cos θ + i sin θ); the natural form for multiplication and exponentiation.
 **Rectangular Form**: The standard a + bi representation of a complex number using independent real and imaginary scalar components; the natural form for addition and subtraction.
 **Roots of Unity**: Specific complex numbers that yield the scalar value of one when raised to a given positive integer power, mapping geometrically to the vertices of regular polygons inscribed on the unit circle.

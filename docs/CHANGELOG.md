@@ -5,6 +5,47 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [7.6.4] — 2026-05-07
+
+### Validation tightening: linter, Pydantic, JSON schema, corpus migration
+
+The linter, JSON schema, and `dataset.md` had drifted out of agreement on `causality_type`. The linter advised authors to use `soft`, the JSON schema accepted `hard | soft | correlative`, `dataset.md` documented `hard | correlative` as canonical, and the Pydantic `RelationEdge` did not validate the field at all. The corpus accumulated 24 instances of `causality_type: soft` (across 19 files) following the linter's incorrect guidance. v7.6.4 brings all four sources into agreement and migrates the corpus.
+
+#### Pre-investigation findings
+
+- **Target-existence check works.** A synthetic atomic file with `target_node_id: "99.99.99.9999"` produced the expected `[FAIL] relation references unknown target_node_id=99.99.99.9999`. The Batch 3 dangling-target failures (`02.01.0035`, `02.04.00.0015`, `03.04.00.0020`, etc.) are caught by the linter today; the earlier "linter passed 123/123 after Batch 3 merge" claim must have been from before Batch 3 was committed.
+- **Four-way disagreement** on `causality_type`: `dataset.md` (hard | correlative, optional), linter behavioral warning (soft | correlative), JSON schema (hard | soft | correlative, **required** on every relation), Pydantic (no validation). Sprint canonicalises on `dataset.md`.
+
+#### Changes
+
+- **`ir/schema.py`** — `RelationEdge.causality_type: Optional[Literal["hard", "correlative"]] = None`. Field is optional and validates strictly. Authoring `causality_type: soft` raises `ValidationError` at load time. Backwards-compatible deserialisation: existing artifacts without the field continue to load (default `None`).
+- **`ingestion/atomic_md_loader.py`** — plumbs `rel_spec.get("causality_type")` through to `RelationEdge`. Previously the field was silently dropped at the loader layer.
+- **`schemas/atomic_node.schema.json`** — removes `causality_type` from the relation `required` list (it's optional per `dataset.md`); narrows the enum from `[hard, soft, correlative]` to `[hard, correlative]`. The previously-required-but-actually-optional state was the source of 4 "missing causality_type" linter failures on files using `similar_to` (which legitimately omits the field); those failures are now resolved structurally.
+- **`tools/yaml_linter.py`**:
+  - New constant `VALID_CAUSALITY_TYPES = {"hard", "correlative"}` validates the field on every relation.
+  - Behavioral warning text updated: `"expected 'correlative' or absent"` (was `"expected soft or correlative"`).
+  - New cross-pillar / cross-subdomain bridge consistency check: warns when an edge's `context_scope` doesn't match the target's canonical subdomain context. Canonical names derived from the directory structure (`01_classical_mechanics` → `Classical Mechanics`), no hardcoded list.
+  - New low-confidence warning: relations with `confidence < 0.70` warn unless the file's slug ends with `_unverified` (legitimate exception).
+  - Helper `_id_subdomain_prefix` and `_bridge_tier_for_lint` mirror `pipeline.compile._compute_bridge_tier` for both 3-part (`02.01.0001`) and 4-part (`03.01.01.0101`) ID schemes.
+- **Corpus migration** — `causality_type: soft` → `causality_type: correlative` across 19 files (24 instances). Mechanical `sed` rewrite; no body-text or other field changes. Coordinated with the user's parallel manual cleanup so no double-edits occurred.
+- **`docs/dataset.md`** — RULE 7 + 7c rewritten; removed `soft` references; added the canonical-context rule and the `_unverified` exemption for low confidence. Confidence section updated with the 0.70 threshold and exception.
+
+#### Acceptance verification
+
+- Synthetic A: `target_node_id: 99.99.99.9999` triggers `[FAIL] unknown target_node_id` ✓
+- Synthetic B: `causality_type: soft` triggers both `[FAIL] schema violation: 'soft' is not one of [hard, correlative]` and `[FAIL] not in VALID_CAUSALITY_TYPES` ✓
+- Synthetic C: cross-pillar bridge `context_scope='Mathematics'` to a `02.01.*` target triggers `[WARN] target's canonical context is 'Classical Mechanics'` ✓
+- Pydantic-level: `RelationEdge(causality_type='soft')` raises `ValidationError` ✓
+- Pydantic-level: `RelationEdge(causality_type='correlative')` and `RelationEdge()` (omitted) both validate cleanly ✓
+- Corpus migration: `grep -rl 'causality_type: soft' dataset_v7/` returns 0 ✓
+- Linter post-migration: 132/3/135. The 3 remaining failures are the pre-existing Batch 3 forward-references (out of v7.6.4 scope per "Do not fix anything beyond these two checks"). 28 warnings — all newly-flagged style issues that the user is cleaning up in parallel batches.
+
+#### Rebuild cost
+
+The `ir/schema.py` change bumps `compilation_version`. The change is backwards-compatible (added optional field with default `None`); used the v7.6.3 manifest restamp trick to preserve cached glossary artifacts. Net cost: relink only (~30-60 sec, atomic recompile + glossary cache hits).
+
+---
+
 ## [7.6.3] — 2026-05-07
 
 ### Bug-fix release: `bridge_tier` hierarchical-ID fix, `si_unit` moved to `BaseNode`

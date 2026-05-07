@@ -243,11 +243,12 @@ increases   decreases   used_in     implies     mitigates
 | `contradicts` | A and B are incompatible in specific contexts. Must add `context_scope`. |
 | `similar_to` | A and B are conceptually analogous. Always `causality_type: correlative`. |
 
-**Causality type rules:**
+**Causality type rules** (v7.6.4 — `soft` is no longer permitted):
 - `hard` — mathematical or physical necessity. Proven theorems, physical laws.
-- `soft` — probabilistic influence. Behavioral, organizational, procedural relationships.
-- `correlative` — statistical association without direct mechanism. **Required with `similar_to`.**
-- Behavioral layer nodes **must** use `soft` or `correlative`, never `hard`.
+- `correlative` — observed association, including "best practice" / "often required" patterns and statistical correlations. Use this for any relation that isn't strictly mechanical.
+- **Field is optional.** Omit entirely on `similar_to` and `trades_off` (no causality semantics) and on relations where the association isn't inherently causal.
+- Behavioral-layer nodes should use `correlative` or omit the field; `causality_type: hard` from a behavioral node triggers a linter warning.
+- The previously-permitted `soft` value was reserved for procedural/best-practice patterns; map it to `correlative` (which subsumes the original meaning). The v7.6.4 sprint migrated 24 corpus instances. The linter now rejects `causality_type: soft`.
 
 ---
 
@@ -282,7 +283,7 @@ increases   decreases   used_in     implies     mitigates
 | `secondary` | 0.85 | Textbooks, university lecture notes, technical manuals |
 | `tertiary` | 0.70 | Encyclopedias, blog posts, unverified sources |
 
-Set confidence ≤ 0.60 for disputed, unverified, or speculative claims. The system will express appropriate uncertainty in answers about these nodes.
+**Confidence threshold (v7.6.4):** below 0.70 should be omitted from a final relation set. The linter warns on values below this threshold unless the file's slug ends in `_unverified` (the legitimate exception for files that intentionally encode speculative content — e.g., `03.01.01.0142_four_ff_synchronizer_unverified.md`). Disputed or low-evidence claims should either be authored as `_unverified` or strengthened with additional sources before reaching ≥0.70.
 
 ---
 
@@ -443,19 +444,30 @@ RULE 6 — Use only these 15 relation types:
   part_of | contradicts | similar_to | trades_off | increases |
   decreases | used_in | implies | mitigates
 
-RULE 7 — Apply causality_type correctly:
+RULE 7 — Apply causality_type correctly (v7.6.4):
   hard        → mathematical necessity or physical law
-  soft        → probabilistic, procedural, behavioral
-  correlative → statistical association (always paired with similar_to)
-  Behavioral layer nodes MUST use soft or correlative. Never hard.
+  correlative → observed association: best-practice, often-required,
+                statistical, or behavioral. ALSO covers what the
+                pre-v7.6.4 schema called "soft".
+  ABSENT      → for similar_to and trades_off, omit the field entirely
+  Behavioral-layer nodes should use correlative or omit. The linter
+  rejects causality_type: soft.
 
 RULE 7b — Every relation MUST declare a context_scope.
-  This is a required schema field. Use the scope tag matching the
-  relation's reasoning context: "Mathematics", "Classical Mechanics",
-  "FPGA Fabric", "Digital Logic", "Cognitive Psychology", etc.
-  For cross-pillar bridge edges, use the target node's scope —
-  the relation lives in the target's reasoning context.
+  This is a required schema field. Use the canonical subdomain
+  context name (derived from the directory: 01_classical_mechanics
+  → "Classical Mechanics", 01_digital_logic → "Digital Logic", etc.).
+  For cross-pillar AND cross-subdomain bridge edges, use the
+  TARGET's canonical context — the relation lives in the target's
+  reasoning context. The linter warns when a bridge edge's
+  context_scope doesn't match the target's canonical name.
   Omitting context_scope fails the linter.
+
+RULE 7c — confidence ≥ 0.70 (v7.6.4):
+  Below 0.70 should be omitted from the final relation set.
+  The exception: files with the _unverified slug suffix may
+  carry confidence < 0.70 to encode speculative content.
+  The linter warns on sub-0.70 values otherwise.
 
 RULE 8 — Prose: 180–250 words. One H1 heading. No subheadings.
 No bullet points. No numbered lists. End with a sentence connecting
