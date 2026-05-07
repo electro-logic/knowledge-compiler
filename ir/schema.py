@@ -51,18 +51,20 @@ class BaseNode(BaseModel):
     layer: CoercedLayer = Field(default="computational")
     functional_role: Optional[CoercedStr] = Field(default=None)
     aliases: List[CoercedStr] = Field(default_factory=list)
+    # SI unit of the quantity this node represents, if any.
+    # Format: SymPy-parseable string. Multiplication is "*", division is "/",
+    # power is "**". Examples: "kg", "m/s**2", "kg*m/s**2", "s".
+    # Common derived units are also acceptable: "N", "J", "Hz", "Pa", "W".
+    # Optional and orthogonal to node_type — failure nodes can carry units
+    # when they represent measurable quantities (e.g., negative_slack in seconds).
+    # Moved here from ConceptNode in v7.6.3 after `negative_slack` (a FailureNode
+    # with si_unit: "s") surfaced the original placement bug.
+    # v7.10 will add a normaliser; v7.11 will add dimensional checking.
+    si_unit: Optional[str] = None
 
 class ConceptNode(BaseNode):
     sub_type: Optional[CoercedStr] = None
     description: CoercedStr = Field(default="No description provided.")
-    # SI unit of the quantity this concept represents, if any.
-    # Format: SymPy-parseable string. Multiplication is "*", division is "/",
-    # power is "**". Examples: "kg", "m/s**2", "kg*m/s**2", "s".
-    # Common derived units are also acceptable: "N", "J", "Hz", "Pa", "W".
-    # Leave as None for concepts that are not physical quantities (mathematical
-    # objects, algorithms, failure modes, geometric setups, meta-concepts).
-    # v7.10 will add a normaliser; v7.11 will add dimensional checking.
-    si_unit: Optional[str] = None
 
     @model_validator(mode='before')
     @classmethod

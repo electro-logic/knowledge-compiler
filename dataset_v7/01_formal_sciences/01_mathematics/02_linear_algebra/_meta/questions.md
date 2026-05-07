@@ -131,3 +131,34 @@ Let v and w be non-zero vectors in R^3. If w = -v, what is the resulting vector 
 Let v and w be non-zero vectors in R^3 with an included angle of theta. What is the value of the angle between the two vectors pr_w(v) and pr_v(w)?
 > expected_value: theta
 > extraction_pattern: (?i)theta|θ
+
+# --- LIN-Q22: Rank-Nullity Conservation ---
+A linear transformation maps data from a 7-dimensional formal vector space into a 4-dimensional vector space. If the image of this transformation geometrically spans a 3-dimensional flat volume, what is the exact dimension of the transformation's kernel?
+> expected_value: 4.0
+> expected_unit: dimensions
+> tolerance: 0.01
+> extraction_pattern: (\d+(?:\.\d+)?)
+
+# --- LIN-Q23: Determinant Volume Scaling ---
+A structural object in 3-dimensional space possesses an initial resting volume of 8.5 cubic meters. It undergoes an intense stress rotation characterized as a linear transformation whose general determinant evaluates to exactly -3. What is the absolute physical volume of the object following the transformation?
+> expected_value: 25.5
+> expected_unit: m**3
+> tolerance: 0.01
+> extraction_pattern: (\d+(?:\.\d+)?)
+
+# --- LIN-Q24: Eigenvalue Expansion ---
+A structural bridge is modeled as a formal vector space where continuous mechanical stress acts as a linear transformation. An eigenvector representing a specific normal mode of vibration is subjected to this transformation and expands geometrically to a length exactly 4.5 times its original continuous span, without reversing its spatial direction. What is the value of the eigenvalue paired to this specific eigenvector?
+> expected_value: 4.5
+> expected_unit: scalar
+> tolerance: 0.01
+> extraction_pattern: (\d+(?:\.\d+)?)
+
+# --- LIN-Q25: Kernel Geometry Check ---
+A fluid dynamics engineer computes the eigenvalues for a transformation tracking volumetric flow. If the specific numerical eigenvalue paired with the principal eigenvector evaluates to exactly zero, what is the dimension of the geometric shape cast by that specific eigenvector after the mathematical transformation is fully applied?
+> expected_value: 0.0
+> expected_unit: dimensions
+> tolerance: 0.01
+> extraction_pattern: (\d+(?:\.\d+)?)
+
+# --- SUP-VEC8: Eigendecomposition Traversal ---
+Trace the mathematical relationship from the General Determinant to the Characteristic Polynomial. Explain how solving this polynomial yields the specific scalar Eigenvalues, and describe how pairing those values with a full set of linearly independent Eigenvectors enables the structural computation of Matrix Diagonalization.

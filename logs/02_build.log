@@ -1,0 +1,9 @@
+[INFO] Databases reset.
+[INFO] Loaded 8 glossaries (24962 characters total).
+[INFO] Glossary scope: 01.01.01
+  [COMPILE] GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s]  [COMPILE] GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s, glossary.md]  [COMPILE] GLOSSARY: 100%|██████████| 1/1 [01:59<00:00, 119.94s/file, glossary.md]  [COMPILE] GLOSSARY: 100%|██████████| 1/1 [01:59<00:00, 119.94s/file, glossary.md]
+  [CACHE] GLOSSARY: 1 recompiled, 0 from cache
+  [LINK]    GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s]  [LINK]    GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s, glossary.md]  [LINK]    GLOSSARY: 100%|██████████| 1/1 [00:00<00:00,  1.31file/s, glossary.md]  [LINK]    GLOSSARY: 100%|██████████| 1/1 [00:00<00:00,  1.31file/s, glossary.md]
+  [ONTOLOGY] Cleaned 0 relations (0.0% drop rate).
+[INFO] Glossary scope: 01.01.02
+  [COMPILE] GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s]  [COMPILE] GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s, glossary.md]

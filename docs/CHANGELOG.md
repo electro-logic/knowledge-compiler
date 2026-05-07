@@ -5,6 +5,42 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [7.6.3] — 2026-05-07
+
+### Bug-fix release: `bridge_tier` hierarchical-ID fix, `si_unit` moved to `BaseNode`
+
+Two bugs surfaced by the v7.6.2 cold-rebuild verification (`logs/REBUILD_REPORT.md`). Both were small, orthogonal, and clearly diagnosed; v7.6.3 lands the fixes plus a relink (no LLM cost).
+
+#### `bridge_tier` computation
+- **Bug.** `_process_and_commit_batch` called `_compute_bridge_tier(str(rel.source), str(rel.target))` in the link phase, but `rel.source` and `rel.target` are slug IDs (`concept_betti_number`), not hierarchical IDs (`01.01.01.0301`). Splitting a slug on `.` yields a single-element list; two slugs always differ in their first element → every edge tagged `cross_pillar`. Confirmed: 360/360 edges in v7.6.2 had bad tier.
+- **Fix.** `bridge_tier` is now computed at **relation construction time** inside `ingestion/atomic_md_loader.py`, where both source's `node_id` (frontmatter) and target's `target_node_id` (rel_spec) are still in scope as hierarchical strings. The buggy link-phase call in `pipeline/compile.py:_process_and_commit_batch` is deleted; the matching call in `resolve_vector_synonyms` is also removed (synonyms now use the SQL `same_subdomain` default).
+- **Result after relink.** 363 `same_subdomain` (92.8%) + 19 `cross_subdomain` (4.9%) + 9 `cross_pillar` (2.3%). Cross-subdomain examples include `roots_of_unity → unit_circle` (01.01.04 → 01.01.01); cross-pillar examples include `sine_function → inclined_plane_analysis` (01.01.01 → 02.01).
+
+#### `si_unit` placement
+- **Bug.** v7.6.2 added `si_unit` only to `ConceptNode`. `negative_slack.md` is `node_type: failure` and declares `si_unit: "s"`; the field was silently dropped during ingestion. Result: 11/12 backfilled nodes carried units, the 12th did not.
+- **Design call.** Re-authoring `negative_slack` as a concept would lose real semantic information — the failure classification drives arbitration laws (no-phoenix, etc.). The field belongs on the *quantity*, not the *node type*. v7.6.3 moves `si_unit: Optional[str] = None` from `ConceptNode` to `BaseNode`. All node types now carry it; the loader plumbs the field through for every node_type branch.
+- **Result after relink.** 13 `si_unit` rows in SQLite. The 12 backfilled nodes plus `concept_linear_momentum: kg*m/s` (a node added between sessions whose authored frontmatter already contained `si_unit`).
+
+#### Relink path (no LLM cost)
+The fixes are deterministic, so a full LLM re-extraction is unnecessary. Procedure:
+```
+rm -rf data/knowledge_compiler.db data/qdrant_data
+find data/compiled/dataset_v7/ -name '*.kir.json' -not -name '*glossary*' -delete
+# (one-shot: update _manifest.json compilation_version stamps so backwards-compatible
+#  schema bump doesn't invalidate cached glossary artifacts)
+python main.py --path ./dataset_v7 --densify
+```
+Atomic files recompile in ~45s; glossary artifacts hit cache; total relink wall-clock ~1-2 min.
+
+#### Verification
+- Helper `_compute_bridge_tier` unit-checked across same/cross-subdomain/cross-pillar cases for both 3-part (`02.01.0001`) and 4-part (`03.01.01.0101`) ID schemes.
+- `negative_slack` round-trips: `FailureNode` with `si_unit='s'`.
+- Mechanics 5/5 PASS (post-fix, including MECH-Q5's unit-conversion catch yielding 15.24 N).
+- FPGA 19/19 PASS (post-fix; see `logs/v7.6.3/bench_fpga.log`).
+- Linter 125/135 PASS — the 10 failures are dangling `target_node_id` references in 12 atomic files added between sessions; pre-existing, not v7.6.3-induced.
+
+---
+
 ## [7.6.2] — 2026-05-07
 
 ### Cache Hardening, Bridge Tier Tagging, Multi-Glossary Loader, `si_unit` Metadata

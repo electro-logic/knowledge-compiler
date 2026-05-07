@@ -35,6 +35,7 @@ except ImportError:
     jsonschema = None  # type: ignore
 
 from ir.schema import ConceptNode, FailureNode, IRBatch, PatternNode, RelationEdge
+from pipeline.compile import _compute_bridge_tier
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent
 _SCHEMA_DIR = _REPO_ROOT / "schemas"
@@ -197,11 +198,12 @@ class AtomicMarkdownLoader:
         patterns: List[PatternNode] = []
         failures: List[FailureNode] = []
 
+        # si_unit lives on BaseNode (v7.6.3+), so all three node types accept it.
+        if "si_unit" in fm:
+            base_fields["si_unit"] = fm.get("si_unit")
+
         if node_type == "concept":
-            concept_kwargs = dict(base_fields)
-            if "si_unit" in fm:
-                concept_kwargs["si_unit"] = fm.get("si_unit")
-            concepts.append(ConceptNode(description=body, **concept_kwargs))
+            concepts.append(ConceptNode(description=body, **base_fields))
         elif node_type == "pattern":
             patterns.append(PatternNode(
                 problem=body,
@@ -222,6 +224,7 @@ class AtomicMarkdownLoader:
         # ── Build relations ───────────────────────────────────────────────────
         relations: List[RelationEdge] = []
         id_map = self._get_node_id_map()
+        src_hier_id = str(fm.get("node_id", ""))
 
         for rel_spec in fm.get("relations", []):
             if not isinstance(rel_spec, dict):
@@ -239,6 +242,9 @@ class AtomicMarkdownLoader:
 
             rel_id = _make_relation_id(string_id, rel_spec.get("relation", ""), target_str_id)
             try:
+                # Compute bridge_tier from the dotted hierarchical IDs while
+                # they're still in scope — the link phase only sees slug IDs.
+                bridge_tier = _compute_bridge_tier(src_hier_id, str(target_int_id))
                 relations.append(RelationEdge(
                     id=rel_id,
                     source=string_id,
@@ -247,6 +253,7 @@ class AtomicMarkdownLoader:
                     confidence=float(rel_spec.get("confidence", 0.8)),
                     reasoning=rel_spec.get("reasoning", "Declared in atomic file."),
                     context_scope=rel_spec.get("context_scope", "Universal"),
+                    bridge_tier=bridge_tier,
                 ))
             except Exception as exc:
                 logger.warning("%s: skipping malformed relation: %s", path.name, exc)

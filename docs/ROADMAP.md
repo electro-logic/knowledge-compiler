@@ -1,12 +1,23 @@
 # Knowledge Compiler — Roadmap
 
 **Status:** Living document. Reflects intent, not commitment. Updated at the end of each shipped phase.
-**Current release:** v7.6.2 (Cache Hardening, Bridge Tier Tagging, Multi-Glossary Loader, `si_unit` Metadata)
+**Current release:** v7.6.3 (Bug fixes from rebuild verification: bridge_tier hier-ID fix, si_unit moved to BaseNode)
 **Last updated:** 2026-05-07
 
 This document is forward-looking. The ground truth for what shipped is `CHANGELOG.md`; the rationale per release lives in `docs/release notes.md`.
 
 The plan below replaces the previous v7.7-onward plan after considering the v8.0 / v9.0 strategic specs. The decision was to **defer the full v8.0 strategic redesign** (full flattened-AST `SymbolicModule`, damped exponential consensus formula, MoE federation, sandboxed Conjecture Engine, strict SVG pipeline) and instead cherry-pick two specific, low-risk ideas from it. The rest is parked under a v9.0 R&D track to be revisited when the corpus and hardware envelope warrant it. See "Deferred Work" at the bottom for rationale.
+
+---
+
+## v7.6.3 — Post-Rebuild Bug Fixes ✅ shipped
+
+Two fixes surfaced by v7.6.2's cold-rebuild verification (`logs/REBUILD_REPORT.md`):
+
+1. **`bridge_tier` computed at relation construction.** v7.6.2 called `_compute_bridge_tier` from the link phase with slug IDs (`concept_betti_number`), which always yielded `cross_pillar`. Fix moves the call to `ingestion/atomic_md_loader.py` where hierarchical IDs (`01.01.01.0301`) are still in scope. Result: 363 same_subdomain / 19 cross_subdomain / 9 cross_pillar — the distribution v7.7's traversal consumer needs.
+2. **`si_unit` moved to `BaseNode`.** v7.6.2 only had it on `ConceptNode`; `negative_slack.md` is `node_type: failure` with `si_unit: "s"` and the field was silently dropped. Generalised the field so all node types carry it; the failure classification is preserved for arbitration laws.
+
+Relink only (no LLM cost) thanks to a manifest-restamp trick that preserves the cached glossary artifacts. ~1-2 minutes total. Mechanics 5/5 + FPGA 19/19 baseline benchmarks pass.
 
 ---
 
@@ -257,6 +268,7 @@ Client-side Markov RWR with live recalculation as users tweak edge probabilities
 | Migration M.1–M.6 — Polymath restructure | v7.5.0 | ✅ shipped |
 | Phase 3.5 — Mathematics corpus & bridges | v7.6.0 | ✅ shipped |
 | Cache hardening, bridge_tier, multi-glossary, `si_unit` metadata | v7.6.2 | ✅ shipped |
+| Bug fixes from rebuild verification (bridge_tier hier-ID, si_unit on BaseNode) | v7.6.3 | ✅ shipped |
 | Bridge-aware traversal (3 tiers) | v7.7.0 | planned |
 | Linear algebra + complex analysis batch | v7.8.0 | authored, awaiting v7.6.2 |
 | Calculus subdomain | v7.8.1 | planned |
@@ -268,3 +280,69 @@ Client-side Markov RWR with live recalculation as users tweak edge probabilities
 | Web UI polish, conflict & bridge explorers | v7.12.0 | planned |
 | Backend pluggability, optional cloud | v8.0.0 | planned |
 | v9.0+ R&D track (see Deferred Work) | — | research |
+
+---
+
+## Backlog
+
+Items here are honest backlog — one will be done, one might never be. They sit outside the numbered phase tracker so they don't bloat the active sprint plans.
+
+### Backlog item 1 — Deterministic glossary loader (target: v7.7 sprint)
+
+**Surfaced from:** v7.6.1 + v7.6.2 cold rebuild. The rebuild took ~25 min of LLM extraction on glossary files alone — every line of every glossary matches `^\*\*(.+?)\*\*:\s*(.+)$`, but the current pipeline routes them through the prose loader and the LLM extractor.
+
+**Fix.** New `GlossaryLoader` implementing the existing `FileLoader` Protocol, alongside `AtomicMarkdownLoader`/`MarkdownLoader`/`PDFLoader`/`_JSONBatchLoader`:
+
+```python
+class GlossaryLoader:
+    def can_handle(self, path: Path) -> bool:
+        return path.name.lower() == "glossary.md"
+
+    def load(self, path: Path) -> Optional[IRBatch]:
+        nodes = []
+        for line in path.read_text(encoding="utf-8").splitlines():
+            m = re.match(r"^\*\*(.+?)\*\*:\s*(.+)$", line.strip())
+            if m:
+                term, defn = m.group(1).strip(), m.group(2).strip()
+                nodes.append(ConceptNode(
+                    id=slugify(term),
+                    name=term,
+                    description=defn,
+                    layer="axiomatic",
+                    domain=_infer_domain_from_path(path),
+                    pillar=_infer_pillar_from_path(path),
+                ))
+        return IRBatch(nodes=nodes, relations=[])
+```
+
+**Loader priority.** Insert *before* `AtomicMarkdownLoader` in `_make_loader_registry`. Filename match (`glossary.md`) is more specific than frontmatter-presence match, so the glossary loader should win.
+
+**Glossary protection.** The scoped-protection logic from v7.6.1 operates on loaded `ConceptNode` objects, which have the same shape regardless of how they were produced. Likely no change needed; smoke-test to confirm.
+
+**Cost estimate.** ~30 lines in `ingestion/glossary_loader.py`, ~3 lines in the registry. Saves ~20 min on every cold rebuild.
+
+**Why v7.7 specifically.** v7.7 already touches the link phase for `bridge_tier` consumption. Folding the glossary loader into the same release amortises the rebuild — the loader change bumps `compilation_version` and forces one re-extraction. Doing it as its own sprint costs a separate rebuild for no architectural reason.
+
+**Acceptance.**
+- Cold rebuild time on the current corpus drops from ~25 min to ~5 min.
+- All 8 glossaries produce the expected `ConceptNode` rows in SQLite (~137 entries total post-cleanup).
+- Glossary-protected nodes from v7.6.1's scoped protection still resolve correctly.
+- Linter still passes 123/123.
+
+### Backlog item 2 — Equation-executor PoC (deferred, no target)
+
+**Status:** deferred. Not on any sprint plan. Re-open when one of these becomes true:
+
+- v7.10 (numeric guardrails) starts and the linter design needs to know whether SymPy can handle our LaTeX corpus deterministically.
+- v7.11 (equation nodes) starts and we need to validate that `sympy_repr` execution + variable injection works before committing the schema.
+- A user query surfaces a concrete numeric-correctness failure that requires deterministic execution to fix.
+
+**Why deferred.** The PoC is genuinely useful but the project's recent risk has been "too many parallel threads." The current architecture is stable and the v7.7 → v7.8 → v7.9 → v7.10 sequence is well-defined. Inserting a spike now risks pulling focus from the fix-and-improve trajectory. When v7.10 or v7.11 actually starts, the spike becomes the natural first day of that sprint.
+
+**Scope when revisited** (preserved here for handoff):
+
+- Standalone directory outside the main repo.
+- Two test equations: Heron's formula (pure scalar, formula-selection test) and constant-acceleration displacement `s = ½at²` (with `si_unit` flow-through, dimensional bookkeeping).
+- Four test cases: happy-path numeric, happy-path with units, missing variable, wrong-unit input.
+- Output: working scripts plus a 1-page report on what surprised the implementer. The report is the deliverable; the scripts are a byproduct.
+- Strictly throwaway. v7.11 implementation, when it happens, uses lessons from the spike but is implemented fresh inside the main architecture.

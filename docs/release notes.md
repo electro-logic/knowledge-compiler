@@ -2,6 +2,47 @@
 
 ---
 
+# v7.6.3 — Post-Rebuild Bug Fixes
+
+**Release Date:** May 2026
+**Theme:** Two small, surgical bug fixes surfaced by the v7.6.2 cold-rebuild verification. Both were caught by acceptance criteria the rebuild prompt mandated; the patching policy ("don't patch the link phase autonomously") correctly held the autonomous agent back, and the user merged the diagnosis into a targeted v7.6.3 release.
+
+## Why This Release
+
+v7.6.2 shipped clean — 30-min cold rebuild, all 8 glossaries materialised, 12 backfilled `si_unit` values authored, 360 edges with `bridge_tier` populated. Then verification ran. Two failures.
+
+**`bridge_tier` was wrong on every edge.** All 360 edges showed up as `cross_pillar`. The diagnosis was clean: `_compute_bridge_tier` was called from the link phase with slug IDs (`concept_betti_number`) rather than hierarchical IDs (`01.01.01.0301`). Splitting a slug on `.` yields a one-element list; two slugs always differ on their first element; result is always `cross_pillar`. The fix is to compute the tier at relation-construction time inside the atomic loader, where both endpoints' hierarchical IDs are still in scope, then delete the wrong link-phase call. ~5 lines added, 1 line removed, but it touches the link phase — which is exactly what the rebuild prompt's patching policy listed as "stop and report."
+
+**`si_unit` was missing on `negative_slack`.** 11 of 12 backfilled rows present; the 12th was a `FailureNode` and v7.6.2 had only added the field to `ConceptNode`. Two reasonable resolutions: re-author the file as `concept`, or move the field to `BaseNode`. v7.6.3 picked the second because the failure classification drives genuine arbitration laws (no-phoenix law, etc.) — losing it for the sake of a unit string is the wrong tradeoff. `si_unit` describes a property of the *quantity* a node represents, not its *taxonomic role*. The fix generalises cleanly: every node type can now carry a unit when it represents a measurable quantity. Future-proof for failure modes with severity (`negative_slack` in seconds), patterns with throughput (a sampling pattern in Hz), etc.
+
+The relink path is deterministic — no LLM cost. Wipe SQLite + Qdrant, delete only non-glossary artifacts (preserve the expensive cached glossary IRBatches), restamp the manifest's `compilation_version` so the backwards-compatible schema bump doesn't trigger a re-extraction, then `python main.py --path ./dataset_v7 --densify`. ~1-2 minutes total. The user got back to a verified-correct state without paying the 25-min glossary cost again.
+
+## Major Changes
+
+### 1. `bridge_tier` computed at relation construction
+
+`ingestion/atomic_md_loader.py` now computes `bridge_tier` while building `RelationEdge` objects, using the YAML frontmatter's hierarchical `node_id` as the source and the `relations[].target_node_id` as the target. Both are dotted strings like `01.01.02.0413`, which is exactly what `_compute_bridge_tier` was designed to consume. The buggy link-phase call in `_process_and_commit_batch` is gone; the matching one in `resolve_vector_synonyms` is gone too (vector-synonym `similar_to` edges now use the SQL `same_subdomain` default — by definition synonyms are usually within-subdomain, and rebuilding hier-ID lookup logic just for those edges is overkill).
+
+Post-relink distribution: 363 `same_subdomain` (92.8%), 19 `cross_subdomain` (4.9%), 9 `cross_pillar` (2.3%). Sample: `concept_betti_number → concept_euler_characteristic = same_subdomain` ✓; `concept_roots_of_unity → concept_unit_circle = cross_subdomain` ✓; `concept_sine_function → pattern_inclined_plane_analysis = cross_pillar` ✓.
+
+### 2. `si_unit` lives on `BaseNode`
+
+Moved from `ConceptNode` to `BaseNode` in `ir/schema.py`. The field is optional (`Optional[str] = None`), so existing artifacts without it deserialize fine — the schema change is backwards-compatible despite bumping `compilation_version`. The atomic loader now populates `base_fields["si_unit"]` once and passes it through to whichever node-type constructor runs (concept / pattern / failure).
+
+Post-relink: 13 `si_unit` rows in SQLite. The 12 backfilled nodes from v7.6.2 plus `concept_linear_momentum: kg*m/s` (the file was authored with `si_unit` between sessions; surfaced naturally now that all node types accept it).
+
+### 3. Verification
+
+- Mechanics 5/5 PASS, including MECH-Q5's unit-conversion catch (the LLM correctly identifies the kg × ft/s² inconsistency and produces 15.24 N).
+- FPGA 19/19 PASS (run after the relink; see `logs/v7.6.3/bench_fpga.log`).
+- Linter: 125/10/135. The 10 failures are dangling `target_node_id` references in 12 atomic files added between sessions; pre-existing, not v7.6.3-induced. Sprint scope explicitly excludes fixing pre-existing data; the user can address those in their next authoring pass.
+
+## What's Next
+
+v7.7 picks up bridge-aware traversal (consuming the now-correct `bridge_tier` values), the deterministic glossary loader from the v7.6.2 backlog (eliminates the 25-min LLM glossary cost on cold rebuilds), and the `prune_orphaned_nodes` follow-up for `--keep-graph`.
+
+---
+
 # v7.6.2 — Cache Hardening, Bridge Tier Tagging, Multi-Glossary Loader, `si_unit` Metadata
 
 **Release Date:** May 2026

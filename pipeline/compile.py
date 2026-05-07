@@ -208,9 +208,10 @@ class KnowledgeCompiler:
                 f"{rel.source}_{rel.relation}_{rel.target}".encode()
             ).hexdigest()
 
-            # Compute bridge tier from the dotted node_id prefixes. v7.7
-            # traversal logic consumes this to apply per-tier decay penalties.
-            rel.bridge_tier = _compute_bridge_tier(str(rel.source), str(rel.target))
+            # bridge_tier is computed at relation-construction time in the
+            # atomic loader (v7.6.3+), where hierarchical node_ids are still
+            # in scope. The slug IDs visible here split to one-element lists
+            # and would always yield cross_pillar — see logs/REBUILD_REPORT.md.
 
             multiplier = _SOURCE_MULTIPLIERS.get(source_type, 0.85)
             existing = self.graph_store.get_edge(deterministic_id)
@@ -317,6 +318,9 @@ class KnowledgeCompiler:
                         f"{node_id}_similar_to_{nbr_id}".encode()
                     ).hexdigest()
                     if not self.graph_store.get_edge(edge_id):
+                        # bridge_tier defaults to "same_subdomain" on insert;
+                        # vector synonyms are typically within-subdomain anyway,
+                        # and slug IDs here can't drive _compute_bridge_tier.
                         self.graph_store.insert_edge({
                             "id": edge_id,
                             "source": node_id,
@@ -329,7 +333,6 @@ class KnowledgeCompiler:
                             "citation_count": 1,
                             "source_files": "[]",
                             "data": "{}",
-                            "bridge_tier": _compute_bridge_tier(node_id, nbr_id),
                         })
                         similar_edges += 1
 
