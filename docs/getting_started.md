@@ -1,4 +1,4 @@
-# Knowledge Compiler: Getting Started Guide (v7.2.5)
+# Knowledge Compiler: Getting Started Guide (v7.6.0)
 
 ## Prerequisites
 
@@ -32,9 +32,17 @@ ollama pull mxbai-embed-large  # Semantic embeddings
 knowledge-compiler/
 ├── main.py                 # CLI entry point
 ├── web_ui.py               # Streamlit dashboard
-├── domain_schema.json      # Layer hierarchy + structured ontology laws
+├── domain_schema.json      # Global layer hierarchy + structured ontology laws (root)
 ├── domain_prompts.json     # Extraction few-shots + synthesis rules
-├── dataset_local/          # Your source documents (.md, .pdf, .json)
+├── dataset_v7/             # Active polymath corpus (formal/natural/applied/social pillars)
+│   ├── _schema/domain_schema.json   # Global root schema
+│   ├── 01_formal_sciences/
+│   │   └── 01_mathematics/
+│   │       ├── _schema/domain_schema.json
+│   │       └── 01_geometry_and_topology/{...}.md
+│   ├── 02_natural_sciences/01_classical_mechanics/{...}.md
+│   ├── 03_applied_sciences/01_computer_engineering/01_digital_logic/{...}.md
+│   └── 04_social_sciences/01_cognitive_psychology/{...}.md
 ├── data/
 │   ├── knowledge_compiler.db  # SQLite graph store
 │   ├── qdrant_data/           # Qdrant vector store (persistent)
@@ -52,7 +60,7 @@ knowledge-compiler/
 ### Full rebuild (recommended first run)
 
 ```bash
-python main.py --path ./dataset_local --rebuild --densify
+python main.py --path ./dataset_v7 --rebuild --densify
 ```
 
 - `--rebuild` clears the SQLite graph and Qdrant store, compiles only stale files, then links all artifacts.
@@ -61,7 +69,7 @@ python main.py --path ./dataset_local --rebuild --densify
 ### Warm rebuild (only recompile changed files)
 
 ```bash
-python main.py --path ./dataset_local --rebuild --densify
+python main.py --path ./dataset_v7 --rebuild --densify
 ```
 
 After the first cold build, subsequent `--rebuild` calls skip files whose `.kir.json` artifact is still fresh. Only files with changed content (or a changed prompt/schema version) are re-extracted by the LLM. Unchanged files link in seconds from cached artifacts.
@@ -69,7 +77,7 @@ After the first cold build, subsequent `--rebuild` calls skip files whose `.kir.
 ### Force recompile everything
 
 ```bash
-python main.py --path ./dataset_local --rebuild --recompile --densify
+python main.py --path ./dataset_v7 --rebuild --recompile --densify
 ```
 
 `--recompile` forces the LLM extraction phase to run for all files regardless of artifact freshness. Use this after modifying `domain_prompts.json` or `domain_schema.json` when you want to regenerate all KIR artifacts.
@@ -77,7 +85,7 @@ python main.py --path ./dataset_local --rebuild --recompile --densify
 ### Wipe compiled artifacts and rebuild from scratch
 
 ```bash
-python main.py --path ./dataset_local --rebuild --clean --densify
+python main.py --path ./dataset_v7 --rebuild --clean --densify
 ```
 
 `--clean` deletes `data/compiled/{dataset}/` before the build, triggering a full cold recompile. Equivalent to `--recompile` plus pruning orphaned artifacts.
@@ -85,7 +93,7 @@ python main.py --path ./dataset_local --rebuild --clean --densify
 ### Incremental update (skip already-processed files)
 
 ```bash
-python main.py --path ./dataset_local --densify
+python main.py --path ./dataset_v7 --densify
 ```
 
 Without `--rebuild`, the compiler uses the legacy SQLite hash check to skip unchanged files. The compilation cache is not used in this mode.
@@ -93,7 +101,7 @@ Without `--rebuild`, the compiler uses the legacy SQLite hash check to skip unch
 ### Parallel ingestion (multiple workers)
 
 ```bash
-python main.py --path ./dataset_local --rebuild --densify --workers 4
+python main.py --path ./dataset_v7 --rebuild --densify --workers 4
 ```
 
 Use `--workers N` with caution: each worker occupies a slice of GPU VRAM. On an RTX 3060 12GB, `--workers 2` is a safe maximum with `phi4:14b`.
@@ -104,10 +112,10 @@ Use `--workers N` with caution: each worker occupies a slice of GPU VRAM. On an 
 
 ```bash
 # Single query
-python main.py --path ./dataset_local --query "Should I use Clock Gating in an FPGA?"
+python main.py --path ./dataset_v7 --query "Should I use Clock Gating in an FPGA?"
 
 # Batch queries from a file (one question per line)
-python main.py --path ./dataset_local --batch ./dataset_local/questions.md
+python main.py --path ./dataset_v7 --batch ./dataset_v7/questions.md
 ```
 
 ---
@@ -177,29 +185,34 @@ Atomic `.md` files with YAML frontmatter bypass the LLM entirely and produce det
 
 ```yaml
 ---
-id: setup_time_violation
+node_id: "03.01.01.0101"
 name: Setup Time Violation
 node_type: failure
-layer: timing
+pillar: 03_applied_sciences
+layer: applied
 functional_role: timing
 domain: digital_logic
-pillar: digital_logic
 context_scope: Digital Logic
-confidence: 0.97
+aliases: ["setup violation"]
 sources:
   - type: primary
     citation: "Digital Systems Engineering, Dally & Poulton"
+schema_version: "7.0"
 relations:
-  - target: metastability
+  - target_node_id: "03.01.01.0102"
     relation: causes
     confidence: 0.97
+    causality_type: hard
+    context_scope: Digital Logic
     reasoning: "Setup violation propagates an indeterminate voltage into the next stage."
 ---
 
-Body text (optional — used as description if present).
+Body text (180–250 words, used as description for embedding).
 ```
 
-Atomic files are immune to `compilation_version` changes (prompt/schema updates do not trigger recompilation), making them ideal for curated, high-confidence knowledge.
+`node_id` is a hierarchical string (`pillar.subdomain[.specialty].sequence`) and must match the directory pillar prefix; the linter enforces this. `layer` is one of seven values (`axiomatic`/`empirical`/`mechanistic`/`computational`/`systemic`/`behavioral`/`applied`). Atomic files are immune to `compilation_version` changes (prompt/schema updates do not trigger recompilation), making them ideal for curated, high-confidence knowledge.
+
+See [`docs/dataset.md`](dataset.md) for the full authoring guide, taxonomy, and AI authoring prompt.
 
 ---
 

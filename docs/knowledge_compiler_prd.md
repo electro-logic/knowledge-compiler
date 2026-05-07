@@ -1,7 +1,7 @@
 # Knowledge Compiler — Product Requirements Document
 
-**Version:** v7.2.0 (Phase 2 in progress)  
-**Status:** Living document. Updated at the end of each phase.  
+**Version:** v7.6.0 (Phase 3 — Polymath Corpus Expansion in progress)
+**Status:** Living document. Updated at the end of each phase.
 **Hardware envelope:** RTX 3060 12GB VRAM baseline.
 
 ## 1. What This System Does
@@ -46,11 +46,11 @@ Every atomic file has YAML frontmatter validated against `schemas/atomic_node.sc
 
 ```yaml
 ---
-node_id: 0042
+node_id: "03.01.01.0101"
 name: "Metastability"
 node_type: concept
 pillar: 03_applied_sciences
-layer: physics
+layer: empirical
 domain: digital_logic
 functional_role: timing
 aliases: ["metastable state", "MS"]
@@ -59,15 +59,16 @@ sources:
     citation: "Cummings 2008, SNUG"
 schema_version: "7.0"
 relations:
-  - target_node_id: 0017
+  - target_node_id: "03.01.01.0102"
     relation: causes
     confidence: 0.95
     causality_type: hard
+    context_scope: Digital Logic
     reasoning: "Setup/hold violations directly produce metastable flip-flop output."
 ---
 ```
 
-File naming: `NNNN_slug.md` where NNNN is a monotonically increasing integer unique within the dataset. The integer ID is the canonical identifier; the slug is for human readability only.
+`node_id` is a hierarchical string of the form `{pillar:02d}[.{sub:02d}[.{specialty:02d}]].{seq:04d}` validated against `^\d{2}(\.\d{2}){0,2}\.\d{4}$`. The pillar prefix must match the file's directory. File naming: `{node_id}_{slug}.md` (e.g., `03.01.01.0101_metastability.md`).
 
 ### 3.2 Pillar Taxonomy
 
@@ -145,7 +146,7 @@ Two layers of deduplication:
 
 ### 4.5 Consensus Math
 
-Edge weight is computed using the Additive Bonus formula (Phase 1):
+Edge weight is computed using the source-type weighted Additive Bonus formula:
 
 ```
 weight = min(1.0, (confidence × source_multiplier) + 0.05 × (n_sources − 1))
@@ -205,11 +206,13 @@ Nodes with mismatched `functional_role` (e.g., `reset` nodes during a `power` qu
 
 ### 5.5 The Law Enforcer
 
-`reasoning/law_enforcer.py` evaluates `domain_schema.json` rules:
+`reasoning/law_enforcer.py` evaluates the `_schema/domain_schema.json` cascade rules:
 
-**Hierarchy laws**: Lower-rank layers (physics=0, timing=1) cannot be caused by higher-rank layers (architecture=2, rtl=3). 
+**Hierarchy laws**: Higher-rank layers cannot cause lower-rank layers. The seven layers (`axiomatic` 0 → `applied` 6) span all sciences: an applied FPGA failure cannot be the source of an axiomatic theorem.
 
 **Phoenix law**: Failure nodes cannot be the source of curative relations (`fixes`, `mitigates`, `prevents`).
+
+**Behavioral causality law**: Behavioral-layer nodes cannot emit `causality_type: hard` relations.
 
 **Functional isolation**: Power-role nodes cannot directly fix reset-role failures.
 
@@ -234,7 +237,7 @@ Synthesis instructions in `domain_prompts.json` enforce:
 
 ## 6. The Cross-Pillar Bridge Architecture (Phase 4)
 
-> **Status: Designed, not yet implemented. Phase 4 target.**
+> **Status: Bridge edges authored and validated end-to-end (v7.6, BRG-Q1 = 49.0 N). Bridge-aware decay, `is_bridge` tagging, and dedicated Evidence Matrix section remain Phase 4 targets.**
 
 ### 6.1 Bridge Edges as First-Class Citizens
 
@@ -430,6 +433,13 @@ Add a structured law object to `domain_schema.json` `structured_laws` array with
 | v7.0.0-alpha.0 | May 2026 | Phase 0 — benchmark lockdown, dataset_name provenance, diagnostic harness |
 | v7.1.0-alpha.1 | May 2026 | Phase 1 — atomic schemas, _meta/ skip, additive consensus, merge_util hardening |
 | v7.1.5 | May 2026 | Phase 1.5 — LLM cache, embedding cache, determinism fixes |
-| v7.2.0 | (in progress) | Phase 2 — atomic ingestion path, mechanics module, must_compute validation |
-| v7.4.0 | (planned) | Phase 4 — bridge edges, causality_type, bridge-aware decay |
-| v7.6.0 | (planned) | Phase 6 — full polymath corpus expansion |
+| v7.2.0 | May 2026 | Phase 2 — atomic ingestion path, mechanics module, must_compute validation |
+| v7.2.5 | May 2026 | Phase 2.5 — incremental compilation via `.kir.json` artifacts |
+| v7.3.0 | May 2026 | Phase 3 — FPGA atomic corpus (42 files), relation-type validation |
+| v7.5.0 | May 2026 | Migration M.1–M.6 — deep taxonomy, seven-layer hierarchy, hierarchical string IDs, schema cascade, linter overhaul |
+| v7.6.0 | May 2026 | Phase 3.5 — mathematics corpus (43 files), cross-pillar bridges authored, BRG-Q1 numeric validation |
+| v7.7.0 | (planned) | Phase 4 — bridge-aware traversal, `is_bridge` tagging, bridge-decay, Bridge section in Evidence Matrix |
+| v7.8.0 | (planned) | Calculus, probability, electromagnetism corpus expansion |
+| v8.0.0 | (planned) | Full polymath corpus, Web UI bridge explorer, multi-document conflict scoring |
+
+See [`docs/ROADMAP.md`](ROADMAP.md) for the detailed phase plan.

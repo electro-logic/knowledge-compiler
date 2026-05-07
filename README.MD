@@ -1,6 +1,8 @@
-# 🧠 Knowledge Compiler (v7.2.5)
+# 🧠 Knowledge Compiler (v7.6.0)
 
 A modular, autonomous, local-first system that transforms raw engineering documents into a structured, queryable knowledge graph. It moves beyond traditional Vector RAG by acting as a **Probabilistic Neuro-Symbolic Consensus Engine** — compiling text into a Knowledge Intermediate Representation (KIR) that enforces strict domain physics, tracks weighted causal relationships, and mathematically arbitrates industry consensus across conflicting sources.
+
+The corpus now spans four academic pillars (formal, natural, applied, and social sciences) with cross-pillar bridge edges that let the engine traverse mathematical theorems into physical laws into engineering applications inside a single query.
 
 ---
 
@@ -12,18 +14,19 @@ Imagine you feed your AI an ASIC manual from 2004 and a modern Xilinx FPGA manua
 > *"Clock gating is an effective way to reduce dynamic power consumption. However, it can also introduce clock skew. You should use it carefully."*
 > *(Result: Conflicting, non-committal text snippets that mix architectural domains.)*
 
-✅ **The Knowledge Compiler (v7.2.5):**
+✅ **The Knowledge Compiler (v7.6.0):**
 > *"DOMAIN CONFLICT: Clock Gating is standard practice in ASIC design [asic_design] but **CONTRADICTS** Clock Enable (CE) in FPGA fabric [fpga_fabric]. **DO NOT** use Clock Gating in an FPGA. The FPGA routing interconnect cannot guarantee balanced timing for gated clock signals, causing clock skew and metastability (confidence: 0.90, FPGA Fabric context). Use the dedicated Clock Enable (CE) pin instead, which suppresses register updates without altering the clock network."*
 > *(Result: Context-aware arbitration with explicit conflict detection, backed by a weighted causal path and enforceable domain laws.)*
 
 ---
 
-## 🚀 Core Architecture (The v7.2.5 Pillars)
+## 🚀 Core Architecture (The v7.6.0 Pillars)
 
-### 1. Physics-Aware Layered Hierarchy
-The engine enforces "Laws of the Land" via `domain_schema.json`.
-- **Layer Ranks:** Defines a rigid causality chain: **Physics (0) ➔ Timing (1) ➔ Architecture (2) ➔ RTL (3)**.
-- **Causal Enforcement:** Architectural abstractions are mathematically forbidden from "causing" fundamental physical phenomena.
+### 1. Seven-Layer Scientific Hierarchy
+The engine enforces "Laws of the Land" via per-pillar `_schema/domain_schema.json` files that inherit from a global root via the `extends` field.
+- **Layer Ranks:** A rigid causality chain spanning all sciences: **axiomatic (0) ➔ empirical (1) ➔ mechanistic (2) ➔ computational (3) ➔ systemic (4) ➔ behavioral (5) ➔ applied (6)**.
+- **Causal Enforcement:** Higher layers cannot "cause" lower-rank phenomena. An applied FPGA failure can never be the source of an axiomatic theorem; an empirical force cannot be caused by an organizational decision.
+- **Schema Cascade:** Every pillar, subdomain, and specialty owns a `_schema/domain_schema.json`. Children override parents (`extends` resolution), so axiomatic-only enforcement in mathematics coexists with applied-engineering rules in FPGA design.
 
 ### 2. Structured Law Enforcement
 Domain laws are machine-readable objects in `domain_schema.json`, not text strings.
@@ -50,15 +53,18 @@ Each source file compiles to a `.kir.json` artifact. On `--rebuild`, only stale 
 - **Warm rebuild** (all fresh): < 30 s.
 - **Single-file change**: ≈ LLM extraction time for that file only.
 
-### 6. Atomic Markdown Ingestion (v7.2)
-YAML-frontmatter `.md` files bypass the LLM entirely for deterministic, curated knowledge injection — no GPU required, no prompt sensitivity, recompile-immune.
+### 6. Atomic Markdown Ingestion (v7.2+)
+YAML-frontmatter `.md` files bypass the LLM entirely for deterministic, curated knowledge injection — no GPU required, no prompt sensitivity, recompile-immune. As of v7.5 every node carries a hierarchical string `node_id` (`{pillar}.{sub}[.{specialty}].{seq}`, e.g. `01.01.02.0413`) that encodes its taxonomic position and is validated by the linter against the directory layout.
 
-### 7. Intent-Aware Functional Filtering
+### 7. Cross-Pillar Bridge Edges (v7.6)
+Bridge edges connect nodes across the formal/natural/applied/social pillars and let the reasoner walk a multi-discipline causal chain in one traversal. Example: `concept_sine_function` (axiomatic, math) → `pattern_inclined_plane_analysis` (mechanistic, physics) lets the engine answer numeric questions like "What is the parallel gravity component on a 30° incline?" by composing the trigonometric identity with Newton's second law.
+
+### 8. Intent-Aware Functional Filtering
 - A fast, lightweight model (`phi4:14b`) classifies query intent and extracts entities.
 - The deep reasoning model (`deepseek-r1:14b`) is reserved only for final synthesis.
 - Functional roles (`power`, `reset`, `cdc`, etc.) bias retrieval to prevent semantic cross-contamination.
 
-### 8. White-Box Traceability (The Provenance Matrix)
+### 9. White-Box Traceability (The Provenance Matrix)
 Every answer is fully auditable.
 - **Evidence Matrix:** A Markdown table with Source/Target nodes, Consensus Weights, Citation counts, and Context Scope is injected into the synthesis prompt.
 - **Conflict Section:** `contradicts` edges appear in a separate arbitration table before causal evidence.
@@ -113,15 +119,15 @@ ollama pull mxbai-embed-large
 ### 3. Build the knowledge graph
 ```bash
 # First build (compiles all files + links)
-python main.py --path ./dataset_local --rebuild --densify
+python main.py --path ./dataset_v7 --rebuild --densify
 
 # Subsequent builds (only recompiles changed files)
-python main.py --path ./dataset_local --rebuild --densify
+python main.py --path ./dataset_v7 --rebuild --densify
 ```
 
 ### 4. Query the authority (CLI)
 ```bash
-python main.py --path ./dataset_local --query "Should I use Clock Gating in an FPGA?"
+python main.py --path ./dataset_v7 --query "Should I use Clock Gating in an FPGA?"
 ```
 
 ### 5. Launch the dashboard (Web UI)
@@ -185,5 +191,7 @@ Place documents in your dataset directory. Supported formats:
 | [`docs/getting_started.md`](docs/getting_started.md) | Installation, build workflow, CLI reference, dataset format |
 | [`docs/development.md`](docs/development.md) | Architecture deep-dive, KIR schema, pipeline phases, developer invariants |
 | [`docs/architecture_glossary.md`](docs/architecture_glossary.md) | Consensus math, query pipeline concepts, ingestion and cache concepts |
+| [`docs/dataset.md`](docs/dataset.md) | Atomic file authoring guide, taxonomy, AI authoring prompt |
 | [`docs/release notes.md`](docs/release%20notes.md) | Per-version changelog with rationale |
+| [`docs/ROADMAP.md`](docs/ROADMAP.md) | Planned phases and upcoming features |
 | [`CHANGELOG.md`](CHANGELOG.md) | Technical changelog (developer-facing) |

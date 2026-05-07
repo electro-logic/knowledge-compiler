@@ -1,11 +1,11 @@
-# Architecture Glossary (v7.2.5)
+# Architecture Glossary (v7.6.0)
 
 ---
 
 ## 1. Knowledge Representation
 
-**Knowledge Intermediate Representation (KIR) v7.2.5**
-The internal structured schema for all extracted hardware engineering entities. Defined in `ir/schema.py` via Pydantic v2. Every node carries `layer`, `functional_role`, `domain`, `context_scope`, and `pillar` fields.
+**Knowledge Intermediate Representation (KIR) v7.6.0**
+The internal structured schema for all extracted polymath entities (mathematics, physics, engineering, social sciences). Defined in `ir/schema.py` via Pydantic v2. Every node carries `node_id` (hierarchical string), `layer`, `functional_role`, `domain`, `context_scope`, and `pillar` fields.
 
 - **Node Types:** `ConceptNode` (principles/components), `PatternNode` (verified design solutions), `FailureNode` (hazards/symptoms/anti-patterns).
 - **RelationEdge:** Probabilistic directed link between two nodes. Carries `confidence` (LLM-assigned), `weight` (computed consensus), `citation_count`, `context_scope`, and `reasoning` (white-box justification).
@@ -60,19 +60,35 @@ Number of independent document chunks that agree on a specific edge. High citati
 
 ---
 
-## 3. Physics-Aware Hierarchy
+## 3. Seven-Layer Scientific Hierarchy
 
-**Layer Rank System**
-Defined in `domain_schema.json`. Enforces causality direction: lower ranks cause higher ranks, never the reverse.
+**Layer Rank System (v7.5+)**
+Defined in the `_schema/domain_schema.json` cascade. Enforces causality direction: lower ranks may cause higher ranks, never the reverse. The hierarchy spans all sciences from formal mathematical axioms up to applied engineering failures.
 
-| Layer | Rank |
-|---|---|
-| physics | 0 |
-| timing | 1 |
-| architecture | 2 |
-| rtl | 3 |
+| Layer | Rank | Use for |
+|---|---|---|
+| `axiomatic` | 0 | Mathematical definitions, theorems, formal proofs |
+| `empirical` | 1 | Observed physical phenomena, measured quantities |
+| `mechanistic` | 2 | Causal models / laws (F=ma, Ohm's law) |
+| `computational` | 3 | Algorithms, procedures, step-by-step methods |
+| `systemic` | 4 | Composed systems of interacting components |
+| `behavioral` | 5 | Agent decisions, psychology, social patterns |
+| `applied` | 6 | Domain-specific engineering applications and failures |
 
-In a `root_cause` query, only nodes with rank ≤ 1 (physics/timing) may be causal sources for `causes` edges.
+**Pillar-restricted layers**
+
+Each pillar restricts which layers its nodes may use:
+- `01_formal_sciences`: `axiomatic`, `empirical`
+- `02_natural_sciences`: `empirical`, `mechanistic`
+- `03_applied_sciences`: `empirical`, `mechanistic`, `computational`, `systemic`, `applied`
+- `04_social_sciences`: `behavioral`
+- `99_cross_cutting`: any layer
+
+**Behavioral causality law**
+Behavioral-layer nodes cannot emit `causality_type: hard` relations — agent decisions are never strict physical necessity. The linter warns; runtime law enforcement prunes/down-weights.
+
+**Legacy coercion**
+`ir/schema.py` retains a `BeforeValidator` fallback that maps the pre-v7.5 `physics/timing/architecture/rtl` enum onto the new hierarchy (`physics→empirical`, `timing→computational`, `architecture→systemic`, `rtl→computational`). Existing serialized artifacts continue to load.
 
 ---
 
@@ -188,3 +204,37 @@ A `--rebuild` where all artifacts are fresh. Only the link phase runs (load arti
 
 **`CompilationCache`**
 `graph/compilation_cache.py`. Manages the manifest, staleness checks, artifact reads/writes, and orphan pruning. Key methods: `get_artifact()`, `write_artifact()`, `prune_orphaned_artifacts()`, `compilation_stats()`, `clean_dataset()`.
+
+---
+
+## 10. Hierarchical Node IDs (v7.5+)
+
+**Format**
+`{pillar:02d}[.{sub:02d}[.{specialty:02d}]].{seq:04d}` — a string of two-digit segments joined by dots, ending with a four-digit sequence. Examples: `02.01.0001` (mechanics), `03.01.01.0101` (FPGA digital logic), `01.01.02.0413` (linear algebra), `04.01.0201` (cognitive psychology).
+
+**Validation**
+- Linter regex: `^\d{2}(\.\d{2}){0,2}\.\d{4}$`
+- Pillar prefix must match the leading directory number (e.g., file under `03_applied_sciences/01_computer_engineering/01_digital_logic/` must start with `03.01.01.`).
+- IDs are append-only — sequence numbers encode creation order, never re-numbered.
+
+**Type discipline**
+`node_id` is a string everywhere: in YAML frontmatter (quoted), in `atomic_node.schema.json` (`"type": "string"`), in `_node_id_map: Dict[str, str]`, in SQLite. The pre-v7.5 integer ID type is no longer accepted.
+
+**Schema cascade (`_schema/domain_schema.json`)**
+Each pillar/subdomain/specialty owns a `_schema/domain_schema.json` with an `extends` pointer to its parent. Children override parents on conflict. The global root sits at `dataset_v7/_schema/domain_schema.json`. Schema directories are never ingested — `_is_meta_path()` skips any `_`-prefixed component.
+
+---
+
+## 11. Cross-Pillar Bridge Edges (v7.6)
+
+**Bridge edge**
+A relation whose source and target nodes belong to different pillars. Example: `concept_sine_function` (`01_formal_sciences`) → `pattern_inclined_plane_analysis` (`02_natural_sciences`).
+
+**Why they matter**
+Bridge edges let a single traversal compose a mathematical theorem, a physical law, and an engineering pattern into one chain of evidence. The BRG-Q1 benchmark question ("parallel gravity component on a 30° incline") exercises this: entry nodes include `concept_sine_function` and `pattern_inclined_plane_analysis`, and the synthesis produces 49.0 N from the composed chain.
+
+**Tagging**
+Bridge edges carry `context_scope` describing the bridged context (e.g., `Mathematics → Mechanics`). Phase 4 (planned) will add an explicit `is_bridge` flag, bridge-aware decay, and a Bridge section in the Evidence Matrix.
+
+**Contradicts pairs across pillars**
+Cross-pillar `contradicts` edges encode genuine paradigm splits — e.g., Euclidean Geometry ↔ Non-Euclidean Geometry, where the same statement (triangle angle sum = 180°) is true in one frame and false in another. The synthesis prompt sees these in the DOMAIN CONFLICTS section.

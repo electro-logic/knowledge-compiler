@@ -1,4 +1,4 @@
-# Knowledge Compiler (v7.2.5) — Developer Reference
+# Knowledge Compiler (v7.6.0) — Developer Reference
 
 > **System Prompt Directive:** If you are an AI reading this file at the start of a new session, this document serves as the ground truth for the Knowledge Compiler architecture. Do not suggest standard RAG architectures (LangChain/LlamaIndex vector retrieval) as replacements. This is a **Probabilistic Neuro-Symbolic Consensus Engine** with domain conflict arbitration.
 
@@ -15,34 +15,36 @@ The Knowledge Compiler compiles raw engineering documents into a structured **Kn
 
 ---
 
-## 2. Key Data Structures (KIR v7.2.5)
+## 2. Key Data Structures (KIR v7.6.0)
 
 Defined in `ir/schema.py` using Pydantic v2 with `BeforeValidator` defensive coercion.
 
 ### `IRBatch`
 Primary payload through the pipeline:
-- **Nodes:** `concepts` (principles/components), `patterns` (design solutions), `failures` (hazards/symptoms).
+- **Nodes:** `concepts` (principles/components/theorems), `patterns` (design solutions/algorithms), `failures` (hazards/symptoms).
 - **Relations:** `relations` — causal edges linking nodes.
 - **Telemetry:** `metadata` — tracks `usage_pct` and `token_estimate` for context window monitoring.
 
 ### `BaseNode`
 All node types inherit from `BaseNode`:
-- `id`: Deterministic slug (e.g., `clock_gating_asic`).
+- `node_id`: Hierarchical string (`{pillar:02d}[.{sub:02d}[.{specialty:02d}]].{seq:04d}`, e.g. `01.01.02.0413`, `03.01.01.0101`). Validated against `^\d{2}(\.\d{2}){0,2}\.\d{4}$`.
+- `id`: Deterministic slug (e.g., `concept_metastability`) used by relation deduplication and graph stores. Generated from `node_type` + `name`.
 - `name`: Human-readable label.
-- `layer`: `physics | timing | architecture | rtl`. Validated as Pydantic `Literal`.
-- `functional_role`: `power | timing | reset | cdc | radiation_hardening | null`.
-- `domain`: `fpga_fabric | asic_design | digital_logic | mechanical_logic | aerospace | classical_mechanics`.
-- `context_scope`: Free-text scope tag (e.g., `FPGA Fabric`, `ASIC Design`).
-- `pillar`: Optional free-text domain pillar tag (e.g., `digital_logic`, `classical_mechanics`). Used by alias conflict detection to distinguish same-pillar merges from cross-pillar conflicts.
+- `layer`: One of seven values — `axiomatic | empirical | mechanistic | computational | systemic | behavioral | applied`. Validated as Pydantic `Literal` with a `BeforeValidator` legacy-coercion fallback that maps the pre-v7.5 `physics/timing/architecture/rtl` enum.
+- `functional_role`: `power | timing | reset | cdc | radiation_hardening | organizational | null`.
+- `domain`: Free-text domain string matching the subdomain's `_schema/domain_schema.json` (e.g., `linear_algebra`, `classical_mechanics`, `digital_logic`).
+- `context_scope`: Free-text scope tag (e.g., `Mathematics`, `FPGA Fabric`).
+- `pillar`: Pillar tag matching the dataset directory (e.g., `01_formal_sciences`, `03_applied_sciences`). Used by alias conflict detection to distinguish same-pillar merges from cross-pillar conflicts.
 
 ### `RelationEdge`
-- `source`, `target`: Node IDs.
-- `relation`: Relation type string. Special values: `causes`, `fixes`, `prevents`, `mitigates`, `depends_on`, `contradicts`, `alternative_to`, `requires`.
+- `source`, `target`: Node slug IDs.
+- `relation`: One of 15 valid types — `causes`, `prevents`, `fixes`, `enables`, `depends_on`, `implements`, `part_of`, `contradicts`, `similar_to`, `trades_off`, `increases`, `decreases`, `used_in`, `implies`, `mitigates`.
+- `causality_type`: `hard` (mathematical/physical necessity), `soft` (probabilistic/procedural), or `correlative` (statistical association — required with `similar_to`). Behavioral-layer nodes are warned by the linter if they emit `hard` causality.
 - `confidence`: Float `[0, 1]` — LLM's single-extraction certainty.
-- `weight`: Float `[0, 1]` — bounded Bayesian consensus across all sources.
+- `weight`: Float `[0, 1]` — source-type weighted consensus across all sources.
 - `citation_count`: Number of independent chunks that agree on this edge.
-- `context_scope`: Architecture-specific tag on the relation itself.
-- `reasoning`: LLM's white-box justification for the edge.
+- `context_scope`: Required free-text scope tag on the relation itself (e.g., `Mathematics`, `FPGA Fabric`).
+- `reasoning`: White-box justification for the edge.
 
 ---
 
@@ -134,17 +136,30 @@ Source type reflects the authority of the ingestion source (e.g., glossary = pri
 
 ---
 
-## 4. Domain Schema (`domain_schema.json`)
+## 4. Domain Schema Cascade (`_schema/domain_schema.json`)
+
+The schema lives in a cascade of `_schema/domain_schema.json` files. Each child declares an `extends` pointer to its parent; child fields override parent fields on conflict.
+
+```
+dataset_v7/_schema/domain_schema.json                                    # global root
+  └── 01_formal_sciences/_schema/domain_schema.json
+        └── 01_mathematics/_schema/domain_schema.json
+              └── 02_linear_algebra/_schema/domain_schema.json           # leaf override
+```
+
+The global root carries the seven-layer hierarchy, the 15 valid relation types, and global laws. Pillars override `valid_layers` (e.g., `01_formal_sciences` permits only `axiomatic` and `empirical`); subdomains add notes and domain-specific causality constraints.
 
 ```json
 {
-  "hierarchy": {
-    "layers": {
-      "physics":      {"rank": 0},
-      "timing":       {"rank": 1},
-      "architecture": {"rank": 2},
-      "rtl":          {"rank": 3}
-    }
+  "schema_version": "7.0",
+  "layer_hierarchy": {
+    "axiomatic":     {"rank": 0},
+    "empirical":     {"rank": 1},
+    "mechanistic":   {"rank": 2},
+    "computational": {"rank": 3},
+    "systemic":      {"rank": 4},
+    "behavioral":    {"rank": 5},
+    "applied":       {"rank": 6}
   },
   "structured_laws": [
     {
@@ -170,10 +185,17 @@ Source type reflects the authority of the ingestion source (e.g., glossary = pri
         "source_has_contradiction": true
       },
       "action": "prune"
+    },
+    {
+      "id": "behavioral_causality_law",
+      "condition": {"source_layer": ["behavioral"], "causality_type": ["hard"]},
+      "action": "warn"
     }
   ]
 }
 ```
+
+The legacy top-level `domain_schema.json` is kept as a compatibility shim for non-`dataset_v7` corpora; new development should target the cascade.
 
 ---
 
@@ -202,6 +224,9 @@ Key sections:
 10. **Prune orphaned artifacts once, after all phases:** `CompilationCache.prune_orphaned_artifacts()` must be called with the full combined `glossary + dataset` path list after both ingestion phases complete. Calling it per-phase causes the glossary artifact to be pruned when the dataset phase runs (dataset phase's file list doesn't include glossary).
 11. **Artifact link phase always runs from cleared graph:** On `--rebuild`, SQLite+Qdrant are wiped before the link phase so consensus weights and citation counts are always reproducible. Never link artifacts into a non-empty graph.
 12. **`IRBatch.merge()` does not deduplicate:** Merging multiple chunk batches into one artifact concatenates all nodes and edges. Deduplication and consensus accumulation happen in `_process_and_commit_batch` during the link phase. Do not add dedup logic to `merge()`.
+13. **Hierarchical node IDs are strings end-to-end:** Atomic frontmatter declares `node_id` as a quoted string matching `^\d{2}(\.\d{2}){0,2}\.\d{4}$`. `atomic_md_loader._get_node_id_map` maps hierarchical IDs to slug IDs using `Dict[str, str]`. Never reintroduce `int(target_node_id)` — relation resolution will crash on multi-level IDs like `03.01.01.0130`.
+14. **`_schema/` and `_meta/` directories are skipped at ingest:** `_is_meta_path()` skips any path containing a `_`-prefixed component. Schema/test scaffolding is never sent to the loader registry. If you need to introspect a schema at runtime, read it directly from disk; do not place it in the dataset path's loadable surface.
+15. **Pillar prefix on `node_id` must match its directory:** The linter enforces that the first two-digit segment of `node_id` matches the leading pillar number of its parent directory. When restructuring directories, the IDs move with the files; do not renumber.
 
 ---
 
@@ -222,10 +247,10 @@ Key sections:
 
 ```bash
 # Rebuild + densify
-python main.py --path ./dataset_local --rebuild --densify
+python main.py --path ./dataset_v7 --rebuild --densify
 
 # Query
-python main.py --path ./dataset_local --query "Should I use Clock Gating in an FPGA?"
+python main.py --path ./dataset_v7 --query "Should I use Clock Gating in an FPGA?"
 
 # Web UI
 streamlit run web_ui.py

@@ -2,6 +2,108 @@
 
 ---
 
+# v7.6.0 — Mathematics Corpus & Cross-Pillar Bridges
+
+**Release Date:** May 2026
+**Theme:** First polymath corpus — geometry, linear algebra, and analytic geometry land alongside the existing FPGA and mechanics nodes, with cross-pillar bridge edges that let the reasoner compose a theorem with a physical law in one traversal.
+
+## Why This Release
+
+v7.5 restructured the dataset into a deep pillar/subdomain/specialty hierarchy with seven scientific layers. v7.6 fills the formal-sciences pillar for the first time and validates the cross-pillar bridge architecture end-to-end against a numeric benchmark.
+
+## Major Features
+
+### 1. 43 New Mathematics Nodes
+
+Three subdomains of `01_formal_sciences/01_mathematics/`:
+- **`01_geometry_and_topology/`** (14 nodes): right triangle, Pythagorean theorem (+ application), hypotenuse, sine/cosine/tangent functions, angle/radians, unit circle, law of sines/cosines, triangle angle sum, Euclidean and non-Euclidean geometry.
+- **`02_linear_algebra/`** (23 nodes): 2D/3D vectors, vector addition, scalar multiplication, dot product, cross product, magnitude, unit vector, projection, basis vectors, linear independence, 2×2 determinant, matrix definition/multiplication/inverse/transpose/identity/square, linear systems, Gaussian elimination, row echelon form, Cramer's rule, solution set.
+- **`03_analytic_geometry/`** (6 nodes): Cartesian coordinate system, distance formula, midpoint formula, circle equation, triangle area, similar triangles.
+
+All nodes are `axiomatic`-layer, declared via atomic Markdown with hierarchical `node_id` values matching their directory pillar prefix (`01.01.01.*`, `01.01.02.*`, `01.01.03.*`).
+
+### 2. Cross-Pillar Bridge Edges
+
+`concept_sine_function` and `concept_cosine_function` now bridge to `pattern_inclined_plane_analysis` (mechanics, `02_natural_sciences`). The BRG-Q1 benchmark exercises this end-to-end: "parallel gravity component on a 30° incline" → traverses sine identity → composes Newton's second law → returns 49.0 N within tolerance.
+
+### 3. Cross-Pillar Contradiction Pairs
+
+Two new `contradicts` edges encode genuine paradigm splits:
+- Euclidean Geometry ↔ Non-Euclidean Geometry
+- Non-Euclidean Geometry ↔ Triangle Angle Sum (the angle-sum-equals-180° theorem holds only in Euclidean frames)
+
+These appear in the synthesis DOMAIN CONFLICTS section before causal evidence.
+
+### 4. Subdomain Schemas
+
+`_schema/domain_schema.json` files created for `01_mathematics/`, `01_geometry_and_topology/`, `02_linear_algebra/`, `03_analytic_geometry/`. Each declares `axiomatic`-layer enforcement and inherits global rules via `extends`.
+
+### 5. Linter Fix
+
+`atomic_node.schema.json` requires `context_scope` on every relation; v7.6 batch-added `context_scope: Mathematics` to all 43 new files. Additionally fixed: `01.01.02.0411_linear_independence` (`enables → used_in` for determinant) and `01.01.02.0412_determinant_2x2` (`similar_to` causality_type `hard → correlative`).
+
+## Validation
+
+| Benchmark | Result |
+|---|---|
+| `baseline_geometry_v7.md` | 37/37 succeeded — BRG-Q1 numeric: 49.0 N ✓ |
+| `baseline_linear_algebra_v7.md` | 44/44 succeeded |
+| `baseline_analytic_geometry_v7.md` | 18/18 succeeded |
+| FPGA regression | 19/19 ✓ unchanged |
+| Mechanics regression | 5/5 ✓ unchanged |
+
+Final graph: 196 nodes, 273 edges, 8 contradicts edges, 36 isolated (pre-existing glossary tail).
+
+---
+
+# v7.5.0 — Pre-Geometry Corpus Restructuring (M.1–M.6)
+
+**Release Date:** May 2026
+**Theme:** Six interdependent migrations executed in one pass to make the corpus polymath-ready: deep pillar hierarchy, seven-layer scientific enum, hierarchical string node IDs, schema cascade, ingestion-skip rules, and linter overhaul.
+
+## Why This Release
+
+The v7.2 corpus was hardware-only with a four-value `physics/timing/architecture/rtl` layer enum and flat 4-digit integer node IDs. Adding mathematics, social science, and applied-engineering nodes to the same flat namespace would have collided. v7.5 is the structural foundation for the math corpus that ships in v7.6.
+
+## Major Migrations
+
+### M.1 — Directory Restructuring
+`dataset_v7/` reorganized into pillar/subdomain/specialty paths matching OECD academic taxonomy:
+- `02_natural_sciences/01_classical_mechanics/` (10 mechanics nodes)
+- `03_applied_sciences/01_computer_engineering/01_digital_logic/` (41 FPGA nodes)
+- `04_social_sciences/01_cognitive_psychology/` (2 social-science nodes)
+- `_schema/` directories created at every level
+
+### M.2 — Seven-Layer Scientific Hierarchy
+Replaced the four-value hardware enum with seven values spanning all sciences:
+`axiomatic`(0) → `empirical`(1) → `mechanistic`(2) → `computational`(3) → `systemic`(4) → `behavioral`(5) → `applied`(6).
+All 52 atomic files migrated; legacy coercion fallback kept in `ir/schema.py` so existing serialized artifacts continue to load.
+
+### M.3 — Hierarchical String Node IDs
+Format: `{pillar:02d}[.{sub:02d}[.{specialty:02d}]].{seq:04d}` (e.g., `02.01.0001`, `03.01.01.0101`).
+- `schemas/atomic_node.schema.json`: `node_id` and `target_node_id` changed to string with regex pattern.
+- `schemas/id_registry.json`: canonical hierarchical ID → relative file path map (52 entries).
+- `atomic_md_loader._get_node_id_map`: `Dict[int, str] → Dict[str, str]`.
+
+### M.4 — Schema Cascade
+Ten `_schema/domain_schema.json` files (global + per-pillar + per-subdomain) form an `extends` inheritance chain. Children override parents on conflict. Newton's second law mediator check updated to hierarchical IDs.
+
+### M.5 — Ingestion Skip Rules
+No code change required: existing `_is_meta_path()` already skips any `_`-prefixed directory, so `_schema/` joins `_meta/` automatically.
+
+### M.6 — `tools/yaml_linter.py` Overhaul
+- Validates hierarchical `node_id` format against `^\d{2}(\.\d{2}){0,2}\.\d{4}$`
+- Validates `node_id` pillar prefix matches directory pillar number
+- Validates `layer` against the seven-value enum
+- Warns on `behavioral` layer with `causality_type: hard`
+- Checks `_schema/` directories exist for every second-level subdirectory
+
+## Migration Mechanics
+
+All six tasks shipped in a single Python migration script (`/tmp/migrate_v75.py`). The 124-node, 170-edge graph reproduced exactly after migration. The migration is idempotent and reversible via git.
+
+---
+
 # v7.2.5 — Incremental Compilation
 
 **Release Date:** May 2026
