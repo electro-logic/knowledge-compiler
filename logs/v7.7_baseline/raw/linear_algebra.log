@@ -1,0 +1,658 @@
+[INFO] Loaded 8 glossaries (32289 characters total).
+[INFO] Glossary scope: 01.01.01
+  [COMPILE] GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s]  [COMPILE] GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s, glossary.md]  [COMPILE] GLOSSARY: 100%|██████████| 1/1 [00:00<00:00, 293.80file/s, glossary.md]
+  [CACHE] GLOSSARY: 0 recompiled, 1 from cache
+  [LINK]    GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s]  [LINK]    GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s, glossary.md]  [LINK]    GLOSSARY: 100%|██████████| 1/1 [00:01<00:00,  1.14s/file, glossary.md]  [LINK]    GLOSSARY: 100%|██████████| 1/1 [00:01<00:00,  1.14s/file, glossary.md]
+  [ONTOLOGY] Cleaned 0 relations (0.0% drop rate).
+[INFO] Glossary scope: 01.01.02
+  [COMPILE] GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s]  [COMPILE] GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s, glossary.md]  [COMPILE] GLOSSARY: 100%|██████████| 1/1 [00:00<00:00, 72.63file/s, glossary.md]
+  [CACHE] GLOSSARY: 0 recompiled, 1 from cache
+  [LINK]    GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s]  [LINK]    GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s, glossary.md]  [LINK]    GLOSSARY: 100%|██████████| 1/1 [00:02<00:00,  2.61s/file, glossary.md]  [LINK]    GLOSSARY: 100%|██████████| 1/1 [00:02<00:00,  2.61s/file, glossary.md]
+  [ONTOLOGY] Cleaned 0 relations (0.0% drop rate).
+[INFO] Glossary scope: 01.01.03
+  [COMPILE] GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s]  [COMPILE] GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s, glossary.md]  [COMPILE] GLOSSARY: 100%|██████████| 1/1 [00:00<00:00, 960.23file/s, glossary.md]
+  [CACHE] GLOSSARY: 0 recompiled, 1 from cache
+  [LINK]    GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s]  [LINK]    GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s, glossary.md]  [LINK]    GLOSSARY: 100%|██████████| 1/1 [00:00<00:00,  1.82file/s, glossary.md]  [LINK]    GLOSSARY: 100%|██████████| 1/1 [00:00<00:00,  1.82file/s, glossary.md]
+  [ONTOLOGY] Cleaned 0 relations (0.0% drop rate).
+[INFO] Glossary scope: 01.01.04
+  [COMPILE] GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s]  [COMPILE] GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s, glossary.md]  [COMPILE] GLOSSARY: 100%|██████████| 1/1 [00:00<00:00, 630.63file/s, glossary.md]
+  [CACHE] GLOSSARY: 0 recompiled, 1 from cache
+  [LINK]    GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s]  [LINK]    GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s, glossary.md]  [LINK]    GLOSSARY: 100%|██████████| 1/1 [00:00<00:00,  1.87file/s, glossary.md]  [LINK]    GLOSSARY: 100%|██████████| 1/1 [00:00<00:00,  1.87file/s, glossary.md]
+  [ONTOLOGY] Cleaned 0 relations (0.0% drop rate).
+[INFO] Glossary scope: 03.01.01
+  [COMPILE] GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s]  [COMPILE] GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s, glossary.md]  [COMPILE] GLOSSARY: 100%|██████████| 1/1 [00:00<00:00, 356.90file/s, glossary.md]
+  [CACHE] GLOSSARY: 0 recompiled, 1 from cache
+  [LINK]    GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s]  [LINK]    GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s, glossary.md]  [LINK]    GLOSSARY: 100%|██████████| 1/1 [00:02<00:00,  2.98s/file, glossary.md]  [LINK]    GLOSSARY: 100%|██████████| 1/1 [00:02<00:00,  2.98s/file, glossary.md]
+  [ONTOLOGY] Cleaned 0 relations (0.0% drop rate).
+[INFO] Glossary scope: 02.01
+  [COMPILE] GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s]  [COMPILE] GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s, glossary.md]  [COMPILE] GLOSSARY: 100%|██████████| 1/1 [00:00<00:00, 930.41file/s, glossary.md]
+  [CACHE] GLOSSARY: 0 recompiled, 1 from cache
+  [LINK]    GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s]  [LINK]    GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s, glossary.md]  [LINK]    GLOSSARY: 100%|██████████| 1/1 [00:00<00:00,  1.17file/s, glossary.md]  [LINK]    GLOSSARY: 100%|██████████| 1/1 [00:00<00:00,  1.17file/s, glossary.md]
+  [ONTOLOGY] Cleaned 0 relations (0.0% drop rate).
+[INFO] Glossary scope: 04.01
+  [COMPILE] GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s]  [COMPILE] GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s, glossary.md]  [COMPILE] GLOSSARY: 100%|██████████| 1/1 [00:00<00:00, 910.22file/s, glossary.md]
+  [CACHE] GLOSSARY: 0 recompiled, 1 from cache
+  [LINK]    GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s]  [LINK]    GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s, glossary.md]  [LINK]    GLOSSARY: 100%|██████████| 1/1 [00:00<00:00,  2.91file/s, glossary.md]  [LINK]    GLOSSARY: 100%|██████████| 1/1 [00:00<00:00,  2.90file/s, glossary.md]
+  [ONTOLOGY] Cleaned 0 relations (0.0% drop rate).
+[INFO] Glossary scope: <root>
+  [COMPILE] GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s]  [COMPILE] GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s, glossary.md]  [COMPILE] GLOSSARY: 100%|██████████| 1/1 [00:00<00:00, 1121.77file/s, glossary.md]
+  [CACHE] GLOSSARY: 0 recompiled, 1 from cache
+  [LINK]    GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s]  [LINK]    GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s, glossary.md]  [LINK]    GLOSSARY: 100%|██████████| 1/1 [00:00<00:00,  3.47file/s, glossary.md]  [LINK]    GLOSSARY: 100%|██████████| 1/1 [00:00<00:00,  3.46file/s, glossary.md]
+  [ONTOLOGY] Cleaned 0 relations (0.0% drop rate).
+  [COMPILE] DATASET:   0%|          | 0/127 [00:00<?, ?file/s]  [COMPILE] DATASET:   0%|          | 0/127 [00:00<?, ?file/s, 04.01.0201_conway_law_team_fra]  [COMPILE] DATASET:   1%|          | 1/127 [00:00<00:01, 80.26file/s, 04.01.0202_estimation_bias_ver]  [COMPILE] DATASET:   2%|▏         | 2/127 [00:00<00:00, 142.69file/s, 02.01.0031_kinematic_equations]  [COMPILE] DATASET:   2%|▏         | 3/127 [00:00<00:00, 192.58file/s, 02.01.0010_unit_consistency.md]  [COMPILE] DATASET:   3%|▎         | 4/127 [00:00<00:00, 234.03file/s, 02.01.0002_mass.md]              [COMPILE] DATASET:   4%|▍         | 5/127 [00:00<00:00, 275.63file/s, 02.01.0006_friction_static.md]  [COMPILE] DATASET:   5%|▍         | 6/127 [00:00<00:00, 315.68file/s, 02.01.0005_friction_kinetic.md]  [COMPILE] DATASET:   6%|▌         | 7/127 [00:00<00:00, 350.60file/s, 02.01.0008_inclined_plane.md]    [COMPILE] DATASET:   6%|▋         | 8/127 [00:00<00:00, 377.86file/s, 02.01.0033_work_energy_theorem]  [COMPILE] DATASET:   7%|▋         | 9/127 [00:00<00:00, 404.24file/s, 02.01.0001_force.md]             [COMPILE] DATASET:   8%|▊         | 10/127 [00:00<00:00, 428.96file/s, 02.01.0007_normal_force.md]  [COMPILE] DATASET:   9%|▊         | 11/127 [00:00<00:00, 454.26file/s, 02.01.0034_linear_momentum.md]  [COMPILE] DATASET:   9%|▉         | 12/127 [00:00<00:00, 475.71file/s, 02.01.0004_newtons_second_law.]  [COMPILE] DATASET:  10%|█         | 13/127 [00:00<00:00, 495.90file/s, 02.01.0009_free_body_diagram.m]  [COMPILE] DATASET:  11%|█         | 14/127 [00:00<00:00, 511.02file/s, 02.01.0032_projectile_motion.m]  [COMPILE] DATASET:  12%|█▏        | 15/127 [00:00<00:00, 518.14file/s, 02.01.0003_acceleration.md]      [COMPILE] DATASET:  13%|█▎        | 16/127 [00:00<00:00, 526.36file/s, 03.01.01.0115_clock_enable.md]  [COMPILE] DATASET:  13%|█▎        | 17/127 [00:00<00:00, 531.20file/s, 03.01.01.0118_reset_synchroniz]  [COMPILE] DATASET:  14%|█▍        | 18/127 [00:00<00:00, 535.76file/s, 03.01.01.0135_debouncing_logic]  [COMPILE] DATASET:  15%|█▍        | 19/127 [00:00<00:00, 541.66file/s, 03.01.01.0116_fsm.md]            [COMPILE] DATASET:  16%|█▌        | 20/127 [00:00<00:00, 543.94file/s, 03.01.01.0114_clock_gating.md]  [COMPILE] DATASET:  17%|█▋        | 21/127 [00:00<00:00, 559.88file/s, 03.01.01.0111_negative_slack.m]  [COMPILE] DATASET:  17%|█▋        | 22/127 [00:00<00:00, 572.69file/s, 03.01.01.0128_majority_voter.m]  [COMPILE] DATASET:  18%|█▊        | 23/127 [00:00<00:00, 581.94file/s, 03.01.01.0142_four_ff_synchron]  [COMPILE] DATASET:  19%|█▉        | 24/127 [00:00<00:00, 592.04file/s, 03.01.01.0127_soft_error.md]     [COMPILE] DATASET:  20%|█▉        | 25/127 [00:00<00:00, 600.57file/s, 03.01.01.0113_register_retimin]  [COMPILE] DATASET:  20%|██        | 26/127 [00:00<00:00, 609.40file/s, 03.01.01.0109_phase_locked_loo]  [COMPILE] DATASET:  21%|██▏       | 27/127 [00:00<00:00, 619.06file/s, 03.01.01.0122_asynchronous_res]  [COMPILE] DATASET:  22%|██▏       | 28/127 [00:00<00:00, 629.63file/s, 03.01.01.0110_static_timing_an]  [COMPILE] DATASET:  23%|██▎       | 29/127 [00:00<00:00, 638.54file/s, 03.01.01.0106_asynchronous_fif]  [COMPILE] DATASET:  24%|██▎       | 30/127 [00:00<00:00, 646.17file/s, 03.01.01.0129_ionizing_radiati]  [COMPILE] DATASET:  24%|██▍       | 31/127 [00:00<00:00, 654.68file/s, 03.01.01.0102_setup_time.md]     [COMPILE] DATASET:  25%|██▌       | 32/127 [00:00<00:00, 662.00file/s, 03.01.01.0121_synchronous_rese]  [COMPILE] DATASET:  26%|██▌       | 33/127 [00:00<00:00, 667.01file/s, 03.01.01.0124_triple_modular_r]  [COMPILE] DATASET:  27%|██▋       | 34/127 [00:00<00:00, 659.38file/s, 03.01.01.0132_retention_regist]  [COMPILE] DATASET:  28%|██▊       | 35/127 [00:00<00:00, 666.51file/s, 03.01.01.0112_pipelining.md]     [COMPILE] DATASET:  28%|██▊       | 36/127 [00:00<00:00, 669.93file/s, 03.01.01.0101_metastability.md]  [COMPILE] DATASET:  29%|██▉       | 37/127 [00:00<00:00, 680.29file/s, 03.01.01.0123_aasd_reset.md]     [COMPILE] DATASET:  30%|██▉       | 38/127 [00:00<00:00, 685.71file/s, 03.01.01.0131_isolation_cell.m]  [COMPILE] DATASET:  31%|███       | 39/127 [00:00<00:00, 693.69file/s, 03.01.01.0117_handshake_protoc]  [COMPILE] DATASET:  31%|███▏      | 40/127 [00:00<00:00, 700.97file/s, 03.01.01.0105_two_ff_synchroni]  [COMPILE] DATASET:  32%|███▏      | 41/127 [00:00<00:00, 704.58file/s, 03.01.01.0137_block_ram.md]      [COMPILE] DATASET:  33%|███▎      | 42/127 [00:00<00:00, 709.70file/s, 03.01.01.0133_x_propagation.md]  [COMPILE] DATASET:  34%|███▍      | 43/127 [00:00<00:00, 714.54file/s, 03.01.01.0104_clock_domain_cro]  [COMPILE] DATASET:  35%|███▍      | 44/127 [00:00<00:00, 720.71file/s, 03.01.01.0136_input_synchroniz]  [COMPILE] DATASET:  35%|███▌      | 45/127 [00:00<00:00, 727.04file/s, 03.01.01.0130_multi_bit_cdc_co]  [COMPILE] DATASET:  36%|███▌      | 46/127 [00:00<00:00, 728.92file/s, 03.01.01.0134_power_gating.md]   [COMPILE] DATASET:  37%|███▋      | 47/127 [00:00<00:00, 731.30file/s, 03.01.01.0103_hold_time.md]     [COMPILE] DATASET:  38%|███▊      | 48/127 [00:00<00:00, 729.70file/s, 03.01.01.0107_gray_code.md]  [COMPILE] DATASET:  39%|███▊      | 49/127 [00:00<00:00, 729.70file/s, 03.01.01.0139_axi_bus.md]    [COMPILE] DATASET:  39%|███▉      | 50/127 [00:00<00:00, 734.57file/s, 03.01.01.0108_clock_skew.md]  [COMPILE] DATASET:  40%|████      | 51/127 [00:00<00:00, 740.55file/s, 03.01.01.0119_recovery_time.md]  [COMPILE] DATASET:  41%|████      | 52/127 [00:00<00:00, 745.55file/s, 03.01.01.0138_distributed_ram.]  [COMPILE] DATASET:  42%|████▏     | 53/127 [00:00<00:00, 750.12file/s, 03.01.01.0120_removal_time.md]   [COMPILE] DATASET:  43%|████▎     | 54/127 [00:00<00:00, 756.16file/s, 03.01.01.0125_configuration_sc]  [COMPILE] DATASET:  43%|████▎     | 55/127 [00:00<00:00, 759.75file/s, 03.01.01.0126_single_event_ups]  [COMPILE] DATASET:  44%|████▍     | 56/127 [00:00<00:00, 764.11file/s, 01.01.03.0321_similar_triangle]  [COMPILE] DATASET:  45%|████▍     | 57/127 [00:00<00:00, 768.55file/s, 01.01.03.0320_area_triangle.md]  [COMPILE] DATASET:  46%|████▌     | 58/127 [00:00<00:00, 772.53file/s, 01.01.03.0318_midpoint_formula]  [COMPILE] DATASET:  46%|████▋     | 59/127 [00:00<00:00, 769.27file/s, 01.01.03.0319_circle_equation.]  [COMPILE] DATASET:  47%|████▋     | 60/127 [00:00<00:00, 768.12file/s, 01.01.03.0316_coordinate_syste]  [COMPILE] DATASET:  48%|████▊     | 61/127 [00:00<00:00, 771.74file/s, 01.01.03.0317_distance_formula]  [COMPILE] DATASET:  49%|████▉     | 62/127 [00:00<00:00, 775.93file/s, 01.01.01.0308_angle_degrees_ra]  [COMPILE] DATASET:  50%|████▉     | 63/127 [00:00<00:00, 780.12file/s, 01.01.01.0309_unit_circle.md]    [COMPILE] DATASET:  50%|█████     | 64/127 [00:00<00:00, 783.26file/s, 01.01.01.0303_pythagorean_theo]  [COMPILE] DATASET:  51%|█████     | 65/127 [00:00<00:00, 786.73file/s, 01.01.01.0313_euclidean_geomet]  [COMPILE] DATASET:  52%|█████▏    | 66/127 [00:00<00:00, 790.63file/s, 01.01.01.0306_cosine_function.]  [COMPILE] DATASET:  53%|█████▎    | 67/127 [00:00<00:00, 793.94file/s, 01.01.01.0304_hypotenuse.md]     [COMPILE] DATASET:  54%|█████▎    | 68/127 [00:00<00:00, 797.48file/s, 01.01.01.0305_sine_function.md]  [COMPILE] DATASET:  54%|█████▍    | 69/127 [00:00<00:00, 798.71file/s, 01.01.01.0310_law_of_sines.md]   [COMPILE] DATASET:  55%|█████▌    | 70/127 [00:00<00:00, 796.68file/s, 01.01.01.0312_triangle_angle_s]  [COMPILE] DATASET:  56%|█████▌    | 71/127 [00:00<00:00, 794.62file/s, 01.01.01.0301_right_triangle.m]  [COMPILE] DATASET:  57%|█████▋    | 72/127 [00:00<00:00, 793.02file/s, 01.01.01.0302_pythagorean_theo]  [COMPILE] DATASET:  57%|█████▋    | 73/127 [00:00<00:00, 795.41file/s, 01.01.01.0307_tangent_function]  [COMPILE] DATASET:  58%|█████▊    | 74/127 [00:00<00:00, 798.46file/s, 01.01.01.0314_non_euclidean_ge]  [COMPILE] DATASET:  59%|█████▉    | 75/127 [00:00<00:00, 801.21file/s, 01.01.01.0311_law_of_cosines.m]  [COMPILE] DATASET:  60%|█████▉    | 76/127 [00:00<00:00, 803.91file/s, 01.01.02.0423_solution_set_lin]  [COMPILE] DATASET:  61%|██████    | 77/127 [00:00<00:00, 805.45file/s, 01.01.02.0427_linear_span.md]    [COMPILE] DATASET:  61%|██████▏   | 78/127 [00:00<00:00, 808.22file/s, 01.01.02.0431_plane_equation_3]  [COMPILE] DATASET:  62%|██████▏   | 79/127 [00:00<00:00, 810.40file/s, 01.01.02.0411_linear_independe]  [COMPILE] DATASET:  63%|██████▎   | 80/127 [00:00<00:00, 813.46file/s, 01.01.02.0441_eigenvalue.md]     [COMPILE] DATASET:  64%|██████▍   | 81/127 [00:00<00:00, 816.07file/s, 01.01.02.0422_cramers_rule.md]  [COMPILE] DATASET:  65%|██████▍   | 82/127 [00:00<00:00, 818.70file/s, 01.01.02.0422_cramers_rule.md]  [COMPILE] DATASET:  65%|██████▍   | 82/127 [00:00<00:00, 818.70file/s, 01.01.02.0429_n_dimensional_an]  [COMPILE] DATASET:  65%|██████▌   | 83/127 [00:00<00:00, 818.70file/s, 01.01.02.0404_scalar_multiplic]  [COMPILE] DATASET:  66%|██████▌   | 84/127 [00:00<00:00, 818.70file/s, 01.01.02.0416_matrix_transpose]  [COMPILE] DATASET:  67%|██████▋   | 85/127 [00:00<00:00, 818.70file/s, 01.01.02.0418_square_matrix.md]  [COMPILE] DATASET:  68%|██████▊   | 86/127 [00:00<00:00, 818.70file/s, 01.01.02.0403_vector_addition.]  [COMPILE] DATASET:  69%|██████▊   | 87/127 [00:00<00:00, 818.70file/s, 01.01.02.0417_identity_matrix.]  [COMPILE] DATASET:  69%|██████▉   | 88/127 [00:00<00:00, 818.70file/s, 01.01.02.0407_vector_magnitude]  [COMPILE] DATASET:  70%|███████   | 89/127 [00:00<00:00, 818.70file/s, 01.01.02.0439_determinant.md]    [COMPILE] DATASET:  71%|███████   | 90/127 [00:00<00:00, 818.70file/s, 01.01.02.0428_cauchy_schwarz_i]  [COMPILE] DATASET:  72%|███████▏  | 91/127 [00:00<00:00, 818.70file/s, 01.01.02.0430_line_equation_3d]  [COMPILE] DATASET:  72%|███████▏  | 92/127 [00:00<00:00, 818.70file/s, 01.01.02.0401_vector_2d.md]      [COMPILE] DATASET:  73%|███████▎  | 93/127 [00:00<00:00, 818.70file/s, 01.01.02.0413_matrix.md]     [COMPILE] DATASET:  74%|███████▍  | 94/127 [00:00<00:00, 818.70file/s, 01.01.02.0443_matrix_diagonali]  [COMPILE] DATASET:  75%|███████▍  | 95/127 [00:00<00:00, 818.70file/s, 01.01.02.0426_vector_subspace.]  [COMPILE] DATASET:  76%|███████▌  | 96/127 [00:00<00:00, 818.70file/s, 01.01.02.0433_orthonormality.m]  [COMPILE] DATASET:  76%|███████▋  | 97/127 [00:00<00:00, 818.70file/s, 01.01.02.0442_characteristic_p]  [COMPILE] DATASET:  77%|███████▋  | 98/127 [00:00<00:00, 818.70file/s, 01.01.02.0435_orthogonal_compl]  [COMPILE] DATASET:  78%|███████▊  | 99/127 [00:00<00:00, 818.70file/s, 01.01.02.0410_basis_vectors.md]  [COMPILE] DATASET:  79%|███████▊  | 100/127 [00:00<00:00, 818.70file/s, 01.01.02.0405_dot_product.md]   [COMPILE] DATASET:  80%|███████▉  | 101/127 [00:00<00:00, 818.70file/s, 01.01.02.0402_vector_3d.md]    [COMPILE] DATASET:  80%|████████  | 102/127 [00:00<00:00, 818.70file/s, 01.01.02.0432_scalar_projectio]  [COMPILE] DATASET:  81%|████████  | 103/127 [00:00<00:00, 818.70file/s, 01.01.02.0409_vector_projectio]  [COMPILE] DATASET:  82%|████████▏ | 104/127 [00:00<00:00, 818.70file/s, 01.01.02.0436_linear_transform]  [COMPILE] DATASET:  83%|████████▎ | 105/127 [00:00<00:00, 818.70file/s, 01.01.02.0440_eigenvector.md]    [COMPILE] DATASET:  83%|████████▎ | 106/127 [00:00<00:00, 818.70file/s, 01.01.02.0415_matrix_inverse.m]  [COMPILE] DATASET:  84%|████████▍ | 107/127 [00:00<00:00, 818.70file/s, 01.01.02.0425_vector_space.md]   [COMPILE] DATASET:  85%|████████▌ | 108/127 [00:00<00:00, 818.70file/s, 01.01.02.0438_rank_nullity_the]  [COMPILE] DATASET:  86%|████████▌ | 109/127 [00:00<00:00, 818.70file/s, 01.01.02.0437_kernel_and_image]  [COMPILE] DATASET:  87%|████████▋ | 110/127 [00:00<00:00, 818.70file/s, 01.01.02.0412_determinant_2x2.]  [COMPILE] DATASET:  87%|████████▋ | 111/127 [00:00<00:00, 818.70file/s, 01.01.02.0406_cross_product.md]  [COMPILE] DATASET:  88%|████████▊ | 112/127 [00:00<00:00, 818.70file/s, 01.01.02.0424_n_dimensional_sp]  [COMPILE] DATASET:  89%|████████▉ | 113/127 [00:00<00:00, 818.70file/s, 01.01.02.0408_unit_vector.md]    [COMPILE] DATASET:  90%|████████▉ | 114/127 [00:00<00:00, 818.70file/s, 01.01.02.0414_matrix_multiplic]  [COMPILE] DATASET:  91%|█████████ | 115/127 [00:00<00:00, 818.70file/s, 01.01.02.0434_orthogonal_vecto]  [COMPILE] DATASET:  91%|█████████▏| 116/127 [00:00<00:00, 818.70file/s, 01.01.02.0421_row_echelon_form]  [COMPILE] DATASET:  92%|█████████▏| 117/127 [00:00<00:00, 818.70file/s, 01.01.02.0419_linear_system.md]  [COMPILE] DATASET:  93%|█████████▎| 118/127 [00:00<00:00, 818.70file/s, 01.01.02.0420_gaussian_elimina]  [COMPILE] DATASET:  94%|█████████▎| 119/127 [00:00<00:00, 818.70file/s, 01.01.04.0003_complex_plane.md]  [COMPILE] DATASET:  94%|█████████▍| 120/127 [00:00<00:00, 818.70file/s, 01.01.04.0005_polar_form_compl]  [COMPILE] DATASET:  95%|█████████▌| 121/127 [00:00<00:00, 818.70file/s, 01.01.04.0002_complex_number.m]  [COMPILE] DATASET:  96%|█████████▌| 122/127 [00:00<00:00, 818.70file/s, 01.01.04.0008_roots_of_unity.m]  [COMPILE] DATASET:  97%|█████████▋| 123/127 [00:00<00:00, 818.70file/s, 01.01.04.0004_complex_conjugat]  [COMPILE] DATASET:  98%|█████████▊| 124/127 [00:00<00:00, 818.70file/s, 01.01.04.0006_eulers_formula.m]  [COMPILE] DATASET:  98%|█████████▊| 125/127 [00:00<00:00, 818.70file/s, 01.01.04.0001_imaginary_unit.m]  [COMPILE] DATASET:  99%|█████████▉| 126/127 [00:00<00:00, 818.70file/s, 01.01.04.0007_complex_multipli]  [COMPILE] DATASET: 100%|██████████| 127/127 [00:00<00:00, 884.30file/s, 01.01.04.0007_complex_multipli]
+  [CACHE] DATASET: 0 recompiled, 127 from cache
+  [LINK]    DATASET:   0%|          | 0/127 [00:00<?, ?file/s]  [LINK]    DATASET:   0%|          | 0/127 [00:00<?, ?file/s, 04.01.0201_conway_law_team_fra]  [LINK]    DATASET:   1%|          | 1/127 [00:00<00:10, 11.50file/s, 04.01.0202_estimation_bias_ver]  [LINK]    DATASET:   2%|▏         | 2/127 [00:00<00:10, 12.35file/s, 04.01.0202_estimation_bias_ver]  [LINK]    DATASET:   2%|▏         | 2/127 [00:00<00:10, 12.35file/s, 02.01.0031_kinematic_equations]  [LINK]    DATASET:   2%|▏         | 3/127 [00:00<00:10, 12.35file/s, 02.01.0010_unit_consistency.md]  [LINK]    DATASET:   3%|▎         | 4/127 [00:00<00:08, 14.70file/s, 02.01.0010_unit_consistency.md]  [LINK]    DATASET:   3%|▎         | 4/127 [00:00<00:08, 14.70file/s, 02.01.0002_mass.md]              [LINK]    DATASET:   4%|▍         | 5/127 [00:00<00:08, 14.70file/s, 02.01.0006_friction_static.md]  [LINK]    DATASET:   5%|▍         | 6/127 [00:00<00:07, 15.22file/s, 02.01.0006_friction_static.md]  [LINK]    DATASET:   5%|▍         | 6/127 [00:00<00:07, 15.22file/s, 02.01.0005_friction_kinetic.md]  [LINK]    DATASET:   6%|▌         | 7/127 [00:00<00:07, 15.22file/s, 02.01.0008_inclined_plane.md]    [LINK]    DATASET:   6%|▋         | 8/127 [00:00<00:08, 14.83file/s, 02.01.0008_inclined_plane.md]  [LINK]    DATASET:   6%|▋         | 8/127 [00:00<00:08, 14.83file/s, 02.01.0033_work_energy_theorem]  [LINK]    DATASET:   7%|▋         | 9/127 [00:00<00:07, 14.83file/s, 02.01.0001_force.md]             [LINK]    DATASET:   8%|▊         | 10/127 [00:00<00:07, 14.71file/s, 02.01.0001_force.md]  [LINK]    DATASET:   8%|▊         | 10/127 [00:00<00:07, 14.71file/s, 02.01.0007_normal_force.md]  [LINK]    DATASET:   9%|▊         | 11/127 [00:00<00:07, 14.71file/s, 02.01.0034_linear_momentum.md]  [LINK]    DATASET:   9%|▉         | 12/127 [00:00<00:07, 14.84file/s, 02.01.0034_linear_momentum.md]  [LINK]    DATASET:   9%|▉         | 12/127 [00:00<00:07, 14.84file/s, 02.01.0004_newtons_second_law.]  [LINK]    DATASET:  10%|█         | 13/127 [00:00<00:07, 14.84file/s, 02.01.0009_free_body_diagram.m]  [LINK]    DATASET:  11%|█         | 14/127 [00:00<00:07, 15.52file/s, 02.01.0009_free_body_diagram.m]  [LINK]    DATASET:  11%|█         | 14/127 [00:00<00:07, 15.52file/s, 02.01.0032_projectile_motion.m]  [LINK]    DATASET:  12%|█▏        | 15/127 [00:00<00:07, 15.52file/s, 02.01.0003_acceleration.md]      [LINK]    DATASET:  13%|█▎        | 16/127 [00:01<00:07, 15.63file/s, 02.01.0003_acceleration.md]  [LINK]    DATASET:  13%|█▎        | 16/127 [00:01<00:07, 15.63file/s, 03.01.01.0115_clock_enable.md]  [LINK]    DATASET:  13%|█▎        | 17/127 [00:01<00:07, 15.63file/s, 03.01.01.0118_reset_synchroniz]  [LINK]    DATASET:  14%|█▍        | 18/127 [00:01<00:06, 15.90file/s, 03.01.01.0118_reset_synchroniz]  [LINK]    DATASET:  14%|█▍        | 18/127 [00:01<00:06, 15.90file/s, 03.01.01.0135_debouncing_logic]  [LINK]    DATASET:  15%|█▍        | 19/127 [00:01<00:06, 15.90file/s, 03.01.01.0116_fsm.md]            [LINK]    DATASET:  16%|█▌        | 20/127 [00:01<00:06, 16.05file/s, 03.01.01.0116_fsm.md]  [LINK]    DATASET:  16%|█▌        | 20/127 [00:01<00:06, 16.05file/s, 03.01.01.0114_clock_gating.md]  [LINK]    DATASET:  17%|█▋        | 21/127 [00:01<00:06, 16.05file/s, 03.01.01.0111_negative_slack.m]  [LINK]    DATASET:  17%|█▋        | 22/127 [00:01<00:06, 15.91file/s, 03.01.01.0111_negative_slack.m]  [LINK]    DATASET:  17%|█▋        | 22/127 [00:01<00:06, 15.91file/s, 03.01.01.0128_majority_voter.m]  [LINK]    DATASET:  18%|█▊        | 23/127 [00:01<00:06, 15.91file/s, 03.01.01.0142_four_ff_synchron]  [LINK]    DATASET:  19%|█▉        | 24/127 [00:01<00:06, 16.46file/s, 03.01.01.0142_four_ff_synchron]  [LINK]    DATASET:  19%|█▉        | 24/127 [00:01<00:06, 16.46file/s, 03.01.01.0127_soft_error.md]     [LINK]    DATASET:  20%|█▉        | 25/127 [00:01<00:06, 16.46file/s, 03.01.01.0113_register_retimin]  [LINK]    DATASET:  20%|██        | 26/127 [00:01<00:05, 16.91file/s, 03.01.01.0113_register_retimin]  [LINK]    DATASET:  20%|██        | 26/127 [00:01<00:05, 16.91file/s, 03.01.01.0109_phase_locked_loo]  [LINK]    DATASET:  21%|██▏       | 27/127 [00:01<00:05, 16.91file/s, 03.01.01.0122_asynchronous_res]  [LINK]    DATASET:  22%|██▏       | 28/127 [00:01<00:06, 16.37file/s, 03.01.01.0122_asynchronous_res]  [LINK]    DATASET:  22%|██▏       | 28/127 [00:01<00:06, 16.37file/s, 03.01.01.0110_static_timing_an]  [LINK]    DATASET:  23%|██▎       | 29/127 [00:01<00:05, 16.37file/s, 03.01.01.0106_asynchronous_fif]  [LINK]    DATASET:  24%|██▎       | 30/127 [00:01<00:05, 16.51file/s, 03.01.01.0106_asynchronous_fif]  [LINK]    DATASET:  24%|██▎       | 30/127 [00:01<00:05, 16.51file/s, 03.01.01.0129_ionizing_radiati]  [LINK]    DATASET:  24%|██▍       | 31/127 [00:01<00:05, 16.51file/s, 03.01.01.0102_setup_time.md]     [LINK]    DATASET:  25%|██▌       | 32/127 [00:02<00:05, 16.93file/s, 03.01.01.0102_setup_time.md]  [LINK]    DATASET:  25%|██▌       | 32/127 [00:02<00:05, 16.93file/s, 03.01.01.0121_synchronous_rese]  [LINK]    DATASET:  26%|██▌       | 33/127 [00:02<00:05, 16.93file/s, 03.01.01.0124_triple_modular_r]  [LINK]    DATASET:  27%|██▋       | 34/127 [00:02<00:05, 16.28file/s, 03.01.01.0124_triple_modular_r]  [LINK]    DATASET:  27%|██▋       | 34/127 [00:02<00:05, 16.28file/s, 03.01.01.0132_retention_regist]  [LINK]    DATASET:  28%|██▊       | 35/127 [00:02<00:05, 16.28file/s, 03.01.01.0112_pipelining.md]     [LINK]    DATASET:  28%|██▊       | 36/127 [00:02<00:05, 16.84file/s, 03.01.01.0112_pipelining.md]  [LINK]    DATASET:  28%|██▊       | 36/127 [00:02<00:05, 16.84file/s, 03.01.01.0101_metastability.md]  [LINK]    DATASET:  29%|██▉       | 37/127 [00:02<00:05, 16.84file/s, 03.01.01.0123_aasd_reset.md]     [LINK]    DATASET:  30%|██▉       | 38/127 [00:02<00:05, 17.09file/s, 03.01.01.0123_aasd_reset.md]  [LINK]    DATASET:  30%|██▉       | 38/127 [00:02<00:05, 17.09file/s, 03.01.01.0131_isolation_cell.m]  [LINK]    DATASET:  31%|███       | 39/127 [00:02<00:05, 17.09file/s, 03.01.01.0117_handshake_protoc]  [LINK]    DATASET:  31%|███▏      | 40/127 [00:02<00:05, 17.23file/s, 03.01.01.0117_handshake_protoc]  [LINK]    DATASET:  31%|███▏      | 40/127 [00:02<00:05, 17.23file/s, 03.01.01.0105_two_ff_synchroni]  [LINK]    DATASET:  32%|███▏      | 41/127 [00:02<00:04, 17.23file/s, 03.01.01.0137_block_ram.md]      [LINK]    DATASET:  33%|███▎      | 42/127 [00:02<00:04, 17.32file/s, 03.01.01.0137_block_ram.md]  [LINK]    DATASET:  33%|███▎      | 42/127 [00:02<00:04, 17.32file/s, 03.01.01.0133_x_propagation.md]  [LINK]    DATASET:  34%|███▍      | 43/127 [00:02<00:04, 17.32file/s, 03.01.01.0104_clock_domain_cro]  [LINK]    DATASET:  35%|███▍      | 44/127 [00:02<00:04, 17.39file/s, 03.01.01.0104_clock_domain_cro]  [LINK]    DATASET:  35%|███▍      | 44/127 [00:02<00:04, 17.39file/s, 03.01.01.0136_input_synchroniz]  [LINK]    DATASET:  35%|███▌      | 45/127 [00:02<00:04, 17.39file/s, 03.01.01.0130_multi_bit_cdc_co]  [LINK]    DATASET:  36%|███▌      | 46/127 [00:02<00:04, 17.80file/s, 03.01.01.0130_multi_bit_cdc_co]  [LINK]    DATASET:  36%|███▌      | 46/127 [00:02<00:04, 17.80file/s, 03.01.01.0134_power_gating.md]   [LINK]    DATASET:  37%|███▋      | 47/127 [00:02<00:04, 17.80file/s, 03.01.01.0103_hold_time.md]     [LINK]    DATASET:  38%|███▊      | 48/127 [00:02<00:04, 17.30file/s, 03.01.01.0103_hold_time.md]  [LINK]    DATASET:  38%|███▊      | 48/127 [00:02<00:04, 17.30file/s, 03.01.01.0107_gray_code.md]  [LINK]    DATASET:  39%|███▊      | 49/127 [00:02<00:04, 17.30file/s, 03.01.01.0139_axi_bus.md]    [LINK]    DATASET:  39%|███▉      | 50/127 [00:03<00:04, 17.16file/s, 03.01.01.0139_axi_bus.md]  [LINK]    DATASET:  39%|███▉      | 50/127 [00:03<00:04, 17.16file/s, 03.01.01.0108_clock_skew.md]  [LINK]    DATASET:  40%|████      | 51/127 [00:03<00:04, 17.16file/s, 03.01.01.0119_recovery_time.md]  [LINK]    DATASET:  41%|████      | 52/127 [00:03<00:04, 17.27file/s, 03.01.01.0119_recovery_time.md]  [LINK]    DATASET:  41%|████      | 52/127 [00:03<00:04, 17.27file/s, 03.01.01.0138_distributed_ram.]  [LINK]    DATASET:  42%|████▏     | 53/127 [00:03<00:04, 17.27file/s, 03.01.01.0120_removal_time.md]   [LINK]    DATASET:  43%|████▎     | 54/127 [00:03<00:04, 16.79file/s, 03.01.01.0120_removal_time.md]  [LINK]    DATASET:  43%|████▎     | 54/127 [00:03<00:04, 16.79file/s, 03.01.01.0125_configuration_sc]  [LINK]    DATASET:  43%|████▎     | 55/127 [00:03<00:04, 16.79file/s, 03.01.01.0126_single_event_ups]  [LINK]    DATASET:  44%|████▍     | 56/127 [00:03<00:04, 14.98file/s, 03.01.01.0126_single_event_ups]  [LINK]    DATASET:  44%|████▍     | 56/127 [00:03<00:04, 14.98file/s, 01.01.03.0321_similar_triangle]  [LINK]    DATASET:  45%|████▍     | 57/127 [00:03<00:04, 14.98file/s, 01.01.03.0320_area_triangle.md]  [LINK]    DATASET:  46%|████▌     | 58/127 [00:03<00:04, 15.13file/s, 01.01.03.0320_area_triangle.md]  [LINK]    DATASET:  46%|████▌     | 58/127 [00:03<00:04, 15.13file/s, 01.01.03.0318_midpoint_formula]  [LINK]    DATASET:  46%|████▋     | 59/127 [00:03<00:04, 15.13file/s, 01.01.03.0319_circle_equation.]  [LINK]    DATASET:  47%|████▋     | 60/127 [00:03<00:04, 15.04file/s, 01.01.03.0319_circle_equation.]  [LINK]    DATASET:  47%|████▋     | 60/127 [00:03<00:04, 15.04file/s, 01.01.03.0316_coordinate_syste]  [LINK]    DATASET:  48%|████▊     | 61/127 [00:03<00:04, 15.04file/s, 01.01.03.0317_distance_formula]  [LINK]    DATASET:  49%|████▉     | 62/127 [00:03<00:04, 15.11file/s, 01.01.03.0317_distance_formula]  [LINK]    DATASET:  49%|████▉     | 62/127 [00:03<00:04, 15.11file/s, 01.01.01.0308_angle_degrees_ra]  [LINK]    DATASET:  50%|████▉     | 63/127 [00:03<00:04, 15.11file/s, 01.01.01.0309_unit_circle.md]    [LINK]    DATASET:  50%|█████     | 64/127 [00:04<00:04, 14.88file/s, 01.01.01.0309_unit_circle.md]  [LINK]    DATASET:  50%|█████     | 64/127 [00:04<00:04, 14.88file/s, 01.01.01.0303_pythagorean_theo]  [LINK]    DATASET:  51%|█████     | 65/127 [00:04<00:04, 14.88file/s, 01.01.01.0313_euclidean_geomet]  [LINK]    DATASET:  52%|█████▏    | 66/127 [00:04<00:04, 15.13file/s, 01.01.01.0313_euclidean_geomet]  [LINK]    DATASET:  52%|█████▏    | 66/127 [00:04<00:04, 15.13file/s, 01.01.01.0306_cosine_function.]  [LINK]    DATASET:  53%|█████▎    | 67/127 [00:04<00:03, 15.13file/s, 01.01.01.0304_hypotenuse.md]     [LINK]    DATASET:  54%|█████▎    | 68/127 [00:04<00:04, 14.20file/s, 01.01.01.0304_hypotenuse.md]  [LINK]    DATASET:  54%|█████▎    | 68/127 [00:04<00:04, 14.20file/s, 01.01.01.0305_sine_function.md]  [LINK]    DATASET:  54%|█████▍    | 69/127 [00:04<00:04, 14.20file/s, 01.01.01.0310_law_of_sines.md]   [LINK]    DATASET:  55%|█████▌    | 70/127 [00:04<00:04, 13.98file/s, 01.01.01.0310_law_of_sines.md]  [LINK]    DATASET:  55%|█████▌    | 70/127 [00:04<00:04, 13.98file/s, 01.01.01.0312_triangle_angle_s]  [LINK]    DATASET:  56%|█████▌    | 71/127 [00:04<00:04, 13.98file/s, 01.01.01.0301_right_triangle.m]  [LINK]    DATASET:  57%|█████▋    | 72/127 [00:04<00:03, 14.02file/s, 01.01.01.0301_right_triangle.m]  [LINK]    DATASET:  57%|█████▋    | 72/127 [00:04<00:03, 14.02file/s, 01.01.01.0302_pythagorean_theo]  [LINK]    DATASET:  57%|█████▋    | 73/127 [00:04<00:03, 14.02file/s, 01.01.01.0307_tangent_function]  [LINK]    DATASET:  58%|█████▊    | 74/127 [00:04<00:03, 13.52file/s, 01.01.01.0307_tangent_function]  [LINK]    DATASET:  58%|█████▊    | 74/127 [00:04<00:03, 13.52file/s, 01.01.01.0314_non_euclidean_ge]  [LINK]    DATASET:  59%|█████▉    | 75/127 [00:04<00:03, 13.52file/s, 01.01.01.0311_law_of_cosines.m]  [LINK]    DATASET:  60%|█████▉    | 76/127 [00:04<00:03, 14.12file/s, 01.01.01.0311_law_of_cosines.m]  [LINK]    DATASET:  60%|█████▉    | 76/127 [00:04<00:03, 14.12file/s, 01.01.02.0423_solution_set_lin]  [LINK]    DATASET:  61%|██████    | 77/127 [00:04<00:03, 14.12file/s, 01.01.02.0427_linear_span.md]    [LINK]    DATASET:  61%|██████▏   | 78/127 [00:05<00:03, 13.27file/s, 01.01.02.0427_linear_span.md]  [LINK]    DATASET:  61%|██████▏   | 78/127 [00:05<00:03, 13.27file/s, 01.01.02.0431_plane_equation_3]  [LINK]    DATASET:  62%|██████▏   | 79/127 [00:05<00:03, 13.27file/s, 01.01.02.0411_linear_independe]  [LINK]    DATASET:  63%|██████▎   | 80/127 [00:05<00:03, 13.34file/s, 01.01.02.0411_linear_independe]  [LINK]    DATASET:  63%|██████▎   | 80/127 [00:05<00:03, 13.34file/s, 01.01.02.0441_eigenvalue.md]     [LINK]    DATASET:  64%|██████▍   | 81/127 [00:05<00:03, 13.34file/s, 01.01.02.0422_cramers_rule.md]  [LINK]    DATASET:  65%|██████▍   | 82/127 [00:05<00:03, 13.84file/s, 01.01.02.0422_cramers_rule.md]  [LINK]    DATASET:  65%|██████▍   | 82/127 [00:05<00:03, 13.84file/s, 01.01.02.0429_n_dimensional_an]  [LINK]    DATASET:  65%|██████▌   | 83/127 [00:05<00:03, 13.84file/s, 01.01.02.0404_scalar_multiplic]  [LINK]    DATASET:  66%|██████▌   | 84/127 [00:05<00:03, 13.77file/s, 01.01.02.0404_scalar_multiplic]  [LINK]    DATASET:  66%|██████▌   | 84/127 [00:05<00:03, 13.77file/s, 01.01.02.0416_matrix_transpose]  [LINK]    DATASET:  67%|██████▋   | 85/127 [00:05<00:03, 13.77file/s, 01.01.02.0418_square_matrix.md]  [LINK]    DATASET:  68%|██████▊   | 86/127 [00:05<00:02, 14.03file/s, 01.01.02.0418_square_matrix.md]  [LINK]    DATASET:  68%|██████▊   | 86/127 [00:05<00:02, 14.03file/s, 01.01.02.0403_vector_addition.]  [LINK]    DATASET:  69%|██████▊   | 87/127 [00:05<00:02, 14.03file/s, 01.01.02.0417_identity_matrix.]  [LINK]    DATASET:  69%|██████▉   | 88/127 [00:05<00:03, 12.52file/s, 01.01.02.0417_identity_matrix.]  [LINK]    DATASET:  69%|██████▉   | 88/127 [00:05<00:03, 12.52file/s, 01.01.02.0407_vector_magnitude]  [LINK]    DATASET:  70%|███████   | 89/127 [00:05<00:03, 12.52file/s, 01.01.02.0439_determinant.md]    [LINK]    DATASET:  71%|███████   | 90/127 [00:05<00:02, 12.58file/s, 01.01.02.0439_determinant.md]  [LINK]    DATASET:  71%|███████   | 90/127 [00:05<00:02, 12.58file/s, 01.01.02.0428_cauchy_schwarz_i]  [LINK]    DATASET:  72%|███████▏  | 91/127 [00:06<00:02, 12.58file/s, 01.01.02.0430_line_equation_3d]  [LINK]    DATASET:  72%|███████▏  | 92/127 [00:06<00:02, 12.41file/s, 01.01.02.0430_line_equation_3d]  [LINK]    DATASET:  72%|███████▏  | 92/127 [00:06<00:02, 12.41file/s, 01.01.02.0401_vector_2d.md]      [LINK]    DATASET:  73%|███████▎  | 93/127 [00:06<00:02, 12.41file/s, 01.01.02.0413_matrix.md]     [LINK]    DATASET:  74%|███████▍  | 94/127 [00:06<00:02, 12.83file/s, 01.01.02.0413_matrix.md]  [LINK]    DATASET:  74%|███████▍  | 94/127 [00:06<00:02, 12.83file/s, 01.01.02.0443_matrix_diagonali]  [LINK]    DATASET:  75%|███████▍  | 95/127 [00:06<00:02, 12.83file/s, 01.01.02.0426_vector_subspace.]  [LINK]    DATASET:  76%|███████▌  | 96/127 [00:06<00:02, 12.54file/s, 01.01.02.0426_vector_subspace.]  [LINK]    DATASET:  76%|███████▌  | 96/127 [00:06<00:02, 12.54file/s, 01.01.02.0433_orthonormality.m]  [LINK]    DATASET:  76%|███████▋  | 97/127 [00:06<00:02, 12.54file/s, 01.01.02.0442_characteristic_p]  [LINK]    DATASET:  77%|███████▋  | 98/127 [00:06<00:02, 12.86file/s, 01.01.02.0442_characteristic_p]  [LINK]    DATASET:  77%|███████▋  | 98/127 [00:06<00:02, 12.86file/s, 01.01.02.0435_orthogonal_compl]  [LINK]    DATASET:  78%|███████▊  | 99/127 [00:06<00:02, 12.86file/s, 01.01.02.0410_basis_vectors.md]  [LINK]    DATASET:  79%|███████▊  | 100/127 [00:06<00:02, 13.08file/s, 01.01.02.0410_basis_vectors.md]  [LINK]    DATASET:  79%|███████▊  | 100/127 [00:06<00:02, 13.08file/s, 01.01.02.0405_dot_product.md]    [LINK]    DATASET:  80%|███████▉  | 101/127 [00:06<00:01, 13.08file/s, 01.01.02.0402_vector_3d.md]    [LINK]    DATASET:  80%|████████  | 102/127 [00:06<00:01, 13.61file/s, 01.01.02.0402_vector_3d.md]  [LINK]    DATASET:  80%|████████  | 102/127 [00:06<00:01, 13.61file/s, 01.01.02.0432_scalar_projectio]  [LINK]    DATASET:  81%|████████  | 103/127 [00:06<00:01, 13.61file/s, 01.01.02.0409_vector_projectio]  [LINK]    DATASET:  82%|████████▏ | 104/127 [00:07<00:01, 13.60file/s, 01.01.02.0409_vector_projectio]  [LINK]    DATASET:  82%|████████▏ | 104/127 [00:07<00:01, 13.60file/s, 01.01.02.0436_linear_transform]  [LINK]    DATASET:  83%|████████▎ | 105/127 [00:07<00:01, 13.60file/s, 01.01.02.0440_eigenvector.md]    [LINK]    DATASET:  83%|████████▎ | 106/127 [00:07<00:01, 13.05file/s, 01.01.02.0440_eigenvector.md]  [LINK]    DATASET:  83%|████████▎ | 106/127 [00:07<00:01, 13.05file/s, 01.01.02.0415_matrix_inverse.m]  [LINK]    DATASET:  84%|████████▍ | 107/127 [00:07<00:01, 13.05file/s, 01.01.02.0425_vector_space.md]   [LINK]    DATASET:  85%|████████▌ | 108/127 [00:07<00:01, 12.88file/s, 01.01.02.0425_vector_space.md]  [LINK]    DATASET:  85%|████████▌ | 108/127 [00:07<00:01, 12.88file/s, 01.01.02.0438_rank_nullity_the]  [LINK]    DATASET:  86%|████████▌ | 109/127 [00:07<00:01, 12.88file/s, 01.01.02.0437_kernel_and_image]  [LINK]    DATASET:  87%|████████▋ | 110/127 [00:07<00:01, 12.69file/s, 01.01.02.0437_kernel_and_image]  [LINK]    DATASET:  87%|████████▋ | 110/127 [00:07<00:01, 12.69file/s, 01.01.02.0412_determinant_2x2.]  [LINK]    DATASET:  87%|████████▋ | 111/127 [00:07<00:01, 12.69file/s, 01.01.02.0406_cross_product.md]  [LINK]    DATASET:  88%|████████▊ | 112/127 [00:07<00:01, 13.29file/s, 01.01.02.0406_cross_product.md]  [LINK]    DATASET:  88%|████████▊ | 112/127 [00:07<00:01, 13.29file/s, 01.01.02.0424_n_dimensional_sp]  [LINK]    DATASET:  89%|████████▉ | 113/127 [00:07<00:01, 13.29file/s, 01.01.02.0408_unit_vector.md]    [LINK]    DATASET:  90%|████████▉ | 114/127 [00:07<00:00, 13.57file/s, 01.01.02.0408_unit_vector.md]  [LINK]    DATASET:  90%|████████▉ | 114/127 [00:07<00:00, 13.57file/s, 01.01.02.0414_matrix_multiplic]  [LINK]    DATASET:  91%|█████████ | 115/127 [00:07<00:00, 13.57file/s, 01.01.02.0434_orthogonal_vecto]  [LINK]    DATASET:  91%|█████████▏| 116/127 [00:07<00:00, 14.16file/s, 01.01.02.0434_orthogonal_vecto]  [LINK]    DATASET:  91%|█████████▏| 116/127 [00:07<00:00, 14.16file/s, 01.01.02.0421_row_echelon_form]  [LINK]    DATASET:  92%|█████████▏| 117/127 [00:07<00:00, 14.16file/s, 01.01.02.0419_linear_system.md]  [LINK]    DATASET:  93%|█████████▎| 118/127 [00:08<00:00, 14.51file/s, 01.01.02.0419_linear_system.md]  [LINK]    DATASET:  93%|█████████▎| 118/127 [00:08<00:00, 14.51file/s, 01.01.02.0420_gaussian_elimina]  [LINK]    DATASET:  94%|█████████▎| 119/127 [00:08<00:00, 14.51file/s, 01.01.04.0003_complex_plane.md]  [LINK]    DATASET:  94%|█████████▍| 120/127 [00:08<00:00, 14.89file/s, 01.01.04.0003_complex_plane.md]  [LINK]    DATASET:  94%|█████████▍| 120/127 [00:08<00:00, 14.89file/s, 01.01.04.0005_polar_form_compl]  [LINK]    DATASET:  95%|█████████▌| 121/127 [00:08<00:00, 14.89file/s, 01.01.04.0002_complex_number.m]  [LINK]    DATASET:  96%|█████████▌| 122/127 [00:08<00:00, 14.17file/s, 01.01.04.0002_complex_number.m]  [LINK]    DATASET:  96%|█████████▌| 122/127 [00:08<00:00, 14.17file/s, 01.01.04.0008_roots_of_unity.m]  [LINK]    DATASET:  97%|█████████▋| 123/127 [00:08<00:00, 14.17file/s, 01.01.04.0004_complex_conjugat]  [LINK]    DATASET:  98%|█████████▊| 124/127 [00:08<00:00, 13.57file/s, 01.01.04.0004_complex_conjugat]  [LINK]    DATASET:  98%|█████████▊| 124/127 [00:08<00:00, 13.57file/s, 01.01.04.0006_eulers_formula.m]  [LINK]    DATASET:  98%|█████████▊| 125/127 [00:08<00:00, 13.57file/s, 01.01.04.0001_imaginary_unit.m]  [LINK]    DATASET:  99%|█████████▉| 126/127 [00:08<00:00, 12.75file/s, 01.01.04.0001_imaginary_unit.m]  [LINK]    DATASET:  99%|█████████▉| 126/127 [00:08<00:00, 12.75file/s, 01.01.04.0007_complex_multipli]  [LINK]    DATASET: 100%|██████████| 127/127 [00:08<00:00, 14.56file/s, 01.01.04.0007_complex_multipli]
+  [ONTOLOGY] Cleaned 0 relations (0.0% drop rate).
+
+========================================
+       KNOWLEDGE INTEGRATION STATS
+========================================
+Total Nodes:      314
+Total Edges:      457
+Graph Density:    0.0093
+----------------------------------------
+Connected Nodes:  251
+Isolated Nodes:   64
+
+[!] Isolated Concept IDs (consider rebuilding with --densify):
+  - concept_homology
+  - pattern_kinematic_analysis
+  - concept_tmr
+  - concept_two_ff_synchronizer
+  - concept_triplication
+  - concept_cognitive_psychology
+  - concept_pipelining
+  - failure_inconsistent_system
+  - concept_span
+  - concept_reset_synchronizer
+  ... and 54 more.
+========================================
+
+
+==================================================
+            QUALITY DIAGNOSTICS
+==================================================
+
+[1] Edge Type Distribution (total: 457)
+  depends_on                        138 ( 30.2%) ██████████
+  enables                            50 ( 10.9%) ███
+  causes                             33 (  7.2%) ██
+  used_in                            17 (  3.7%) █
+  implements                         17 (  3.7%) █
+  similar_to                         16 (  3.5%) █
+  prevents                           15 (  3.3%) █
+  requires                           10 (  2.2%) █
+  fixes                              10 (  2.2%) █
+  defines                             9 (  2.0%) █
+  involves                            8 (  1.8%) █
+  includes                            7 (  1.5%) █
+  contradicts                         7 (  1.5%) █
+  supports                            6 (  1.3%) █
+  part_of                             6 (  1.3%) █
+
+[2] Top 12 Nodes by Citation Count  (potential gravity sources)
+  concept_metastability                              171
+  concept_dot_product                                162
+  concept_determinant                                142
+  pattern_newtons_second_law                         135
+  concept_sine_function                              135
+  concept_vector_subspace                            117
+  concept_vector_space                               117
+  concept_scalar_multiplication                      108
+  concept_pythagorean_theorem                        108
+  concept_cosine_function                            108
+  concept_complex_number                             108
+  concept_vector_magnitude                            99
+
+[3] Contradicts Edges  (7 total)
+  concept_clock_gating               ↔ concept_clock_enable                w=0.950  cit=9  files=1
+  concept_synchronous_reset          ↔ concept_asynchronous_reset          w=0.880  cit=9  files=1
+  concept_static_friction            ↔ concept_kinetic_friction            w=0.850  cit=9  files=1
+  concept_non_euclidean_geometry     ↔ concept_triangle_angle_sum          w=0.850  cit=9  files=1
+  concept_euclidean_geometry         ↔ concept_non_euclidean_geometry      w=0.807  cit=9  files=1
+  concept_non_euclidean_geometry     ↔ concept_euclidean_geometry          w=0.807  cit=9  files=1
+  concept_pythagorean_theorem        ↔ concept_non_euclidean_geometry      w=0.765  cit=9  files=1
+
+[4] Consensus Weight Distribution  (total: 457)
+  High   (≥0.80):  360  (78.8%)
+  Medium (0.50–0.79):   95  (20.8%)
+  Low    (<0.50):    2  (0.4%)
+
+[5] Isolated Nodes: 64 of 314
+  - concept_aasd_reset_pattern
+  - concept_abscissa
+  - concept_analytic_geometry
+  - concept_area_of_a_triangle
+  - concept_argand_diagram
+  - concept_asynchronous_fifo
+  - concept_betti_number
+  - concept_clock_domain_crossing_cdc
+  - concept_cognitive_psychology
+  - concept_compactness
+  ... and 54 more.
+==================================================
+
+[EXPORT] 314 nodes, 457 edges → ./data/graph_export.json
+[REPORT] Integrity snapshot saved to ./data/report.json
+
+========================================
+ BATCH REASONING MODE 
+========================================
+[INFO] Parsed 34 questions from dataset_v7/01_formal_sciences/01_mathematics/02_linear_algebra/_meta/questions.md
+
+[?] Question 1/34 [VEC-Q1]: Two planar vectors [3, 0] and [0, 4] are added together. What is the scalar magnitude of the resultant vector?
+
+[!] ANSWER (61.94s):
+The two vectors [3, 0] and [0, 4] are added by summing their corresponding components. This results in the vector [3 + 0, 0 + 4] = [3, 4]. To find the magnitude of this resultant vector, we apply the Pythagorean theorem: 
+
+\[
+\sqrt{3^2 + 4^2} = \sqrt{9 + 16} = \sqrt{25} = 5
+\]
+
+Thus, the scalar magnitude of the resultant vector is **5**.
+
+[?] Question 2/34 [VEC-Q2]: What is the dot product of two-dimensional vectors [2, 3] and [4, 1]?
+
+[!] ANSWER (49.04s):
+The dot product of the two-dimensional vectors [2, 3] and [4, 1] is calculated as follows:
+
+- Multiply corresponding components: (2 * 4) + (3 * 1)
+- Sum the results: 8 + 3 = 11
+
+**Answer:** The dot product is 11.
+
+[?] Question 3/34 [VEC-Q3]: Unlike the scalar result of a dot product, what specific mathematical construct does the cross product generate when operating on three-dimensional vectors?
+
+[!] ANSWER (64.23s):
+The cross product of two three-dimensional vectors generates another vector as its specific mathematical construct. This resulting vector is perpendicular to both of the original vectors, a property unique to three-dimensional space. Unlike the dot product, which yields a scalar, the cross product's output maintains the vector nature, providing both magnitude and direction. This outcome is essential in applications involving perpendicular forces or directions, such as torque and magnetic fields, where understanding the resultant vector's orientation is crucial.
+
+[?] Question 4/34 [VEC-Q4]: What precise algebraic operation is performed on a standard non-zero vector to convert it into a normalized unit vector?
+
+[!] ANSWER (49.60s):
+To convert a standard non-zero vector into a normalized unit vector, you perform scalar multiplication by the reciprocal of the vector's magnitude. Specifically, for a vector **v**, compute its magnitude ||**v**|| using the dot product (**v** · **v**) raised to the power of 1/2. Then, divide each component of **v** by ||**v**||. This operation scales the vector to have a length of 1 while preserving its direction.
+
+The process involves two key steps: first, calculating the magnitude using the dot product, and second, scaling the original vector by dividing it by this magnitude. This ensures the resulting unit vector has a magnitude of 1, essential for maintaining direction without altering the vector's orientation.
+
+[?] Question 5/34 [VEC-Q5]: If the 2x2 determinant formed by two planar vectors evaluates to exactly zero, what does this mathematically confirm about their structural relationship?
+
+[!] ANSWER (44.87s):
+When the 2x2 determinant formed by two planar vectors equals zero, it mathematically confirms that these vectors are linearly dependent. This dependency implies that one vector is a scalar multiple of the other, meaning they lie on the same line and do not span the entire plane independently. Consequently, their structural relationship is such that neither adds an independent direction to the space; instead, both point in exactly the same or exactly opposite directions, rendering one redundant in terms of contributing unique information about the system's geometry or transformations.
+
+[?] Question 6/34 [VEC-Q6]: What specific scalar metric represents the continuous length of the geometric shadow cast by one vector onto another during an orthogonal projection?
+
+[!] ANSWER (49.08s):
+The specific scalar metric you're referring to is the **scalar projection** of one vector onto another. This scalar projection quantifies the continuous length of the geometric shadow cast by one vector onto another during an orthogonal projection.
+
+### Explanation:
+- The scalar projection is derived from the dot product of two vectors and involves the angle between them.
+- It represents the magnitude of the component of one vector in the direction of another, effectively capturing the "shadow" length on the target vector's line.
+- This concept is well-supported by the knowledge graph evidence, with a high consensus weight (0.85) indicating its reliability.
+
+### Relevance:
+- The scalar projection is directly tied to orthogonal projections and is a fundamental concept in vector algebra, making it the appropriate metric for your query.
+
+No domain conflicts are relevant here as they pertain to geometry domains unrelated to vector projections.Vector search failed for 'spatial vector': tuple index out of range
+Vector search failed for 'matrix multiplication': bad parameter or other API misuse
+Vector search failed for 'A = [[1, 2], [3, 4]]': tuple index out of range
+Vector search failed for 'row-echelon form': bad parameter or other API misuse
+
+
+[?] Question 7/34 [VEC-Q7]: If a spatial vector is multiplied by a positive scalar value that falls strictly between zero and one, how does its physical geometric representation change?
+
+[!] ANSWER (52.77s):
+When a spatial vector is multiplied by a positive scalar value strictly between zero and one, its physical geometric representation undergoes a uniform scaling. Specifically, each component of the vector is scaled down proportionally, resulting in a reduction of the vector's magnitude while maintaining its original direction. This transformation is consistent with the principles outlined in the knowledge graph, where scalar multiplication affects the vector's magnitude without altering its orientation. Consequently, the geometric representation becomes shorter but retains the same directional integrity as before the scaling operation.
+
+[?] Question 8/34 [VEC-Q8]: What is the primary mathematical condition required for a minimal set of vectors to serve as a valid spanning basis for a vector space?
+
+[!] ANSWER (54.47s):
+The primary mathematical condition required for a minimal set of vectors to serve as a valid spanning basis for a vector space is **linear independence** combined with the property that their linear combinations span the entire vector space.
+
+### Explanation:
+1. **Linear Independence**: The vectors must be linearly independent, meaning no vector in the set can be written as a linear combination of the others. This ensures that each vector contributes uniquely to the span.
+   
+2. **Spanning the Space**: The set of vectors must span the entire vector space, meaning every vector in the space can be expressed as a linear combination of these basis vectors.
+
+These two properties together ensure that the minimal set of vectors forms a valid basis for the vector space.
+
+[?] Question 9/34 [Q9]: Trace the mathematical relationship starting from the calculation of a 2x2 determinant to confirm the linear independence of two planar vectors, explain how this independence qualifies them as basis vectors, and describe how these basis vectors can be scaled via scalar multiplication to construct any 2D vector in the coordinate space.
+
+[!] ANSWER (54.54s):
+To determine whether two planar vectors are linearly independent, we calculate the determinant of the 2x2 matrix formed by these vectors. A non-zero determinant indicates that the vectors are linearly independent, meaning neither can be expressed as a scalar multiple of the other. This independence is crucial because it qualifies them to serve as basis vectors for the plane.
+
+Basis vectors are fundamental in representing any vector within their span through linear combinations. By scaling each basis vector via scalar multiplication, we can construct any 2D vector in the coordinate space. For instance, if our basis vectors are **e₁** and **e₂**, any vector **v** can be expressed as **v = a*e₁ + b*e₂**, where *a* and *b* are scalars. This process is essential for expressing vectors in terms of their components along the axes defined by the basis.
+
+The determinant's role in confirming linear independence ensures that the basis vectors form a complete and non-redundant set, enabling the representation of all possible 2D vectors through scalar multiplication and linear combinations.
+
+[?] Question 10/34 [VEC-Q9]: Multiply matrix A = [[1, 2], [3, 4]] by matrix B = [[5, 6], [7, 8]]. What is the entry in the first row, first column of the resulting matrix?
+
+[!] ANSWER (50.84s):
+To compute the entry in the first row and first column of the resulting matrix when multiplying matrices A and B, we perform a dot product of the first row of A with the first column of B.
+
+- **Calculation**: (1×5) + (2×7) = 5 + 14 = 19
+
+**Answer**: The entry in the first row, first column of the resulting matrix is 19.
+
+[?] Question 11/34 [VEC-Q10]: Calculate the determinant of the 3x3 matrix [[1, 2, 3], [0, 1, 4], [5, 6, 0]].
+
+[!] ANSWER (135.55s):
+The determinant of the matrix is calculated step-by-step using cofactor expansion and row operations, both leading to a result of 1. 
+
+**Answer:** The determinant of the matrix is **1**.
+
+[?] Question 12/34 [VEC-Q11]: Find the inverse of the matrix [[4, 7], [2, 6]]. What is the entry in the first row, first column of the inverse matrix?
+
+[!] ANSWER (76.98s):
+To determine the entry in the first row and first column of the inverse of the matrix [[4, 7], [2, 6]], we follow these steps:
+
+1. **Calculate the Determinant**:  
+   The determinant of a 2×2 matrix \(\begin{bmatrix}a & b \\ c & d\end{bmatrix}\) is computed as \(ad - bc\). For our matrix:
+   \[
+   \text{Determinant} = (4 \times 6) - (7 \times 2) = 24 - 14 = 10
+   \]
+   Since the determinant is non-zero, the matrix is invertible.
+
+2. **Find the Adjugate of the Matrix**:  
+   The adjugate (or classical adjoint) of a 2×2 matrix \(\begin{bmatrix}a & b \\ c & d\end{bmatrix}\) is \(\begin{bmatrix}d & -b \\ -c & a\end{bmatrix}\). Applying this to our matrix:
+   \[
+   \text{Adjugate} = \begin{bmatrix}6 & -7 \\ -2 & 4\end{bmatrix}
+   \]
+
+3. **Compute the Inverse Matrix**:  
+   The inverse of a matrix \(A\) is given by \(\frac{1}{\text{det}(A)} \times \text{Adjugate}(A)\). Therefore:
+   \[
+   A^{-1} = \frac{1}{10} \begin{bmatrix}6 & -7 \\ -2 & 4\end{bmatrix} = \begin{bmatrix}\frac{6}{10} & \frac{-7}{10} \\ \frac{-2}{10} & \frac{4}{10}\end{bmatrix}
+   \]
+   Simplifying the fractions:
+   \[
+   A^{-1} = \begin{bmatrix}\frac{3}{5} & -\frac{7}{10} \\ -\frac{1}{5} & \frac{2}{5}\end{bmatrix}
+   \]
+
+4. **Identify the Desired Entry**:  
+   The entry in the first row and first column of the inverse matrix is \(\frac{3}{5}\).
+
+**Answer**:  
+The entry in the first row, first column of the inverse matrix is \(\boxed{\dfrac{3}{5}}\).
+
+[?] Question 13/34 [VEC-Q12]: Solve the system: 2x + y = 5 and x + 3y = 10. What is the value of x?
+
+[!] ANSWER (52.51s):
+To solve the system of equations:
+
+2x + y = 5  
+x + 3y = 10  
+
+We can use substitution. From the first equation, express y in terms of x:  
+y = 5 - 2x  
+
+Substitute into the second equation:  
+x + 3(5 - 2x) = 10  
+x + 15 - 6x = 10  
+-5x + 15 = 10  
+-5x = -5  
+x = 1  
+
+Thus, the value of x is **1**.
+
+[?] Question 14/34 [VEC-Q13]: Use Cramer's Rule to find the value of y in the system: 3x - 2y = 4 and x + y = 3. What is the value of y?
+
+[!] ANSWER (62.28s):
+To determine the value of \( y \) in the system of equations using Cramer's Rule:
+
+Given:
+\[
+3x - 2y = 4 \\
+x + y = 3
+\]
+
+**Step-by-Step Explanation:**
+
+1. **Express the System in Matrix Form:**
+   The coefficient matrix (\( A \)) and the constants vector (\( B \)) are:
+   \[
+   A = \begin{bmatrix}
+   3 & -2 \\
+   1 & 1
+   \end{bmatrix}, \quad
+   B = \begin{bmatrix}
+   4 \\
+   3
+   \end{bmatrix}
+   \]
+
+2. **Compute the Determinant of \( A \) (denoted as \( D \)):**
+   \[
+   D = \text{det}(A) = (3)(1) - (-2)(1) = 3 + 2 = 5
+   \]
+
+3. **Form the Matrix for \( y \) (denoted as \( A_y \)) by Replacing the Second Column with \( B \):**
+   \[
+   A_y = \begin{bmatrix}
+   3 & 4 \\
+   1 & 3
+   \end{bmatrix}
+   \]
+
+4. **Compute the Determinant of \( A_y \) (denoted as \( D_y \)):**
+   \[
+   D_y = \text{det}(A_y) = (3)(3) - (4)(1) = 9 - 4 = 5
+   \]
+
+5. **Apply Cramer's Rule to Find \( y \):**
+   \[
+   y = \frac{D_y}{D} = \frac{5}{5} = 1
+   \]
+
+**Answer:** The value of \( y \) is 1.
+
+This solution relies on the knowledge that Cramer's Rule effectively solves linear systems by leveraging determinants, as supported by the evidence in the knowledge graph.
+
+[?] Question 15/34 [VEC-Q14]: If a linear system in row-echelon form has 3 variables but only 2 pivots, what does this imply about the size of its solution set?
+
+[!] ANSWER (49.65s):
+In a linear system represented in row-echelon form with three variables but only two pivots, there is necessarily one free variable. This occurs because each pivot corresponds to a leading variable, while non-pivot columns represent free variables. The presence of this free variable implies that the system has infinitely many solutions, as the free variable can take any value, leading to multiple valid solution sets. 
+
+The system's consistency is maintained since there are no contradictions in the row-echelon form, ensuring at least one solution exists. Therefore, the solution set is infinite due to the existence of a free variable.
+
+**Answer:** The linear system has infinitely many solutions because the presence of a free variable allows for an infinite number of valid solutions.Vector search failed for 'anchor point': bad parameter or other API misuse
+
+
+[?] Question 16/34 [Q16]: Trace the path from a raw System of Linear Equations to its general Solution Set. Explain how Gaussian Elimination transforms the matrix into Row-Echelon Form and how the identification of pivots versus free variables determines if the system has a unique solution or infinitely many solutions.
+
+[!] ANSWER (71.12s):
+To trace the path from a raw system of linear equations to its general solution set using Gaussian Elimination:
+
+1. **Representation**: Begin with a system of linear equations, which can be represented as an augmented matrix.
+
+2. **Gaussian Elimination**: Apply row operations to transform the matrix into Row-Echelon Form (REF). This process is enabled by Gaussian Elimination, as noted in the evidence table.
+
+3. **Identify Pivots and Free Variables**: In the REF, pivot columns correspond to leading variables, while non-pivot columns represent free variables. The presence of free variables indicates infinitely many solutions, whereas all variables being pivots leads to a unique solution.
+
+4. **Determine Consistency**: If during elimination an inconsistent equation (like 0=1) arises, the system has no solution. Otherwise, it's consistent, leading to either a unique or infinite number of solutions based on free variables.
+
+5. **Solution Set**: The solution set is an affine subspace if consistent. It forms a single point for unique solutions and a subspace (like lines or planes) for infinitely many solutions.
+
+This structured approach ensures clarity in solving linear systems through Gaussian Elimination, leveraging the relationships and dependencies outlined in the knowledge graph.
+
+[?] Question 17/34 [VEC-Q15]: According to the foundational subspace test in linear algebra, what specific structural coordinate must be contained within a subset for it to qualify mathematically as a valid vector subspace?
+
+[!] ANSWER (47.83s):
+To qualify as a valid vector subspace, a subset must inherently satisfy two fundamental structural requirements: closure under vector addition and scalar multiplication. These properties ensure that any linear combination of vectors within the subset remains inside the subset. Consequently, the presence of the zero vector is mandatory because it arises from scaling any vector by zero. Therefore, the specific structural coordinates required are the inclusions of the zero vector and the maintenance of closure under both vector addition and scalar multiplication operations.
+
+[?] Question 18/34 [VEC-Q16]: If a set consists of exactly two linearly independent vectors operating within a three-dimensional parent space, what geometric structure represents the complete linear span of this set?
+
+[!] ANSWER (52.77s):
+The complete linear span of a set consisting of exactly two linearly independent vectors within a three-dimensional parent space forms a geometric structure known as a **plane**.
+
+### Explanation:
+1. **Linear Span and Vectors**: The linear span of two vectors refers to all possible linear combinations of these vectors. Since the vectors are linearly independent, they do not lie on the same line and can form a two-dimensional subspace within the three-dimensional space.
+
+2. **Geometric Interpretation**: In a three-dimensional space, two linearly independent vectors define a plane. This is because any point on this plane can be reached by combining these two vectors through scalar multiplication and addition.
+
+3. **Supporting Evidence**: The knowledge graph indicates that "Plane Equation (3D)" depends on "Dot Product" and "Orthogonal Vectors," which are fundamental in defining planes in three-dimensional space. Additionally, the relationship between "Basis Vectors" and "Cartesian Coordinate System" supports the idea of a plane being a two-dimensional subspace within a three-dimensional framework.
+
+Thus, the geometric structure representing the complete linear span is indeed a plane.
+
+[?] Question 19/34 [VEC-Q17]: A subset of a two-dimensional vector space contains only the vectors that lie on the line y = 2x + 1. Does this subset qualify as a vector subspace, and why?
+
+[!] ANSWER (74.99s):
+The subset of vectors lying on the line y = 2x + 1 does not qualify as a vector subspace. 
+
+To determine if this subset is a vector subspace, we must verify three key properties: it must contain the zero vector, and it must be closed under both vector addition and scalar multiplication.
+
+1. **Zero Vector**: The zero vector in a two-dimensional space is [0, 0]. Substituting x = 0 into the line equation y = 2x + 1 yields y = 1, so the point (0, 0) does not lie on this line. Therefore, the subset does not contain the zero vector.
+
+2. **Closure under Addition**: Consider two vectors [x₁, 2x₁ + 1] and [x₂, 2x₂ + 1]. Their sum is [x₁ + x₂, (2x₁ + 1) + (2x₂ + 1)] = [x₁ + x₂, 2(x₁ + x₂) + 2]. This resulting vector does not satisfy the original line equation y = 2x + 1 because the y-component is 2(x₁ + x₂) + 2 instead of 2(x₁ + x₂) + 1. Thus, the subset is not closed under addition.
+
+3. **Closure under Scalar Multiplication**: Take a vector [x, 2x + 1] and multiply it by a scalar c. The result is [cx, c(2x) + c]. For this to lie on y = 2x + 1, we must have c(2x) + c = 2(cx) + 1, which simplifies to c = 1. Since scalar multiplication allows any scalar, not just c=1, the subset is not closed under scalar multiplication.
+
+Given that the subset fails all three subspace criteria—lack of the zero vector and failure to be closed under addition and scalar multiplication—it cannot be considered a vector subspace.
+
+[?] Question 20/34 [Q20]: [Expected reason: It does not contain the zero vector (origin).]
+
+[!] ANSWER (46.62s):
+A vector space cannot exist without containing the zero vector. According to the knowledge graph, "Vector Subspace" explicitly depends on the "Zero Vector," with a high consensus weight of 0.85. This dependency underscores that the inclusion of the zero vector is non-negotiable for any subspace. Furthermore, both the kernel (null space) and image (column space), which are themselves subspaces, must contain the zero vector to adhere to the principles of linear algebra. Therefore, the assertion that a vector space does not include the zero vector contradicts established mathematical definitions and properties.
+
+[?] Question 21/34 [VEC-Q18]: A line in 3D space is defined by the anchor point (0, 0, 0) and the direction vector [1, 2, 2]. What is the x-coordinate of the point on the line when the scalar parameter t is equal to 5?
+
+[!] ANSWER (50.97s):
+The x-coordinate of the point on the line when the scalar parameter \( t \) is equal to 5 is **5**.
+
+### Explanation:
+In three-dimensional space, a line can be defined using parametric equations based on an anchor point and a direction vector. The given line has an anchor point at (0, 0, 0) and a direction vector [1, 2, 2]. The parametric equations for this line are:
+
+\[
+x = 0 + 1 \cdot t
+\]
+\[
+y = 0 + 2 \cdot t
+\]
+\[
+z = 0 + 2 \cdot t
+\]
+
+When \( t = 5 \), substituting into the equation for \( x \) gives:
+
+\[
+x = 1 \cdot 5 = 5
+\]
+
+Thus, the x-coordinate is **5**.
+
+[?] Question 22/34 [VEC-Q19]: Two n-dimensional vectors u and v have magnitudes of 3 and 4, respectively. If their dot product is 12, what is the measure of the n-dimensional angle between them in degrees?
+
+[!] ANSWER (56.20s):
+The measure of the n-dimensional angle between the vectors u and v is **0 degrees**.
+
+### Explanation:
+1. **Dot Product Formula**: The dot product of two vectors u and v is given by \( \mathbf{u} \cdot \mathbf{v} = |\mathbf{u}| |\mathbf{v}| \cos{\theta} \), where θ is the angle between them.
+2. **Given Values**: Substituting the provided magnitudes (|u| = 3, |v| = 4) and dot product (12) into the formula:
+   \[
+   12 = 3 \times 4 \times \cos{\theta}
+   \]
+   Simplifying this gives \( \cos{\theta} = 1 \).
+3. **Angle Calculation**: The cosine of θ equals 1, which corresponds to an angle of 0 degrees.
+
+This result is consistent with the knowledge graph, as it aligns with the geometric interpretation that vectors pointing in the same direction have a zero-degree angle between them.
+
+[?] Question 23/34 [Q23]: A formal vector space contains a vector subspace defined by the linear span of two basis vectors: v1 = [1, 2, 0] and v2 = [0, 1, 1]. To verify the subspace's closure under scalar multiplication and vector addition, a new vector is calculated as u = 3(v1) + 2(v2). What is the sum of the three coordinate components of the resulting vector u?Vector search failed for 'R^5': bad parameter or other API misuse
+Vector search failed for '2D plane': tuple index out of range
+
+
+[!] ANSWER (54.82s):
+The resulting vector \( \mathbf{u} \) after computing \( 3\mathbf{v}_1 + 2\mathbf{v}_2 \) is:
+
+\[
+\mathbf{u} = [3, 8, 2]
+\]
+
+The sum of the three coordinate components of \( \mathbf{u} \) is:
+
+\[
+3 + 8 + 2 = 13
+\]
+
+[?] Question 24/34 [Q24]: A 3D plane is defined with a normal vector n = [2, 2, 1], and a 3D line is defined with a direction vector v = [0, 3, 4]. To evaluate their intersection trajectory using the Cauchy-Schwarz bounding principles, calculate the cosine of the n-dimensional angle between these two vectors using their dot product and scalar magnitudes. If you multiply that resulting cosine value by 15, what is the final scalar value?
+
+[!] ANSWER (66.05s):
+The cosine of the angle between the normal vector **n = [2, 2, 1]** and the direction vector **v = [0, 3, 4]** is calculated as follows:
+
+1. Compute the dot product:
+   \[
+   n \cdot v = (2)(0) + (2)(3) + (1)(4) = 0 + 6 + 4 = 10
+   \]
+
+2. Calculate the magnitudes of **n** and **v**:
+   \[
+   |n| = \sqrt{2^2 + 2^2 + 1^2} = \sqrt{4 + 4 + 1} = \sqrt{9} = 3
+   \]
+   \[
+   |v| = \sqrt{0^2 + 3^2 + 4^2} = \sqrt{0 + 9 + 16} = \sqrt{25} = 5
+   \]
+
+3. Determine the cosine of the angle:
+   \[
+   \cos\theta = \frac{n \cdot v}{|n||v|} = \frac{10}{3 \times 5} = \frac{10}{15} = \frac{2}{3}
+   \]
+
+4. Multiply by 15:
+   \[
+   \frac{2}{3} \times 15 = 10
+   \]
+
+**Final scalar value:**  
+\boxed{10}
+
+[?] Question 25/34 [Q25]: Two vectors u and v are given. If the dot product u·v is negative, what does this imply about the scalar projection of u onto v?
+
+[!] ANSWER (52.20s):
+When two vectors **u** and **v** have a negative dot product (**u·v < 0**), it implies that the angle between them is obtuse (greater than 90 degrees but less than 180 degrees). This, in turn, means that the scalar projection of **u** onto **v**, given by \( \text{comp}_v u = \frac{u \cdot v}{|v|} \), will be negative. 
+
+The dot product being negative directly affects the sign of the scalar projection because it is calculated using the cosine of the angle between the vectors, which is negative for obtuse angles. Since the magnitude of **v** is always positive, the negativity of the dot product ensures that the scalar projection is also negative.
+
+In summary, a negative dot product indicates that the scalar projection of **u** onto **v** will be negative, meaning it points in the direction opposite to **v**.
+
+[?] Question 26/34 [Q26]: In a 5-dimensional vector space (R^5), a subspace V is defined as a 2D plane passing through the origin. What is the dimension of the orthogonal complement V-perp?
+
+[!] ANSWER (48.28s):
+In a 5-dimensional vector space (R^5), if a subspace V is a 2D plane passing through the origin, the dimension of its orthogonal complement V⊥ can be determined using the Rank-Nullity Theorem. According to this theorem, in an n-dimensional vector space, the dimension of a subspace plus the dimension of its orthogonal complement equals n. Here, n = 5 and the dimension of V is 2. Therefore, the dimension of V⊥ is 5 - 2 = 3.
+
+This conclusion aligns with the knowledge graph evidence, which supports the application of the Rank-Nullity Theorem in determining dimensions of subspaces and their orthogonal complements.
+
+[?] Question 27/34 [Q27]: In an orthonormal set of vectors {q1, q2, ..., qn}, what is the resulting scalar value of the dot product of any vector qi with itself?
+
+[!] ANSWER (49.83s):
+In an orthonormal set of vectors {q₁, q₂, ..., qₙ}, the scalar value resulting from the dot product of any vector qᵢ with itself is **1**. This is because each vector in an orthonormal set is a unit vector, meaning its magnitude (or length) is 1. The dot product of a vector with itself is equal to the square of its magnitude. Therefore, for any unit vector qᵢ:
+
+qᵢ · qᵢ = ||qᵢ||² = 1² = 1
+
+This relationship holds due to the properties of orthonormality, where each vector not only has a magnitude of 1 but is also orthogonal (perpendicular) to every other vector in the set. The knowledge graph evidence supports this conclusion through entries that link "Unit Vector" with "Vector Magnitude" and the geometric interpretation of the dot product as related to vector magnitude.
+
+[?] Question 28/34 [VEC-Q20]: Let v and w be non-zero vectors in R^3. If w = -v, what is the resulting vector of the orthogonal projection of v onto w (pr_w(v)) expressed in terms of v?
+
+[!] ANSWER (68.15s):
+The orthogonal projection of vector \( \mathbf{v} \) onto \( \mathbf{w} \), given that \( \mathbf{w} = -\mathbf{v} \), is equal to \( \mathbf{v} \).
+
+**Explanation:**
+1. **Projection Formula:** The orthogonal projection of \( \mathbf{v} \) onto \( \mathbf{w} \) is given by:
+   \[
+   \text{proj}_{\mathbf{w}}(\mathbf{v}) = \left( \frac{\mathbf{v} \cdot \mathbf{w}}{\|\mathbf{w}\|^2} \right) \mathbf{w}
+   \]
+   
+2. **Substitute \( \mathbf{w} = -\mathbf{v} \):**
+   \[
+   \text{proj}_{-\mathbf{v}}(\mathbf{v}) = \left( \frac{\mathbf{v} \cdot (-\mathbf{v})}{\|-\mathbf{v}\|^2} \right) (-\mathbf{v})
+   \]
+   
+3. **Compute the Dot Product:**
+   \[
+   \mathbf{v} \cdot (-\mathbf{v}) = -(\mathbf{v} \cdot \mathbf{v}) = -\|\mathbf{v}\|^2
+   \]
+   
+4. **Magnitude Squared of \( \mathbf{w} \):**
+   \[
+   \|-\mathbf{v}\|^2 = \|\mathbf{v}\|^2
+   \]
+   
+5. **Substitute Back into the Formula:**
+   \[
+   \text{proj}_{-\mathbf{v}}(\mathbf{v}) = \left( \frac{-\|\mathbf{v}\|^2}{\|\mathbf{v}\|^2} \right) (-\mathbf{v}) = (-1)(- \mathbf{v}) = \mathbf{v}
+   \]
+   
+Thus, the projection of \( \mathbf{v} \) onto \( \mathbf{w} \) when \( \mathbf{w} = -\mathbf{v} \) is simply \( \mathbf{v} \).
+
+[?] Question 29/34 [VEC-Q21]: Let v and w be non-zero vectors in R^3 with an included angle of theta. What is the value of the angle between the two vectors pr_w(v) and pr_v(w)?
+
+[!] ANSWER (91.12s):
+The angle between the projections of two vectors v and w in R³ onto each other remains equal to the original included angle θ between the vectors.
+
+**Step-by-Step Explanation:**
+
+1. **Vector Projections:** The projection of vector v onto w is given by proj_w(v) = (v · w / ||w||²) * w, and similarly, the projection of w onto v is proj_v(w) = (w · v / ||v||²) * v.
+
+2. **Direction of Projections:** Both projections lie along the directions of w and v respectively. The sign of the scalar multiplier determines the direction: positive if the angle is acute (cosθ > 0), negative if obtuse (cosθ < 0).
+
+3. **Angle Calculation:** The angle between proj_w(v) and proj_v(w) depends on their directions. If both scalars are positive, the angle remains θ. If one scalar is negative, the projections point in opposite directions along w and v, but the angle between them is still determined by the original included angle θ.
+
+4. **Conclusion:** Regardless of scaling, the direction relationship (and thus the angle) between the projections mirrors that of the original vectors because they are scaled versions along their respective axes.
+
+**Answer:** The angle between pr_w(v) and pr_v(w) is equal to θ.
+
+[?] Question 30/34 [LIN-Q22]: A linear transformation maps data from a 7-dimensional formal vector space into a 4-dimensional vector space. If the image of this transformation geometrically spans a 3-dimensional flat volume, what is the exact dimension of the transformation's kernel?
+
+[!] ANSWER (55.19s):
+The exact dimension of the transformation's kernel is **4**. 
+
+### Explanation:
+According to the Rank-Nullity Theorem, for a linear transformation \( T: V \rightarrow W \), the dimensions satisfy:
+
+\[
+\text{dim}(V) = \text{dim}(\text{image}(T)) + \text{dim}(\text{kernel}(T))
+\]
+
+Given that \( V \) is 7-dimensional and the image spans a 3-dimensional space, we have:
+
+\[
+7 = 3 + \text{dim}(\text{kernel}(T))
+\]
+
+Solving for the kernel's dimension:
+
+\[
+\text{dim}(\text{kernel}(T)) = 4
+\]
+
+This conclusion is supported by the Rank-Nullity Theorem, which is validated in our knowledge graph evidence.
+
+[?] Question 31/34 [LIN-Q23]: A structural object in 3-dimensional space possesses an initial resting volume of 8.5 cubic meters. It undergoes an intense stress rotation characterized as a linear transformation whose general determinant evaluates to exactly -3. What is the absolute physical volume of the object following the transformation?Vector search failed for '3-dimensional space': bad parameter or other API misuse
+Vector search failed for 'structural bridge': bad parameter or other API misuse
+Vector search failed for 'formal vector space': tuple index out of range
+
+
+[!] ANSWER (49.18s):
+The structural object's volume after undergoing a linear transformation with a determinant of -3 is calculated as follows:
+
+1. **Determinant and Volume Scaling**: The determinant of the transformation matrix is -3. The absolute value of the determinant (3) indicates that the volume will scale by this factor.
+
+2. **Initial Volume**: The initial volume of the object is 8.5 cubic meters.
+
+3. **Final Volume Calculation**: Multiplying the initial volume by the absolute determinant gives:
+   \[
+   8.5 \, \text{cubic meters} \times 3 = 25.5 \, \text{cubic meters}
+   \]
+
+**Answer**: The absolute physical volume of the object following the transformation is **25.5 cubic meters**.
+
+[?] Question 32/34 [LIN-Q24]: A structural bridge is modeled as a formal vector space where continuous mechanical stress acts as a linear transformation. An eigenvector representing a specific normal mode of vibration is subjected to this transformation and expands geometrically to a length exactly 4.5 times its original continuous span, without reversing its spatial direction. What is the value of the eigenvalue paired to this specific eigenvector?
+
+[!] ANSWER (56.55s):
+The value of the eigenvalue paired to this specific eigenvector is **4.5**.
+
+### Explanation:
+In the context of linear transformations within vector spaces, an eigenvector's length scales by a factor equal to its corresponding eigenvalue when the transformation is applied. Since the eigenvector in question expands geometrically to 4.5 times its original length without reversing direction, this indicates that the scaling factor (eigenvalue) is **4.5**.
+
+### Supporting Evidence:
+- The linear transformation (mechanical stress) acts on the eigenvector, causing it to scale by a factor of 4.5.
+- Eigenvectors are directions in the vector space that only change by a scalar multiple (the eigenvalue) under a linear transformation.
+- The absence of direction reversal confirms the eigenvalue is positive.
+
+This conclusion aligns with the principles of linear algebra as represented in the knowledge graph, where eigenvectors and their corresponding eigenvalues describe how vectors are transformed under specific operations.
+
+[?] Question 33/34 [LIN-Q25]: A fluid dynamics engineer computes the eigenvalues for a transformation tracking volumetric flow. If the specific numerical eigenvalue paired with the principal eigenvector evaluates to exactly zero, what is the dimension of the geometric shape cast by that specific eigenvector after the mathematical transformation is fully applied?
+
+[!] ANSWER (59.40s):
+The dimension of the geometric shape cast by the specific eigenvector after the transformation is applied is **one-dimensional**. 
+
+Here's why: The eigenvalue being zero indicates that the corresponding eigenvector lies in the kernel of the linear transformation. According to the Rank-Nullity Theorem, the nullity (dimension of the kernel) plus the rank equals the dimension of the domain. Since we're dealing with a single eigenvector associated with λ=0, it spans a one-dimensional space. Thus, the geometric shape is a line in that space.
+
+**Answer:** The dimension is 1.
+
+[?] Question 34/34 [Q34]: Trace the mathematical relationship from the General Determinant to the Characteristic Polynomial. Explain how solving this polynomial yields the specific scalar Eigenvalues, and describe how pairing those values with a full set of linearly independent Eigenvectors enables the structural computation of Matrix Diagonalization.
+
+[!] ANSWER (49.97s):
+The General Determinant is intricately linked to the Characteristic Polynomial through its enabling role, as indicated in the knowledge graph with a consensus weight of 0.85. The determinant's influence extends to shaping the characteristic polynomial, which is pivotal for extracting eigenvalues.
+
+Solving the characteristic equation yields specific scalar eigenvalues, as these values are the roots of this polynomial. This process is fundamental because it allows us to identify key properties of the matrix, such as its invertibility and diagonalizability.
+
+Pairing these eigenvalues with a complete set of linearly independent eigenvectors is essential for achieving matrix diagonalization. The presence of sufficient eigenvectors ensures that the matrix can be transformed into a diagonal form, simplifying computations and enhancing our understanding of its structure. This method leverages the determinant's foundational role in enabling the characteristic polynomial, thereby facilitating a deeper analysis of the matrix's behavior through eigenvalues and their corresponding eigenvectors.
+
+[INFO] Wrote structured report to logs/v7.7_baseline/raw/linear_algebra.json

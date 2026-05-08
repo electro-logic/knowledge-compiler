@@ -1911,3 +1911,1473 @@ all folders complete (Phase 3).
 
 ---
 
+## Folder: 02 Linear Algebra
+
+**Source:** `dataset_v7/01_formal_sciences/01_mathematics/02_linear_algebra/_meta/questions.md`
+**Run timestamp:** 2026-05-08T11:11:56Z  ·  commit `5d77cef`
+**Questions:** 34 total (23 numeric, 11 qualitative)
+**Numeric pass rate:** 7/23 (30%)
+**Average compute time:** 59.11s
+**Average edges per query:** 314.5
+**Intent distribution:** root_cause=34
+**Bridge-tier usage (this folder):** 9744 (91%) same_subdomain, 644 (6%) cross_subdomain, 306 (3%) cross_pillar
+
+### Per-question results
+#### VEC-Q1: Vector Addition Magnitude
+
+**Type:** numeric
+**Expected:** 5.0 units (tolerance 0.01)
+**Extracted:** 3.0
+**Result:** ❌ FAIL
+
+**Compute time:** 61.941s
+
+**Question:**
+> Two planar vectors [3, 0] and [0, 4] are added together. What is the scalar magnitude of the resultant vector?
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_basis_vectors`, `pattern_vector_projection`, `concept_scalar_multiplication`, `concept_orthogonal_vectors`, `concept_complex_number`, `concept_two_dimensional_vector`, `concept_vector_magnitude`, `concept_dot_product`, `concept_vector_addition`, `concept_n_dimensional_space`
+**Edges traversed:** 313
+**Bridge tiers used:** 285 same_subdomain, 19 cross_subdomain, 9 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_force` | causes | `concept_acceleration` | 1.000 | same_subdomain |
+| `concept_mass` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_force` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `pattern_newtons_second_law` | enables | `pattern_free_body_diagram` | 0.980 | same_subdomain |
+| `concept_acceleration` | depends_on | `concept_force` | 0.980 | same_subdomain |
+
+**Answer:**
+> The two vectors [3, 0] and [0, 4] are added by summing their corresponding components. This results in the vector [3 + 0, 0 + 4] = [3, 4]. To find the magnitude of this resultant vector, we apply the Pythagorean theorem: 
+> 
+> \[
+> \sqrt{3^2 + 4^2} = \sqrt{9 + 16} = \sqrt{25} = 5
+> \]
+> 
+> Thus, the scalar magnitude of the resultant vector is **5**.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### VEC-Q2: Dot Product Calculation
+
+**Type:** numeric
+**Expected:** 11.0 scalar (tolerance 0.01)
+**Extracted:** 2.0
+**Result:** ❌ FAIL
+
+**Compute time:** 49.038s
+
+**Question:**
+> What is the dot product of two-dimensional vectors [2, 3] and [4, 1]?
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_determinant`, `concept_basis_vectors`, `pattern_vector_projection`, `concept_scalar_multiplication`, `concept_vector_space`, `concept_two_dimensional_vector`, `concept_dot_product`, `concept_vector_addition`, `concept_n_dimensional_space`, `concept_2x2_determinant`
+**Edges traversed:** 315
+**Bridge tiers used:** 287 same_subdomain, 19 cross_subdomain, 9 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_force` | causes | `concept_acceleration` | 1.000 | same_subdomain |
+| `concept_mass` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_force` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `pattern_newtons_second_law` | enables | `pattern_free_body_diagram` | 0.980 | same_subdomain |
+| `concept_acceleration` | depends_on | `concept_force` | 0.980 | same_subdomain |
+
+**Answer:**
+> The dot product of the two-dimensional vectors [2, 3] and [4, 1] is calculated as follows:
+> 
+> - Multiply corresponding components: (2 * 4) + (3 * 1)
+> - Sum the results: 8 + 3 = 11
+> 
+> **Answer:** The dot product is 11.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### VEC-Q3: Cross Product Output
+
+**Type:** qualitative — manual review required
+
+**Compute time:** 64.233s
+
+**Question:**
+> Unlike the scalar result of a dot product, what specific mathematical construct does the cross product generate when operating on three-dimensional vectors?
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_determinant`, `concept_basis_vectors`, `concept_scalar_multiplication`, `concept_three_dimensional_vector`, `concept_vector_space`, `concept_line_equation_3d`, `concept_vector_magnitude`, `concept_dot_product`, `concept_vector_addition`, `concept_unit_vector`
+**Edges traversed:** 315
+**Bridge tiers used:** 287 same_subdomain, 19 cross_subdomain, 9 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_force` | causes | `concept_acceleration` | 1.000 | same_subdomain |
+| `concept_mass` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_force` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `pattern_newtons_second_law` | enables | `pattern_free_body_diagram` | 0.980 | same_subdomain |
+| `concept_acceleration` | depends_on | `concept_force` | 0.980 | same_subdomain |
+
+**Answer:**
+> The cross product of two three-dimensional vectors generates another vector as its specific mathematical construct. This resulting vector is perpendicular to both of the original vectors, a property unique to three-dimensional space. Unlike the dot product, which yields a scalar, the cross product's output maintains the vector nature, providing both magnitude and direction. This outcome is essential in applications involving perpendicular forces or directions, such as torque and magnetic fields, where understanding the resultant vector's orientation is crucial.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### VEC-Q4: Unit Vector Normalization
+
+**Type:** qualitative — manual review required
+
+**Compute time:** 49.6s
+
+**Question:**
+> What precise algebraic operation is performed on a standard non-zero vector to convert it into a normalized unit vector?
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_basis_vectors`, `pattern_vector_projection`, `concept_scalar_multiplication`, `concept_orthogonal_vectors`, `pattern_complex_multiplication`, `pattern_matrix_multiplication`, `concept_vector_magnitude`, `concept_dot_product`, `concept_vector_addition`, `concept_unit_vector`
+**Edges traversed:** 315
+**Bridge tiers used:** 287 same_subdomain, 19 cross_subdomain, 9 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_force` | causes | `concept_acceleration` | 1.000 | same_subdomain |
+| `concept_mass` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_force` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `pattern_newtons_second_law` | enables | `pattern_free_body_diagram` | 0.980 | same_subdomain |
+| `concept_acceleration` | depends_on | `concept_force` | 0.980 | same_subdomain |
+
+**Answer:**
+> To convert a standard non-zero vector into a normalized unit vector, you perform scalar multiplication by the reciprocal of the vector's magnitude. Specifically, for a vector **v**, compute its magnitude ||**v**|| using the dot product (**v** · **v**) raised to the power of 1/2. Then, divide each component of **v** by ||**v**||. This operation scales the vector to have a length of 1 while preserving its direction.
+> 
+> The process involves two key steps: first, calculating the magnitude using the dot product, and second, scaling the original vector by dividing it by this magnitude. This ensures the resulting unit vector has a magnitude of 1, essential for maintaining direction without altering the vector's orientation.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### VEC-Q5: Determinant and Linear Independence
+
+**Type:** qualitative — manual review required
+
+**Compute time:** 44.867s
+
+**Question:**
+> If the 2x2 determinant formed by two planar vectors evaluates to exactly zero, what does this mathematically confirm about their structural relationship?
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_determinant`, `concept_basis_vectors`, `concept_orthogonal_vectors`, `concept_linear_independence`, `concept_linear_combination`, `concept_matrix`, `concept_square_matrix`, `concept_two_dimensional_vector`, `concept_2x2_determinant`, `concept_linear_system`
+**Edges traversed:** 316
+**Bridge tiers used:** 288 same_subdomain, 19 cross_subdomain, 9 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_force` | causes | `concept_acceleration` | 1.000 | same_subdomain |
+| `concept_mass` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_force` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `pattern_newtons_second_law` | enables | `pattern_free_body_diagram` | 0.980 | same_subdomain |
+| `concept_acceleration` | depends_on | `concept_force` | 0.980 | same_subdomain |
+
+**Answer:**
+> When the 2x2 determinant formed by two planar vectors equals zero, it mathematically confirms that these vectors are linearly dependent. This dependency implies that one vector is a scalar multiple of the other, meaning they lie on the same line and do not span the entire plane independently. Consequently, their structural relationship is such that neither adds an independent direction to the space; instead, both point in exactly the same or exactly opposite directions, rendering one redundant in terms of contributing unique information about the system's geometry or transformations.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### VEC-Q6: Vector Projection Metric
+
+**Type:** qualitative — manual review required
+
+**Compute time:** 49.082s
+
+**Question:**
+> What specific scalar metric represents the continuous length of the geometric shadow cast by one vector onto another during an orthogonal projection?
+
+**Intent classified as:** root_cause
+**Entry nodes:** `pattern_vector_projection`, `concept_scalar_multiplication`, `concept_orthogonal_vectors`, `concept_three_dimensional_vector`, `concept_two_dimensional_vector`, `concept_line_equation_3d`, `concept_triangle_angle_sum`, `concept_vector_magnitude`, `concept_vector_addition`, `concept_unit_vector`
+**Edges traversed:** 313
+**Bridge tiers used:** 285 same_subdomain, 19 cross_subdomain, 9 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_force` | causes | `concept_acceleration` | 1.000 | same_subdomain |
+| `concept_mass` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_force` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `pattern_newtons_second_law` | enables | `pattern_free_body_diagram` | 0.980 | same_subdomain |
+| `concept_acceleration` | depends_on | `concept_force` | 0.980 | same_subdomain |
+
+**Answer:**
+> The specific scalar metric you're referring to is the **scalar projection** of one vector onto another. This scalar projection quantifies the continuous length of the geometric shadow cast by one vector onto another during an orthogonal projection.
+> 
+> ### Explanation:
+> - The scalar projection is derived from the dot product of two vectors and involves the angle between them.
+> - It represents the magnitude of the component of one vector in the direction of another, effectively capturing the "shadow" length on the target vector's line.
+> - This concept is well-supported by the knowledge graph evidence, with a high consensus weight (0.85) indicating its reliability.
+> 
+> ### Relevance:
+> - The scalar projection is directly tied to orthogonal projections and is a fundamental concept in vector algebra, making it the appropriate metric for your query.
+> 
+> No domain conflicts are relevant here as they pertain to geometry domains unrelated to vector projections.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### VEC-Q7: Scalar Multiplication Compression
+
+**Type:** qualitative — manual review required
+
+**Compute time:** 52.774s
+
+**Question:**
+> If a spatial vector is multiplied by a positive scalar value that falls strictly between zero and one, how does its physical geometric representation change?
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_identity_matrix`, `concept_mass`, `concept_scalar_multiplication`, `concept_complex_number`, `concept_cauchy_schwarz_inequality`, `concept_vector_magnitude`, `concept_dot_product`, `concept_cartesian_coordinate_system`, `concept_euclidean_geometry`, `concept_imaginary_unit`
+**Edges traversed:** 313
+**Bridge tiers used:** 285 same_subdomain, 19 cross_subdomain, 9 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_force` | causes | `concept_acceleration` | 1.000 | same_subdomain |
+| `concept_mass` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_force` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_acceleration` | depends_on | `concept_mass` | 0.980 | same_subdomain |
+| `pattern_newtons_second_law` | enables | `pattern_free_body_diagram` | 0.980 | same_subdomain |
+
+**Answer:**
+> When a spatial vector is multiplied by a positive scalar value strictly between zero and one, its physical geometric representation undergoes a uniform scaling. Specifically, each component of the vector is scaled down proportionally, resulting in a reduction of the vector's magnitude while maintaining its original direction. This transformation is consistent with the principles outlined in the knowledge graph, where scalar multiplication affects the vector's magnitude without altering its orientation. Consequently, the geometric representation becomes shorter but retains the same directional integrity as before the scaling operation.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### VEC-Q8: Basis Vector Condition
+
+**Type:** qualitative — manual review required
+
+**Compute time:** 54.466s
+
+**Question:**
+> What is the primary mathematical condition required for a minimal set of vectors to serve as a valid spanning basis for a vector space?
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_basis_vectors`, `concept_linear_span`, `concept_linear_system`, `concept_linear_independence`, `concept_vector_subspace`, `concept_vector_space`, `concept_two_dimensional_vector`, `concept_vector_addition`, `concept_n_dimensional_space`, `concept_unit_vector`
+**Edges traversed:** 315
+**Bridge tiers used:** 287 same_subdomain, 19 cross_subdomain, 9 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_force` | causes | `concept_acceleration` | 1.000 | same_subdomain |
+| `concept_mass` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_force` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `pattern_newtons_second_law` | enables | `pattern_free_body_diagram` | 0.980 | same_subdomain |
+| `concept_acceleration` | depends_on | `concept_force` | 0.980 | same_subdomain |
+
+**Answer:**
+> The primary mathematical condition required for a minimal set of vectors to serve as a valid spanning basis for a vector space is **linear independence** combined with the property that their linear combinations span the entire vector space.
+> 
+> ### Explanation:
+> 1. **Linear Independence**: The vectors must be linearly independent, meaning no vector in the set can be written as a linear combination of the others. This ensures that each vector contributes uniquely to the span.
+>    
+> 2. **Spanning the Space**: The set of vectors must span the entire vector space, meaning every vector in the space can be expressed as a linear combination of these basis vectors.
+> 
+> These two properties together ensure that the minimal set of vectors forms a valid basis for the vector space.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### Q9: SUP-VEC1: Deep Linear Algebra Traversal
+
+**Type:** qualitative — manual review required
+
+**Compute time:** 54.542s
+
+**Question:**
+> Trace the mathematical relationship starting from the calculation of a 2x2 determinant to confirm the linear independence of two planar vectors, explain how this independence qualifies them as basis vectors, and describe how these basis vectors can be scaled via scalar multiplication to construct any 2D vector in the coordinate space.
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_determinant`, `concept_basis_vectors`, `concept_linear_span`, `concept_scalar_multiplication`, `concept_orthogonal_vectors`, `concept_linear_independence`, `concept_dot_product`, `concept_square_matrix`, `concept_cartesian_coordinate_system`, `concept_2x2_determinant`
+**Edges traversed:** 315
+**Bridge tiers used:** 287 same_subdomain, 19 cross_subdomain, 9 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_force` | causes | `concept_acceleration` | 1.000 | same_subdomain |
+| `concept_force` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_mass` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_acceleration` | depends_on | `concept_force` | 0.980 | same_subdomain |
+| `pattern_newtons_second_law` | enables | `pattern_free_body_diagram` | 0.980 | same_subdomain |
+
+**Answer:**
+> To determine whether two planar vectors are linearly independent, we calculate the determinant of the 2x2 matrix formed by these vectors. A non-zero determinant indicates that the vectors are linearly independent, meaning neither can be expressed as a scalar multiple of the other. This independence is crucial because it qualifies them to serve as basis vectors for the plane.
+> 
+> Basis vectors are fundamental in representing any vector within their span through linear combinations. By scaling each basis vector via scalar multiplication, we can construct any 2D vector in the coordinate space. For instance, if our basis vectors are **e₁** and **e₂**, any vector **v** can be expressed as **v = a*e₁ + b*e₂**, where *a* and *b* are scalars. This process is essential for expressing vectors in terms of their components along the axes defined by the basis.
+> 
+> The determinant's role in confirming linear independence ensures that the basis vectors form a complete and non-redundant set, enabling the representation of all possible 2D vectors through scalar multiplication and linear combinations.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### VEC-Q9: Matrix Multiplication (2x2)
+
+**Type:** numeric
+**Expected:** 19.0 scalar (tolerance 0.01)
+**Extracted:** 1.0
+**Result:** ❌ FAIL
+
+**Compute time:** 50.844s
+
+**Question:**
+> Multiply matrix A = [[1, 2], [3, 4]] by matrix B = [[5, 6], [7, 8]]. What is the entry in the first row, first column of the resulting matrix?
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_image`, `concept_matrix_transpose`, `concept_pivot_column`, `concept_row_echelon_form`, `concept_vector`, `concept_matrix`, `concept_pivot`, `concept_square_matrix`, `concept_linear_algebra`, `concept_solution_set_of_a_linear_system`
+**Edges traversed:** 310
+**Bridge tiers used:** 282 same_subdomain, 19 cross_subdomain, 9 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_force` | causes | `concept_acceleration` | 1.000 | same_subdomain |
+| `concept_mass` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_force` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `pattern_newtons_second_law` | enables | `pattern_free_body_diagram` | 0.980 | same_subdomain |
+| `concept_acceleration` | depends_on | `concept_force` | 0.980 | same_subdomain |
+
+**Answer:**
+> To compute the entry in the first row and first column of the resulting matrix when multiplying matrices A and B, we perform a dot product of the first row of A with the first column of B.
+> 
+> - **Calculation**: (1×5) + (2×7) = 5 + 14 = 19
+> 
+> **Answer**: The entry in the first row, first column of the resulting matrix is 19.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### VEC-Q10: 3x3 Determinant
+
+**Type:** numeric
+**Expected:** 1.0 scalar (tolerance 0.01)
+**Extracted:** 1.0
+**Result:** ✅ PASS
+
+**Compute time:** 135.555s
+
+**Question:**
+> Calculate the determinant of the 3x3 matrix [[1, 2, 3], [0, 1, 4], [5, 6, 0]].
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_determinant`, `concept_matrix_transpose`, `concept_row_echelon_form`, `concept_matrix_diagonalization`, `pattern_matrix_multiplication`, `concept_matrix`, `concept_square_matrix`, `concept_singular_matrix`, `concept_n_dimensional_space`, `concept_2x2_determinant`
+**Edges traversed:** 315
+**Bridge tiers used:** 287 same_subdomain, 19 cross_subdomain, 9 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_force` | causes | `concept_acceleration` | 1.000 | same_subdomain |
+| `concept_mass` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_force` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `pattern_newtons_second_law` | enables | `pattern_free_body_diagram` | 0.980 | same_subdomain |
+| `concept_acceleration` | depends_on | `concept_force` | 0.980 | same_subdomain |
+
+**Answer:**
+> The determinant of the matrix is calculated step-by-step using cofactor expansion and row operations, both leading to a result of 1. 
+> 
+> **Answer:** The determinant of the matrix is **1**.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### VEC-Q11: 2x2 Matrix Inverse
+
+**Type:** numeric
+**Expected:** 0.6 scalar (tolerance 0.01)
+**Extracted:** 4.0
+**Result:** ❌ FAIL
+
+**Compute time:** 76.984s
+
+**Question:**
+> Find the inverse of the matrix [[4, 7], [2, 6]]. What is the entry in the first row, first column of the inverse matrix?
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_determinant`, `concept_matrix_transpose`, `concept_row_echelon_form`, `concept_matrix_diagonalization`, `pattern_matrix_multiplication`, `concept_matrix_inverse`, `concept_matrix`, `concept_square_matrix`, `concept_complex_conjugate`, `concept_n_dimensional_space`
+**Edges traversed:** 312
+**Bridge tiers used:** 284 same_subdomain, 19 cross_subdomain, 9 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_force` | causes | `concept_acceleration` | 1.000 | same_subdomain |
+| `concept_mass` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_force` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `pattern_newtons_second_law` | enables | `pattern_free_body_diagram` | 0.980 | same_subdomain |
+| `concept_acceleration` | depends_on | `concept_force` | 0.980 | same_subdomain |
+
+**Answer:**
+> To determine the entry in the first row and first column of the inverse of the matrix [[4, 7], [2, 6]], we follow these steps:
+> 
+> 1. **Calculate the Determinant**:  
+>    The determinant of a 2×2 matrix \(\begin{bmatrix}a & b \\ c & d\end{bmatrix}\) is computed as \(ad - bc\). For our matrix:
+>    \[
+>    \text{Determinant} = (4 \times 6) - (7 \times 2) = 24 - 14 = 10
+>    \]
+>    Since the determinant is non-zero, the matrix is invertible.
+> 
+> 2. **Find the Adjugate of the Matrix**:  
+>    The adjugate (or classical adjoint) of a 2×2 matrix \(\begin{bmatrix}a & b \\ c & d\end{bmatrix}\) is \(\begin{bmatrix}d & -b \\ -c & a\end{bmatrix}\). Applying this to our matrix:
+>    \[
+>    \text{Adjugate} = \begin{bmatrix}6 & -7 \\ -2 & 4\end{bmatrix}
+>    \]
+> 
+> 3. **Compute the Inverse Matrix**:  
+>    The inverse of a matrix \(A\) is given by \(\frac{1}{\text{det}(A)} \times \text{Adjugate}(A)\). Therefore:
+>    \[
+>    A^{-1} = \frac{1}{10} \begin{bmatrix}6 & -7 \\ -2 & 4\end{bmatrix} = \begin{bmatrix}\frac{6}{10} & \frac{-7}{10} \\ \frac{-2}{10} & \frac{4}{10}\end{bmatrix}
+>    \]
+>    Simplifying the fractions:
+>    \[
+>    A^{-1} = \begin{bmatrix}\frac{3}{5} & -\frac{7}{10} \\ -\frac{1}{5} & \frac{2}{5}\end{bmatrix}
+>    \]
+> 
+> 4. **Identify the Desired Entry**:  
+>    The entry in the first row and first column of the inverse matrix is \(\frac{3}{5}\).
+> 
+> **Answer**:  
+> The entry in the first row, first column of the inverse matrix is \(\boxed{\dfrac{3}{5}}\).
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### VEC-Q12: Gaussian Elimination Solve
+
+**Type:** numeric
+**Expected:** 1.0 units (tolerance 0.01)
+**Extracted:** 2.0
+**Result:** ❌ FAIL
+
+**Compute time:** 52.511s
+
+**Question:**
+> Solve the system: 2x + y = 5 and x + 3y = 10. What is the value of x?
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_glossary_hierarchy`, `concept_plane_equation_3d`, `concept_linear_combination`, `concept_fsm`, `concept_consistent_system`, `pattern_kinematic_equations`, `concept_circle_equation`, `failure_x_propagation`, `concept_eigenvalue`, `concept_linear_system`
+**Edges traversed:** 331
+**Bridge tiers used:** 303 same_subdomain, 19 cross_subdomain, 9 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_isolation_cell` | prevents | `failure_x_propagation` | 1.000 | same_subdomain |
+| `concept_force` | causes | `concept_acceleration` | 1.000 | same_subdomain |
+| `concept_mass` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_force` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `pattern_newtons_second_law` | enables | `pattern_free_body_diagram` | 0.980 | same_subdomain |
+
+**Answer:**
+> To solve the system of equations:
+> 
+> 2x + y = 5  
+> x + 3y = 10  
+> 
+> We can use substitution. From the first equation, express y in terms of x:  
+> y = 5 - 2x  
+> 
+> Substitute into the second equation:  
+> x + 3(5 - 2x) = 10  
+> x + 15 - 6x = 10  
+> -5x + 15 = 10  
+> -5x = -5  
+> x = 1  
+> 
+> Thus, the value of x is **1**.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### VEC-Q13: Cramer's Rule Variable Solve
+
+**Type:** numeric
+**Expected:** 1.0 units (tolerance 0.01)
+**Extracted:** 3.0
+**Result:** ❌ FAIL
+
+**Compute time:** 62.276s
+
+**Question:**
+> Use Cramer's Rule to find the value of y in the system: 3x - 2y = 4 and x + y = 3. What is the value of y?
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_plane_equation_3d`, `pattern_gaussian_elimination`, `pattern_cramers_rule`, `concept_circle_equation`, `concept_line_equation_3d`, `concept_vector_addition`, `concept_2x2_determinant`, `concept_solution_set_of_a_linear_system`, `concept_cartesian_coordinate_system`, `concept_linear_system`
+**Edges traversed:** 316
+**Bridge tiers used:** 288 same_subdomain, 19 cross_subdomain, 9 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_force` | causes | `concept_acceleration` | 1.000 | same_subdomain |
+| `concept_mass` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_force` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `pattern_newtons_second_law` | enables | `pattern_free_body_diagram` | 0.980 | same_subdomain |
+| `concept_acceleration` | depends_on | `concept_force` | 0.980 | same_subdomain |
+
+**Answer:**
+> To determine the value of \( y \) in the system of equations using Cramer's Rule:
+> 
+> Given:
+> \[
+> 3x - 2y = 4 \\
+> x + y = 3
+> \]
+> 
+> **Step-by-Step Explanation:**
+> 
+> 1. **Express the System in Matrix Form:**
+>    The coefficient matrix (\( A \)) and the constants vector (\( B \)) are:
+>    \[
+>    A = \begin{bmatrix}
+>    3 & -2 \\
+>    1 & 1
+>    \end{bmatrix}, \quad
+>    B = \begin{bmatrix}
+>    4 \\
+>    3
+>    \end{bmatrix}
+>    \]
+> 
+> 2. **Compute the Determinant of \( A \) (denoted as \( D \)):**
+>    \[
+>    D = \text{det}(A) = (3)(1) - (-2)(1) = 3 + 2 = 5
+>    \]
+> 
+> 3. **Form the Matrix for \( y \) (denoted as \( A_y \)) by Replacing the Second Column with \( B \):**
+>    \[
+>    A_y = \begin{bmatrix}
+>    3 & 4 \\
+>    1 & 3
+>    \end{bmatrix}
+>    \]
+> 
+> 4. **Compute the Determinant of \( A_y \) (denoted as \( D_y \)):**
+>    \[
+>    D_y = \text{det}(A_y) = (3)(3) - (4)(1) = 9 - 4 = 5
+>    \]
+> 
+> 5. **Apply Cramer's Rule to Find \( y \):**
+>    \[
+>    y = \frac{D_y}{D} = \frac{5}{5} = 1
+>    \]
+> 
+> **Answer:** The value of \( y \) is 1.
+> 
+> This solution relies on the knowledge that Cramer's Rule effectively solves linear systems by leveraging determinants, as supported by the evidence in the knowledge graph.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### VEC-Q14: Solution Set Identification
+
+**Type:** qualitative — manual review required
+
+**Compute time:** 49.651s
+
+**Question:**
+> If a linear system in row-echelon form has 3 variables but only 2 pivots, what does this imply about the size of its solution set?
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_linear_system`, `concept_free_variable`, `concept_matrix_transpose`, `concept_row_echelon_form`, `concept_linear_independence`, `concept_linear_combination`, `concept_consistent_system`, `concept_pivot`, `concept_linear_algebra`, `concept_solution_set_of_a_linear_system`
+**Edges traversed:** 315
+**Bridge tiers used:** 287 same_subdomain, 19 cross_subdomain, 9 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_force` | causes | `concept_acceleration` | 1.000 | same_subdomain |
+| `concept_mass` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_force` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `pattern_newtons_second_law` | enables | `pattern_free_body_diagram` | 0.980 | same_subdomain |
+| `concept_acceleration` | depends_on | `concept_force` | 0.980 | same_subdomain |
+
+**Answer:**
+> In a linear system represented in row-echelon form with three variables but only two pivots, there is necessarily one free variable. This occurs because each pivot corresponds to a leading variable, while non-pivot columns represent free variables. The presence of this free variable implies that the system has infinitely many solutions, as the free variable can take any value, leading to multiple valid solution sets. 
+> 
+> The system's consistency is maintained since there are no contradictions in the row-echelon form, ensuring at least one solution exists. Therefore, the solution set is infinite due to the existence of a free variable.
+> 
+> **Answer:** The linear system has infinitely many solutions because the presence of a free variable allows for an infinite number of valid solutions.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### Q16: SUP-VEC2: System and Solution Traversal
+
+**Type:** qualitative — manual review required
+
+**Compute time:** 71.12s
+
+**Question:**
+> Trace the path from a raw System of Linear Equations to its general Solution Set. Explain how Gaussian Elimination transforms the matrix into Row-Echelon Form and how the identification of pivots versus free variables determines if the system has a unique solution or infinitely many solutions.
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_linear_system`, `concept_free_variable`, `concept_matrix_transpose`, `concept_row_echelon_form`, `concept_matrix_diagonalization`, `concept_linear_combination`, `pattern_gaussian_elimination`, `concept_inconsistent_system`, `concept_matrix`, `concept_solution_set_of_a_linear_system`
+**Edges traversed:** 312
+**Bridge tiers used:** 286 same_subdomain, 17 cross_subdomain, 9 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_force` | causes | `concept_acceleration` | 1.000 | same_subdomain |
+| `concept_mass` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_force` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `pattern_newtons_second_law` | enables | `pattern_free_body_diagram` | 0.980 | same_subdomain |
+| `concept_acceleration` | depends_on | `concept_force` | 0.980 | same_subdomain |
+
+**Answer:**
+> To trace the path from a raw system of linear equations to its general solution set using Gaussian Elimination:
+> 
+> 1. **Representation**: Begin with a system of linear equations, which can be represented as an augmented matrix.
+> 
+> 2. **Gaussian Elimination**: Apply row operations to transform the matrix into Row-Echelon Form (REF). This process is enabled by Gaussian Elimination, as noted in the evidence table.
+> 
+> 3. **Identify Pivots and Free Variables**: In the REF, pivot columns correspond to leading variables, while non-pivot columns represent free variables. The presence of free variables indicates infinitely many solutions, whereas all variables being pivots leads to a unique solution.
+> 
+> 4. **Determine Consistency**: If during elimination an inconsistent equation (like 0=1) arises, the system has no solution. Otherwise, it's consistent, leading to either a unique or infinite number of solutions based on free variables.
+> 
+> 5. **Solution Set**: The solution set is an affine subspace if consistent. It forms a single point for unique solutions and a subspace (like lines or planes) for infinitely many solutions.
+> 
+> This structured approach ensures clarity in solving linear systems through Gaussian Elimination, leveraging the relationships and dependencies outlined in the knowledge graph.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### VEC-Q15: Subspace Origin Condition
+
+**Type:** numeric
+**Expected:** origin  (tolerance 0)
+**Extracted:** None
+**Result:** ❌ FAIL
+
+**Compute time:** 47.825s
+
+**Question:**
+> According to the foundational subspace test in linear algebra, what specific structural coordinate must be contained within a subset for it to qualify mathematically as a valid vector subspace?
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_basis_vectors`, `concept_linear_span`, `concept_orthogonal_vectors`, `concept_vector_subspace`, `concept_vector_space`, `concept_matrix`, `concept_eigenvalue`, `concept_linear_algebra`, `concept_cartesian_coordinate_system`, `concept_linear_system`
+**Edges traversed:** 316
+**Bridge tiers used:** 288 same_subdomain, 19 cross_subdomain, 9 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_force` | causes | `concept_acceleration` | 1.000 | same_subdomain |
+| `concept_mass` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_force` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `pattern_newtons_second_law` | enables | `pattern_free_body_diagram` | 0.980 | same_subdomain |
+| `concept_acceleration` | depends_on | `concept_force` | 0.980 | same_subdomain |
+
+**Answer:**
+> To qualify as a valid vector subspace, a subset must inherently satisfy two fundamental structural requirements: closure under vector addition and scalar multiplication. These properties ensure that any linear combination of vectors within the subset remains inside the subset. Consequently, the presence of the zero vector is mandatory because it arises from scaling any vector by zero. Therefore, the specific structural coordinates required are the inclusions of the zero vector and the maintenance of closure under both vector addition and scalar multiplication operations.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### VEC-Q16: Linear Span Dimensions
+
+**Type:** numeric
+**Expected:** plane  (tolerance 0)
+**Extracted:** None
+**Result:** ❌ FAIL
+
+**Compute time:** 52.775s
+
+**Question:**
+> If a set consists of exactly two linearly independent vectors operating within a three-dimensional parent space, what geometric structure represents the complete linear span of this set?
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_basis_vectors`, `concept_linear_span`, `concept_linear_system`, `concept_plane_equation_3d`, `concept_linear_independence`, `concept_line_equation_3d`, `concept_vector_addition`, `concept_n_dimensional_space`, `concept_cartesian_coordinate_system`, `concept_unit_vector`
+**Edges traversed:** 316
+**Bridge tiers used:** 288 same_subdomain, 19 cross_subdomain, 9 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_force` | causes | `concept_acceleration` | 1.000 | same_subdomain |
+| `concept_mass` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_force` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `pattern_newtons_second_law` | enables | `pattern_free_body_diagram` | 0.980 | same_subdomain |
+| `concept_acceleration` | depends_on | `concept_force` | 0.980 | same_subdomain |
+
+**Answer:**
+> The complete linear span of a set consisting of exactly two linearly independent vectors within a three-dimensional parent space forms a geometric structure known as a **plane**.
+> 
+> ### Explanation:
+> 1. **Linear Span and Vectors**: The linear span of two vectors refers to all possible linear combinations of these vectors. Since the vectors are linearly independent, they do not lie on the same line and can form a two-dimensional subspace within the three-dimensional space.
+> 
+> 2. **Geometric Interpretation**: In a three-dimensional space, two linearly independent vectors define a plane. This is because any point on this plane can be reached by combining these two vectors through scalar multiplication and addition.
+> 
+> 3. **Supporting Evidence**: The knowledge graph indicates that "Plane Equation (3D)" depends on "Dot Product" and "Orthogonal Vectors," which are fundamental in defining planes in three-dimensional space. Additionally, the relationship between "Basis Vectors" and "Cartesian Coordinate System" supports the idea of a plane being a two-dimensional subspace within a three-dimensional framework.
+> 
+> Thus, the geometric structure representing the complete linear span is indeed a plane.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### VEC-Q17: Subspace Validation Check
+
+**Type:** numeric
+**Expected:** No  (tolerance 0)
+**Extracted:** None
+**Result:** ❌ FAIL
+
+**Compute time:** 74.986s
+
+**Question:**
+> A subset of a two-dimensional vector space contains only the vectors that lie on the line y = 2x + 1. Does this subset qualify as a vector subspace, and why?
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_basis_vectors`, `concept_linear_span`, `concept_scalar_multiplication`, `concept_orthogonal_vectors`, `concept_vector_subspace`, `concept_vector_space`, `concept_line_equation_3d`, `concept_dot_product`, `concept_vector_addition`, `concept_unit_vector`
+**Edges traversed:** 312
+**Bridge tiers used:** 284 same_subdomain, 19 cross_subdomain, 9 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_force` | causes | `concept_acceleration` | 1.000 | same_subdomain |
+| `concept_mass` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_force` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `pattern_newtons_second_law` | enables | `pattern_free_body_diagram` | 0.980 | same_subdomain |
+| `concept_acceleration` | depends_on | `concept_force` | 0.980 | same_subdomain |
+
+**Answer:**
+> The subset of vectors lying on the line y = 2x + 1 does not qualify as a vector subspace. 
+> 
+> To determine if this subset is a vector subspace, we must verify three key properties: it must contain the zero vector, and it must be closed under both vector addition and scalar multiplication.
+> 
+> 1. **Zero Vector**: The zero vector in a two-dimensional space is [0, 0]. Substituting x = 0 into the line equation y = 2x + 1 yields y = 1, so the point (0, 0) does not lie on this line. Therefore, the subset does not contain the zero vector.
+> 
+> 2. **Closure under Addition**: Consider two vectors [x₁, 2x₁ + 1] and [x₂, 2x₂ + 1]. Their sum is [x₁ + x₂, (2x₁ + 1) + (2x₂ + 1)] = [x₁ + x₂, 2(x₁ + x₂) + 2]. This resulting vector does not satisfy the original line equation y = 2x + 1 because the y-component is 2(x₁ + x₂) + 2 instead of 2(x₁ + x₂) + 1. Thus, the subset is not closed under addition.
+> 
+> 3. **Closure under Scalar Multiplication**: Take a vector [x, 2x + 1] and multiply it by a scalar c. The result is [cx, c(2x) + c]. For this to lie on y = 2x + 1, we must have c(2x) + c = 2(cx) + 1, which simplifies to c = 1. Since scalar multiplication allows any scalar, not just c=1, the subset is not closed under scalar multiplication.
+> 
+> Given that the subset fails all three subspace criteria—lack of the zero vector and failure to be closed under addition and scalar multiplication—it cannot be considered a vector subspace.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### Q20: Subspace Validation Check
+
+**Type:** qualitative — manual review required
+
+**Compute time:** 46.624s
+
+**Question:**
+> [Expected reason: It does not contain the zero vector (origin).]
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_zero_vector`, `concept_origin`, `concept_determinant_zero`, `concept_orthogonal_vectors`, `concept_vector`, `concept_scalar_projection`, `concept_kernel`, `concept_two_dimensional_vector`, `concept_singular_matrix`, `concept_unit_vector`
+**Edges traversed:** 310
+**Bridge tiers used:** 282 same_subdomain, 19 cross_subdomain, 9 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_force` | causes | `concept_acceleration` | 1.000 | same_subdomain |
+| `concept_mass` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_force` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `pattern_newtons_second_law` | enables | `pattern_free_body_diagram` | 0.980 | same_subdomain |
+| `concept_acceleration` | depends_on | `concept_force` | 0.980 | same_subdomain |
+
+**Answer:**
+> A vector space cannot exist without containing the zero vector. According to the knowledge graph, "Vector Subspace" explicitly depends on the "Zero Vector," with a high consensus weight of 0.85. This dependency underscores that the inclusion of the zero vector is non-negotiable for any subspace. Furthermore, both the kernel (null space) and image (column space), which are themselves subspaces, must contain the zero vector to adhere to the principles of linear algebra. Therefore, the assertion that a vector space does not include the zero vector contradicts established mathematical definitions and properties.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### VEC-Q18: 3D Line Parametric Evaluation
+
+**Type:** numeric
+**Expected:** 5.0 units (tolerance 0.01)
+**Extracted:** 5.0
+**Result:** ✅ PASS
+
+**Compute time:** 50.966s
+
+**Question:**
+> A line in 3D space is defined by the anchor point (0, 0, 0) and the direction vector [1, 2, 2]. What is the x-coordinate of the point on the line when the scalar parameter t is equal to 5?
+
+**Intent classified as:** root_cause
+**Entry nodes:** `pattern_vector_projection`, `concept_plane_equation_3d`, `concept_scalar_multiplication`, `concept_line_equation_3d`, `concept_eigenvector`, `concept_vector_magnitude`, `concept_two_dimensional_vector`, `concept_n_dimensional_space`, `concept_cartesian_coordinate_system`, `concept_unit_vector`
+**Edges traversed:** 313
+**Bridge tiers used:** 285 same_subdomain, 19 cross_subdomain, 9 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_force` | causes | `concept_acceleration` | 1.000 | same_subdomain |
+| `concept_mass` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_force` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `pattern_newtons_second_law` | enables | `pattern_free_body_diagram` | 0.980 | same_subdomain |
+| `concept_acceleration` | depends_on | `concept_force` | 0.980 | same_subdomain |
+
+**Answer:**
+> The x-coordinate of the point on the line when the scalar parameter \( t \) is equal to 5 is **5**.
+> 
+> ### Explanation:
+> In three-dimensional space, a line can be defined using parametric equations based on an anchor point and a direction vector. The given line has an anchor point at (0, 0, 0) and a direction vector [1, 2, 2]. The parametric equations for this line are:
+> 
+> \[
+> x = 0 + 1 \cdot t
+> \]
+> \[
+> y = 0 + 2 \cdot t
+> \]
+> \[
+> z = 0 + 2 \cdot t
+> \]
+> 
+> When \( t = 5 \), substituting into the equation for \( x \) gives:
+> 
+> \[
+> x = 1 \cdot 5 = 5
+> \]
+> 
+> Thus, the x-coordinate is **5**.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### VEC-Q19: Angle and Cauchy-Schwarz Equality
+
+**Type:** numeric
+**Expected:** 0.0 degrees (tolerance 0.01)
+**Extracted:** 0.0
+**Result:** ✅ PASS
+
+**Compute time:** 56.196s
+
+**Question:**
+> Two n-dimensional vectors u and v have magnitudes of 3 and 4, respectively. If their dot product is 12, what is the measure of the n-dimensional angle between them in degrees?
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_determinant`, `concept_basis_vectors`, `concept_scalar_multiplication`, `concept_orthogonal_vectors`, `concept_angle_measurement_systems`, `concept_vector_space`, `concept_vector_magnitude`, `concept_dot_product`, `concept_vector_addition`, `concept_n_dimensional_space`
+**Edges traversed:** 315
+**Bridge tiers used:** 287 same_subdomain, 19 cross_subdomain, 9 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_force` | causes | `concept_acceleration` | 1.000 | same_subdomain |
+| `concept_mass` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_force` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `pattern_newtons_second_law` | enables | `pattern_free_body_diagram` | 0.980 | same_subdomain |
+| `concept_acceleration` | depends_on | `concept_force` | 0.980 | same_subdomain |
+
+**Answer:**
+> The measure of the n-dimensional angle between the vectors u and v is **0 degrees**.
+> 
+> ### Explanation:
+> 1. **Dot Product Formula**: The dot product of two vectors u and v is given by \( \mathbf{u} \cdot \mathbf{v} = |\mathbf{u}| |\mathbf{v}| \cos{\theta} \), where θ is the angle between them.
+> 2. **Given Values**: Substituting the provided magnitudes (|u| = 3, |v| = 4) and dot product (12) into the formula:
+>    \[
+>    12 = 3 \times 4 \times \cos{\theta}
+>    \]
+>    Simplifying this gives \( \cos{\theta} = 1 \).
+> 3. **Angle Calculation**: The cosine of θ equals 1, which corresponds to an angle of 0 degrees.
+> 
+> This result is consistent with the knowledge graph, as it aligns with the geometric interpretation that vectors pointing in the same direction have a zero-degree angle between them.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### Q23: SUP-VEC3: Subspace Span Computation
+
+**Type:** numeric
+**Expected:** 13.0 scalar (tolerance 0.01)
+**Extracted:** 3.0
+**Result:** ❌ FAIL
+
+**Compute time:** 54.818s
+
+**Question:**
+> A formal vector space contains a vector subspace defined by the linear span of two basis vectors: v1 = [1, 2, 0] and v2 = [0, 1, 1]. To verify the subspace's closure under scalar multiplication and vector addition, a new vector is calculated as u = 3(v1) + 2(v2). What is the sum of the three coordinate components of the resulting vector u?
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_basis_vectors`, `concept_linear_span`, `concept_scalar_multiplication`, `concept_orthogonal_vectors`, `pattern_complex_multiplication`, `concept_vector_subspace`, `concept_vector_space`, `concept_dot_product`, `concept_vector_addition`, `concept_n_dimensional_space`
+**Edges traversed:** 313
+**Bridge tiers used:** 285 same_subdomain, 19 cross_subdomain, 9 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_force` | causes | `concept_acceleration` | 1.000 | same_subdomain |
+| `concept_mass` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_force` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `pattern_newtons_second_law` | enables | `pattern_free_body_diagram` | 0.980 | same_subdomain |
+| `concept_acceleration` | depends_on | `concept_force` | 0.980 | same_subdomain |
+
+**Answer:**
+> The resulting vector \( \mathbf{u} \) after computing \( 3\mathbf{v}_1 + 2\mathbf{v}_2 \) is:
+> 
+> \[
+> \mathbf{u} = [3, 8, 2]
+> \]
+> 
+> The sum of the three coordinate components of \( \mathbf{u} \) is:
+> 
+> \[
+> 3 + 8 + 2 = 13
+> \]
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### Q24: SUP-VEC4: Plane and Line Angle Calculation
+
+**Type:** numeric
+**Expected:** 10.0 scalar (tolerance 0.01)
+**Extracted:** 2.0
+**Result:** ❌ FAIL
+
+**Compute time:** 66.052s
+
+**Question:**
+> A 3D plane is defined with a normal vector n = [2, 2, 1], and a 3D line is defined with a direction vector v = [0, 3, 4]. To evaluate their intersection trajectory using the Cauchy-Schwarz bounding principles, calculate the cosine of the n-dimensional angle between these two vectors using their dot product and scalar magnitudes. If you multiply that resulting cosine value by 15, what is the final scalar value?
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_determinant`, `concept_basis_vectors`, `concept_plane_equation_3d`, `concept_scalar_multiplication`, `concept_vector_space`, `concept_line_equation_3d`, `concept_vector_magnitude`, `concept_dot_product`, `concept_vector_addition`, `concept_cosine_function`
+**Edges traversed:** 315
+**Bridge tiers used:** 287 same_subdomain, 19 cross_subdomain, 9 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_force` | causes | `concept_acceleration` | 1.000 | same_subdomain |
+| `concept_mass` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_force` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `pattern_newtons_second_law` | enables | `pattern_free_body_diagram` | 0.980 | same_subdomain |
+| `concept_acceleration` | depends_on | `concept_force` | 0.980 | same_subdomain |
+
+**Answer:**
+> The cosine of the angle between the normal vector **n = [2, 2, 1]** and the direction vector **v = [0, 3, 4]** is calculated as follows:
+> 
+> 1. Compute the dot product:
+>    \[
+>    n \cdot v = (2)(0) + (2)(3) + (1)(4) = 0 + 6 + 4 = 10
+>    \]
+> 
+> 2. Calculate the magnitudes of **n** and **v**:
+>    \[
+>    |n| = \sqrt{2^2 + 2^2 + 1^2} = \sqrt{4 + 4 + 1} = \sqrt{9} = 3
+>    \]
+>    \[
+>    |v| = \sqrt{0^2 + 3^2 + 4^2} = \sqrt{0 + 9 + 16} = \sqrt{25} = 5
+>    \]
+> 
+> 3. Determine the cosine of the angle:
+>    \[
+>    \cos\theta = \frac{n \cdot v}{|n||v|} = \frac{10}{3 \times 5} = \frac{10}{15} = \frac{2}{3}
+>    \]
+> 
+> 4. Multiply by 15:
+>    \[
+>    \frac{2}{3} \times 15 = 10
+>    \]
+> 
+> **Final scalar value:**  
+> \boxed{10}
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### Q25: SUP-VEC5: Scalar Projection Sign Logic
+
+**Type:** numeric
+**Expected:** negative  (tolerance 0)
+**Extracted:** None
+**Result:** ❌ FAIL
+
+**Compute time:** 52.203s
+
+**Question:**
+> Two vectors u and v are given. If the dot product u·v is negative, what does this imply about the scalar projection of u onto v?
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_determinant`, `concept_basis_vectors`, `pattern_vector_projection`, `concept_scalar_multiplication`, `concept_three_dimensional_vector`, `concept_vector_space`, `concept_two_dimensional_vector`, `concept_dot_product`, `concept_vector_addition`, `concept_unit_vector`
+**Edges traversed:** 315
+**Bridge tiers used:** 287 same_subdomain, 19 cross_subdomain, 9 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_force` | causes | `concept_acceleration` | 1.000 | same_subdomain |
+| `concept_mass` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_force` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `pattern_newtons_second_law` | enables | `pattern_free_body_diagram` | 0.980 | same_subdomain |
+| `concept_acceleration` | depends_on | `concept_force` | 0.980 | same_subdomain |
+
+**Answer:**
+> When two vectors **u** and **v** have a negative dot product (**u·v < 0**), it implies that the angle between them is obtuse (greater than 90 degrees but less than 180 degrees). This, in turn, means that the scalar projection of **u** onto **v**, given by \( \text{comp}_v u = \frac{u \cdot v}{|v|} \), will be negative. 
+> 
+> The dot product being negative directly affects the sign of the scalar projection because it is calculated using the cosine of the angle between the vectors, which is negative for obtuse angles. Since the magnitude of **v** is always positive, the negativity of the dot product ensures that the scalar projection is also negative.
+> 
+> In summary, a negative dot product indicates that the scalar projection of **u** onto **v** will be negative, meaning it points in the direction opposite to **v**.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### Q26: SUP-VEC6: Orthogonal Complement Dimension
+
+**Type:** numeric
+**Expected:** 3.0 dimensions (tolerance 0.01)
+**Extracted:** 5.0
+**Result:** ❌ FAIL
+
+**Compute time:** 48.282s
+
+**Question:**
+> In a 5-dimensional vector space (R^5), a subspace V is defined as a 2D plane passing through the origin. What is the dimension of the orthogonal complement V-perp?
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_basis_vectors`, `concept_linear_span`, `concept_orthogonal_vectors`, `concept_vector_subspace`, `concept_vector_space`, `concept_matrix`, `concept_orthogonal_complement`, `concept_two_dimensional_vector`, `concept_n_dimensional_space`, `concept_orthonormality`
+**Edges traversed:** 313
+**Bridge tiers used:** 285 same_subdomain, 19 cross_subdomain, 9 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_force` | causes | `concept_acceleration` | 1.000 | same_subdomain |
+| `concept_mass` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_force` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `pattern_newtons_second_law` | enables | `pattern_free_body_diagram` | 0.980 | same_subdomain |
+| `concept_acceleration` | depends_on | `concept_force` | 0.980 | same_subdomain |
+
+**Answer:**
+> In a 5-dimensional vector space (R^5), if a subspace V is a 2D plane passing through the origin, the dimension of its orthogonal complement V⊥ can be determined using the Rank-Nullity Theorem. According to this theorem, in an n-dimensional vector space, the dimension of a subspace plus the dimension of its orthogonal complement equals n. Here, n = 5 and the dimension of V is 2. Therefore, the dimension of V⊥ is 5 - 2 = 3.
+> 
+> This conclusion aligns with the knowledge graph evidence, which supports the application of the Rank-Nullity Theorem in determining dimensions of subspaces and their orthogonal complements.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### Q27: SUP-VEC7: Orthonormal Self Inner Product
+
+**Type:** numeric
+**Expected:** 1.0  (tolerance 0.01)
+**Extracted:** 1.0
+**Result:** ✅ PASS
+
+**Compute time:** 49.831s
+
+**Question:**
+> In an orthonormal set of vectors {q1, q2, ..., qn}, what is the resulting scalar value of the dot product of any vector qi with itself?
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_determinant`, `concept_basis_vectors`, `concept_scalar_multiplication`, `concept_orthogonal_vectors`, `concept_orthonormality`, `concept_vector_space`, `concept_vector_magnitude`, `concept_dot_product`, `concept_vector_addition`, `concept_unit_vector`
+**Edges traversed:** 314
+**Bridge tiers used:** 286 same_subdomain, 19 cross_subdomain, 9 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_force` | causes | `concept_acceleration` | 1.000 | same_subdomain |
+| `concept_mass` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_force` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `pattern_newtons_second_law` | enables | `pattern_free_body_diagram` | 0.980 | same_subdomain |
+| `concept_acceleration` | depends_on | `concept_force` | 0.980 | same_subdomain |
+
+**Answer:**
+> In an orthonormal set of vectors {q₁, q₂, ..., qₙ}, the scalar value resulting from the dot product of any vector qᵢ with itself is **1**. This is because each vector in an orthonormal set is a unit vector, meaning its magnitude (or length) is 1. The dot product of a vector with itself is equal to the square of its magnitude. Therefore, for any unit vector qᵢ:
+> 
+> qᵢ · qᵢ = ||qᵢ||² = 1² = 1
+> 
+> This relationship holds due to the properties of orthonormality, where each vector not only has a magnitude of 1 but is also orthogonal (perpendicular) to every other vector in the set. The knowledge graph evidence supports this conclusion through entries that link "Unit Vector" with "Vector Magnitude" and the geometric interpretation of the dot product as related to vector magnitude.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### VEC-Q20: Antiparallel Projection
+
+**Type:** numeric
+**Expected:** v  (tolerance 0)
+**Extracted:** None
+**Result:** ❌ FAIL
+
+**Compute time:** 68.147s
+
+**Question:**
+> Let v and w be non-zero vectors in R^3. If w = -v, what is the resulting vector of the orthogonal projection of v onto w (pr_w(v)) expressed in terms of v?
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_basis_vectors`, `pattern_vector_projection`, `concept_three_dimensional_vector`, `concept_orthogonal_vectors`, `concept_orthonormality`, `concept_two_dimensional_vector`, `concept_vector_magnitude`, `concept_orthogonal_complement`, `concept_vector_addition`, `concept_unit_vector`
+**Edges traversed:** 313
+**Bridge tiers used:** 285 same_subdomain, 19 cross_subdomain, 9 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_force` | causes | `concept_acceleration` | 1.000 | same_subdomain |
+| `concept_mass` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_force` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `pattern_newtons_second_law` | enables | `pattern_free_body_diagram` | 0.980 | same_subdomain |
+| `concept_acceleration` | depends_on | `concept_force` | 0.980 | same_subdomain |
+
+**Answer:**
+> The orthogonal projection of vector \( \mathbf{v} \) onto \( \mathbf{w} \), given that \( \mathbf{w} = -\mathbf{v} \), is equal to \( \mathbf{v} \).
+> 
+> **Explanation:**
+> 1. **Projection Formula:** The orthogonal projection of \( \mathbf{v} \) onto \( \mathbf{w} \) is given by:
+>    \[
+>    \text{proj}_{\mathbf{w}}(\mathbf{v}) = \left( \frac{\mathbf{v} \cdot \mathbf{w}}{\|\mathbf{w}\|^2} \right) \mathbf{w}
+>    \]
+>    
+> 2. **Substitute \( \mathbf{w} = -\mathbf{v} \):**
+>    \[
+>    \text{proj}_{-\mathbf{v}}(\mathbf{v}) = \left( \frac{\mathbf{v} \cdot (-\mathbf{v})}{\|-\mathbf{v}\|^2} \right) (-\mathbf{v})
+>    \]
+>    
+> 3. **Compute the Dot Product:**
+>    \[
+>    \mathbf{v} \cdot (-\mathbf{v}) = -(\mathbf{v} \cdot \mathbf{v}) = -\|\mathbf{v}\|^2
+>    \]
+>    
+> 4. **Magnitude Squared of \( \mathbf{w} \):**
+>    \[
+>    \|-\mathbf{v}\|^2 = \|\mathbf{v}\|^2
+>    \]
+>    
+> 5. **Substitute Back into the Formula:**
+>    \[
+>    \text{proj}_{-\mathbf{v}}(\mathbf{v}) = \left( \frac{-\|\mathbf{v}\|^2}{\|\mathbf{v}\|^2} \right) (-\mathbf{v}) = (-1)(- \mathbf{v}) = \mathbf{v}
+>    \]
+>    
+> Thus, the projection of \( \mathbf{v} \) onto \( \mathbf{w} \) when \( \mathbf{w} = -\mathbf{v} \) is simply \( \mathbf{v} \).
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### VEC-Q21: Projection Angular Relationship
+
+**Type:** numeric
+**Expected:** theta  (tolerance 0)
+**Extracted:** None
+**Result:** ❌ FAIL
+
+**Compute time:** 91.122s
+
+**Question:**
+> Let v and w be non-zero vectors in R^3 with an included angle of theta. What is the value of the angle between the two vectors pr_w(v) and pr_v(w)?
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_basis_vectors`, `pattern_vector_projection`, `concept_sine_function`, `concept_angle_measurement_systems`, `concept_two_dimensional_vector`, `concept_triangle_angle_sum`, `concept_vector_magnitude`, `concept_vector_addition`, `concept_cosine_function`, `concept_unit_vector`
+**Edges traversed:** 313
+**Bridge tiers used:** 285 same_subdomain, 19 cross_subdomain, 9 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_force` | causes | `concept_acceleration` | 1.000 | same_subdomain |
+| `concept_mass` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_force` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `pattern_newtons_second_law` | enables | `pattern_free_body_diagram` | 0.980 | same_subdomain |
+| `concept_acceleration` | depends_on | `concept_force` | 0.980 | same_subdomain |
+
+**Answer:**
+> The angle between the projections of two vectors v and w in R³ onto each other remains equal to the original included angle θ between the vectors.
+> 
+> **Step-by-Step Explanation:**
+> 
+> 1. **Vector Projections:** The projection of vector v onto w is given by proj_w(v) = (v · w / ||w||²) * w, and similarly, the projection of w onto v is proj_v(w) = (w · v / ||v||²) * v.
+> 
+> 2. **Direction of Projections:** Both projections lie along the directions of w and v respectively. The sign of the scalar multiplier determines the direction: positive if the angle is acute (cosθ > 0), negative if obtuse (cosθ < 0).
+> 
+> 3. **Angle Calculation:** The angle between proj_w(v) and proj_v(w) depends on their directions. If both scalars are positive, the angle remains θ. If one scalar is negative, the projections point in opposite directions along w and v, but the angle between them is still determined by the original included angle θ.
+> 
+> 4. **Conclusion:** Regardless of scaling, the direction relationship (and thus the angle) between the projections mirrors that of the original vectors because they are scaled versions along their respective axes.
+> 
+> **Answer:** The angle between pr_w(v) and pr_v(w) is equal to θ.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### LIN-Q22: Rank-Nullity Conservation
+
+**Type:** numeric
+**Expected:** 4.0 dimensions (tolerance 0.01)
+**Extracted:** 4.0
+**Result:** ✅ PASS
+
+**Compute time:** 55.187s
+
+**Question:**
+> A linear transformation maps data from a 7-dimensional formal vector space into a 4-dimensional vector space. If the image of this transformation geometrically spans a 3-dimensional flat volume, what is the exact dimension of the transformation's kernel?
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_basis_vectors`, `concept_linear_system`, `concept_plane_equation_3d`, `concept_rank_nullity_theorem`, `concept_vector_space`, `concept_line_equation_3d`, `concept_eigenvector`, `concept_n_dimensional_space`, `concept_cartesian_coordinate_system`, `concept_linear_transformation`
+**Edges traversed:** 316
+**Bridge tiers used:** 288 same_subdomain, 19 cross_subdomain, 9 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_force` | causes | `concept_acceleration` | 1.000 | same_subdomain |
+| `concept_mass` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_force` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `pattern_newtons_second_law` | enables | `pattern_free_body_diagram` | 0.980 | same_subdomain |
+| `concept_acceleration` | depends_on | `concept_force` | 0.980 | same_subdomain |
+
+**Answer:**
+> The exact dimension of the transformation's kernel is **4**. 
+> 
+> ### Explanation:
+> According to the Rank-Nullity Theorem, for a linear transformation \( T: V \rightarrow W \), the dimensions satisfy:
+> 
+> \[
+> \text{dim}(V) = \text{dim}(\text{image}(T)) + \text{dim}(\text{kernel}(T))
+> \]
+> 
+> Given that \( V \) is 7-dimensional and the image spans a 3-dimensional space, we have:
+> 
+> \[
+> 7 = 3 + \text{dim}(\text{kernel}(T))
+> \]
+> 
+> Solving for the kernel's dimension:
+> 
+> \[
+> \text{dim}(\text{kernel}(T)) = 4
+> \]
+> 
+> This conclusion is supported by the Rank-Nullity Theorem, which is validated in our knowledge graph evidence.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### LIN-Q23: Determinant Volume Scaling
+
+**Type:** numeric
+**Expected:** 25.5 m**3 (tolerance 0.01)
+**Extracted:** 3.0
+**Result:** ❌ FAIL
+
+**Compute time:** 49.182s
+
+**Question:**
+> A structural object in 3-dimensional space possesses an initial resting volume of 8.5 cubic meters. It undergoes an intense stress rotation characterized as a linear transformation whose general determinant evaluates to exactly -3. What is the absolute physical volume of the object following the transformation?
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_determinant`, `concept_linear_system`, `concept_mass`, `concept_area_of_triangle`, `concept_matrix`, `concept_eigenvector`, `concept_vector_magnitude`, `concept_square_matrix`, `concept_2x2_determinant`, `concept_linear_transformation`
+**Edges traversed:** 318
+**Bridge tiers used:** 290 same_subdomain, 19 cross_subdomain, 9 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_force` | causes | `concept_acceleration` | 1.000 | same_subdomain |
+| `concept_mass` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_force` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_acceleration` | depends_on | `concept_mass` | 0.980 | same_subdomain |
+| `pattern_newtons_second_law` | enables | `pattern_free_body_diagram` | 0.980 | same_subdomain |
+
+**Answer:**
+> The structural object's volume after undergoing a linear transformation with a determinant of -3 is calculated as follows:
+> 
+> 1. **Determinant and Volume Scaling**: The determinant of the transformation matrix is -3. The absolute value of the determinant (3) indicates that the volume will scale by this factor.
+> 
+> 2. **Initial Volume**: The initial volume of the object is 8.5 cubic meters.
+> 
+> 3. **Final Volume Calculation**: Multiplying the initial volume by the absolute determinant gives:
+>    \[
+>    8.5 \, \text{cubic meters} \times 3 = 25.5 \, \text{cubic meters}
+>    \]
+> 
+> **Answer**: The absolute physical volume of the object following the transformation is **25.5 cubic meters**.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### LIN-Q24: Eigenvalue Expansion
+
+**Type:** numeric
+**Expected:** 4.5 scalar (tolerance 0.01)
+**Extracted:** 4.5
+**Result:** ✅ PASS
+
+**Compute time:** 56.548s
+
+**Question:**
+> A structural bridge is modeled as a formal vector space where continuous mechanical stress acts as a linear transformation. An eigenvector representing a specific normal mode of vibration is subjected to this transformation and expands geometrically to a length exactly 4.5 times its original continuous span, without reversing its spatial direction. What is the value of the eigenvalue paired to this specific eigenvector?
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_determinant`, `concept_basis_vectors`, `concept_matrix_diagonalization`, `concept_normal_force`, `concept_matrix`, `concept_eigenvector`, `concept_vector_magnitude`, `concept_square_matrix`, `concept_eigenvalue`, `concept_linear_transformation`
+**Edges traversed:** 316
+**Bridge tiers used:** 288 same_subdomain, 19 cross_subdomain, 9 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_force` | causes | `concept_acceleration` | 1.000 | same_subdomain |
+| `concept_mass` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_force` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `pattern_newtons_second_law` | enables | `pattern_free_body_diagram` | 0.980 | same_subdomain |
+| `concept_acceleration` | depends_on | `concept_force` | 0.980 | same_subdomain |
+
+**Answer:**
+> The value of the eigenvalue paired to this specific eigenvector is **4.5**.
+> 
+> ### Explanation:
+> In the context of linear transformations within vector spaces, an eigenvector's length scales by a factor equal to its corresponding eigenvalue when the transformation is applied. Since the eigenvector in question expands geometrically to 4.5 times its original length without reversing direction, this indicates that the scaling factor (eigenvalue) is **4.5**.
+> 
+> ### Supporting Evidence:
+> - The linear transformation (mechanical stress) acts on the eigenvector, causing it to scale by a factor of 4.5.
+> - Eigenvectors are directions in the vector space that only change by a scalar multiple (the eigenvalue) under a linear transformation.
+> - The absence of direction reversal confirms the eigenvalue is positive.
+> 
+> This conclusion aligns with the principles of linear algebra as represented in the knowledge graph, where eigenvectors and their corresponding eigenvalues describe how vectors are transformed under specific operations.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### LIN-Q25: Kernel Geometry Check
+
+**Type:** numeric
+**Expected:** 0.0 dimensions (tolerance 0.01)
+**Extracted:** 0.0
+**Result:** ✅ PASS
+
+**Compute time:** 59.404s
+
+**Question:**
+> A fluid dynamics engineer computes the eigenvalues for a transformation tracking volumetric flow. If the specific numerical eigenvalue paired with the principal eigenvector evaluates to exactly zero, what is the dimension of the geometric shape cast by that specific eigenvector after the mathematical transformation is fully applied?
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_basis_vectors`, `concept_matrix_diagonalization`, `concept_matrix`, `concept_eigenvector`, `concept_square_matrix`, `concept_eigenvalue`, `concept_n_dimensional_space`, `concept_characteristic_polynomial`, `concept_cartesian_coordinate_system`, `concept_linear_transformation`
+**Edges traversed:** 314
+**Bridge tiers used:** 286 same_subdomain, 19 cross_subdomain, 9 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_force` | causes | `concept_acceleration` | 1.000 | same_subdomain |
+| `concept_mass` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_force` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `pattern_newtons_second_law` | enables | `pattern_free_body_diagram` | 0.980 | same_subdomain |
+| `concept_acceleration` | depends_on | `concept_force` | 0.980 | same_subdomain |
+
+**Answer:**
+> The dimension of the geometric shape cast by the specific eigenvector after the transformation is applied is **one-dimensional**. 
+> 
+> Here's why: The eigenvalue being zero indicates that the corresponding eigenvector lies in the kernel of the linear transformation. According to the Rank-Nullity Theorem, the nullity (dimension of the kernel) plus the rank equals the dimension of the domain. Since we're dealing with a single eigenvector associated with λ=0, it spans a one-dimensional space. Thus, the geometric shape is a line in that space.
+> 
+> **Answer:** The dimension is 1.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### Q34: SUP-VEC8: Eigendecomposition Traversal
+
+**Type:** qualitative — manual review required
+
+**Compute time:** 49.969s
+
+**Question:**
+> Trace the mathematical relationship from the General Determinant to the Characteristic Polynomial. Explain how solving this polynomial yields the specific scalar Eigenvalues, and describe how pairing those values with a full set of linearly independent Eigenvectors enables the structural computation of Matrix Diagonalization.
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_determinant`, `concept_basis_vectors`, `concept_square_matrix`, `concept_matrix_diagonalization`, `pattern_gaussian_elimination`, `concept_matrix`, `concept_eigenvector`, `concept_eigenvalue`, `concept_characteristic_polynomial`, `concept_2x2_determinant`
+**Edges traversed:** 311
+**Bridge tiers used:** 283 same_subdomain, 19 cross_subdomain, 9 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_force` | causes | `concept_acceleration` | 1.000 | same_subdomain |
+| `concept_mass` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_force` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `pattern_newtons_second_law` | enables | `pattern_free_body_diagram` | 0.980 | same_subdomain |
+| `concept_acceleration` | depends_on | `concept_force` | 0.980 | same_subdomain |
+
+**Answer:**
+> The General Determinant is intricately linked to the Characteristic Polynomial through its enabling role, as indicated in the knowledge graph with a consensus weight of 0.85. The determinant's influence extends to shaping the characteristic polynomial, which is pivotal for extracting eigenvalues.
+> 
+> Solving the characteristic equation yields specific scalar eigenvalues, as these values are the roots of this polynomial. This process is fundamental because it allows us to identify key properties of the matrix, such as its invertibility and diagonalizability.
+> 
+> Pairing these eigenvalues with a complete set of linearly independent eigenvectors is essential for achieving matrix diagonalization. The presence of sufficient eigenvectors ensures that the matrix can be transformed into a diagonal form, simplifying computations and enhancing our understanding of its structure. This method leverages the determinant's foundational role in enabling the characteristic polynomial, thereby facilitating a deeper analysis of the matrix's behavior through eigenvalues and their corresponding eigenvectors.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
