@@ -449,3 +449,533 @@ all folders complete (Phase 3).
 
 ---
 
+## Folder: 01 Geometry And Topology
+
+**Source:** `dataset_v7/01_formal_sciences/01_mathematics/01_geometry_and_topology/_meta/questions.md`
+**Run timestamp:** 2026-05-08T09:38:58Z  ·  commit `95cab88`
+**Questions:** 13 total (6 numeric, 7 qualitative)
+**Numeric pass rate:** 1/6 (17%)
+**Average compute time:** 26.14s
+**Average edges per query:** 306.5
+**Intent distribution:** root_cause=13
+**Bridge-tier usage (this folder):** 3620 (91%) same_subdomain, 247 (6%) cross_subdomain, 117 (3%) cross_pillar
+
+### Per-question results
+#### GEO-Q1: Right Triangle Properties
+
+**Type:** qualitative — manual review required
+
+**Compute time:** 30.819s
+
+**Question:**
+> What defines a right triangle and its longest side?
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_area_of_triangle`, `concept_pythagorean_theorem`, `concept_right_triangle`, `concept_triangle_angle_sum`, `concept_similar_triangles`, `concept_law_of_sines`, `concept_angle_measurement_systems`, `pattern_pythagorean_theorem_application`, `concept_unit_circle`, `concept_hypotenuse`
+**Edges traversed:** 288
+**Bridge tiers used:** 260 same_subdomain, 19 cross_subdomain, 9 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_force` | causes | `concept_acceleration` | 1.000 | same_subdomain |
+| `concept_force` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_mass` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_acceleration` | depends_on | `concept_force` | 0.980 | same_subdomain |
+| `pattern_newtons_second_law` | enables | `pattern_free_body_diagram` | 0.980 | same_subdomain |
+
+**Answer:**
+> A right triangle is defined by having one angle measuring 90 degrees, and its longest side, known as the hypotenuse, is opposite this right angle. The Pythagorean Theorem (a² + b² = c²) applies to right triangles, where 'c' represents the hypotenuse. This theorem is a fundamental property in Euclidean geometry, supported by high consensus weights in the knowledge graph evidence, confirming that the hypotenuse is indeed the longest side of a right triangle.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### GEO-Q2: Trigonometric Functions
+
+**Type:** qualitative — manual review required
+
+**Compute time:** 28.91s
+
+**Question:**
+> How are the sine, cosine, and tangent functions geometrically defined in relation to a right triangle?
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_pythagorean_theorem`, `concept_right_triangle`, `concept_eulers_formula`, `concept_tangent_function`, `concept_n_dimensional_angle`, `concept_cosine_function`, `concept_sine_function`, `concept_law_of_cosines`, `concept_unit_circle`, `concept_hypotenuse`
+**Edges traversed:** 309
+**Bridge tiers used:** 281 same_subdomain, 19 cross_subdomain, 9 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_force` | causes | `concept_acceleration` | 1.000 | same_subdomain |
+| `concept_force` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_mass` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_acceleration` | depends_on | `concept_force` | 0.980 | same_subdomain |
+| `pattern_newtons_second_law` | enables | `pattern_free_body_diagram` | 0.980 | same_subdomain |
+
+**Answer:**
+> The sine, cosine, and tangent functions are geometrically defined within a right triangle as follows:
+> 
+> - **Sine Function**: Defined as the ratio of the length of the side opposite to an angle (θ) to the length of the hypotenuse. Mathematically, this is expressed as sin(θ) = opposite/hypotenuse.
+> 
+> - **Cosine Function**: Represents the ratio of the length of the side adjacent to an angle (θ) to the length of the hypotenuse. This can be written as cos(θ) = adjacent/hypotenuse.
+> 
+> - **Tangent Function**: Calculated as the ratio of the length of the side opposite to an angle (θ) to the length of the side adjacent to that angle. Thus, tan(θ) = opposite/adjacent.
+> 
+> These definitions are foundational in trigonometry and are directly tied to the properties of right triangles within Euclidean geometry, as supported by the knowledge graph evidence provided.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### GEO-Q3: Sine Function Application
+
+**Type:** numeric
+**Expected:** 5.0 units (tolerance 0.01)
+**Extracted:** 30.0
+**Result:** ❌ FAIL
+
+**Compute time:** 22.115s
+
+**Question:**
+> A right triangle has an angle of 30° and a hypotenuse of 10. What is the length of the opposite side?
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_pythagorean_theorem`, `concept_right_triangle`, `concept_triangle_angle_sum`, `concept_eulers_formula`, `concept_n_dimensional_angle`, `concept_cosine_function`, `concept_sine_function`, `concept_angle_measurement_systems`, `concept_unit_circle`, `concept_hypotenuse`
+**Edges traversed:** 309
+**Bridge tiers used:** 281 same_subdomain, 19 cross_subdomain, 9 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_force` | causes | `concept_acceleration` | 1.000 | same_subdomain |
+| `concept_force` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_mass` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_acceleration` | depends_on | `concept_force` | 0.980 | same_subdomain |
+| `pattern_newtons_second_law` | enables | `pattern_free_body_diagram` | 0.980 | same_subdomain |
+
+**Answer:**
+> The right triangle in question has a 30° angle and a hypotenuse measuring 10 units. In a 30-60-90 triangle, the sides are proportioned as 1 : √3 : 2. The side opposite the 30° angle is the shortest, denoted as 'x'. Given that the hypotenuse (twice this length) is 10, we find x = 5. 
+> 
+> To confirm, using trigonometry: sin(30°) = opposite / hypotenuse → 0.5 = opposite / 10 → opposite = 5.
+> 
+> Thus, the length of the side opposite the 30° angle is **5 units**.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### GEO-Q4: Hypotenuse Calculation
+
+**Type:** numeric
+**Expected:** 5.0 units (tolerance 0.01)
+**Extracted:** 3.0
+**Result:** ❌ FAIL
+
+**Compute time:** 17.506s
+
+**Question:**
+> A right triangle has legs of length 3 and 4. What is the length of the hypotenuse?
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_area_of_triangle`, `concept_pythagorean_theorem`, `concept_right_triangle`, `concept_triangle_angle_sum`, `concept_distance_formula`, `concept_euclidean_geometry`, `concept_law_of_cosines`, `pattern_pythagorean_theorem_application`, `concept_unit_circle`, `concept_hypotenuse`
+**Edges traversed:** 288
+**Bridge tiers used:** 260 same_subdomain, 19 cross_subdomain, 9 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_force` | causes | `concept_acceleration` | 1.000 | same_subdomain |
+| `concept_force` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_mass` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_acceleration` | depends_on | `concept_force` | 0.980 | same_subdomain |
+| `pattern_newtons_second_law` | enables | `pattern_free_body_diagram` | 0.980 | same_subdomain |
+
+**Answer:**
+> To determine the length of the hypotenuse in a right triangle with legs measuring 3 and 4 units, we apply the Pythagorean Theorem, which states that \(a^2 + b^2 = c^2\), where \(c\) is the hypotenuse. Substituting the given values:
+> 
+> \[
+> 3^2 + 4^2 = c^2 \\
+> 9 + 16 = c^2 \\
+> 25 = c^2 \\
+> c = \sqrt{25} = 5
+> \]
+> 
+> Thus, the length of the hypotenuse is **5 units**. This solution is supported by the knowledge graph evidence, which consistently validates the use of the Pythagorean Theorem in Euclidean geometry for right triangles.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### BRG-Q1: Inclined Plane Parallel Component
+
+**Type:** numeric
+**Expected:** 49.0 N (tolerance 0.1)
+**Extracted:** 49.0
+**Result:** ✅ PASS
+
+**Compute time:** 24.044s
+
+**Question:**
+> A 10 kg block sits on a 30-degree incline. What is the component of gravity acting parallel to the slope? Use g = 9.8 m/s².
+
+**Intent classified as:** root_cause
+**Entry nodes:** `pattern_inclined_plane_analysis`, `concept_mass`, `pattern_kinematic_equations`, `concept_force`, `concept_tangent_function`, `concept_line_equation_3d`, `pattern_newtons_second_law`, `concept_projectile_motion`, `concept_normal_force`, `concept_acceleration`
+**Edges traversed:** 307
+**Bridge tiers used:** 279 same_subdomain, 19 cross_subdomain, 9 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_force` | causes | `concept_acceleration` | 1.000 | same_subdomain |
+| `concept_force` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_mass` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_acceleration` | depends_on | `concept_force` | 0.980 | same_subdomain |
+| `concept_acceleration` | depends_on | `concept_mass` | 0.980 | same_subdomain |
+
+**Answer:**
+> The component of gravity acting parallel to the slope for a 10 kg block on a 30-degree incline is calculated using the formula \( F = mg \sin(\theta) \). Substituting the given values:
+> 
+> - Mass (\( m \)) = 10 kg
+> - Acceleration due to gravity (\( g \)) = 9.8 m/s²
+> - Angle of incline (\( \theta \)) = 30 degrees
+> 
+> Since \( \sin(30^\circ) = 0.5 \), the calculation becomes:
+> 
+> \[
+> F = 10 \, \text{kg} \times 9.8 \, \text{m/s}^2 \times 0.5 = 49 \, \text{N}
+> \]
+> 
+> Thus, the component of gravity acting parallel to the slope is **49 N**. This result aligns with the principles of inclined plane analysis and Newton's Second Law, as supported by the knowledge graph evidence.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### GEO-Q5: Domain Generalization
+
+**Type:** qualitative — manual review required
+
+**Compute time:** 35.445s
+
+**Question:**
+> How does the unit circle extend the mathematical domain of trigonometric functions beyond the limitations of classical right triangles?
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_pythagorean_theorem`, `concept_right_triangle`, `concept_polar_form_of_a_complex_number`, `concept_triangle_angle_sum`, `concept_unit_vector`, `concept_imaginary_unit`, `concept_cosine_function`, `concept_sine_function`, `concept_angle_measurement_systems`, `concept_unit_circle`
+**Edges traversed:** 313
+**Bridge tiers used:** 285 same_subdomain, 19 cross_subdomain, 9 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_force` | causes | `concept_acceleration` | 1.000 | same_subdomain |
+| `concept_force` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_mass` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_acceleration` | depends_on | `concept_force` | 0.980 | same_subdomain |
+| `pattern_newtons_second_law` | enables | `pattern_free_body_diagram` | 0.980 | same_subdomain |
+
+**Answer:**
+> The unit circle extends the mathematical domain of trigonometric functions beyond the limitations of classical right triangles by providing a universal framework for defining sine and cosine for any angle. On the unit circle, where the radius is 1, each point (x, y) corresponds to cosθ and sinθ respectively, regardless of whether θ is acute, obtuse, or negative. This allows trigonometric functions to be defined for all real numbers, not just between 0 and 90 degrees.
+> 
+> The unit circle enables the cosine function by providing a geometric interpretation that extends beyond right triangles (Unit Circle -> enables -> Cosine Function). Additionally, it supports the extension of trigonometric functions through its implementation of the Pythagorean theorem (Unit Circle -> implements -> Pythagorean Theorem), which is fundamental in defining the relationships between x and y coordinates on the circle. This relationship holds true for all angles, making it a powerful tool in various fields like physics and engineering.
+> 
+> Moreover, the unit vector, derived from the unit circle, simplifies calculations by having a magnitude of 1, facilitating the definition of trigonometric functions in more advanced mathematical domains such as complex numbers (Polar Form of a Complex Number -> depends on -> Sine Function and Cosine Function). Thus, the unit circle not only generalizes trigonometric functions but also integrates them into broader mathematical applications.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### GEO-Q6: Law of Cosines Application
+
+**Type:** numeric
+**Expected:** 6.24 units (tolerance 0.1)
+**Extracted:** 5.0
+**Result:** ❌ FAIL
+
+**Compute time:** 37.24s
+
+**Question:**
+> A triangle has sides of length 5 and 7, with an included angle of 60°. What is the length of the third side?
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_area_of_triangle`, `concept_right_triangle`, `concept_triangle_angle_sum`, `concept_eulers_formula`, `concept_n_dimensional_angle`, `concept_cosine_function`, `concept_sine_function`, `concept_law_of_cosines`, `concept_angle_measurement_systems`, `concept_hypotenuse`
+**Edges traversed:** 309
+**Bridge tiers used:** 281 same_subdomain, 19 cross_subdomain, 9 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_force` | causes | `concept_acceleration` | 1.000 | same_subdomain |
+| `concept_force` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_mass` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_acceleration` | depends_on | `concept_force` | 0.980 | same_subdomain |
+| `pattern_newtons_second_law` | enables | `pattern_free_body_diagram` | 0.980 | same_subdomain |
+
+**Answer:**
+> To determine the length of the third side of a triangle with sides 5 and 7, and an included angle of 60°, we apply the Law of Cosines. This formula is essential in Euclidean geometry for finding the third side when two sides and the included angle are known.
+> 
+> Using the Law of Cosines:
+> 
+> 1. **Identify the known values**: a = 5, b = 7, C = 60°.
+> 2. **Apply the formula**:
+>    \[
+>    c^2 = a^2 + b^2 - 2ab\cos(C)
+>    \]
+> 3. **Substitute the values**:
+>    \[
+>    c^2 = 5^2 + 7^2 - 2 \times 5 \times 7 \times \cos(60°)
+>    \]
+> 4. **Calculate each term**:
+>    - \(5^2 = 25\)
+>    - \(7^2 = 49\)
+>    - \(2 \times 5 \times 7 = 70\)
+>    - \(\cos(60°) = 0.5\)
+> 
+> 5. **Compute the result**:
+>    \[
+>    c^2 = 25 + 49 - 70 \times 0.5 = 74 - 35 = 39
+>    \]
+> 6. **Find \(c\)**:
+>    \[
+>    c = \sqrt{39}
+>    \]
+> 
+> Thus, the length of the third side is \(\sqrt{39}\) units. This solution aligns with Euclidean geometry principles and does not conflict with non-Euclidean domains as it pertains to a standard triangle in flat space.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### GEO-Q7: Triangle Angle Deduction
+
+**Type:** numeric
+**Expected:** 75.0 degrees (tolerance 0.1)
+**Extracted:** 45.0
+**Result:** ❌ FAIL
+
+**Compute time:** 23.057s
+
+**Question:**
+> A planar triangle has two interior angles measuring 45° and 60°. What is the measure of the third angle?
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_area_of_triangle`, `concept_argument_of_complex_number`, `concept_right_triangle`, `concept_triangle_angle_sum`, `concept_similar_triangles`, `concept_three_dimensional_vector`, `concept_n_dimensional_angle`, `concept_line_equation_3d`, `concept_angle_measurement_systems`, `concept_hypotenuse`
+**Edges traversed:** 309
+**Bridge tiers used:** 281 same_subdomain, 19 cross_subdomain, 9 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_force` | causes | `concept_acceleration` | 1.000 | same_subdomain |
+| `concept_mass` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_force` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `pattern_newtons_second_law` | enables | `pattern_free_body_diagram` | 0.980 | same_subdomain |
+| `concept_acceleration` | depends_on | `concept_force` | 0.980 | same_subdomain |
+
+**Answer:**
+> In a planar triangle with two interior angles measuring 45° and 60°, the measure of the third angle can be determined using Euclidean geometry principles.
+> 
+> Euclidean geometry dictates that the sum of the interior angles in any planar triangle equals exactly 180 degrees. Given two angles of 45° and 60°, their sum is:
+> 
+> \[ 45^\circ + 60^\circ = 105^\circ \]
+> 
+> Subtracting this from the total angle sum for a triangle gives:
+> 
+> \[ 180^\circ - 105^\circ = 75^\circ \]
+> 
+> Thus, the measure of the third angle is **75 degrees**. This conclusion aligns with the established rules of Euclidean geometry, which are applicable here since the problem specifies a planar (flat) triangle.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### CON-Q1: Triangle Angle Sum Contradiction
+
+**Type:** qualitative — manual review required
+
+**Compute time:** 24.827s
+
+**Question:**
+> Do the interior angles of a triangle always sum to exactly 180 degrees, or are there geometric domains where this is false?
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_cartesian_coordinate_system`, `concept_pythagorean_theorem`, `concept_n_dimensional_space`, `concept_right_triangle`, `concept_triangle_angle_sum`, `concept_non_euclidean_geometry`, `concept_distance_formula`, `concept_n_dimensional_angle`, `concept_euclidean_geometry`, `concept_angle_measurement_systems`
+**Edges traversed:** 308
+**Bridge tiers used:** 280 same_subdomain, 19 cross_subdomain, 9 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_force` | causes | `concept_acceleration` | 1.000 | same_subdomain |
+| `concept_force` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_mass` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_acceleration` | depends_on | `concept_force` | 0.980 | same_subdomain |
+| `pattern_newtons_second_law` | enables | `pattern_free_body_diagram` | 0.980 | same_subdomain |
+
+**Answer:**
+> In addressing whether the interior angles of a triangle always sum to exactly 180 degrees, it's essential to consider the context of the geometric domain. In Euclidean geometry, which applies to flat spaces, the sum of the interior angles of a triangle is indeed always 180 degrees. This is a foundational principle supported by the evidence that Triangle Angle Sum depends on Euclidean Geometry with a high consensus weight (0.85).
+> 
+> However, in non-Euclidean geometries, such as spherical or hyperbolic geometry, the sum can vary. For instance, on a spherical surface, the angles of a triangle can add up to more than 180 degrees due to the curvature of the space. This is highlighted by the conflict noted between Non-Euclidean Geometry and Triangle Angle Sum in curved space contexts.
+> 
+> Thus, while Euclidean geometry enforces the 180-degree sum, non-Euclidean geometries allow for deviations depending on the specific type of curved space involved. The choice of geometric domain significantly impacts the validity of the angle sum rule, making it crucial to specify the context when discussing this property.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### CON-Q2: Parallel Postulate Distinction
+
+**Type:** qualitative — manual review required
+
+**Compute time:** 28.979s
+
+**Question:**
+> Which specific postulate distinguishes Euclidean geometry from non-Euclidean geometry, and how does it affect the behavior of parallel lines?
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_cartesian_coordinate_system`, `concept_pythagorean_theorem`, `concept_n_dimensional_space`, `concept_triangle_angle_sum`, `concept_non_euclidean_geometry`, `concept_distance_formula`, `concept_work_energy_theorem`, `concept_euclidean_geometry`, `concept_line_equation_3d`, `concept_parallel_postulate`
+**Edges traversed:** 309
+**Bridge tiers used:** 281 same_subdomain, 19 cross_subdomain, 9 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_force` | causes | `concept_acceleration` | 1.000 | same_subdomain |
+| `concept_force` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_mass` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_acceleration` | depends_on | `concept_force` | 0.980 | same_subdomain |
+| `pattern_newtons_second_law` | enables | `pattern_free_body_diagram` | 0.980 | same_subdomain |
+
+**Answer:**
+> The specific postulate that distinguishes Euclidean geometry from non-Euclidean geometry is **Euclid's Fifth Postulate**, also known as the **Parallel Postulate**. This postulate states that if a straight line intersects two other straight lines and forms interior angles that sum to less than 180 degrees on one side, then those two lines will intersect when extended beyond the initial intersection point.
+> 
+> In Euclidean geometry, this postulate ensures that there is exactly one parallel line that can be drawn through any given point not on a specific line. This means that in Euclidean space, parallel lines remain equidistant and never meet. However, in non-Euclidean geometries, such as hyperbolic or elliptic geometry, the behavior of parallel lines differs significantly. In hyperbolic geometry, multiple parallel lines can exist through a point not on the original line, all diverging from each other. Conversely, in elliptic geometry, there are no parallel lines because all lines eventually intersect.
+> 
+> This distinction is crucial as it fundamentally alters the properties and behaviors of geometric figures, particularly concerning angles and distances, leading to different geometric principles and applications across various fields such as physics and engineering.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### CON-Q3: Curvature and Triangle Angles
+
+**Type:** qualitative — manual review required
+
+**Compute time:** 15.995s
+
+**Question:**
+> In a space with positive curvature, such as a spherical manifold, how does the sum of a triangle's interior angles compare to the classical Euclidean sum?
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_area_of_triangle`, `concept_dot_product`, `concept_pythagorean_theorem`, `concept_right_triangle`, `concept_scalar_multiplication`, `concept_triangle_angle_sum`, `concept_distance_formula`, `concept_vector_addition`, `concept_euclidean_geometry`, `concept_hypotenuse`
+**Edges traversed:** 313
+**Bridge tiers used:** 285 same_subdomain, 19 cross_subdomain, 9 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_force` | causes | `concept_acceleration` | 1.000 | same_subdomain |
+| `concept_mass` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_force` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `pattern_newtons_second_law` | enables | `pattern_free_body_diagram` | 0.980 | same_subdomain |
+| `concept_acceleration` | depends_on | `concept_force` | 0.980 | same_subdomain |
+
+**Answer:**
+> In a space with positive curvature, such as a spherical manifold, the sum of a triangle's interior angles exceeds the classical Euclidean sum of 180 degrees. This occurs because non-Euclidean geometries apply in curved spaces, where the principles differ significantly from flat (Euclidean) geometry. The knowledge graph indicates that Non-Euclidean Geometry contradicts Euclidean Geometry in such contexts, with high consensus weights confirming this relationship. Therefore, triangles on a positively curved surface will have angles summing to more than 180 degrees, reflecting the influence of curvature on geometric properties.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### GEO-Q8: Euclidean Interior Angle Calculation
+
+**Type:** numeric
+**Expected:** 79.0 degrees (tolerance 0.1)
+**Extracted:** 180.0
+**Result:** ❌ FAIL
+
+**Compute time:** 18.287s
+
+**Question:**
+> On a flat Euclidean plane, a triangle has two known interior angles of 40.5° and 60.5°. What is the measure of the third angle?
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_cartesian_coordinate_system`, `concept_area_of_triangle`, `concept_plane_equation_3d`, `concept_pythagorean_theorem`, `concept_right_triangle`, `concept_triangle_angle_sum`, `concept_distance_formula`, `concept_euclidean_geometry`, `concept_line_equation_3d`, `concept_angle_measurement_systems`
+**Edges traversed:** 309
+**Bridge tiers used:** 281 same_subdomain, 19 cross_subdomain, 9 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_force` | causes | `concept_acceleration` | 1.000 | same_subdomain |
+| `concept_mass` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_force` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `pattern_newtons_second_law` | enables | `pattern_free_body_diagram` | 0.980 | same_subdomain |
+| `concept_acceleration` | depends_on | `concept_force` | 0.980 | same_subdomain |
+
+**Answer:**
+> In a flat Euclidean plane, the sum of the interior angles of a triangle is always 180 degrees. Given two angles of 40.5° and 60.5°, their sum is:
+> 
+> \[
+> 40.5^\circ + 60.5^\circ = 101^\circ
+> \]
+> 
+> Subtracting this from the total angle sum for a triangle gives:
+> 
+> \[
+> 180^\circ - 101^\circ = 79^\circ
+> \]
+> 
+> Thus, the measure of the third angle is **79 degrees**. This conclusion aligns with the fundamental principles of Euclidean geometry, which applies to flat planes as specified in the problem. The conflict between Euclidean and Non-Euclidean geometries mentioned in the knowledge graph does not affect this calculation since we are strictly dealing with a flat Euclidean plane.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### SUP-Q1: Deep Geometry Traversal
+
+**Type:** qualitative — manual review required
+
+**Compute time:** 32.602s
+
+**Question:**
+> Trace the mathematical dependency chain from the Euclidean parallel postulate to the Pythagorean theorem, explain how this theorem enables the unit circle definition of the sine function, and state why this specific progression is invalid in non-Euclidean spherical geometry.
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_cartesian_coordinate_system`, `concept_pythagorean_theorem`, `concept_orthogonal_vectors`, `concept_triangle_angle_sum`, `concept_unit_vector`, `concept_non_euclidean_geometry`, `concept_imaginary_unit`, `concept_cosine_function`, `concept_sine_function`, `concept_unit_circle`
+**Edges traversed:** 313
+**Bridge tiers used:** 285 same_subdomain, 19 cross_subdomain, 9 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_force` | causes | `concept_acceleration` | 1.000 | same_subdomain |
+| `concept_force` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_mass` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_acceleration` | depends_on | `concept_force` | 0.980 | same_subdomain |
+| `pattern_newtons_second_law` | enables | `pattern_free_body_diagram` | 0.980 | same_subdomain |
+
+**Answer:**
+> The mathematical dependency chain begins with the Euclidean parallel postulate, which underpins the angle sum property of triangles in Euclidean geometry (summing to 180 degrees). This foundation allows for the derivation of the Pythagorean theorem, applicable only in Euclidean space due to its reliance on right-angled triangle properties. The Pythagorean theorem is crucial for defining trigonometric functions on the unit circle, where sine and cosine represent coordinates based on right triangles inscribed within the circle.
+> 
+> In contrast, spherical geometry invalidates this progression because it rejects the parallel postulate, leading to triangles with angle sums exceeding 180 degrees. Consequently, the Pythagorean theorem does not hold in spherical geometry, as the fundamental properties of Euclidean space are absent. Thus, the dependency chain from the parallel postulate to the unit circle's sine function is exclusive to Euclidean geometry and fails in non-Euclidean spherical contexts due to differing geometric principles.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
