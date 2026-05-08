@@ -979,3 +979,373 @@ all folders complete (Phase 3).
 
 ---
 
+## Folder: 04 Complex Analysis
+
+**Source:** `dataset_v7/01_formal_sciences/01_mathematics/04_complex_analysis/_meta/questions.md`
+**Run timestamp:** 2026-05-08T10:04:48Z  ·  commit `9ce6e9f`
+**Questions:** 9 total (6 numeric, 3 qualitative)
+**Numeric pass rate:** 0/6 (0%)
+**Average compute time:** 50.25s
+**Average edges per query:** 313.3
+**Intent distribution:** root_cause=9
+**Bridge-tier usage (this folder):** 2568 (91%) same_subdomain, 171 (6%) cross_subdomain, 81 (3%) cross_pillar
+
+### Per-question results
+#### CPLX-Q1: Imaginary Unit Exponentiation
+
+**Type:** numeric
+**Expected:** -1.0 scalar (tolerance 0.01)
+**Extracted:** 2.0
+**Result:** ❌ FAIL
+
+**Compute time:** 35.346s
+
+**Question:**
+> What specific algebraic outcome results from raising the imaginary unit 'i' to the power of two?
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_complex_plane`, `concept_complex_conjugate`, `concept_complex_number`, `concept_force`, `pattern_pythagorean_theorem_application`, `concept_imaginary_unit`, `concept_linear_combination`, `concept_identity_matrix`, `pattern_complex_multiplication`, `concept_unit_vector`
+**Edges traversed:** 313
+**Bridge tiers used:** 285 same_subdomain, 19 cross_subdomain, 9 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_force` | causes | `concept_acceleration` | 1.000 | same_subdomain |
+| `concept_force` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_mass` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_acceleration` | depends_on | `concept_force` | 0.980 | same_subdomain |
+| `concept_acceleration` | depends_on | `concept_mass` | 0.980 | same_subdomain |
+
+**Answer:**
+> When the imaginary unit \( i \) is raised to the power of two (\( i^2 \)), the algebraic outcome is \(-1\). This result stems from the definition of the imaginary unit, which is foundational in complex numbers and their operations. Although the knowledge graph provided does not explicitly state this property, it supports the understanding through related dependencies such as the role of the Imaginary Unit in Complex Numbers and its involvement in Matrix Multiplication and Euler's Formula. These connections imply adherence to standard algebraic rules governing imaginary units, leading us to conclude that \( i^2 = -1 \).
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### CPLX-Q2: Squared Modulus Computation
+
+**Type:** numeric
+**Expected:** 25.0 scalar (tolerance 0.01)
+**Extracted:** 3.0
+**Result:** ❌ FAIL
+
+**Compute time:** 54.134s
+
+**Question:**
+> A complex number is defined as 3 + 4i. What is the scalar result of multiplying this complex number by its complex conjugate?
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_complex_plane`, `concept_complex_number`, `concept_imaginary_unit`, `concept_scalar_multiplication`, `concept_dot_product`, `concept_vector_magnitude`, `concept_vector_addition`, `concept_identity_matrix`, `pattern_complex_multiplication`, `concept_polar_form_of_a_complex_number`
+**Edges traversed:** 313
+**Bridge tiers used:** 285 same_subdomain, 19 cross_subdomain, 9 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_force` | causes | `concept_acceleration` | 1.000 | same_subdomain |
+| `concept_mass` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_force` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `pattern_newtons_second_law` | enables | `pattern_free_body_diagram` | 0.980 | same_subdomain |
+| `concept_acceleration` | depends_on | `concept_force` | 0.980 | same_subdomain |
+
+**Answer:**
+> The scalar result of multiplying the complex number \(3 + 4i\) by its complex conjugate \(3 - 4i\) is calculated as follows:
+> 
+> 1. **Multiply the complex number by its conjugate**:
+>    \[
+>    (3 + 4i)(3 - 4i)
+>    \]
+> 
+> 2. **Apply the distributive property (FOIL method)**:
+>    - First: \(3 \times 3 = 9\)
+>    - Outer: \(3 \times (-4i) = -12i\)
+>    - Inner: \(4i \times 3 = 12i\)
+>    - Last: \(4i \times (-4i) = -16i^2\)
+> 
+> 3. **Combine like terms**:
+>    \[
+>    9 - 12i + 12i - 16i^2
+>    \]
+>    The imaginary parts \(-12i\) and \(12i\) cancel each other out, leaving:
+>    \[
+>    9 - 16i^2
+>    \]
+> 
+> 4. **Simplify using \(i^2 = -1\)**:
+>    \[
+>    9 - 16(-1) = 9 + 16 = 25
+>    \]
+> 
+> **Answer**: The scalar result is 25.
+> 
+> This result is the square of the modulus (or magnitude) of the complex number \(3 + 4i\), which is calculated as:
+> \[
+> \sqrt{3^2 + 4^2} = \sqrt{9 + 16} = \sqrt{25} = 5
+> \]
+> Thus, squaring this gives \(5^2 = 25\).
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### CPLX-Q3: Complex Plane Geometric Transformation
+
+**Type:** qualitative — manual review required
+
+**Compute time:** 40.893s
+
+**Question:**
+> If a complex number is plotted on an Argand diagram, what specific geometric transformation occurs to that coordinate point when its complex conjugate is calculated?
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_complex_plane`, `concept_complex_conjugate`, `concept_complex_number`, `concept_linear_transformation`, `concept_imaginary_unit`, `concept_identity_matrix`, `concept_plane_equation_3d`, `concept_cartesian_coordinate_system`, `pattern_complex_multiplication`, `concept_polar_form_of_a_complex_number`
+**Edges traversed:** 315
+**Bridge tiers used:** 287 same_subdomain, 19 cross_subdomain, 9 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_force` | causes | `concept_acceleration` | 1.000 | same_subdomain |
+| `concept_mass` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_force` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `pattern_newtons_second_law` | enables | `pattern_free_body_diagram` | 0.980 | same_subdomain |
+| `concept_acceleration` | depends_on | `concept_force` | 0.980 | same_subdomain |
+
+**Answer:**
+> When a complex number is plotted on an Argand diagram and its complex conjugate is calculated, the specific geometric transformation that occurs is a reflection across the real axis (the x-axis). This means that if the original complex number \( z = a + bi \) is represented as the point \((a, b)\), its conjugate \( \overline{z} = a - bi \) will be the point \((a, -b)\). 
+> 
+> This transformation is consistent with the evidence provided, which indicates that the complex conjugate reflects across the complex plane. Since the Argand diagram is essentially a Cartesian coordinate system for complex numbers, reflecting across the real axis is equivalent to reflecting across the x-axis in this context.
+> 
+> ### DOMAIN CONFLICT
+> There are no conflicting concepts related to the specific geometric transformation described in the user's query within the provided knowledge graph evidence.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### CPLX-Q4: Polar Modulus Calculation
+
+**Type:** numeric
+**Expected:** 5.0 units (tolerance 0.01)
+**Extracted:** 3.0
+**Result:** ❌ FAIL
+
+**Compute time:** 41.245s
+
+**Question:**
+> What is the scalar modulus (r) of the complex number represented in rectangular form as 3 + 4i?
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_complex_number`, `concept_square_matrix`, `concept_vector_magnitude`, `concept_scalar_multiplication`, `concept_imaginary_unit`, `concept_dot_product`, `concept_identity_matrix`, `concept_matrix`, `pattern_complex_multiplication`, `concept_polar_form_of_a_complex_number`
+**Edges traversed:** 316
+**Bridge tiers used:** 288 same_subdomain, 19 cross_subdomain, 9 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_force` | causes | `concept_acceleration` | 1.000 | same_subdomain |
+| `concept_force` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_mass` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_acceleration` | depends_on | `concept_force` | 0.980 | same_subdomain |
+| `pattern_newtons_second_law` | enables | `pattern_free_body_diagram` | 0.980 | same_subdomain |
+
+**Answer:**
+> The scalar modulus (r) of the complex number represented in rectangular form as 3 + 4i can be calculated using the formula for the modulus of a complex number. The modulus is computed as the square root of the sum of the squares of the real and imaginary parts.
+> 
+> Given the complex number \( 3 + 4i \), where the real part \( a = 3 \) and the imaginary part \( b = 4 \):
+> 
+> \[
+> r = \sqrt{a^2 + b^2} = \sqrt{3^2 + 4^2} = \sqrt{9 + 16} = \sqrt{25} = 5
+> \]
+> 
+> Thus, the scalar modulus (r) of the complex number \( 3 + 4i \) is **5**.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### CPLX-Q5: Euler's Identity Output
+
+**Type:** numeric
+**Expected:** 0.0 scalar (tolerance 0.01)
+**Extracted:** 1.0
+**Result:** ❌ FAIL
+
+**Compute time:** 46.84s
+
+**Question:**
+> According to Euler's Identity, what is the exact scalar evaluation of the expression e^(iπ) + 1?
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_eulers_formula`, `concept_sine_function`, `concept_complex_number`, `concept_pythagorean_theorem`, `concept_vector_magnitude`, `concept_scalar_multiplication`, `concept_imaginary_unit`, `concept_identity_matrix`, `concept_polar_form_of_a_complex_number`, `concept_cosine_function`
+**Edges traversed:** 313
+**Bridge tiers used:** 285 same_subdomain, 19 cross_subdomain, 9 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_force` | causes | `concept_acceleration` | 1.000 | same_subdomain |
+| `concept_force` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_mass` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_acceleration` | depends_on | `concept_force` | 0.980 | same_subdomain |
+| `pattern_newtons_second_law` | enables | `pattern_free_body_diagram` | 0.980 | same_subdomain |
+
+**Answer:**
+> According to Euler's Identity, which is a special case of Euler's Formula, the expression \( e^{(i\pi)} + 1 \) evaluates exactly to 0. This identity elegantly connects fundamental mathematical constants and is derived from Euler's Formula: \( e^{(i\theta)} = \cos(\theta) + i\sin(\theta) \). Substituting \( \theta = \pi \), we get \( e^{(i\pi)} = -1 \), leading to the conclusion that \( e^{(i\pi)} + 1 = 0 \).
+> 
+> This result is well-supported by the knowledge graph, which consistently links Euler's Formula and its components (Cosine Function and Sine Function) to derive such identities. There are no conflicting entries that would alter this established mathematical truth.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### CPLX-Q6: Complex Multiplication Rotation
+
+**Type:** numeric
+**Expected:** 75.0 degrees (tolerance 0.1)
+**Extracted:** 30.0
+**Result:** ❌ FAIL
+
+**Compute time:** 45.139s
+
+**Question:**
+> When multiplying two complex numbers with polar arguments of 30 degrees and 45 degrees, what is the geometric argument of the resulting product in degrees?
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_complex_plane`, `concept_complex_number`, `concept_imaginary_unit`, `concept_scalar_multiplication`, `concept_dot_product`, `concept_vector_addition`, `concept_identity_matrix`, `pattern_complex_multiplication`, `concept_polar_form_of_a_complex_number`, `pattern_newtons_second_law`
+**Edges traversed:** 313
+**Bridge tiers used:** 285 same_subdomain, 19 cross_subdomain, 9 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_force` | causes | `concept_acceleration` | 1.000 | same_subdomain |
+| `concept_mass` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_force` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `pattern_newtons_second_law` | enables | `pattern_free_body_diagram` | 0.980 | same_subdomain |
+| `concept_acceleration` | depends_on | `concept_force` | 0.980 | same_subdomain |
+
+**Answer:**
+> When multiplying two complex numbers with polar arguments of 30 degrees and 45 degrees, the geometric argument (angle) of the resulting product is **75 degrees**.
+> 
+> ### Explanation:
+> The multiplication of complex numbers in polar form involves adding their angles while multiplying their magnitudes. This fundamental property is supported by the knowledge graph evidence, which indicates that "Complex Multiplication" depends on the "Imaginary Unit" and that the argument (angle) of a complex number is represented in the complex plane. Specifically, the polar form of a complex number enables multiplication by adding angles and multiplying magnitudes.
+> 
+> Given two complex numbers with arguments θ₁ = 30 degrees and θ₂ = 45 degrees:
+> - The resulting angle θ₃ = θ₁ + θ₂ = 30° + 45° = **75 degrees**.
+> - This aligns with Euler's formula, which demonstrates that multiplying complex numbers in exponential form (e^(iθ)) results in the addition of their angles.
+> 
+> Thus, the geometric argument of the product is unambiguously 75 degrees.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### CPLX-Q7: Roots of Unity Geometry
+
+**Type:** numeric
+**Expected:** 5.0 roots (tolerance 0.01)
+**Extracted:** 72.0
+**Result:** ❌ FAIL
+
+**Compute time:** 59.157s
+
+**Question:**
+> How many distinct fifth roots of unity exist on the complex plane, and what specific geometric arrangement do they form when plotted?
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_complex_plane`, `concept_complex_number`, `concept_pythagorean_theorem`, `concept_imaginary_unit`, `concept_triangle_angle_sum`, `concept_unit_circle`, `concept_plane_equation_3d`, `concept_cartesian_coordinate_system`, `pattern_complex_multiplication`, `concept_polar_form_of_a_complex_number`
+**Edges traversed:** 312
+**Bridge tiers used:** 284 same_subdomain, 19 cross_subdomain, 9 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_force` | causes | `concept_acceleration` | 1.000 | same_subdomain |
+| `concept_mass` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_force` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `pattern_newtons_second_law` | enables | `pattern_free_body_diagram` | 0.980 | same_subdomain |
+| `concept_acceleration` | depends_on | `concept_force` | 0.980 | same_subdomain |
+
+**Answer:**
+> There are exactly **five** distinct fifth roots of unity on the complex plane. These roots are equally spaced around the unit circle, each separated by an angle of 72 degrees (or \( \frac{2\pi}{5} \) radians). When plotted, they form a regular pentagon inscribed in the unit circle, with each vertex corresponding to one root. This arrangement is consistent with the properties of complex numbers and roots of unity, as well as the evidence provided in the knowledge graph.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### Q8: SUP-CPLX1: Conjugate Modulus Bridge to Distance Formula
+
+**Type:** qualitative — manual review required
+
+**Compute time:** 56.501s
+
+**Question:**
+> Trace the relationship between the complex conjugate operation and the standard 2D distance formula. Explain why multiplying a complex number a + bi by its conjugate produces the squared Euclidean distance from the origin in the complex plane.
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_complex_plane`, `concept_complex_number`, `concept_pythagorean_theorem`, `concept_vector_magnitude`, `concept_imaginary_unit`, `concept_identity_matrix`, `concept_distance_formula`, `concept_plane_equation_3d`, `pattern_complex_multiplication`, `concept_polar_form_of_a_complex_number`
+**Edges traversed:** 312
+**Bridge tiers used:** 284 same_subdomain, 19 cross_subdomain, 9 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_force` | causes | `concept_acceleration` | 1.000 | same_subdomain |
+| `concept_mass` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_force` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `pattern_newtons_second_law` | enables | `pattern_free_body_diagram` | 0.980 | same_subdomain |
+| `concept_acceleration` | depends_on | `concept_force` | 0.980 | same_subdomain |
+
+**Answer:**
+> The operation of taking the complex conjugate of a number \( a + bi \) (resulting in \( a - bi \)) and then multiplying it by the original complex number is fundamental to calculating distances in the complex plane. Specifically, this multiplication yields \( a^2 + b^2 \), which corresponds to the squared Euclidean distance from the origin to the point represented by \( a + bi \) in the complex plane.
+> 
+> This relationship arises because the complex plane can be treated as a two-dimensional Cartesian coordinate system, where the real part corresponds to the x-coordinate and the imaginary part corresponds to the y-coordinate. The Euclidean distance formula in this context is given by \( \sqrt{a^2 + b^2} \), and squaring this distance removes the square root, yielding \( a^2 + b^2 \). Thus, multiplying a complex number by its conjugate directly provides the squared distance from the origin.
+> 
+> The knowledge graph evidence supports this connection through several dependencies: the complex conjugate depends on the complex number (weight 0.85), and the distance formula implements the Pythagorean theorem (also weight 0.85). These connections firmly establish that multiplying a complex number by its conjugate produces the squared Euclidean distance in the complex plane.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### Q9: SUP-CPLX2: Exponential Traversal
+
+**Type:** qualitative — manual review required
+
+**Compute time:** 72.986s
+
+**Question:**
+> Trace the mathematical relationship starting from the Cartesian rectangular form of a Complex Number to its Polar Form. Explain how Euler's Formula translates this geometric radius and angle into an exponential expression, and describe how this exponential form simplifies Complex Multiplication.
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_sine_function`, `concept_eulers_formula`, `concept_complex_number`, `concept_pythagorean_theorem`, `concept_vector_magnitude`, `concept_scalar_multiplication`, `concept_imaginary_unit`, `pattern_complex_multiplication`, `concept_polar_form_of_a_complex_number`, `concept_cosine_function`
+**Edges traversed:** 313
+**Bridge tiers used:** 285 same_subdomain, 19 cross_subdomain, 9 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_force` | causes | `concept_acceleration` | 1.000 | same_subdomain |
+| `concept_force` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_mass` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_acceleration` | depends_on | `concept_force` | 0.980 | same_subdomain |
+| `pattern_newtons_second_law` | enables | `pattern_free_body_diagram` | 0.980 | same_subdomain |
+
+**Answer:**
+> The mathematical relationship between the Cartesian (rectangular) form of a complex number and its Polar Form is established through the modulus and argument. A complex number in rectangular form, \(a + bi\), can be converted to polar form by calculating its modulus (\(r = \sqrt{a^2 + b^2}\)) and argument (\(\theta\)), where \(a = r\cos\theta\) and \(b = r\sin\theta\). Euler's Formula, \(e^{i\theta} = \cos\theta + i\sin\theta\), translates this polar form into an exponential expression, \(r e^{i\theta}\). This exponential form simplifies complex multiplication by allowing the magnitudes to multiply and the angles to add, making operations more efficient.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
