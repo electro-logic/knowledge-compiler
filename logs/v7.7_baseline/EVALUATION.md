@@ -1349,3 +1349,565 @@ all folders complete (Phase 3).
 
 ---
 
+## Folder: Fpga
+
+**Source:** `dataset_v7/_meta/questions_fpga.md`
+**Run timestamp:** 2026-05-08T10:31:20Z  ·  commit `a505061`
+**Questions:** 15 total (0 numeric, 15 qualitative)
+**Numeric pass rate:** n/a (no numeric questions in folder)
+**Average compute time:** 32.02s
+**Average edges per query:** 154.9
+**Intent distribution:** root_cause=15
+**Bridge-tier usage (this folder):** 2193 (94%) same_subdomain, 50 (2%) cross_subdomain, 80 (3%) cross_pillar
+
+### Per-question results
+#### TOPIC1-Q1: Physical Layer & Timing
+
+**Type:** qualitative — manual review required
+
+**Compute time:** 28.417s
+
+**Question:**
+> What is the primary root cause of metastability, and what specific timing parameters are violated?
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_clock_skew`, `concept_setup_time`, `pattern_two_flip_flop_synchronizer`, `pattern_input_synchronizer`, `failure_fsm_asynch_inputs`, `pattern_reset_synchronizer`, `concept_static_timing_analysis`, `concept_metastability`, `concept_hold_time`, `failure_negative_slack`
+**Edges traversed:** 85
+**Bridge tiers used:** 82 same_subdomain, 3 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_clock_domain_crossing` | causes | `concept_metastability` | 1.000 | same_subdomain |
+| `concept_hold_time` | causes | `concept_metastability` | 0.990 | same_subdomain |
+| `concept_setup_time` | causes | `concept_metastability` | 0.990 | same_subdomain |
+| `pattern_asynchronous_fifo` | fixes | `failure_multi_bit_cdc_corruption` | 0.980 | same_subdomain |
+| `concept_gray_code` | enables | `pattern_asynchronous_fifo` | 0.980 | same_subdomain |
+
+**Answer:**
+> The primary root cause of metastability is the interaction between signals transitioning across different clock domains without proper synchronization, particularly when there are issues with clock skew, negative slack, or improper setup and hold times. Specifically, the timing parameters that are violated include:
+> 
+> 1. **Setup Time**: This is the minimum time before the clock edge during which the input must be stable to ensure correct flip-flop behavior.
+> 2. **Hold Time**: This is the minimum time after the clock edge during which the input must remain unchanged to prevent metastability.
+> 
+> These timing violations occur when signals from asynchronous domains cross into synchronous domains without adequate synchronization, leading to metastable states where outputs do not settle correctly. Addressing these issues typically involves using synchronizers like two-flip-flop structures and ensuring proper clock management to minimize skew and negative slack.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### TOPIC1-Q2: Physical Layer & Timing
+
+**Type:** qualitative — manual review required
+
+**Compute time:** 16.852s
+
+**Question:**
+> Explain the chain of events that happens during a Clock Domain Crossing (CDC). How does it eventually lead to unpredictable logic values?
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_clock_domain_crossing`, `pattern_two_ff_synchronizer`, `pattern_two_flip_flop_synchronizer`, `pattern_input_synchronizer`, `pattern_cdc_axi`, `concept_synchronized_async_inputs`, `pattern_reset_synchronizer`, `concept_inconsistent_system`, `concept_metastability`, `concept_multi_bit_data_crossing`
+**Edges traversed:** 107
+**Bridge tiers used:** 104 same_subdomain, 3 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_clock_domain_crossing` | causes | `concept_metastability` | 1.000 | same_subdomain |
+| `concept_setup_time` | causes | `concept_metastability` | 0.990 | same_subdomain |
+| `concept_hold_time` | causes | `concept_metastability` | 0.990 | same_subdomain |
+| `pattern_asynchronous_fifo` | fixes | `failure_multi_bit_cdc_corruption` | 0.980 | same_subdomain |
+| `concept_gray_code` | enables | `pattern_asynchronous_fifo` | 0.980 | same_subdomain |
+
+**Answer:**
+> A Clock Domain Crossing (CDC) is a critical point in digital designs where signals transition between different clock domains. This crossing can lead to metastability, a condition where a flip-flop's output enters an unpredictable state due to conflicting timing relationships between the input and output clocks.
+> 
+> The chain of events during a CDC begins with the inherent timing mismatches that arise when signals cross from one domain to another. These timing discrepancies create negative slack, which violates setup and hold times in flip-flops, directly causing metastability. Metastability then leads to Multi-Bit CDC Corruption as data becomes unstable during transfer across domains.
+> 
+> To mitigate these issues, synchronizers like the Two-Flip-Flop design are employed. However, while effective for single-bit signals, they may not fully address multi-bit corruption. Thus, careful consideration of timing closure and robust synchronization strategies is essential to prevent unpredictable logic behavior in CDC scenarios.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### TOPIC2-Q1: Design Patterns & Single-Bit CDC
+
+**Type:** qualitative — manual review required
+
+**Compute time:** 22.624s
+
+**Question:**
+> If a single-bit signal is crossing between asynchronous clock domains, what specific design pattern fixes the resulting metastability, and how does it work?
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_clock_domain_crossing`, `pattern_two_ff_synchronizer`, `pattern_two_flip_flop_synchronizer`, `pattern_input_synchronizer`, `pattern_asynchronous_fifo`, `concept_gray_code`, `concept_four_ff_synchronizer`, `pattern_four_flip_flop_synchronizer_unverified`, `concept_metastability`, `concept_multi_bit_data_crossing`
+**Edges traversed:** 87
+**Bridge tiers used:** 84 same_subdomain, 3 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_clock_domain_crossing` | causes | `concept_metastability` | 1.000 | same_subdomain |
+| `concept_setup_time` | causes | `concept_metastability` | 0.990 | same_subdomain |
+| `concept_hold_time` | causes | `concept_metastability` | 0.990 | same_subdomain |
+| `concept_gray_code` | enables | `pattern_asynchronous_fifo` | 0.980 | same_subdomain |
+| `pattern_asynchronous_fifo` | fixes | `failure_multi_bit_cdc_corruption` | 0.980 | same_subdomain |
+
+**Answer:**
+> When a single-bit signal crosses between asynchronous clock domains, the primary design pattern to fix metastability is the **Two-Flip-Flop Synchronizer**. This method works by capturing the input signal in two flip-flops sequentially, ensuring that both clock domains agree on the state before it's latched into the destination domain. The first flip-flop captures the incoming signal, and the second one, clocked by the destination domain, ensures that the data is stable when it's transferred. This approach effectively mitigates metastability by reducing the probability of the flip-flops entering an undefined state during domain crossing.
+> 
+> The Input Synchronizer, which implements this Two-Flip-Flop Synchronizer, further enhances reliability with a high consensus weight (0.92). Additionally, the Handshake Protocol works alongside this synchronizer to prevent multi-bit data issues, ensuring smooth signal transfer. While alternative methods like Gray Code or Block RAM are more suited for multi-bit signals, the Two-Flip-Flop Synchronizer remains the most reliable and well-supported solution for single-bit metastability in asynchronous domains.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### TOPIC2-Q2: Design Patterns & Single-Bit CDC
+
+**Type:** qualitative — manual review required
+
+**Compute time:** 20.7s
+
+**Question:**
+> How do Phase-Locked Loops (PLLs) mitigate the risk of setup and hold time violations across an FPGA design?
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_clock_skew`, `concept_setup_time`, `concept_clock_domain_crossing`, `pattern_two_flip_flop_synchronizer`, `pattern_input_synchronizer`, `concept_static_timing_analysis`, `concept_phase_locked_loop`, `concept_removal_time`, `concept_hold_time`, `failure_negative_slack`
+**Edges traversed:** 82
+**Bridge tiers used:** 79 same_subdomain, 3 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_clock_domain_crossing` | causes | `concept_metastability` | 1.000 | same_subdomain |
+| `concept_hold_time` | causes | `concept_metastability` | 0.990 | same_subdomain |
+| `concept_setup_time` | causes | `concept_metastability` | 0.990 | same_subdomain |
+| `pattern_asynchronous_fifo` | fixes | `failure_multi_bit_cdc_corruption` | 0.980 | same_subdomain |
+| `concept_gray_code` | enables | `pattern_asynchronous_fifo` | 0.980 | same_subdomain |
+
+**Answer:**
+> Phase-Locked Loops (PLLs) mitigate the risk of setup and hold time violations across an FPGA design primarily by reducing clock skew, which is a significant contributor to metastability. Clock skew refers to the variation in arrival times of clock signals across different parts of the circuit. This variation can lead to Negative Slack, where the timing constraints are not met, causing potential setup or hold time violations.
+> 
+> PLLs achieve this mitigation by tightly controlling and aligning the clock signals within the FPGA fabric. The Phase-Locked Loop decreases clock skew (consensus weight 0.96), ensuring that clocks arrive consistently across the design. This consistent timing helps prevent Negative Slack and directly reduces the likelihood of setup or hold time violations, which are critical for maintaining reliable flip-flop operations.
+> 
+> By managing clock skew effectively, PLLs ensure that the timing margins are maintained, thereby mitigating the risk of metastability and ensuring proper setup and hold times across the FPGA. This is crucial for the reliable operation of synchronous logic in FPGAs, where timing constraints must be strictly adhered to.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### TOPIC3-Q1: Multi-Bit CDC
+
+**Type:** qualitative — manual review required
+
+**Compute time:** 20.975s
+
+**Question:**
+> Why is the Two-Flip-Flop Synchronizer insufficient for crossing a multi-bit bus between asynchronous clock domains, and what patterns should be used instead?
+
+**Intent classified as:** root_cause
+**Entry nodes:** `pattern_handshake_protocol`, `concept_clock_domain_crossing`, `pattern_two_ff_synchronizer`, `pattern_two_flip_flop_synchronizer`, `pattern_asynchronous_fifo`, `pattern_input_synchronizer`, `concept_gray_code`, `concept_four_ff_synchronizer`, `failure_multi_bit_cdc_corruption`, `concept_metastability`
+**Edges traversed:** 88
+**Bridge tiers used:** 85 same_subdomain, 3 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_clock_domain_crossing` | causes | `concept_metastability` | 1.000 | same_subdomain |
+| `concept_setup_time` | causes | `concept_metastability` | 0.990 | same_subdomain |
+| `concept_hold_time` | causes | `concept_metastability` | 0.990 | same_subdomain |
+| `concept_gray_code` | enables | `pattern_asynchronous_fifo` | 0.980 | same_subdomain |
+| `pattern_asynchronous_fifo` | fixes | `failure_multi_bit_cdc_corruption` | 0.980 | same_subdomain |
+
+**Answer:**
+> The Two-Flip-Flop Synchronizer is insufficient for crossing a multi-bit bus between asynchronous clock domains because it can lead to Multi-Bit CDC Corruption, as evidenced by its 0.77 consensus weight in causing such issues. This corruption arises due to the synchronizer's inability to handle simultaneous transitions across multiple bits effectively.
+> 
+> To address this challenge, more robust patterns should be employed. The Asynchronous FIFO, which utilizes Gray Code encoding for its pointers, is a recommended solution. Gray Code ensures that only one bit changes at a time during transitions, thereby minimizing the risk of multi-bit errors. Additionally, implementing a Handshake Protocol can help manage the data crossing by ensuring proper synchronization between clock domains.
+> 
+> Furthermore, using Reset Synchronizers and avoiding problematic clock management techniques like Clock Gating are crucial for maintaining stability. These measures collectively enhance the reliability of multi-bit bus crossings in asynchronous environments.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### TOPIC3-Q2: Multi-Bit CDC
+
+**Type:** qualitative — manual review required
+
+**Compute time:** 32.232s
+
+**Question:**
+> A designer needs to safely transfer a 32-bit counter value from a 100MHz write clock domain to a 75MHz read clock domain. What is the correct implementation approach, and what encoding technique makes it safe?
+
+**Intent classified as:** root_cause
+**Entry nodes:** `pattern_two_ff_synchronizer`, `pattern_two_flip_flop_synchronizer`, `pattern_asynchronous_fifo`, `pattern_input_synchronizer`, `concept_gray_code`, `concept_four_ff_synchronizer`, `pattern_reset_synchronizer`, `concept_synchronized_async_inputs`, `concept_majority_voter`, `concept_metastability`
+**Edges traversed:** 106
+**Bridge tiers used:** 103 same_subdomain, 3 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_clock_domain_crossing` | causes | `concept_metastability` | 1.000 | same_subdomain |
+| `concept_ionizing_radiation` | causes | `concept_single_event_upset` | 1.000 | same_subdomain |
+| `concept_majority_voter` | part_of | `pattern_triple_modular_redundancy` | 0.990 | same_subdomain |
+| `concept_setup_time` | causes | `concept_metastability` | 0.990 | same_subdomain |
+| `concept_hold_time` | causes | `concept_metastability` | 0.990 | same_subdomain |
+
+**Answer:**
+> To safely transfer a 32-bit counter value from a 100MHz write clock domain to a 75MHz read clock domain, the implementation must address the risks of metastability and ensure proper synchronization. The knowledge graph provides clear guidance on these requirements.
+> 
+> ### Correct Implementation Approach
+> The recommended approach is to use a **Two-Flip-Flop Synchronizer** (TFFS) in conjunction with **Gray Code encoding** for the counter value. This combination ensures safe data transfer across clock domains by mitigating metastability and preventing CDC corruption.
+> 
+> 1. **Two-Flip-Flop Synchronizer**: Implementing a TFFS is critical to prevent metastability during clock domain crossings. The knowledge graph consistently ranks this as an effective solution with high consensus weights (0.82 to 0.97). It aligns with FPGA fabric implementations and addresses single-bit CDC issues effectively.
+> 
+> 2. **Gray Code Encoding**: Using Gray Code for the counter value ensures that only one bit changes during transitions, reducing ambiguity and preventing multi-bit CDC corruption. The knowledge graph highlights that Gray Code is explicitly used in Asynchronous FIFO implementations to enable safe pointer encoding (consensus weight 0.98).
+> 
+> ### Tradeoffs and Considerations
+> - **Negative Slack**: Ensure timing closure by managing negative slack, as it can cause metastability (consensus weight 0.86). Proper setup and hold times are essential for flip-flop reliability.
+> - **Block RAM Usage**: The Asynchronous FIFO implementation uses Block RAM (BRAM), which is well-supported in FPGAs and helps manage multi-bit CDC corruption effectively (consensus weight 0.81).
+> - **Avoid Four-Flip-Flop Synchronizer**: The knowledge graph cautions against the unverified claims of a Four-Flip-Flop Synchronizer, which may not provide significant benefits over the proven TFFS.
+> 
+> ### Conclusion
+> The combination of a Two-Flip-Flop Synchronizer and Gray Code encoding is the most reliable method for safely transferring the 32-bit counter value across clock domains. This approach leverages well-established techniques validated by the knowledge graph to ensure robustness against metastability and CDC corruption.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### TOPIC4-Q1: ASIC vs FPGA Contradictions
+
+**Type:** qualitative — manual review required
+
+**Compute time:** 31.991s
+
+**Question:**
+> Compare ASIC and FPGA approaches to implementing Clock Domain Crossing synchronizers. What is the key risk of the ASIC approach that does not exist on FPGAs?
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_clock_domain_crossing`, `pattern_two_ff_synchronizer`, `pattern_asynchronous_fifo`, `pattern_input_synchronizer`, `concept_four_ff_synchronizer`, `concept_synchronized_async_inputs`, `concept_static_timing_analysis`, `concept_clock_gating`, `concept_phase_locked_loop`, `concept_block_ram`
+**Edges traversed:** 90
+**Bridge tiers used:** 87 same_subdomain, 3 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_clock_domain_crossing` | causes | `concept_metastability` | 1.000 | same_subdomain |
+| `concept_setup_time` | causes | `concept_metastability` | 0.990 | same_subdomain |
+| `concept_hold_time` | causes | `concept_metastability` | 0.990 | same_subdomain |
+| `pattern_asynchronous_fifo` | fixes | `failure_multi_bit_cdc_corruption` | 0.980 | same_subdomain |
+| `concept_gray_code` | enables | `pattern_asynchronous_fifo` | 0.980 | same_subdomain |
+
+**Answer:**
+> When comparing ASIC and FPGA approaches to implementing Clock Domain Crossing (CDC) synchronizers, a critical distinction lies in how each technology manages clock domain transitions and associated risks.
+> 
+> In ASICs, the primary risk stems from the use of **Clock Gating**, a technique employed to reduce power consumption by disabling clocks when they are not needed. However, this approach introduces significant challenges with **Metastability**—a condition where flip-flops enter an undefined state due to asynchronous signal transitions. The knowledge graph evidence highlights that Clock Gating causes Metastability with high consensus weights (0.80 and 0.72), indicating a substantial risk in ASIC designs. This is particularly problematic because Metastability can lead to unpredictable behavior, potentially causing system failures.
+> 
+> In contrast, FPGAs mitigate this risk through their architecture and design methodologies. For instance, FPGAs often employ **Two-Flip-Flop Synchronizers** (TFFS) as part of Input Synchronizers, which effectively reduce the likelihood of Metastability. Additionally, FPGAs utilize mechanisms like Gray Code encoding for FIFO pointers and Asynchronous FIFOs to manage CDC transitions more robustly. These features are inherently supported in FPGA fabric, making them less susceptible to the Metastability issues that plague ASICs.
+> 
+> The domain conflict between **Clock Gating** (ASIC) and **Clock Enable** (FPGA) further underscores this difference. While Clock Enable in FPGAs serves a similar purpose as Clock Gating in ASICs, their implementation contexts diverge significantly. The higher consensus weight of the FPGA approach (0.78) suggests that FPGAs inherently handle clock domain crossings more gracefully, reducing the risk associated with Metastability.
+> 
+> In summary, the key risk in ASIC approaches is the increased susceptibility to Metastability due to Clock Gating, a challenge not as prevalent in FPGAs. This makes FPGAs a more reliable choice for implementing CDC synchronizers where robustness and reliability are paramount.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### TOPIC5-Q1: Cloud & Radiation Testing
+
+**Type:** qualitative — manual review required
+
+**Compute time:** 28.964s
+
+**Question:**
+> If a satellite experiences an ionizing radiation strike, what phenomenon is triggered in the silicon, and what design pattern can mask the resulting soft errors?
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_matrix`, `concept_soft_error`, `pattern_configuration_scrubbing`, `failure_multi_bit_cdc_corruption`, `concept_seu`, `failure_soft_error`, `concept_single_event_upset`, `concept_majority_voter`, `pattern_triple_modular_redundancy`, `concept_ionizing_radiation`
+**Edges traversed:** 362
+**Bridge tiers used:** 337 same_subdomain, 13 cross_subdomain, 12 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_ionizing_radiation` | causes | `concept_single_event_upset` | 1.000 | same_subdomain |
+| `concept_clock_domain_crossing` | causes | `concept_metastability` | 1.000 | same_subdomain |
+| `concept_majority_voter` | part_of | `pattern_triple_modular_redundancy` | 0.990 | same_subdomain |
+| `concept_setup_time` | causes | `concept_metastability` | 0.990 | same_subdomain |
+| `concept_hold_time` | causes | `concept_metastability` | 0.990 | same_subdomain |
+
+**Answer:**
+> When a satellite is struck by ionizing radiation, the primary phenomenon triggered in silicon components is a Single Event upset (SEU). This occurs because high-energy particles disrupt the charge storage in semiconductor transistors, leading to temporary logic errors. The SEU directly causes soft errors, which manifest as incorrect data states or operations in the affected circuitry.
+> 
+> To mitigate these soft errors and ensure reliable operation, **Triple Modular Redundancy (TMR)** is an effective design pattern. TMR involves replicating critical circuits three times and using a majority voter to determine the correct output. This approach ensures that even if one of the modules is corrupted by an SEU, the majority vote from the remaining two correct modules masks the error, maintaining system integrity.
+> 
+> Additionally, **Configuration Scrubbing** can be employed, particularly in FPGA-based systems. This technique periodically checks and corrects configuration memory bits affected by SEUs, further reducing the impact of soft errors. Together, TMR and Configuration Scrubbing provide robust protection against radiation-induced failures, ensuring mission-critical operations remain unaffected.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### TOPIC5-Q2: Cloud & Radiation Testing
+
+**Type:** qualitative — manual review required
+
+**Compute time:** 17.066s
+
+**Question:**
+> Explain the relationship between the Majority Voter and Triple Modular Redundancy (TMR).
+
+**Intent classified as:** root_cause
+**Entry nodes:** `pattern_triple_module_redundancy`, `concept_fsm`, `pattern_triple_modular_redundancy`, `concept_four_ff_synchronizer`, `pattern_tmr_runtime_mitigation`, `concept_inconsistent_system`, `concept_majority_voter`, `concept_finite_state_machine`, `concept_soft_error`, `concept_linear_combination`
+**Edges traversed:** 313
+**Bridge tiers used:** 292 same_subdomain, 10 cross_subdomain, 11 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_ionizing_radiation` | causes | `concept_single_event_upset` | 1.000 | same_subdomain |
+| `concept_clock_domain_crossing` | causes | `concept_metastability` | 1.000 | same_subdomain |
+| `concept_majority_voter` | part_of | `pattern_triple_modular_redundancy` | 0.990 | same_subdomain |
+| `concept_setup_time` | causes | `concept_metastability` | 0.990 | same_subdomain |
+| `concept_hold_time` | causes | `concept_metastability` | 0.990 | same_subdomain |
+
+**Answer:**
+> The Majority Voter is an integral part of Triple Modular Redundancy (TMR) architecture, functioning as its core mechanism for error detection and correction. TMR operates by replicating critical circuitry three times, with each module performing the same function independently. The outputs from these modules are then evaluated by the Majority Voter, which selects the most consistent result to ensure system reliability.
+> 
+> In the context of mitigating Single Event Upsets (SEUs), TMR leverages the Majority Voter to detect and correct errors caused by transient faults. When an SEU affects one module, the voter identifies the faulty output by majority decision, thus preventing incorrect system behavior. This mechanism is highly effective, as evidenced by a consensus weight of 0.97 in mitigating soft errors.
+> 
+> The relationship between the Majority Voter and TMR is essential for maintaining system integrity. The voter's role in error correction ensures that even when one module fails, the majority vote ensures correct operation, thereby significantly reducing the impact of SEUs and enhancing overall system robustness.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### TOPIC6-Q1: Power Domain Failures
+
+**Type:** qualitative — manual review required
+
+**Compute time:** 24.557s
+
+**Question:**
+> What failures occur when isolation cells are missing from a power-gated design, and what is the root cause of X-propagation?
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_retention_registers`, `failure_power_gating_risks`, `failure_x_propagation`, `concept_isolation_cells`, `concept_clock_gating`, `concept_power_gating`, `concept_clock_enable_ce`, `pattern_vector_projection`, `concept_isolation_cell`, `concept_retention_register`
+**Edges traversed:** 371
+**Bridge tiers used:** 342 same_subdomain, 17 cross_subdomain, 12 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_isolation_cell` | prevents | `failure_x_propagation` | 1.000 | same_subdomain |
+| `concept_clock_domain_crossing` | causes | `concept_metastability` | 1.000 | same_subdomain |
+| `concept_force` | causes | `concept_acceleration` | 1.000 | same_subdomain |
+| `concept_setup_time` | causes | `concept_metastability` | 0.990 | same_subdomain |
+| `concept_hold_time` | causes | `concept_metastability` | 0.990 | same_subdomain |
+
+**Answer:**
+> When isolation cells are absent from a power-gated design, several critical failures can occur, primarily revolving around X-propagation and improper power management. Isolation cells play a pivotal role in preventing X-Propagation, a failure mode where unintended signals or states propagate through the circuitry, leading to erratic behavior. The absence of these cells undermines the integrity of power gating mechanisms, which are essential for managing low-power states effectively.
+> 
+> The root cause of X-propagation is directly tied to the lack of isolation cells. These cells act as protective barriers, ensuring that certain signals do not cross into unintended domains or states. Without them, the design becomes vulnerable to signal corruption and metastability issues, particularly in asynchronous operations. This failure mode underscores the importance of robust isolation mechanisms in maintaining the reliability and functionality of power-gated circuits.
+> 
+> In summary, missing isolation cells compromise the safety and efficiency of power gating by allowing X-propagation, which stems from the absence of these critical protective elements. Ensuring the presence of isolation cells is paramount to mitigating such failures and upholding the design's intended performance.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### TOPIC6-Q2: Power Domain Failures
+
+**Type:** qualitative — manual review required
+
+**Compute time:** 20.033s
+
+**Question:**
+> A design team power-gates a DSP block but after resuming from power-off the DSP produces incorrect results. What is the most likely root cause, and what hardware component would prevent it?
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_retention_registers`, `pattern_input_synchronizer`, `failure_power_gating_risks`, `concept_isolation_cells`, `concept_clock_gating`, `concept_power_gating`, `concept_clock_enable_ce`, `concept_majority_voter`, `concept_isolation_cell`, `concept_retention_register`
+**Edges traversed:** 103
+**Bridge tiers used:** 100 same_subdomain, 3 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_isolation_cell` | prevents | `failure_x_propagation` | 1.000 | same_subdomain |
+| `concept_clock_domain_crossing` | causes | `concept_metastability` | 1.000 | same_subdomain |
+| `concept_ionizing_radiation` | causes | `concept_single_event_upset` | 1.000 | same_subdomain |
+| `concept_majority_voter` | part_of | `pattern_triple_modular_redundancy` | 0.990 | same_subdomain |
+| `concept_setup_time` | causes | `concept_metastability` | 0.990 | same_subdomain |
+
+**Answer:**
+> The most likely root cause for the DSP block producing incorrect results after resuming from power-off is **X-Propagation**, which occurs when signals are not properly isolated during power gating transitions. This issue arises because Power Gating can lead to residual signals interfering with the circuit's operation upon resume, unless mitigated by proper isolation mechanisms.
+> 
+> To prevent X-Propagation and ensure correct behavior after power resumption, **Isolation Cells** are essential. These cells act as barriers to isolate the DSP block during power gating, ensuring that no unintended signals propagate into the circuit when it is powered back on. The evidence strongly supports that Power Gating depends on Isolation Cells for safe implementation, with a consensus weight of 0.96, indicating a high reliability in this recommendation.
+> 
+> In summary, the failure to properly implement Isolation Cells during the power gating process is the primary issue here. Integrating these cells into the design will prevent X-Propagation and restore the DSP's functionality upon resume.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### TOPIC7-Q1: Cross-Domain Interaction
+
+**Type:** qualitative — manual review required
+
+**Compute time:** 21.469s
+
+**Question:**
+> How does applying clock gating to a CDC source clock introduce a risk that static timing analysis alone cannot detect?
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_setup_time`, `pattern_two_ff_synchronizer`, `concept_clock_domain_crossing`, `pattern_two_flip_flop_synchronizer`, `concept_static_timing_analysis`, `concept_clock_gating`, `concept_metastability`, `concept_removal_time`, `concept_multi_bit_data_crossing`, `failure_negative_slack`
+**Edges traversed:** 84
+**Bridge tiers used:** 81 same_subdomain, 3 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_clock_domain_crossing` | causes | `concept_metastability` | 1.000 | same_subdomain |
+| `concept_setup_time` | causes | `concept_metastability` | 0.990 | same_subdomain |
+| `concept_hold_time` | causes | `concept_metastability` | 0.990 | same_subdomain |
+| `pattern_asynchronous_fifo` | fixes | `failure_multi_bit_cdc_corruption` | 0.980 | same_subdomain |
+| `concept_gray_code` | enables | `pattern_asynchronous_fifo` | 0.980 | same_subdomain |
+
+**Answer:**
+> Applying clock gating to a CDC source clock in an FPGA context can introduce risks that static timing analysis (STA) alone cannot detect due to the dynamic effects it introduces. Clock gating, used for power management, can cause clock skew when the gated clocks have different phases or duty cycles compared to ungated clocks. This clock skew increases the risk of negative slack, which directly causes metastability issues in flip-flops during clock domain crossings (CDC). 
+> 
+> Static timing analysis typically verifies setup and hold times but struggles to account for these dynamic effects introduced by clock gating. As a result, while STA ensures timing constraints are met under static conditions, it fails to capture the metastability risks that arise from the varying clock behaviors caused by clock gating. This limitation means that relying solely on STA can overlook critical timing issues in CDC designs where clock gating is applied.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### TOPIC8-Q1: Cross-Pillar (v7 architecture validation)
+
+**Type:** qualitative — manual review required
+
+**Compute time:** 51.499s
+
+**Question:**
+> How might team organizational boundaries affect the rate of missed CDC constraints in an ASIC design, and what is the underlying mechanism?
+
+**Intent classified as:** root_cause
+**Entry nodes:** `pattern_two_ff_synchronizer`, `concept_clock_domain_crossing`, `pattern_asynchronous_fifo`, `pattern_cdc_axi`, `concept_estimation_bias_in_verification`, `failure_multi_bit_cdc_corruption`, `concept_clock_gating`, `failure_underestimation_of_verification_effort`, `concept_kinetic_friction`, `concept_multi_bit_data_crossing`
+**Edges traversed:** 259
+**Bridge tiers used:** 237 same_subdomain, 10 cross_subdomain, 12 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_clock_domain_crossing` | causes | `concept_metastability` | 1.000 | same_subdomain |
+| `concept_force` | causes | `concept_acceleration` | 1.000 | same_subdomain |
+| `concept_setup_time` | causes | `concept_metastability` | 0.990 | same_subdomain |
+| `concept_hold_time` | causes | `concept_metastability` | 0.990 | same_subdomain |
+| `concept_mass` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+
+**Answer:**
+> In the context of ASIC design, team organizational boundaries can significantly impact the rate at which clock domain crossing (CDC) constraints are missed. The primary mechanism driving this is Conway Law Team Fragmentation, a well-documented phenomenon where fragmented teams lead to increased multi-bit CDC corruption. This occurs because disjointed collaboration across teams results in incomplete or inadequate communication about clock domain interactions, leading to missed constraints during the design and verification phases.
+> 
+> The knowledge graph evidence indicates that Conway Law Team Fragmentation directly increases the likelihood of multi-bit CDC corruption (weight 0.70). This is further exacerbated by Estimation Bias in Verification, which also contributes to underestimating the effort required for thorough CDC constraint verification (weight 0.68). When teams are fragmented, critical details about clock domains and their interactions may not be effectively communicated or integrated into the design process, resulting in overlooked constraints.
+> 
+> This issue is particularly relevant in complex designs involving multi-clock AXI buses, where proper CDC handling is crucial. The interplay between team fragmentation and estimation bias creates a feedback loop that compounds verification challenges, ultimately increasing the risk of missed CDC constraints.
+> 
+> To mitigate this, it is essential to foster better communication and collaboration across design and verification teams. Integrating cross-functional efforts and ensuring comprehensive understanding of clock domain interactions can help reduce the impact of Conway Law Team Fragmentation on CDC constraint adherence.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### TOPIC9-Q1: Uncertainty Handling
+
+**Type:** qualitative — manual review required
+
+**Compute time:** 78.68s
+
+**Question:**
+> Is a four-flip-flop reset synchronizer measurably better than a two-flip-flop synchronizer in modern FPGA designs?
+
+**Intent classified as:** root_cause
+**Entry nodes:** `failure_recovery_metastability`, `pattern_synchronous_reset`, `pattern_two_flip_flop_synchronizer`, `concept_synchronous_reset`, `pattern_reset_synchronizer`, `concept_recovery_time_violations`, `concept_asynchronous_reset`, `failure_reset_metastability`, `concept_metastability`, `concept_recovery_removal_hazards`
+**Edges traversed:** 83
+**Bridge tiers used:** 80 same_subdomain, 3 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_clock_domain_crossing` | causes | `concept_metastability` | 1.000 | same_subdomain |
+| `concept_setup_time` | causes | `concept_metastability` | 0.990 | same_subdomain |
+| `concept_hold_time` | causes | `concept_metastability` | 0.990 | same_subdomain |
+| `pattern_asynchronous_fifo` | fixes | `failure_multi_bit_cdc_corruption` | 0.980 | same_subdomain |
+| `concept_gray_code` | enables | `pattern_asynchronous_fifo` | 0.980 | same_subdomain |
+
+**Answer:**
+> In modern FPGA designs, a **two-flip-flop reset synchronizer** is measurably more effective than a **four-flip-flop reset synchronizer**, based on the evidence provided.
+> 
+> ### Causal Chain and Evidence
+> 1. The **Two-Flip-Flop Synchronizer** is explicitly cited as fixing **Metastability** with a high consensus weight of 0.92 in external asynchronous signal handling (Knowledge Graph EVIDENCE, Input Synchronizer fixes Metastability). It also prevents metastability in FPGA fabric with a weight of 0.77 and fixes single-bit CDC issues with a weight of 0.97.
+>    
+> 2. The **Four-Flip-Flop Synchronizer** is only mentioned once, with a similarity to the Two-Flip-Flop Synchronizer at a low weight of 0.39 (Knowledge Graph EVIDENCE). There's no direct evidence that it fixes metastability or handles multi-bit CDC corruption better than its two-flip counterpart.
+> 
+> ### Tradeoffs and Considerations
+> While the Four-Flip-Flop Synchronizer might offer theoretical advantages in certain scenarios, such as potentially reducing metastability in complex multi-bit crossings, the lack of concrete evidence in the knowledge graph suggests it hasn't been proven to be measurably better than the Two-Flip-Flop Synchronizer in modern FPGA designs. The Two-Flip-Flop Synchronizer's established effectiveness in handling common issues like metastability and single-bit CDC corruption gives it a significant edge.
+> 
+> ### Recommendation
+> Given the evidence, **Two-Flip-Flop Reset Synchronizers** are recommended for use in modern FPGA designs due to their well-documented ability to fix metastability and handle single-bit CDC corruption effectively. The Four-Flip-Flop variant does not demonstrate comparable benefits based on the provided data.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### TOPIC10-Q1: Provenance Distinction
+
+**Type:** qualitative — manual review required
+
+**Compute time:** 64.178s
+
+**Question:**
+> What evidence does the system have that Triple Modular Redundancy mitigates soft errors, and how strong is that evidence compared to the recommendation of Two-Flip-Flop Synchronizers for CDC?
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_clock_domain_crossing`, `pattern_two_flip_flop_synchronizer`, `pattern_input_synchronizer`, `concept_soft_error`, `concept_four_ff_synchronizer`, `concept_synchronized_async_inputs`, `failure_soft_error`, `concept_majority_voter`, `pattern_triple_modular_redundancy`, `concept_metastability`
+**Edges traversed:** 103
+**Bridge tiers used:** 100 same_subdomain, 3 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_clock_domain_crossing` | causes | `concept_metastability` | 1.000 | same_subdomain |
+| `concept_ionizing_radiation` | causes | `concept_single_event_upset` | 1.000 | same_subdomain |
+| `concept_majority_voter` | part_of | `pattern_triple_modular_redundancy` | 0.990 | same_subdomain |
+| `concept_setup_time` | causes | `concept_metastability` | 0.990 | same_subdomain |
+| `concept_hold_time` | causes | `concept_metastability` | 0.990 | same_subdomain |
+
+**Answer:**
+> ### Answer
+> 
+> The system has strong evidence that Triple Modular Redundancy (TMR) effectively mitigates soft errors. Specifically, TMR directly mitigates Single Event Upsets (SEUs), which are a primary cause of soft errors, with a consensus weight of 0.97. This indicates a high level of confidence in its effectiveness.
+> 
+> In comparison, the Two-Flip-Flop Synchronizer is recommended for handling Clock Domain Crossing (CDC) issues, particularly metastability. It fixes metastability with a consensus weight of 0.82 and also prevents it in certain contexts with weights around 0.77 to 0.95. While effective, its evidence strength is slightly lower than that of TMR for soft error mitigation.
+> 
+> ### Conclusion
+> 
+> Triple Modular Redundancy (TMR) is strongly recommended for mitigating soft errors due to its high consensus weight of 0.97. In contrast, while Two-Flip-Flop Synchronizers are effective for CDC issues with a solid evidence base, their effectiveness in this specific context is slightly less strong compared to TMR's impact on soft error mitigation.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
