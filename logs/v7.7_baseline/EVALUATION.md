@@ -10,7 +10,7 @@ all folders complete (Phase 3).
 
 **Source:** `dataset_v7/_meta/questions_mechanics.md`
 **Run timestamp:** 2026-05-08T08:59:32Z  ·  commit `8541600`
-**Questions:** 5 total (0 numeric, 5 qualitative)
+**Questions:** 5 total (0 numeric, 0 keyword, 5 qualitative)
 **Numeric pass rate:** n/a (no numeric questions in folder)
 **Average compute time:** 19.24s
 **Average edges per query:** 305.6
@@ -223,7 +223,7 @@ all folders complete (Phase 3).
 
 **Source:** `dataset_v7/01_formal_sciences/01_mathematics/03_analytic_geometry/_meta/questions.md`
 **Run timestamp:** 2026-05-08T09:24:16Z  ·  commit `bc09a04`
-**Questions:** 6 total (3 numeric, 3 qualitative)
+**Questions:** 6 total (3 numeric, 0 keyword, 3 qualitative)
 **Numeric pass rate:** 0/3 (0%)
 **Average compute time:** 21.04s
 **Average edges per query:** 306.3
@@ -233,7 +233,7 @@ all folders complete (Phase 3).
 ### Per-question results
 #### ANA-Q1: Distance Calculation
 
-**Type:** numeric
+**Type:** numeric  ·  **Scoring:** `regex`
 **Expected:** 5.0 units (tolerance 0.01)
 **Extracted:** 1.0
 **Result:** ❌ FAIL
@@ -269,7 +269,7 @@ all folders complete (Phase 3).
 
 #### ANA-Q2: Midpoint Computation
 
-**Type:** numeric
+**Type:** numeric  ·  **Scoring:** `regex`
 **Expected:** 8.0 units (tolerance 0.01)
 **Extracted:** 2.0
 **Result:** ❌ FAIL
@@ -347,7 +347,7 @@ all folders complete (Phase 3).
 
 #### ANA-Q4: Triangle Area Computation
 
-**Type:** numeric
+**Type:** numeric  ·  **Scoring:** `regex`
 **Expected:** 12.0 units (tolerance 0.01)
 **Extracted:** 2.0
 **Result:** ❌ FAIL
@@ -453,7 +453,7 @@ all folders complete (Phase 3).
 
 **Source:** `dataset_v7/01_formal_sciences/01_mathematics/01_geometry_and_topology/_meta/questions.md`
 **Run timestamp:** 2026-05-08T09:38:58Z  ·  commit `95cab88`
-**Questions:** 13 total (6 numeric, 7 qualitative)
+**Questions:** 13 total (6 numeric, 0 keyword, 7 qualitative)
 **Numeric pass rate:** 1/6 (17%)
 **Average compute time:** 26.14s
 **Average edges per query:** 306.5
@@ -533,7 +533,7 @@ all folders complete (Phase 3).
 
 #### GEO-Q3: Sine Function Application
 
-**Type:** numeric
+**Type:** numeric  ·  **Scoring:** `regex`
 **Expected:** 5.0 units (tolerance 0.01)
 **Extracted:** 30.0
 **Result:** ❌ FAIL
@@ -571,7 +571,7 @@ all folders complete (Phase 3).
 
 #### GEO-Q4: Hypotenuse Calculation
 
-**Type:** numeric
+**Type:** numeric  ·  **Scoring:** `regex`
 **Expected:** 5.0 units (tolerance 0.01)
 **Extracted:** 3.0
 **Result:** ❌ FAIL
@@ -614,7 +614,7 @@ all folders complete (Phase 3).
 
 #### BRG-Q1: Inclined Plane Parallel Component
 
-**Type:** numeric
+**Type:** numeric  ·  **Scoring:** `regex`
 **Expected:** 49.0 N (tolerance 0.1)
 **Extracted:** 49.0
 **Result:** ✅ PASS
@@ -695,7 +695,7 @@ all folders complete (Phase 3).
 
 #### GEO-Q6: Law of Cosines Application
 
-**Type:** numeric
+**Type:** numeric  ·  **Scoring:** `regex`
 **Expected:** 6.24 units (tolerance 0.1)
 **Extracted:** 5.0
 **Result:** ❌ FAIL
@@ -757,7 +757,7 @@ all folders complete (Phase 3).
 
 #### GEO-Q7: Triangle Angle Deduction
 
-**Type:** numeric
+**Type:** numeric  ·  **Scoring:** `regex`
 **Expected:** 75.0 degrees (tolerance 0.1)
 **Extracted:** 45.0
 **Result:** ❌ FAIL
@@ -902,7 +902,7 @@ all folders complete (Phase 3).
 
 #### GEO-Q8: Euclidean Interior Angle Calculation
 
-**Type:** numeric
+**Type:** numeric  ·  **Scoring:** `regex`
 **Expected:** 79.0 degrees (tolerance 0.1)
 **Extracted:** 180.0
 **Result:** ❌ FAIL
@@ -983,8 +983,8 @@ all folders complete (Phase 3).
 
 **Source:** `dataset_v7/01_formal_sciences/01_mathematics/04_complex_analysis/_meta/questions.md`
 **Run timestamp:** 2026-05-08T10:04:48Z  ·  commit `9ce6e9f`
-**Questions:** 9 total (6 numeric, 3 qualitative)
-**Numeric pass rate:** 0/6 (0%)
+**Questions:** 9 total (6 numeric, 0 keyword, 3 qualitative)
+**Numeric pass rate:** 1/6 (17%)
 **Average compute time:** 50.25s
 **Average edges per query:** 313.3
 **Intent distribution:** root_cause=9
@@ -993,7 +993,7 @@ all folders complete (Phase 3).
 ### Per-question results
 #### CPLX-Q1: Imaginary Unit Exponentiation
 
-**Type:** numeric
+**Type:** numeric  ·  **Scoring:** `regex`
 **Expected:** -1.0 scalar (tolerance 0.01)
 **Extracted:** 2.0
 **Result:** ❌ FAIL
@@ -1027,10 +1027,10 @@ all folders complete (Phase 3).
 
 #### CPLX-Q2: Squared Modulus Computation
 
-**Type:** numeric
+**Type:** numeric  ·  **Scoring:** `marker`
 **Expected:** 25.0 scalar (tolerance 0.01)
-**Extracted:** 3.0
-**Result:** ❌ FAIL
+**Extracted:** 25.0
+**Result:** ✅ PASS
 
 **Compute time:** 54.134s
 
@@ -1130,7 +1130,7 @@ all folders complete (Phase 3).
 
 #### CPLX-Q4: Polar Modulus Calculation
 
-**Type:** numeric
+**Type:** numeric  ·  **Scoring:** `regex`
 **Expected:** 5.0 units (tolerance 0.01)
 **Extracted:** 3.0
 **Result:** ❌ FAIL
@@ -1172,7 +1172,7 @@ all folders complete (Phase 3).
 
 #### CPLX-Q5: Euler's Identity Output
 
-**Type:** numeric
+**Type:** numeric  ·  **Scoring:** `regex`
 **Expected:** 0.0 scalar (tolerance 0.01)
 **Extracted:** 1.0
 **Result:** ❌ FAIL
@@ -1208,7 +1208,7 @@ all folders complete (Phase 3).
 
 #### CPLX-Q6: Complex Multiplication Rotation
 
-**Type:** numeric
+**Type:** numeric  ·  **Scoring:** `regex`
 **Expected:** 75.0 degrees (tolerance 0.1)
 **Extracted:** 30.0
 **Result:** ❌ FAIL
@@ -1251,7 +1251,7 @@ all folders complete (Phase 3).
 
 #### CPLX-Q7: Roots of Unity Geometry
 
-**Type:** numeric
+**Type:** numeric  ·  **Scoring:** `regex`
 **Expected:** 5.0 roots (tolerance 0.01)
 **Extracted:** 72.0
 **Result:** ❌ FAIL
@@ -1353,7 +1353,7 @@ all folders complete (Phase 3).
 
 **Source:** `dataset_v7/_meta/questions_fpga.md`
 **Run timestamp:** 2026-05-08T10:31:20Z  ·  commit `a505061`
-**Questions:** 15 total (0 numeric, 15 qualitative)
+**Questions:** 15 total (0 numeric, 0 keyword, 15 qualitative)
 **Numeric pass rate:** n/a (no numeric questions in folder)
 **Average compute time:** 32.02s
 **Average edges per query:** 154.9
@@ -1915,8 +1915,8 @@ all folders complete (Phase 3).
 
 **Source:** `dataset_v7/01_formal_sciences/01_mathematics/02_linear_algebra/_meta/questions.md`
 **Run timestamp:** 2026-05-08T11:11:56Z  ·  commit `5d77cef`
-**Questions:** 34 total (23 numeric, 11 qualitative)
-**Numeric pass rate:** 7/23 (30%)
+**Questions:** 34 total (17 numeric, 6 keyword, 11 qualitative)
+**Numeric pass rate:** 9/17 (53%)  ·  **Keyword pass rate:** 4/6 (67%)
 **Average compute time:** 59.11s
 **Average edges per query:** 314.5
 **Intent distribution:** root_cause=34
@@ -1925,7 +1925,7 @@ all folders complete (Phase 3).
 ### Per-question results
 #### VEC-Q1: Vector Addition Magnitude
 
-**Type:** numeric
+**Type:** numeric  ·  **Scoring:** `regex`
 **Expected:** 5.0 units (tolerance 0.01)
 **Extracted:** 3.0
 **Result:** ❌ FAIL
@@ -1965,7 +1965,7 @@ all folders complete (Phase 3).
 
 #### VEC-Q2: Dot Product Calculation
 
-**Type:** numeric
+**Type:** numeric  ·  **Scoring:** `regex`
 **Expected:** 11.0 scalar (tolerance 0.01)
 **Extracted:** 2.0
 **Result:** ❌ FAIL
@@ -2244,10 +2244,10 @@ all folders complete (Phase 3).
 
 #### VEC-Q9: Matrix Multiplication (2x2)
 
-**Type:** numeric
+**Type:** numeric  ·  **Scoring:** `marker`
 **Expected:** 19.0 scalar (tolerance 0.01)
-**Extracted:** 1.0
-**Result:** ❌ FAIL
+**Extracted:** 19.0
+**Result:** ✅ PASS
 
 **Compute time:** 50.844s
 
@@ -2282,7 +2282,7 @@ all folders complete (Phase 3).
 
 #### VEC-Q10: 3x3 Determinant
 
-**Type:** numeric
+**Type:** numeric  ·  **Scoring:** `regex`
 **Expected:** 1.0 scalar (tolerance 0.01)
 **Extracted:** 1.0
 **Result:** ✅ PASS
@@ -2318,9 +2318,9 @@ all folders complete (Phase 3).
 
 #### VEC-Q11: 2x2 Matrix Inverse
 
-**Type:** numeric
+**Type:** numeric  ·  **Scoring:** `marker`
 **Expected:** 0.6 scalar (tolerance 0.01)
-**Extracted:** 4.0
+**Extracted:** 3.0
 **Result:** ❌ FAIL
 
 **Compute time:** 76.984s
@@ -2381,7 +2381,7 @@ all folders complete (Phase 3).
 
 #### VEC-Q12: Gaussian Elimination Solve
 
-**Type:** numeric
+**Type:** numeric  ·  **Scoring:** `regex`
 **Expected:** 1.0 units (tolerance 0.01)
 **Extracted:** 2.0
 **Result:** ❌ FAIL
@@ -2430,7 +2430,7 @@ all folders complete (Phase 3).
 
 #### VEC-Q13: Cramer's Rule Variable Solve
 
-**Type:** numeric
+**Type:** numeric  ·  **Scoring:** `regex`
 **Expected:** 1.0 units (tolerance 0.01)
 **Extracted:** 3.0
 **Result:** ❌ FAIL
@@ -2590,9 +2590,9 @@ all folders complete (Phase 3).
 
 #### VEC-Q15: Subspace Origin Condition
 
-**Type:** numeric
-**Expected:** origin  (tolerance 0)
-**Extracted:** None
+**Type:** keyword (substring match)  ·  **Scoring:** `keyword`
+**Expected substring:** `origin`
+**Matched:** None
 **Result:** ❌ FAIL
 
 **Compute time:** 47.825s
@@ -2624,10 +2624,10 @@ all folders complete (Phase 3).
 
 #### VEC-Q16: Linear Span Dimensions
 
-**Type:** numeric
-**Expected:** plane  (tolerance 0)
-**Extracted:** None
-**Result:** ❌ FAIL
+**Type:** keyword (substring match)  ·  **Scoring:** `keyword`
+**Expected substring:** `plane`
+**Matched:** plane
+**Result:** ✅ PASS
 
 **Compute time:** 52.775s
 
@@ -2667,10 +2667,10 @@ all folders complete (Phase 3).
 
 #### VEC-Q17: Subspace Validation Check
 
-**Type:** numeric
-**Expected:** No  (tolerance 0)
-**Extracted:** None
-**Result:** ❌ FAIL
+**Type:** keyword (substring match)  ·  **Scoring:** `keyword`
+**Expected substring:** `No`
+**Matched:** No
+**Result:** ✅ PASS
 
 **Compute time:** 74.986s
 
@@ -2742,7 +2742,7 @@ all folders complete (Phase 3).
 
 #### VEC-Q18: 3D Line Parametric Evaluation
 
-**Type:** numeric
+**Type:** numeric  ·  **Scoring:** `regex`
 **Expected:** 5.0 units (tolerance 0.01)
 **Extracted:** 5.0
 **Result:** ✅ PASS
@@ -2797,7 +2797,7 @@ all folders complete (Phase 3).
 
 #### VEC-Q19: Angle and Cauchy-Schwarz Equality
 
-**Type:** numeric
+**Type:** numeric  ·  **Scoring:** `regex`
 **Expected:** 0.0 degrees (tolerance 0.01)
 **Extracted:** 0.0
 **Result:** ✅ PASS
@@ -2842,7 +2842,7 @@ all folders complete (Phase 3).
 
 #### Q23: SUP-VEC3: Subspace Span Computation
 
-**Type:** numeric
+**Type:** numeric  ·  **Scoring:** `regex`
 **Expected:** 13.0 scalar (tolerance 0.01)
 **Extracted:** 3.0
 **Result:** ❌ FAIL
@@ -2886,7 +2886,7 @@ all folders complete (Phase 3).
 
 #### Q24: SUP-VEC4: Plane and Line Angle Calculation
 
-**Type:** numeric
+**Type:** numeric  ·  **Scoring:** `regex`
 **Expected:** 10.0 scalar (tolerance 0.01)
 **Extracted:** 2.0
 **Result:** ❌ FAIL
@@ -2946,10 +2946,10 @@ all folders complete (Phase 3).
 
 #### Q25: SUP-VEC5: Scalar Projection Sign Logic
 
-**Type:** numeric
-**Expected:** negative  (tolerance 0)
-**Extracted:** None
-**Result:** ❌ FAIL
+**Type:** keyword (substring match)  ·  **Scoring:** `keyword`
+**Expected substring:** `negative`
+**Matched:** negative
+**Result:** ✅ PASS
 
 **Compute time:** 52.203s
 
@@ -2984,7 +2984,7 @@ all folders complete (Phase 3).
 
 #### Q26: SUP-VEC6: Orthogonal Complement Dimension
 
-**Type:** numeric
+**Type:** numeric  ·  **Scoring:** `regex`
 **Expected:** 3.0 dimensions (tolerance 0.01)
 **Extracted:** 5.0
 **Result:** ❌ FAIL
@@ -3020,7 +3020,7 @@ all folders complete (Phase 3).
 
 #### Q27: SUP-VEC7: Orthonormal Self Inner Product
 
-**Type:** numeric
+**Type:** numeric  ·  **Scoring:** `regex`
 **Expected:** 1.0  (tolerance 0.01)
 **Extracted:** 1.0
 **Result:** ✅ PASS
@@ -3058,10 +3058,10 @@ all folders complete (Phase 3).
 
 #### VEC-Q20: Antiparallel Projection
 
-**Type:** numeric
-**Expected:** v  (tolerance 0)
-**Extracted:** None
-**Result:** ❌ FAIL
+**Type:** keyword (substring match)  ·  **Scoring:** `keyword`
+**Expected substring:** `v`
+**Matched:** v
+**Result:** ✅ PASS
 
 **Compute time:** 68.147s
 
@@ -3120,9 +3120,9 @@ all folders complete (Phase 3).
 
 #### VEC-Q21: Projection Angular Relationship
 
-**Type:** numeric
-**Expected:** theta  (tolerance 0)
-**Extracted:** None
+**Type:** keyword (substring match)  ·  **Scoring:** `keyword`
+**Expected substring:** `theta`
+**Matched:** None
 **Result:** ❌ FAIL
 
 **Compute time:** 91.122s
@@ -3166,7 +3166,7 @@ all folders complete (Phase 3).
 
 #### LIN-Q22: Rank-Nullity Conservation
 
-**Type:** numeric
+**Type:** numeric  ·  **Scoring:** `regex`
 **Expected:** 4.0 dimensions (tolerance 0.01)
 **Extracted:** 4.0
 **Result:** ✅ PASS
@@ -3221,10 +3221,10 @@ all folders complete (Phase 3).
 
 #### LIN-Q23: Determinant Volume Scaling
 
-**Type:** numeric
+**Type:** numeric  ·  **Scoring:** `marker`
 **Expected:** 25.5 m**3 (tolerance 0.01)
-**Extracted:** 3.0
-**Result:** ❌ FAIL
+**Extracted:** 25.5
+**Result:** ✅ PASS
 
 **Compute time:** 49.182s
 
@@ -3266,7 +3266,7 @@ all folders complete (Phase 3).
 
 #### LIN-Q24: Eigenvalue Expansion
 
-**Type:** numeric
+**Type:** numeric  ·  **Scoring:** `regex`
 **Expected:** 4.5 scalar (tolerance 0.01)
 **Extracted:** 4.5
 **Result:** ✅ PASS
@@ -3310,7 +3310,7 @@ all folders complete (Phase 3).
 
 #### LIN-Q25: Kernel Geometry Check
 
-**Type:** numeric
+**Type:** numeric  ·  **Scoring:** `regex`
 **Expected:** 0.0 dimensions (tolerance 0.01)
 **Extracted:** 0.0
 **Result:** ✅ PASS

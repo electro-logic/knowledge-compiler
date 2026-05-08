@@ -2048,7 +2048,10 @@
       ],
       "edges_used_count": 288,
       "compute_time_seconds": 30.819,
-      "errors": []
+      "errors": [],
+      "extracted_value": null,
+      "passes_numeric_check": null,
+      "scoring_method": "none"
     },
     {
       "id": "GEO-Q2",
@@ -4237,7 +4240,10 @@
       ],
       "edges_used_count": 309,
       "compute_time_seconds": 28.91,
-      "errors": []
+      "errors": [],
+      "extracted_value": null,
+      "passes_numeric_check": null,
+      "scoring_method": "none"
     },
     {
       "id": "GEO-Q3",
@@ -6432,7 +6438,8 @@
       "compute_time_seconds": 22.115,
       "errors": [],
       "extracted_value": 30.0,
-      "passes_numeric_check": false
+      "passes_numeric_check": false,
+      "scoring_method": "regex"
     },
     {
       "id": "GEO-Q4",
@@ -8480,7 +8487,8 @@
       "compute_time_seconds": 17.506,
       "errors": [],
       "extracted_value": 3.0,
-      "passes_numeric_check": false
+      "passes_numeric_check": false,
+      "scoring_method": "regex"
     },
     {
       "id": "BRG-Q1",
@@ -10661,7 +10669,8 @@
       "compute_time_seconds": 24.044,
       "errors": [],
       "extracted_value": 49.0,
-      "passes_numeric_check": true
+      "passes_numeric_check": true,
+      "scoring_method": "regex"
     },
     {
       "id": "GEO-Q5",
@@ -12878,7 +12887,10 @@
       ],
       "edges_used_count": 313,
       "compute_time_seconds": 35.445,
-      "errors": []
+      "errors": [],
+      "extracted_value": null,
+      "passes_numeric_check": null,
+      "scoring_method": "none"
     },
     {
       "id": "GEO-Q6",
@@ -15073,7 +15085,8 @@
       "compute_time_seconds": 37.24,
       "errors": [],
       "extracted_value": 5.0,
-      "passes_numeric_check": false
+      "passes_numeric_check": false,
+      "scoring_method": "regex"
     },
     {
       "id": "GEO-Q7",
@@ -17268,7 +17281,8 @@
       "compute_time_seconds": 23.057,
       "errors": [],
       "extracted_value": 45.0,
-      "passes_numeric_check": false
+      "passes_numeric_check": false,
+      "scoring_method": "regex"
     },
     {
       "id": "CON-Q1",
@@ -19450,7 +19464,10 @@
       ],
       "edges_used_count": 308,
       "compute_time_seconds": 24.827,
-      "errors": []
+      "errors": [],
+      "extracted_value": null,
+      "passes_numeric_check": null,
+      "scoring_method": "none"
     },
     {
       "id": "CON-Q2",
@@ -21639,7 +21656,10 @@
       ],
       "edges_used_count": 309,
       "compute_time_seconds": 28.979,
-      "errors": []
+      "errors": [],
+      "extracted_value": null,
+      "passes_numeric_check": null,
+      "scoring_method": "none"
     },
     {
       "id": "CON-Q3",
@@ -23856,7 +23876,10 @@
       ],
       "edges_used_count": 313,
       "compute_time_seconds": 15.995,
-      "errors": []
+      "errors": [],
+      "extracted_value": null,
+      "passes_numeric_check": null,
+      "scoring_method": "none"
     },
     {
       "id": "GEO-Q8",
@@ -26051,7 +26074,8 @@
       "compute_time_seconds": 18.287,
       "errors": [],
       "extracted_value": 180.0,
-      "passes_numeric_check": false
+      "passes_numeric_check": false,
+      "scoring_method": "regex"
     },
     {
       "id": "SUP-Q1",
@@ -28268,7 +28292,10 @@
       ],
       "edges_used_count": 313,
       "compute_time_seconds": 32.602,
-      "errors": []
+      "errors": [],
+      "extracted_value": null,
+      "passes_numeric_check": null,
+      "scoring_method": "none"
     }
   ]
 }

@@ -2144,7 +2144,10 @@
       ],
       "edges_used_count": 301,
       "compute_time_seconds": 18.724,
-      "errors": []
+      "errors": [],
+      "extracted_value": null,
+      "passes_numeric_check": null,
+      "scoring_method": "none"
     },
     {
       "id": "MECH-Q2",
@@ -4282,7 +4285,10 @@
       ],
       "edges_used_count": 301,
       "compute_time_seconds": 20.37,
-      "errors": []
+      "errors": [],
+      "extracted_value": null,
+      "passes_numeric_check": null,
+      "scoring_method": "none"
     },
     {
       "id": "MECH-Q3",
@@ -6504,7 +6510,10 @@
       ],
       "edges_used_count": 313,
       "compute_time_seconds": 21.999,
-      "errors": []
+      "errors": [],
+      "extracted_value": null,
+      "passes_numeric_check": null,
+      "scoring_method": "none"
     },
     {
       "id": "MECH-Q4",
@@ -8642,7 +8651,10 @@
       ],
       "edges_used_count": 301,
       "compute_time_seconds": 14.731,
-      "errors": []
+      "errors": [],
+      "extracted_value": null,
+      "passes_numeric_check": null,
+      "scoring_method": "none"
     },
     {
       "id": "MECH-Q5",
@@ -10857,7 +10869,10 @@
       ],
       "edges_used_count": 312,
       "compute_time_seconds": 20.354,
-      "errors": []
+      "errors": [],
+      "extracted_value": null,
+      "passes_numeric_check": null,
+      "scoring_method": "none"
     }
   ]
 }

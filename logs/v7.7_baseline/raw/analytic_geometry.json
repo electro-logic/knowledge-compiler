@@ -2194,7 +2194,8 @@
       "compute_time_seconds": 23.575,
       "errors": [],
       "extracted_value": 1.0,
-      "passes_numeric_check": false
+      "passes_numeric_check": false,
+      "scoring_method": "regex"
     },
     {
       "id": "ANA-Q2",
@@ -4410,7 +4411,8 @@
       "compute_time_seconds": 16.747,
       "errors": [],
       "extracted_value": 2.0,
-      "passes_numeric_check": false
+      "passes_numeric_check": false,
+      "scoring_method": "regex"
     },
     {
       "id": "ANA-Q3",
@@ -6620,7 +6622,10 @@
       ],
       "edges_used_count": 312,
       "compute_time_seconds": 16.64,
-      "errors": []
+      "errors": [],
+      "extracted_value": null,
+      "passes_numeric_check": null,
+      "scoring_method": "none"
     },
     {
       "id": "ANA-Q4",
@@ -8815,7 +8820,8 @@
       "compute_time_seconds": 21.878,
       "errors": [],
       "extracted_value": 2.0,
-      "passes_numeric_check": false
+      "passes_numeric_check": false,
+      "scoring_method": "regex"
     },
     {
       "id": "ANA-Q5",
@@ -10857,7 +10863,10 @@
       ],
       "edges_used_count": 288,
       "compute_time_seconds": 16.723,
-      "errors": []
+      "errors": [],
+      "extracted_value": null,
+      "passes_numeric_check": null,
+      "scoring_method": "none"
     },
     {
       "id": "Q6",
@@ -13046,7 +13055,10 @@
       ],
       "edges_used_count": 309,
       "compute_time_seconds": 30.701,
-      "errors": []
+      "errors": [],
+      "extracted_value": null,
+      "passes_numeric_check": null,
+      "scoring_method": "none"
     }
   ]
 }

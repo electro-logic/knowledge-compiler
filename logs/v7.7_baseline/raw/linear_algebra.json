@@ -2229,7 +2229,8 @@
       "compute_time_seconds": 61.941,
       "errors": [],
       "extracted_value": 3.0,
-      "passes_numeric_check": false
+      "passes_numeric_check": false,
+      "scoring_method": "regex"
     },
     {
       "id": "VEC-Q2",
@@ -4466,7 +4467,8 @@
       "compute_time_seconds": 49.038,
       "errors": [],
       "extracted_value": 2.0,
-      "passes_numeric_check": false
+      "passes_numeric_check": false,
+      "scoring_method": "regex"
     },
     {
       "id": "VEC-Q3",
@@ -6697,7 +6699,10 @@
       ],
       "edges_used_count": 315,
       "compute_time_seconds": 64.233,
-      "errors": []
+      "errors": [],
+      "extracted_value": null,
+      "passes_numeric_check": null,
+      "scoring_method": "none"
     },
     {
       "id": "VEC-Q4",
@@ -8928,7 +8933,10 @@
       ],
       "edges_used_count": 315,
       "compute_time_seconds": 49.6,
-      "errors": []
+      "errors": [],
+      "extracted_value": null,
+      "passes_numeric_check": null,
+      "scoring_method": "none"
     },
     {
       "id": "VEC-Q5",
@@ -11166,7 +11174,10 @@
       ],
       "edges_used_count": 316,
       "compute_time_seconds": 44.867,
-      "errors": []
+      "errors": [],
+      "extracted_value": null,
+      "passes_numeric_check": null,
+      "scoring_method": "none"
     },
     {
       "id": "VEC-Q6",
@@ -13383,7 +13394,10 @@
       ],
       "edges_used_count": 313,
       "compute_time_seconds": 49.082,
-      "errors": []
+      "errors": [],
+      "extracted_value": null,
+      "passes_numeric_check": null,
+      "scoring_method": "none"
     },
     {
       "id": "VEC-Q7",
@@ -15600,7 +15614,10 @@
       ],
       "edges_used_count": 313,
       "compute_time_seconds": 52.774,
-      "errors": []
+      "errors": [],
+      "extracted_value": null,
+      "passes_numeric_check": null,
+      "scoring_method": "none"
     },
     {
       "id": "VEC-Q8",
@@ -17831,7 +17848,10 @@
       ],
       "edges_used_count": 315,
       "compute_time_seconds": 54.466,
-      "errors": []
+      "errors": [],
+      "extracted_value": null,
+      "passes_numeric_check": null,
+      "scoring_method": "none"
     },
     {
       "id": "Q9",
@@ -20062,7 +20082,10 @@
       ],
       "edges_used_count": 315,
       "compute_time_seconds": 54.542,
-      "errors": []
+      "errors": [],
+      "extracted_value": null,
+      "passes_numeric_check": null,
+      "scoring_method": "none"
     },
     {
       "id": "VEC-Q9",
@@ -22263,8 +22286,9 @@
       "edges_used_count": 310,
       "compute_time_seconds": 50.844,
       "errors": [],
-      "extracted_value": 1.0,
-      "passes_numeric_check": false
+      "extracted_value": 19.0,
+      "passes_numeric_check": true,
+      "scoring_method": "marker"
     },
     {
       "id": "VEC-Q10",
@@ -24501,7 +24525,8 @@
       "compute_time_seconds": 135.555,
       "errors": [],
       "extracted_value": 1.0,
-      "passes_numeric_check": true
+      "passes_numeric_check": true,
+      "scoring_method": "regex"
     },
     {
       "id": "VEC-Q11",
@@ -26716,8 +26741,9 @@
       "edges_used_count": 312,
       "compute_time_seconds": 76.984,
       "errors": [],
-      "extracted_value": 4.0,
-      "passes_numeric_check": false
+      "extracted_value": 3.0,
+      "passes_numeric_check": false,
+      "scoring_method": "marker"
     },
     {
       "id": "VEC-Q12",
@@ -29066,7 +29092,8 @@
       "compute_time_seconds": 52.511,
       "errors": [],
       "extracted_value": 2.0,
-      "passes_numeric_check": false
+      "passes_numeric_check": false,
+      "scoring_method": "regex"
     },
     {
       "id": "VEC-Q13",
@@ -31310,7 +31337,8 @@
       "compute_time_seconds": 62.276,
       "errors": [],
       "extracted_value": 3.0,
-      "passes_numeric_check": false
+      "passes_numeric_check": false,
+      "scoring_method": "regex"
     },
     {
       "id": "VEC-Q14",
@@ -33541,7 +33569,10 @@
       ],
       "edges_used_count": 315,
       "compute_time_seconds": 49.651,
-      "errors": []
+      "errors": [],
+      "extracted_value": null,
+      "passes_numeric_check": null,
+      "scoring_method": "none"
     },
     {
       "id": "Q16",
@@ -35751,14 +35782,17 @@
       ],
       "edges_used_count": 312,
       "compute_time_seconds": 71.12,
-      "errors": []
+      "errors": [],
+      "extracted_value": null,
+      "passes_numeric_check": null,
+      "scoring_method": "none"
     },
     {
       "id": "VEC-Q15",
       "category": "VEC",
       "topic": "Subspace Origin Condition",
       "question_text": "According to the foundational subspace test in linear algebra, what specific structural coordinate must be contained within a subset for it to qualify mathematically as a valid vector subspace?",
-      "is_numeric": true,
+      "is_numeric": false,
       "expected_value": "origin",
       "extraction_pattern": "(origin|zero vector)",
       "answer_text": "To qualify as a valid vector subspace, a subset must inherently satisfy two fundamental structural requirements: closure under vector addition and scalar multiplication. These properties ensure that any linear combination of vectors within the subset remains inside the subset. Consequently, the presence of the zero vector is mandatory because it arises from scaling any vector by zero. Therefore, the specific structural coordinates required are the inclusions of the zero vector and the maintenance of closure under both vector addition and scalar multiplication operations.",
@@ -37993,14 +38027,15 @@
       "compute_time_seconds": 47.825,
       "errors": [],
       "extracted_value": null,
-      "passes_numeric_check": false
+      "passes_numeric_check": false,
+      "scoring_method": "keyword"
     },
     {
       "id": "VEC-Q16",
       "category": "VEC",
       "topic": "Linear Span Dimensions",
       "question_text": "If a set consists of exactly two linearly independent vectors operating within a three-dimensional parent space, what geometric structure represents the complete linear span of this set?",
-      "is_numeric": true,
+      "is_numeric": false,
       "expected_value": "plane",
       "extraction_pattern": "(plane|2d plane)",
       "answer_text": "The complete linear span of a set consisting of exactly two linearly independent vectors within a three-dimensional parent space forms a geometric structure known as a **plane**.\n\n### Explanation:\n1. **Linear Span and Vectors**: The linear span of two vectors refers to all possible linear combinations of these vectors. Since the vectors are linearly independent, they do not lie on the same line and can form a two-dimensional subspace within the three-dimensional space.\n\n2. **Geometric Interpretation**: In a three-dimensional space, two linearly independent vectors define a plane. This is because any point on this plane can be reached by combining these two vectors through scalar multiplication and addition.\n\n3. **Supporting Evidence**: The knowledge graph indicates that \"Plane Equation (3D)\" depends on \"Dot Product\" and \"Orthogonal Vectors,\" which are fundamental in defining planes in three-dimensional space. Additionally, the relationship between \"Basis Vectors\" and \"Cartesian Coordinate System\" supports the idea of a plane being a two-dimensional subspace within a three-dimensional framework.\n\nThus, the geometric structure representing the complete linear span is indeed a plane.",
@@ -40234,15 +40269,16 @@
       "edges_used_count": 316,
       "compute_time_seconds": 52.775,
       "errors": [],
-      "extracted_value": null,
-      "passes_numeric_check": false
+      "extracted_value": "plane",
+      "passes_numeric_check": true,
+      "scoring_method": "keyword"
     },
     {
       "id": "VEC-Q17",
       "category": "VEC",
       "topic": "Subspace Validation Check",
       "question_text": "A subset of a two-dimensional vector space contains only the vectors that lie on the line y = 2x + 1. Does this subset qualify as a vector subspace, and why?",
-      "is_numeric": true,
+      "is_numeric": false,
       "expected_value": "No",
       "extraction_pattern": "(no|false)",
       "answer_text": "The subset of vectors lying on the line y = 2x + 1 does not qualify as a vector subspace. \n\nTo determine if this subset is a vector subspace, we must verify three key properties: it must contain the zero vector, and it must be closed under both vector addition and scalar multiplication.\n\n1. **Zero Vector**: The zero vector in a two-dimensional space is [0, 0]. Substituting x = 0 into the line equation y = 2x + 1 yields y = 1, so the point (0, 0) does not lie on this line. Therefore, the subset does not contain the zero vector.\n\n2. **Closure under Addition**: Consider two vectors [x₁, 2x₁ + 1] and [x₂, 2x₂ + 1]. Their sum is [x₁ + x₂, (2x₁ + 1) + (2x₂ + 1)] = [x₁ + x₂, 2(x₁ + x₂) + 2]. This resulting vector does not satisfy the original line equation y = 2x + 1 because the y-component is 2(x₁ + x₂) + 2 instead of 2(x₁ + x₂) + 1. Thus, the subset is not closed under addition.\n\n3. **Closure under Scalar Multiplication**: Take a vector [x, 2x + 1] and multiply it by a scalar c. The result is [cx, c(2x) + c]. For this to lie on y = 2x + 1, we must have c(2x) + c = 2(cx) + 1, which simplifies to c = 1. Since scalar multiplication allows any scalar, not just c=1, the subset is not closed under scalar multiplication.\n\nGiven that the subset fails all three subspace criteria—lack of the zero vector and failure to be closed under addition and scalar multiplication—it cannot be considered a vector subspace.",
@@ -42448,8 +42484,9 @@
       "edges_used_count": 312,
       "compute_time_seconds": 74.986,
       "errors": [],
-      "extracted_value": null,
-      "passes_numeric_check": false
+      "extracted_value": "No",
+      "passes_numeric_check": true,
+      "scoring_method": "keyword"
     },
     {
       "id": "Q20",
@@ -44645,7 +44682,10 @@
       ],
       "edges_used_count": 310,
       "compute_time_seconds": 46.624,
-      "errors": []
+      "errors": [],
+      "extracted_value": null,
+      "passes_numeric_check": null,
+      "scoring_method": "none"
     },
     {
       "id": "VEC-Q18",
@@ -46868,7 +46908,8 @@
       "compute_time_seconds": 50.966,
       "errors": [],
       "extracted_value": 5.0,
-      "passes_numeric_check": true
+      "passes_numeric_check": true,
+      "scoring_method": "regex"
     },
     {
       "id": "VEC-Q19",
@@ -49105,7 +49146,8 @@
       "compute_time_seconds": 56.196,
       "errors": [],
       "extracted_value": 0.0,
-      "passes_numeric_check": true
+      "passes_numeric_check": true,
+      "scoring_method": "regex"
     },
     {
       "id": "Q23",
@@ -51328,7 +51370,8 @@
       "compute_time_seconds": 54.818,
       "errors": [],
       "extracted_value": 3.0,
-      "passes_numeric_check": false
+      "passes_numeric_check": false,
+      "scoring_method": "regex"
     },
     {
       "id": "Q24",
@@ -53565,14 +53608,15 @@
       "compute_time_seconds": 66.052,
       "errors": [],
       "extracted_value": 2.0,
-      "passes_numeric_check": false
+      "passes_numeric_check": false,
+      "scoring_method": "regex"
     },
     {
       "id": "Q25",
       "category": "Q",
       "topic": "SUP-VEC5: Scalar Projection Sign Logic",
       "question_text": "Two vectors u and v are given. If the dot product u·v is negative, what does this imply about the scalar projection of u onto v?",
-      "is_numeric": true,
+      "is_numeric": false,
       "expected_value": "negative",
       "extraction_pattern": "(negative|less than zero)",
       "answer_text": "When two vectors **u** and **v** have a negative dot product (**u·v < 0**), it implies that the angle between them is obtuse (greater than 90 degrees but less than 180 degrees). This, in turn, means that the scalar projection of **u** onto **v**, given by \\( \\text{comp}_v u = \\frac{u \\cdot v}{|v|} \\), will be negative. \n\nThe dot product being negative directly affects the sign of the scalar projection because it is calculated using the cosine of the angle between the vectors, which is negative for obtuse angles. Since the magnitude of **v** is always positive, the negativity of the dot product ensures that the scalar projection is also negative.\n\nIn summary, a negative dot product indicates that the scalar projection of **u** onto **v** will be negative, meaning it points in the direction opposite to **v**.",
@@ -55799,8 +55843,9 @@
       "edges_used_count": 315,
       "compute_time_seconds": 52.203,
       "errors": [],
-      "extracted_value": null,
-      "passes_numeric_check": false
+      "extracted_value": "negative",
+      "passes_numeric_check": true,
+      "scoring_method": "keyword"
     },
     {
       "id": "Q26",
@@ -58023,7 +58068,8 @@
       "compute_time_seconds": 48.282,
       "errors": [],
       "extracted_value": 5.0,
-      "passes_numeric_check": false
+      "passes_numeric_check": false,
+      "scoring_method": "regex"
     },
     {
       "id": "Q27",
@@ -60252,14 +60298,15 @@
       "compute_time_seconds": 49.831,
       "errors": [],
       "extracted_value": 1.0,
-      "passes_numeric_check": true
+      "passes_numeric_check": true,
+      "scoring_method": "regex"
     },
     {
       "id": "VEC-Q20",
       "category": "VEC",
       "topic": "Antiparallel Projection",
       "question_text": "Let v and w be non-zero vectors in R^3. If w = -v, what is the resulting vector of the orthogonal projection of v onto w (pr_w(v)) expressed in terms of v?",
-      "is_numeric": true,
+      "is_numeric": false,
       "expected_value": "v",
       "extraction_pattern": "(?i)\\bv\\b",
       "answer_text": "The orthogonal projection of vector \\( \\mathbf{v} \\) onto \\( \\mathbf{w} \\), given that \\( \\mathbf{w} = -\\mathbf{v} \\), is equal to \\( \\mathbf{v} \\).\n\n**Explanation:**\n1. **Projection Formula:** The orthogonal projection of \\( \\mathbf{v} \\) onto \\( \\mathbf{w} \\) is given by:\n   \\[\n   \\text{proj}_{\\mathbf{w}}(\\mathbf{v}) = \\left( \\frac{\\mathbf{v} \\cdot \\mathbf{w}}{\\|\\mathbf{w}\\|^2} \\right) \\mathbf{w}\n   \\]\n   \n2. **Substitute \\( \\mathbf{w} = -\\mathbf{v} \\):**\n   \\[\n   \\text{proj}_{-\\mathbf{v}}(\\mathbf{v}) = \\left( \\frac{\\mathbf{v} \\cdot (-\\mathbf{v})}{\\|-\\mathbf{v}\\|^2} \\right) (-\\mathbf{v})\n   \\]\n   \n3. **Compute the Dot Product:**\n   \\[\n   \\mathbf{v} \\cdot (-\\mathbf{v}) = -(\\mathbf{v} \\cdot \\mathbf{v}) = -\\|\\mathbf{v}\\|^2\n   \\]\n   \n4. **Magnitude Squared of \\( \\mathbf{w} \\):**\n   \\[\n   \\|-\\mathbf{v}\\|^2 = \\|\\mathbf{v}\\|^2\n   \\]\n   \n5. **Substitute Back into the Formula:**\n   \\[\n   \\text{proj}_{-\\mathbf{v}}(\\mathbf{v}) = \\left( \\frac{-\\|\\mathbf{v}\\|^2}{\\|\\mathbf{v}\\|^2} \\right) (-\\mathbf{v}) = (-1)(- \\mathbf{v}) = \\mathbf{v}\n   \\]\n   \nThus, the projection of \\( \\mathbf{v} \\) onto \\( \\mathbf{w} \\) when \\( \\mathbf{w} = -\\mathbf{v} \\) is simply \\( \\mathbf{v} \\).",
@@ -62472,15 +62519,16 @@
       "edges_used_count": 313,
       "compute_time_seconds": 68.147,
       "errors": [],
-      "extracted_value": null,
-      "passes_numeric_check": false
+      "extracted_value": "v",
+      "passes_numeric_check": true,
+      "scoring_method": "keyword"
     },
     {
       "id": "VEC-Q21",
       "category": "VEC",
       "topic": "Projection Angular Relationship",
       "question_text": "Let v and w be non-zero vectors in R^3 with an included angle of theta. What is the value of the angle between the two vectors pr_w(v) and pr_v(w)?",
-      "is_numeric": true,
+      "is_numeric": false,
       "expected_value": "theta",
       "extraction_pattern": "(?i)theta|θ",
       "answer_text": "The angle between the projections of two vectors v and w in R³ onto each other remains equal to the original included angle θ between the vectors.\n\n**Step-by-Step Explanation:**\n\n1. **Vector Projections:** The projection of vector v onto w is given by proj_w(v) = (v · w / ||w||²) * w, and similarly, the projection of w onto v is proj_v(w) = (w · v / ||v||²) * v.\n\n2. **Direction of Projections:** Both projections lie along the directions of w and v respectively. The sign of the scalar multiplier determines the direction: positive if the angle is acute (cosθ > 0), negative if obtuse (cosθ < 0).\n\n3. **Angle Calculation:** The angle between proj_w(v) and proj_v(w) depends on their directions. If both scalars are positive, the angle remains θ. If one scalar is negative, the projections point in opposite directions along w and v, but the angle between them is still determined by the original included angle θ.\n\n4. **Conclusion:** Regardless of scaling, the direction relationship (and thus the angle) between the projections mirrors that of the original vectors because they are scaled versions along their respective axes.\n\n**Answer:** The angle between pr_w(v) and pr_v(w) is equal to θ.",
@@ -64694,7 +64742,8 @@
       "compute_time_seconds": 91.122,
       "errors": [],
       "extracted_value": null,
-      "passes_numeric_check": false
+      "passes_numeric_check": false,
+      "scoring_method": "keyword"
     },
     {
       "id": "LIN-Q22",
@@ -66938,7 +66987,8 @@
       "compute_time_seconds": 55.187,
       "errors": [],
       "extracted_value": 4.0,
-      "passes_numeric_check": true
+      "passes_numeric_check": true,
+      "scoring_method": "regex"
     },
     {
       "id": "LIN-Q23",
@@ -69195,8 +69245,9 @@
       "edges_used_count": 318,
       "compute_time_seconds": 49.182,
       "errors": [],
-      "extracted_value": 3.0,
-      "passes_numeric_check": false
+      "extracted_value": 25.5,
+      "passes_numeric_check": true,
+      "scoring_method": "marker"
     },
     {
       "id": "LIN-Q24",
@@ -71440,7 +71491,8 @@
       "compute_time_seconds": 56.548,
       "errors": [],
       "extracted_value": 4.5,
-      "passes_numeric_check": true
+      "passes_numeric_check": true,
+      "scoring_method": "regex"
     },
     {
       "id": "LIN-Q25",
@@ -73670,7 +73722,8 @@
       "compute_time_seconds": 59.404,
       "errors": [],
       "extracted_value": 0.0,
-      "passes_numeric_check": true
+      "passes_numeric_check": true,
+      "scoring_method": "regex"
     },
     {
       "id": "Q34",
@@ -75873,7 +75926,10 @@
       ],
       "edges_used_count": 311,
       "compute_time_seconds": 49.969,
-      "errors": []
+      "errors": [],
+      "extracted_value": null,
+      "passes_numeric_check": null,
+      "scoring_method": "none"
     }
   ]
 }

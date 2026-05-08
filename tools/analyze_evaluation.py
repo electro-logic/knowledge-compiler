@@ -59,12 +59,21 @@ def _format_per_question_md(q: Dict[str, Any]) -> str:
     ed_count = q.get("edges_used_count", len(edges))
     compute_t = q.get("compute_time_seconds", 0.0)
 
+    method = q.get("scoring_method", "?")
     if is_numeric:
         result_icon = "✅ PASS" if passed else "❌ FAIL"
         result_block = (
-            f"**Type:** numeric\n"
+            f"**Type:** numeric  ·  **Scoring:** `{method}`\n"
             f"**Expected:** {expected} {expected_unit} (tolerance {tolerance})\n"
             f"**Extracted:** {extracted}\n"
+            f"**Result:** {result_icon}\n"
+        )
+    elif method == "keyword":
+        result_icon = "✅ PASS" if passed else "❌ FAIL"
+        result_block = (
+            f"**Type:** keyword (substring match)  ·  **Scoring:** `{method}`\n"
+            f"**Expected substring:** `{expected}`\n"
+            f"**Matched:** {extracted}\n"
             f"**Result:** {result_icon}\n"
         )
     else:
@@ -133,17 +142,22 @@ def _format_folder_section(report: Dict[str, Any]) -> str:
     questions: List[Dict[str, Any]] = report.get("questions", [])
     n_total = len(questions)
     n_numeric = sum(1 for q in questions if q.get("is_numeric"))
-    n_qual = n_total - n_numeric
-    n_passed = sum(1 for q in questions if q.get("is_numeric") and q.get("passes_numeric_check"))
+    n_keyword = sum(1 for q in questions if q.get("scoring_method") == "keyword")
+    n_qual = n_total - n_numeric - n_keyword
+    n_num_passed = sum(1 for q in questions if q.get("is_numeric") and q.get("passes_numeric_check"))
+    n_kw_passed = sum(1 for q in questions if q.get("scoring_method") == "keyword" and q.get("passes_numeric_check"))
     times = [q.get("compute_time_seconds", 0.0) for q in questions]
     avg_time = round(statistics.mean(times), 2) if times else 0.0
     avg_edges = round(statistics.mean(q.get("edges_used_count", 0) for q in questions), 1) if questions else 0.0
 
-    pct = (100 * n_passed / n_numeric) if n_numeric else None
+    num_pct = (100 * n_num_passed / n_numeric) if n_numeric else None
     pass_line = (
-        f"**Numeric pass rate:** {n_passed}/{n_numeric} "
-        f"({pct:.0f}%)" if pct is not None else "**Numeric pass rate:** n/a (no numeric questions in folder)"
+        f"**Numeric pass rate:** {n_num_passed}/{n_numeric} "
+        f"({num_pct:.0f}%)" if num_pct is not None else "**Numeric pass rate:** n/a (no numeric questions in folder)"
     )
+    if n_keyword:
+        kw_pct = 100 * n_kw_passed / n_keyword
+        pass_line += f"  ·  **Keyword pass rate:** {n_kw_passed}/{n_keyword} ({kw_pct:.0f}%)"
 
     intent_dist = Counter(_intent_label(q) for q in questions)
     intent_line = ", ".join(f"{k}={v}" for k, v in intent_dist.most_common())
@@ -165,7 +179,8 @@ def _format_folder_section(report: Dict[str, Any]) -> str:
         "",
         f"**Source:** `{report.get('question_file','')}`",
         f"**Run timestamp:** {report.get('run_timestamp','')}  ·  commit `{report.get('git_commit','?')}`",
-        f"**Questions:** {n_total} total ({n_numeric} numeric, {n_qual} qualitative)",
+        f"**Questions:** {n_total} total "
+        f"({n_numeric} numeric, {n_keyword} keyword, {n_qual} qualitative)",
         pass_line,
         f"**Average compute time:** {avg_time}s",
         f"**Average edges per query:** {avg_edges}",

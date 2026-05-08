@@ -627,7 +627,10 @@
       ],
       "edges_used_count": 85,
       "compute_time_seconds": 28.417,
-      "errors": []
+      "errors": [],
+      "extracted_value": null,
+      "passes_numeric_check": null,
+      "scoring_method": "none"
     },
     {
       "id": "TOPIC1-Q2",
@@ -1402,7 +1405,10 @@
       ],
       "edges_used_count": 107,
       "compute_time_seconds": 16.852,
-      "errors": []
+      "errors": [],
+      "extracted_value": null,
+      "passes_numeric_check": null,
+      "scoring_method": "none"
     },
     {
       "id": "TOPIC2-Q1",
@@ -2037,7 +2043,10 @@
       ],
       "edges_used_count": 87,
       "compute_time_seconds": 22.624,
-      "errors": []
+      "errors": [],
+      "extracted_value": null,
+      "passes_numeric_check": null,
+      "scoring_method": "none"
     },
     {
       "id": "TOPIC2-Q2",
@@ -2637,7 +2646,10 @@
       ],
       "edges_used_count": 82,
       "compute_time_seconds": 20.7,
-      "errors": []
+      "errors": [],
+      "extracted_value": null,
+      "passes_numeric_check": null,
+      "scoring_method": "none"
     },
     {
       "id": "TOPIC3-Q1",
@@ -3279,7 +3291,10 @@
       ],
       "edges_used_count": 88,
       "compute_time_seconds": 20.975,
-      "errors": []
+      "errors": [],
+      "extracted_value": null,
+      "passes_numeric_check": null,
+      "scoring_method": "none"
     },
     {
       "id": "TOPIC3-Q2",
@@ -4047,7 +4062,10 @@
       ],
       "edges_used_count": 106,
       "compute_time_seconds": 32.232,
-      "errors": []
+      "errors": [],
+      "extracted_value": null,
+      "passes_numeric_check": null,
+      "scoring_method": "none"
     },
     {
       "id": "TOPIC4-Q1",
@@ -4703,7 +4721,10 @@
       ],
       "edges_used_count": 90,
       "compute_time_seconds": 31.991,
-      "errors": []
+      "errors": [],
+      "extracted_value": null,
+      "passes_numeric_check": null,
+      "scoring_method": "none"
     },
     {
       "id": "TOPIC5-Q1",
@@ -7263,7 +7284,10 @@
       ],
       "edges_used_count": 362,
       "compute_time_seconds": 28.964,
-      "errors": []
+      "errors": [],
+      "extracted_value": null,
+      "passes_numeric_check": null,
+      "scoring_method": "none"
     },
     {
       "id": "TOPIC5-Q2",
@@ -9480,7 +9504,10 @@
       ],
       "edges_used_count": 313,
       "compute_time_seconds": 17.066,
-      "errors": []
+      "errors": [],
+      "extracted_value": null,
+      "passes_numeric_check": null,
+      "scoring_method": "none"
     },
     {
       "id": "TOPIC6-Q1",
@@ -12103,7 +12130,10 @@
       ],
       "edges_used_count": 371,
       "compute_time_seconds": 24.557,
-      "errors": []
+      "errors": [],
+      "extracted_value": null,
+      "passes_numeric_check": null,
+      "scoring_method": "none"
     },
     {
       "id": "TOPIC6-Q2",
@@ -12850,7 +12880,10 @@
       ],
       "edges_used_count": 103,
       "compute_time_seconds": 20.033,
-      "errors": []
+      "errors": [],
+      "extracted_value": null,
+      "passes_numeric_check": null,
+      "scoring_method": "none"
     },
     {
       "id": "TOPIC7-Q1",
@@ -13464,7 +13497,10 @@
       ],
       "edges_used_count": 84,
       "compute_time_seconds": 21.469,
-      "errors": []
+      "errors": [],
+      "extracted_value": null,
+      "passes_numeric_check": null,
+      "scoring_method": "none"
     },
     {
       "id": "TOPIC8-Q1",
@@ -15303,7 +15339,10 @@
       ],
       "edges_used_count": 259,
       "compute_time_seconds": 51.499,
-      "errors": []
+      "errors": [],
+      "extracted_value": null,
+      "passes_numeric_check": null,
+      "scoring_method": "none"
     },
     {
       "id": "TOPIC9-Q1",
@@ -15910,7 +15949,10 @@
       ],
       "edges_used_count": 83,
       "compute_time_seconds": 78.68,
-      "errors": []
+      "errors": [],
+      "extracted_value": null,
+      "passes_numeric_check": null,
+      "scoring_method": "none"
     },
     {
       "id": "TOPIC10-Q1",
@@ -16657,7 +16699,10 @@
       ],
       "edges_used_count": 103,
       "compute_time_seconds": 64.178,
-      "errors": []
+      "errors": [],
+      "extracted_value": null,
+      "passes_numeric_check": null,
+      "scoring_method": "none"
     }
   ]
 }
