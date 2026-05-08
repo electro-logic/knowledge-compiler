@@ -1,3 +1,29 @@
+# v7.6.5 → v7.6.6 Clean Baseline
+
+## Update notes (v7.6.6, 2026-05-08)
+
+The 24 `context_scope: Mathematics` warnings flagged in v7.6.5 were swept mechanically via `tools/sweep_context_scope.py`. All cross-subdomain and cross-pillar bridges now carry the target's canonical subdomain name as `context_scope` — `Linear Algebra`, `Geometry And Topology`, `Analytic Geometry`, `Classical Mechanics`. **Linter is fully clean: 0 errors, 0 warnings, 135/135 files passing.**
+
+The sweep needed two passes: the script's first canonicalization kept "and" lowercase, but the linter capitalises every word. The 13 resulting `Geometry and Topology` warnings were resolved by a second pass (`--allow-any`) that normalised the casing to `Geometry And Topology`. Lesson logged for future scripted corrections: the linter source — not the sprint prompt's reference snippet — is canonical.
+
+The change is metadata-only. Bridge-tier distribution, node count, and si_unit population are unchanged from v7.6.5; only the value of `context_scope` on 28 bridge edges changed. Relink completed in 218 seconds (atomic regen + 8 glossary cache hits). Benchmarks NOT re-run in v7.6.6 — runtime impact of the change is zero (v7.7 is the first sprint that consumes context_scope at traversal time). Sprint scope explicitly allowed skipping; v7.7's first action will reconfirm.
+
+### v7.6.6 final state
+- 127 atomic files (unchanged)
+- 8 glossaries (unchanged)
+- **0 linter errors, 0 linter warnings (down from 24)**
+- 0 dangling references
+- Bridge distribution: **408 / 19 / 9** (same_subdomain / cross_subdomain / cross_pillar) — unchanged
+- 266 nodes / 436 edges — unchanged
+- 13 si_unit nodes — unchanged
+- Cross-subdomain context_scope values: `Geometry And Topology` (13), `Analytic Geometry` (4), `Linear Algebra` (2)
+- Cross-pillar context_scope values: `Linear Algebra` (5), `Classical Mechanics` (4)
+- Relink time: **218 s** (3.6 min) — under the v7.6.5 cold-rebuild floor of 58 min, well within the v7.6.6 budget
+
+This is the v7.7 measurement reference. Bridge-aware traversal lands against a corpus that lints completely clean.
+
+---
+
 # v7.6.5 Clean Baseline
 
 Tagged from: `cfab273` (v7.6.5 commit will sit on top)

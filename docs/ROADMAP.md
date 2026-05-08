@@ -1,12 +1,18 @@
 # Knowledge Compiler — Roadmap
 
 **Status:** Living document. Reflects intent, not commitment. Updated at the end of each shipped phase.
-**Current release:** v7.6.5 (Corpus integrity finalization: cog_psych residual fixes, body-length spec updated to 180–300/380, fresh cold rebuild, baseline benchmark numbers committed for v7.7 reference)
+**Current release:** v7.6.6 (Context scope cleanup sweep: 24+13 mechanical patches via tools/sweep_context_scope.py; corpus is now linter-clean — 0 errors, 0 warnings, 135/135 files passing; bridge tier 408/19/9 unchanged; relink only, no rebuild)
 **Last updated:** 2026-05-08
 
 This document is forward-looking. The ground truth for what shipped is `CHANGELOG.md`; the rationale per release lives in `docs/release notes.md`.
 
 The plan below replaces the previous v7.7-onward plan after considering the v8.0 / v9.0 strategic specs. The decision was to **defer the full v8.0 strategic redesign** (full flattened-AST `SymbolicModule`, damped exponential consensus formula, MoE federation, sandboxed Conjecture Engine, strict SVG pipeline) and instead cherry-pick two specific, low-risk ideas from it. The rest is parked under a v9.0 R&D track to be revisited when the corpus and hardware envelope warrant it. See "Deferred Work" at the bottom for rationale.
+
+---
+
+## v7.6.6 — Context Scope Cleanup Sweep ✅ shipped
+
+Mechanically swept the 24 `context_scope: Mathematics` warnings the v7.6.5 baseline left behind. Disposable `tools/sweep_context_scope.py` patches each offending YAML field with the target's canonical subdomain name (Linear Algebra, Geometry And Topology, Analytic Geometry, Classical Mechanics). Required two passes — the first script canonicalisation kept "and" lowercase, but the linter capitalises every word; second pass with `--allow-any` cleared the 13 casing residuals. Relink only (218 s, no LLM cost). Final state: 0 linter errors, 0 warnings, 135/135 files passing. Bridge tier 408/19/9 and graph totals (266 nodes / 436 edges) unchanged. v7.7 unblocked against a provably linter-clean corpus.
 
 ---
 
@@ -294,6 +300,7 @@ Client-side Markov RWR with live recalculation as users tweak edge probabilities
 | Validation tightening (causality_type, context_scope, confidence) | v7.6.4 | ✅ shipped |
 | Web UI v6.8 (Cleanup tab, v7.6.x field surfacing, linter --json) | webui v6.8 | ✅ shipped |
 | Corpus integrity finalization, body-length spec update, clean baseline | v7.6.5 | ✅ shipped |
+| Context scope cleanup sweep (linter-clean: 0/0/135) | v7.6.6 | ✅ shipped |
 | Bridge-aware traversal (3 tiers) + deterministic glossary loader | v7.7.0 | planned |
 | Linear algebra + complex analysis batch | v7.8.0 | authored, awaiting v7.6.2 |
 | Calculus subdomain | v7.8.1 | planned |

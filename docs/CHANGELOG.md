@@ -5,6 +5,34 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [7.6.6] — 2026-05-08
+
+### Mechanical sweep of 24 context_scope warnings → linter-clean baseline
+
+v7.6.5 closed at 0 errors, 24 warnings — all uniform: cross-subdomain / cross-pillar bridges using `context_scope: Mathematics` where the linter (per `dataset.md`) expected the target's specific subdomain name. v7.6.6 sweeps them.
+
+#### Changes
+- **`tools/sweep_context_scope.py`** added (disposable). Builds a node_id → canonical-context map from the corpus directory tree; finds relations whose context_scope disagrees with the target's canonical context; surgically patches the offending lines via a regex anchored on `target_node_id`. Dry-run flag is non-negotiable.
+- **24 `Mathematics` mismatches → canonical subdomain names** (Linear Algebra, Geometry And Topology, Analytic Geometry) across 20 atomic files: 5 in linear_algebra, 5 in analytic_geometry, 4 in complex_analysis, 2 in geometry_and_topology, 4 in classical_mechanics. The 5 mechanics→math edges are cross-pillar; the rest are cross-subdomain within math.
+- **13 second-pass casing fixes** (`Geometry and Topology` → `Geometry And Topology`). The script's first canonicalisation kept "and" lowercase; the linter capitalises every word. After fixing the canonicalisation function and re-running with `--allow-any`, all 13 fell out.
+
+#### Verification
+- Linter post-sweep: **0 errors, 0 warnings, 135/135 files passing** ✓
+- Relink: 218 s (3.6 min, atomic regen + 8 glossary cache hits, no LLM cost).
+- Bridge tier distribution: **408 / 19 / 9** — unchanged from v7.6.5 ✓
+- DB cross-subdomain context_scope values: `Geometry And Topology` (13), `Analytic Geometry` (4), `Linear Algebra` (2). DB cross-pillar values: `Linear Algebra` (5), `Classical Mechanics` (4). Zero `Mathematics` on bridges ✓
+- Graph totals: 266 nodes / 436 edges, 13 si_unit — unchanged ✓
+- Benchmarks NOT re-run (sprint-allowed skip; the change is metadata-only and v7.7 is the first sprint that consumes context_scope at traversal time).
+
+#### Lesson
+The sprint prompt's reference snippet for `directory_to_canonical_context` kept "and" lowercase; the linter source uses `" ".join(w.capitalize() for w in m.group(1).split("_"))` which capitalises every word. **The linter's canonicalisation is the canonical reference**, not the prompt's snippet. The script was corrected to match.
+
+#### Files touched
+NEW: `tools/sweep_context_scope.py`.
+MODIFIED: 20 atomic files (16 in formal_sciences/01_mathematics/, 4 in classical_mechanics); `logs/v7.6.5/BASELINE.md` (v7.6.6 update section); `docs/CHANGELOG.md`, `docs/release notes.md`, `docs/ROADMAP.md`.
+
+---
+
 ## [7.6.5] — 2026-05-08
 
 ### Corpus integrity finalization + clean v7.7 baseline

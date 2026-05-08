@@ -2,6 +2,37 @@
 
 ---
 
+# v7.6.6 — Context Scope Cleanup Sweep
+
+**Release Date:** May 2026
+**Theme:** Mechanically clean the 24 residual `context_scope: Mathematics` warnings the v7.6.5 baseline reported. Land v7.7 against a provably linter-clean corpus.
+
+## Why This Release
+
+v7.6.5 shipped at 0 linter errors, 24 warnings — all cross-subdomain / cross-pillar bridges using the pillar-level name `Mathematics` where the linter expects the target's specific subdomain name (`Linear Algebra`, `Geometry And Topology`, `Analytic Geometry`). It was logged as a v7.7 follow-up; v7.6.6 collapses it into a 30-minute mechanical sweep instead, so v7.7's bridge-aware traversal lands on top of a fully clean baseline.
+
+## What Shipped
+
+**`tools/sweep_context_scope.py`** — a disposable script that walks the corpus, computes each node's canonical context from its directory location, finds relations whose stored `context_scope` disagrees, and patches the offending YAML field via a tightly-anchored regex. The script defaults to only touching values currently equal to `"Mathematics"`; an `--allow-any` flag lifts that guard for known follow-up cases.
+
+**24 + 13 mechanical patches.** First pass: 24 `Mathematics` → canonical replacements across 14 atomic files. Second pass: 13 `Geometry and Topology` → `Geometry And Topology` casing fixes (the script's first canonicalisation kept "and" lowercase but the linter capitalises every word — the linter source is canonical). Total 37 surgical YAML field edits.
+
+**Relink, no rebuild.** The change is metadata-only. Wiped runtime indexes (`knowledge_compiler.db`, `qdrant_data`) and non-glossary atomic artifacts; the 8 glossary `.kir.json` files survived intact. `main.py --densify` rebuilt the graph in 218 seconds. No LLM cost.
+
+**Verification.** Linter: 0 errors, 0 warnings, 135/135 files passing ✓. Bridge tier 408/19/9 unchanged ✓. DB cross-subdomain context_scope values: `Geometry And Topology` (13), `Analytic Geometry` (4), `Linear Algebra` (2). DB cross-pillar values: `Linear Algebra` (5), `Classical Mechanics` (4). Zero `Mathematics` on any bridge edge ✓.
+
+**`logs/v7.6.5/BASELINE.md`** updated with a v7.6.6 section documenting the new clean state. v7.7 will measure against this.
+
+## What Didn't Need To Land
+
+Benchmarks were not re-run. The change is metadata-only and the runtime doesn't consume `context_scope` at traversal time yet — that's exactly what v7.7's bridge-aware traversal will do. v7.7's first action will reconfirm benchmarks against this baseline.
+
+## What's Next
+
+v7.7 ships against a corpus that lints completely clean. Bridge-aware traversal can consume the now-correct context_scope field with confidence; the deterministic glossary loader bundled in v7.7 brings the cold-rebuild floor down from 58 min to ~30 min as originally targeted.
+
+---
+
 # v7.6.5 — Corpus Integrity Finalization + Clean v7.7 Baseline
 
 **Release Date:** May 2026
