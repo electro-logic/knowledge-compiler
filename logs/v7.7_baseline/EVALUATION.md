@@ -3381,3 +3381,154 @@ all folders complete (Phase 3).
 
 ---
 
+## Cross-folder aggregates
+
+### Headline numbers
+- **Total questions:** 82
+- **Numeric questions:** 32 (50 qualitative — manual review)
+- **Numeric pass rate:** 11/32 (34%)
+- **Folders evaluated:** 6
+- **Graph state:** 314 nodes / 455 edges
+
+### Per-category pass rate
+
+| Category | Total | Numeric | Pass |
+|---|---|---|---|
+| ANA | 5 | 3 | 0/3 (0%) |
+| BRG | 1 | 1 | 1/1 (100%) |
+| CON | 3 | 0 | — |
+| CPLX | 7 | 6 | 1/6 (17%) |
+| GEO | 8 | 5 | 0/5 (0%) |
+| LIN | 4 | 4 | 4/4 (100%) |
+| MECH | 5 | 0 | — |
+| Q | 12 | 4 | 1/4 (25%) |
+| SUP | 1 | 0 | — |
+| TOPIC1 | 2 | 0 | — |
+| TOPIC10 | 1 | 0 | — |
+| TOPIC2 | 2 | 0 | — |
+| TOPIC3 | 2 | 0 | — |
+| TOPIC4 | 1 | 0 | — |
+| TOPIC5 | 2 | 0 | — |
+| TOPIC6 | 2 | 0 | — |
+| TOPIC7 | 1 | 0 | — |
+| TOPIC8 | 1 | 0 | — |
+| TOPIC9 | 1 | 0 | — |
+| VEC | 21 | 9 | 4/9 (44%) |
+
+### Per-folder pass rate
+
+| Folder JSON | Total | Numeric | Pass |
+|---|---|---|---|
+| analytic_geometry.json | 6 | 3 | 0/3 (0%) |
+| complex_analysis.json | 9 | 6 | 1/6 (17%) |
+| fpga.json | 15 | 0 | — |
+| geometry_and_topology.json | 13 | 6 | 1/6 (17%) |
+| linear_algebra.json | 34 | 17 | 9/17 (53%) |
+| mechanics.json | 5 | 0 | — |
+
+### Bridge tier usage (corpus vs evaluation)
+
+| Tier | Corpus distribution | Evaluation usage |
+|---|---|---|
+| same_subdomain | 424 (93.2%) | 21183 (91.4%) |
+| cross_subdomain | 19 (4.2%) | 1321 (5.7%) |
+| cross_pillar | 12 (2.6%) | 683 (2.9%) |
+
+**Bridge usage roughly proportional.** Evaluation uses cross-* edges at 8.6% vs corpus 6.8%.
+
+### Graph coverage gaps
+
+#### Nodes never reached during evaluation (78 of 314)
+
+**Unreached nodes by domain:**
+
+| Domain | Unreached count |
+|---|---|
+| digital_logic | 14 |
+| linear_algebra | 13 |
+| classical_mechanics | 9 |
+| analytic_geometry | 4 |
+| fpga_fabric | 4 |
+| topology | 4 |
+| complex_analysis | 3 |
+| mathematics_topology | 3 |
+| cross_cutting_lexicon | 3 |
+| universal | 3 |
+| geometry | 3 |
+| mathematics | 2 |
+| semiconductor_physics | 2 |
+| geometry_and_topology | 2 |
+| complex_numbers | 2 |
+| psychology | 1 |
+| electronics | 1 |
+| mathematics_geometry | 1 |
+| euclidean_geometry | 1 |
+| algebraic_topology | 1 |
+| differential_geometry | 1 |
+| vector_space | 1 |
+
+**Sample (first 30):**
+
+| Node ID | Domain | Name |
+|---|---|---|
+| concept_aasd_reset_pattern | digital_logic | AASD Reset Pattern |
+| concept_abscissa | analytic_geometry | Abscissa |
+| concept_analytic_geometry | analytic_geometry | Analytic Geometry |
+| concept_area_of_a_triangle | analytic_geometry | Area of a Triangle |
+| concept_argand_diagram | complex_analysis | Argand Diagram |
+| concept_asynchronous_fifo | fpga_fabric | Asynchronous FIFO |
+| concept_betti_number | mathematics_topology | Betti Number |
+| concept_clock_domain_crossing_cdc | digital_logic | Clock Domain Crossing (CDC) |
+| concept_cognitive_psychology | psychology | Cognitive Psychology |
+| concept_compactness | mathematics | Compactness |
+| concept_complex_multiplication | complex_analysis | Complex Multiplication |
+| concept_configuration_scrubbing | semiconductor_physics | Configuration Scrubbing |
+| concept_connectedness | mathematics | Connectedness |
+| concept_cramers_rule | linear_algebra | Cramer's Rule |
+| concept_cross_cutting_lexicon | cross_cutting_lexicon | Cross-Cutting Lexicon |
+| concept_digital_logic | electronics | Digital Logic |
+| concept_dimensional_analysis | universal | Dimensional Analysis |
+| concept_direction_vector | mathematics_geometry | Direction Vector |
+| concept_displacement | classical_mechanics | Displacement |
+| concept_euclidean_theorem | euclidean_geometry | Euclidean Theorem |
+| concept_euler_characteristic | mathematics_topology | Euler Characteristic |
+| concept_free_body_diagram | classical_mechanics | Free Body Diagram (FBD) |
+| concept_fundamental_group | algebraic_topology | Fundamental Group |
+| concept_gaussian_elimination | linear_algebra | Gaussian Elimination |
+| concept_genus | mathematics_topology | Genus |
+| concept_geodesic | differential_geometry | Geodesic |
+| concept_geometry | geometry_and_topology | Geometry |
+| concept_handshake_protocol | digital_logic | Handshake Protocol |
+| concept_homeomorphism | topology | Homeomorphism |
+| concept_homology | topology | Homology |
+
+#### Edges never fired during evaluation (10 of 455)
+
+**Sample (first 20):**
+
+| Source | Relation | Target | Tier |
+|---|---|---|---|
+| concept_complex_number | natural_for | complex_numbers | same_subdomain |
+| concept_geometry | related_to | concept_topology | same_subdomain |
+| concept_knowledge_compiler | includes | concept_cross_cutting_lexicon | same_subdomain |
+| concept_manifold | supports | concept_metric_space | same_subdomain |
+| concept_newton | part_of | concept_si_units | same_subdomain |
+| concept_open_sets | defines | concept_topological_space | same_subdomain |
+| concept_polar_form_of_a_complex_number | natural_for | complex_numbers | same_subdomain |
+| concept_rank | sums_with | concept_nullity | same_subdomain |
+| concept_roots_of_unity | maps_to | complex_numbers | same_subdomain |
+| concept_suvat_equations | is_a_type_of | concept_kinematic_equations | same_subdomain |
+
+These are candidates for: (a) **corpus pruning** if genuinely orphan content, (b) **question authoring** if the concept is real but not exercised by the eval set, or (c) **v7.7 traversal improvements** if entry-node selection prevents reachable nodes from being chosen.
+
+### Manual review observations
+
+_Stub — user fills in after reviewing all per-question sections._
+
+- TODO: bridge-aware traversal expectations vs reality
+- TODO: any miscategorised intents
+- TODO: any answers that pass the numeric check but reason poorly
+- TODO: notes on graph coverage gaps to address in future authoring
+
+---
+
