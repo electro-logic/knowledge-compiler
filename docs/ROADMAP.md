@@ -2,11 +2,25 @@
 
 **Status:** Living document. Reflects intent, not commitment. Updated at the end of each shipped phase.
 **Current release:** v7.6.6 (Context scope cleanup sweep: 24+13 mechanical patches via tools/sweep_context_scope.py; corpus is now linter-clean — 0 errors, 0 warnings, 135/135 files passing; bridge tier 408/19/9 unchanged; relink only, no rebuild)
+**Web UI:** v6.9 (Manual Review tab — per-question verdict/score/tags/notes capture against the v7.7 baseline; adaptive 2-column layout when chat is hidden; PASS/FAIL outcome filter; atomic JSON persistence at `logs/v7.7_baseline/manual_reviews.json` keyed by `<file_stem>::<question_id>`)
 **Last updated:** 2026-05-08
 
 This document is forward-looking. The ground truth for what shipped is `CHANGELOG.md`; the rationale per release lives in `docs/release notes.md`.
 
 The plan below replaces the previous v7.7-onward plan after considering the v8.0 / v9.0 strategic specs. The decision was to **defer the full v8.0 strategic redesign** (full flattened-AST `SymbolicModule`, damped exponential consensus formula, MoE federation, sandboxed Conjecture Engine, strict SVG pipeline) and instead cherry-pick two specific, low-risk ideas from it. The rest is parked under a v9.0 R&D track to be revisited when the corpus and hardware envelope warrant it. See "Deferred Work" at the bottom for rationale.
+
+---
+
+## Web UI v6.9 — Manual Review Tab ✅ shipped
+
+Pure UI sprint alongside v7.6.6. Adds a fourth tab to the dashboard for qualitative review of the v7.7 baseline (82 questions across 6 raw JSONs in `logs/v7.7_baseline/raw/`). Verdict (Correct / Partial / Wrong / Skip), 0–5 score, predefined + free-text tags, free-form notes per question. Atomic JSON persistence at `logs/v7.7_baseline/manual_reviews.json`, keyed by `<file_stem>::<question_id>` (because question IDs aren't globally unique — `Q9` collides between `complex_analysis.json` and `linear_algebra.json`). Sidebar list with progress meter and filters: reviewed/pending, folder, numeric/qualitative, and auto-result PASS/FAIL. "Show entry nodes in graph" reuses the v6.8 `focus_target` mechanism — no graph-view changes.
+
+Adaptive layout: when the chat is hidden (sidebar `Hide Chat Panel` toggle, or the in-tab `◀ Hide chat / ▶ Show chat` button — both wired to the same `hide_chat` flag), the detail panel splits internally so the question and the review form sit side-by-side; otherwise they stack. Verdict buttons use a 2×2 grid in the form column.
+
+Operational note: a `.streamlit/config.toml` (`fileWatcherType = "poll"`) ships in the repo to work around the host's exhausted inotify watch limit; permanent system-side fix is documented inline.
+
+### v6.10 candidate
+"Skip all extraction artifacts" bulk action that auto-marks numeric questions whose answer text contains the expected value as `Correct` + tag `extraction artifact`. The v7.7 baseline shows 21/32 numeric FAILs are this exact pattern (regex grabbed the first numeral in the question's coordinate echo), so the action would clear ~25% of the corpus in one click and let the user focus on the genuinely ambiguous cases.
 
 ---
 
@@ -301,6 +315,7 @@ Client-side Markov RWR with live recalculation as users tweak edge probabilities
 | Web UI v6.8 (Cleanup tab, v7.6.x field surfacing, linter --json) | webui v6.8 | ✅ shipped |
 | Corpus integrity finalization, body-length spec update, clean baseline | v7.6.5 | ✅ shipped |
 | Context scope cleanup sweep (linter-clean: 0/0/135) | v7.6.6 | ✅ shipped |
+| Web UI v6.9 (Manual Review tab, adaptive layout, outcome filter) | webui v6.9 | ✅ shipped |
 | Bridge-aware traversal (3 tiers) + deterministic glossary loader | v7.7.0 | planned |
 | Linear algebra + complex analysis batch | v7.8.0 | authored, awaiting v7.6.2 |
 | Calculus subdomain | v7.8.1 | planned |

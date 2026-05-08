@@ -2,6 +2,51 @@
 
 ---
 
+# Web UI v6.9 — Manual Review Tab
+
+**Release Date:** May 2026
+**Theme:** Make the qualitative review of the v7.7 baseline tractable. Pure UI sprint. Engine, traversal, reasoner, and data-layer code are unchanged.
+
+## Why This Release
+
+v7.7's evaluation produced 82 questions across 6 raw JSONs in `logs/v7.7_baseline/raw/`. The auto-scorer's numeric pass-rate is informative but insufficient — many "failures" turn out to be extraction artifacts (the regex grabbed the first numeral in a coordinate echo, not the actual answer at the end of the prose), and qualitative questions never had a machine verdict to begin with. The user needed to review the corpus by hand: read the question, read the answer, decide whether the system got it right, why or why not, and persist that judgment alongside the eval data so it can be re-read months later.
+
+Before v6.9 the only way to do this was open the JSON files in an editor and reason from raw text. v6.9 turns it into a click-through workflow.
+
+## What Shipped
+
+**A fourth dashboard tab — "🔍 Manual Review."** Single new module `ui/review_view.py` exposing `render_review_tab(nodes_data)`. Sidebar with progress meter (`N / 82`), filters (reviewed/pending, folder, numeric/qualitative, **auto-result PASS/FAIL**), and a clickable question list with verdict icons. Detail panel with question text, expected vs. extracted (numeric only), answer, collapsed trace details, "Show entry nodes in graph" button, and a "Your review" form: 4 verdict buttons (Correct / Partial / Wrong / Skip), 0–5 score slider, predefined-tag multiselect plus free-text custom tag, notes textarea, and Save & Next / Next / Clear actions.
+
+**Persistence: atomic JSON writes** to `logs/v7.7_baseline/manual_reviews.json`. The map is keyed by composite `<file_stem>::<question_id>` because question IDs are not globally unique — `Q9` appears in both `complex_analysis.json` and `linear_algebra.json` and would have silently overwritten each other with a bare-id key. Each review record stores its bare `question_id` for traceability. Atomic writes (`.tmp` + `replace`) protect against mid-write corruption.
+
+**Adaptive layout.** When the chat is hidden the detail panel splits internally `[3, 2]` so the question and the form sit side-by-side; when visible they stack. Verdict buttons render as a 2×2 grid in the form column to keep labels readable in the narrower 40% slot. The existing `Fullscreen Graph` sidebar toggle is renamed to `Hide Chat Panel` (key=`hide_chat`) — same behaviour, accurate label, now usable from any tab. A matching in-tab `◀ Hide chat / ▶ Show chat` button uses an `on_click` callback to flip the same flag (callbacks fire before widgets re-instantiate, the only legal way to mutate a widget-bound key in Streamlit).
+
+**Outcome filter.** Numeric questions fail-rate is 21/32 in the v7.7 baseline; the new `Auto-result: All / PASS / FAIL` radio in the question list narrows the corpus to exactly those, so the user can triage extraction artifacts in one pass.
+
+**Operational fix: `.streamlit/config.toml`** with `fileWatcherType = "poll"`. The host machine's `fs.inotify.max_user_watches` is 65536 and saturated by other watchers (IDE indexers, etc.), causing `OSError: [Errno 28] inotify watch limit reached` on Streamlit boot. Polling adds modest CPU overhead but avoids the failure without sudo. Permanent system-side alternative documented inline.
+
+**`.gitignore`** ignores `manual_reviews.json` and its `.tmp` companion — review data is user-generated and committed deliberately when the user is ready.
+
+## What Didn't Need To Land
+
+**No engine, traversal, or reasoner changes.** This sprint reads existing eval data and writes review JSON. The runtime is untouched.
+
+**No LLM-as-judge or pre-populated verdicts.** Pre-loading machine judgments biases human review; the form starts empty per question.
+
+**No corpus modification.** Tags and notes are reviewer commentary; rerunning queries, editing atomic files, or adding new questions are separate actions outside this tool.
+
+**No multi-reviewer model.** A single `reviewer` field is enough for one user; future multi-reviewer scenarios can fork into separate JSON files rather than building permissions.
+
+**No bulk actions yet.** A "skip all extraction artifacts" one-click action was prototyped on paper and deferred to v6.10 — the v7.7 data shows 21/32 numeric FAILs are this exact pattern, so the action would be high-value, but it adds scope to a sprint that already shipped its core feature.
+
+## What's Next
+
+**Web UI v6.10.** The bulk extraction-artifact action above. Trivial to implement on top of v6.9's persistence — match `expected_value` against `answer_text`, write `Correct` + tag `extraction artifact` for matches, write nothing for misses (still requires manual review).
+
+**Engine-side, the actual v7.7 sprint** continues independently — bridge-aware traversal — and consumes the manual-review data only as a quality signal, not as a hard input.
+
+---
+
 # v7.6.6 — Context Scope Cleanup Sweep
 
 **Release Date:** May 2026

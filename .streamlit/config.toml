@@ -1,0 +1,10 @@
+[server]
+# Workaround for "OSError: [Errno 28] inotify watch limit reached" on this
+# machine — the kernel limit (fs.inotify.max_user_watches) is being saturated
+# by other watchers (IDE, etc.). Polling adds modest CPU overhead but keeps
+# auto-reload-on-save working without requiring a sudo sysctl bump.
+#
+# Permanent system fix (alternative):
+#   echo 'fs.inotify.max_user_watches=524288' | sudo tee -a /etc/sysctl.conf
+#   sudo sysctl -p
+fileWatcherType = "poll"

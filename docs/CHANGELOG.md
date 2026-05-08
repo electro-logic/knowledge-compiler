@@ -5,6 +5,39 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [Web UI v6.9] — 2026-05-08
+
+### Manual Review tab — qualitative review tooling for the v7.7 baseline
+
+Pure UI sprint. Adds a fourth tab to the dashboard that lets the user step through every question from `logs/v7.7_baseline/raw/*.json` one at a time, capture verdict + score + tags + notes, and persist judgments to `logs/v7.7_baseline/manual_reviews.json`. Engine, traversal, reasoner, and data-layer code are unchanged.
+
+#### Changes
+- **`ui/review_view.py`** added. Single public entry point `render_review_tab(nodes_data)`. Layout: left sidebar with progress meter, filters (reviewed/pending, folder, numeric/qualitative, **auto-result PASS/FAIL**), and clickable question list; detail panel with header, question text, expected vs. extracted (numeric only), answer, collapsed trace details, "Show entry nodes in graph" button, and a "Your review" form (verdict buttons, 0–5 score slider, predefined-tag multiselect plus free-text custom tag, notes textarea, and Save & Next / Next / Clear actions).
+- **Persistence:** atomic writes (`.tmp` + `replace`) to `logs/v7.7_baseline/manual_reviews.json`. Records `evaluation_run`, `git_commit`, `reviewer` (defaults to `$USER`), `last_updated`, and a `reviews` map keyed by `<file_stem>::<question_id>` composite key (question IDs are not globally unique — `Q9` appears in both `complex_analysis.json` and `linear_algebra.json`). Each review record stores its bare `question_id` for traceability. Missing keys = unreviewed.
+- **`web_ui.py`** wires the new tab into both the fullscreen branch and the split-layout branch, bumps the sidebar caption from `v6.8` to `v6.9 · Grounded Authority Engine`, and renames the existing `Fullscreen Graph` toggle to `Hide Chat Panel` (key=`hide_chat`) — same behaviour, accurate label, now usable from any tab. Existing v6.8 tabs are unchanged.
+- **Adaptive detail layout.** Outer ratio bumped from `[1, 3]` to `[1, 4]` to give the detail panel more horizontal space. When chat is hidden the detail panel splits internally `[3, 2]` so question content sits next to the review form (everything visible without scrolling); when chat is visible the form stacks below. Verdict buttons render as a 2×2 grid in the form column to keep labels readable in the narrower 40% slot.
+- **In-tab "◀ Hide chat / ▶ Show chat" button** at the top of the Manual Review tab uses an `on_click` callback to flip the same `hide_chat` session-state key — sidebar toggle and in-tab button stay in sync (callbacks fire before widgets re-instantiate, the only legal way to mutate a widget-bound key).
+- **Outcome filter (All / PASS / FAIL)** in the question-list sidebar restricts to numeric questions matching `passes_numeric_check`. Implicitly hides qualitative questions when PASS or FAIL is selected.
+- **`.gitignore`** ignores `logs/v7.7_baseline/manual_reviews.json` (and its `.tmp` companion). Review data is user-generated and committed by the user when ready.
+- **`.streamlit/config.toml`** added with `fileWatcherType = "poll"`. Workaround for `OSError: [Errno 28] inotify watch limit reached` on this machine — the kernel limit (`fs.inotify.max_user_watches = 65536`) is being saturated by other watchers (e.g. IDE indexers). Polling adds modest CPU overhead but keeps auto-reload-on-save without requiring a sudo sysctl bump. Permanent system-side alternative documented inline in the file.
+- **"Show entry nodes in graph"** button reuses the v6.8 graph view's `focus_target` + `highlight_nodes` session-state mechanism — no graph-view changes required.
+
+#### Anti-goals (held)
+- No engine / traversal / reasoner changes.
+- No LLM-as-judge or pre-populated verdicts (would bias review).
+- No corpus modification triggered from review actions.
+- No multi-reviewer permissions model.
+- No auto-advance except on explicit Save & Next.
+
+#### Deferred to v6.10
+- Bulk action: "skip all extraction artifacts" — auto-mark numeric questions whose answer text contains the expected value as `Correct` + tag `extraction artifact`. The v7.7 baseline already shows 21/32 numeric FAILs are extraction artifacts (regex grabbed the first numeral in the question's coordinate echo), so this would clear ~25% of the corpus in one click.
+
+#### Files touched
+NEW: `ui/review_view.py`, `.streamlit/config.toml`.
+MODIFIED: `web_ui.py`, `.gitignore`, `docs/CHANGELOG.md`, `docs/ROADMAP.md`.
+
+---
+
 ## [7.6.6] — 2026-05-08
 
 ### Mechanical sweep of 24 context_scope warnings → linter-clean baseline

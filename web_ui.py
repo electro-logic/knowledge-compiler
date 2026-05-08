@@ -1,5 +1,5 @@
 """
-Knowledge Compiler Enterprise Dashboard — entry point (v6.8).
+Knowledge Compiler Enterprise Dashboard — entry point (v6.9).
 
 This file owns only page configuration, sidebar controls, session-state
 initialisation, and top-level layout routing.  All heavy logic lives in ui/.
@@ -13,6 +13,7 @@ from ui.graph_view import build_graph_html
 from ui.stats_view import render_stats_tab
 from ui.chat_view import render_chat_panel
 from ui.cleanup_view import render_cleanup_tab
+from ui.review_view import render_review_tab
 
 # ── Page config (must be first Streamlit call) ────────────────────────────────
 
@@ -51,7 +52,7 @@ for _k, _v in _DEFAULTS.items():
 
 with st.sidebar:
     st.markdown("## 🧠 Knowledge Compiler")
-    st.caption("v6.8 · Grounded Authority Engine")
+    st.caption("v6.9 · Grounded Authority Engine")
     st.divider()
 
     st.markdown("**Layout**")
@@ -61,7 +62,11 @@ with st.sidebar:
     )
     _RATIOS = {"Balanced": [1, 1], "Wide Graph": [1.7, 1], "Wide Chat": [1, 1.7]}
 
-    is_fullscreen  = st.toggle("Fullscreen Graph",        value=False)
+    is_fullscreen  = st.toggle(
+        "Hide Chat Panel", value=False, key="hide_chat",
+        help="Collapse the right-hand Reasoning Engine column. "
+             "The Manual Review tab also exposes an in-tab button for this.",
+    )
     show_only_path = st.toggle("Isolate Reasoning Path",  value=False)
     show_labels    = st.toggle("Show Edge Labels",        value=False)
     color_by_tier  = st.toggle("Color Edges by Bridge Tier", value=False)
@@ -131,8 +136,8 @@ with st.sidebar:
 # ── Full-screen graph mode (no chat column) ───────────────────────────────────
 
 if is_fullscreen:
-    tab_graph, tab_stats, tab_cleanup = st.tabs([
-        "🕸 Knowledge Graph", "📊 Statistics", "🧹 Dataset Cleanup",
+    tab_graph, tab_stats, tab_cleanup, tab_review = st.tabs([
+        "🕸 Knowledge Graph", "📊 Statistics", "🧹 Dataset Cleanup", "🔍 Manual Review",
     ])
     with tab_graph:
         st.markdown(legend_html(color_by_tier=color_by_tier), unsafe_allow_html=True)
@@ -151,6 +156,8 @@ if is_fullscreen:
         render_stats_tab(nodes_data, edges_data, graph_store)
     with tab_cleanup:
         render_cleanup_tab(nodes_data, edges_data, dataset_root="dataset_v7")
+    with tab_review:
+        render_review_tab(nodes_data)
     st.stop()
 
 # ── Split layout: graph + chat ────────────────────────────────────────────────
@@ -158,8 +165,8 @@ if is_fullscreen:
 col_graph, col_chat = st.columns(_RATIOS[layout_preset], gap="medium")
 
 with col_graph:
-    tab_graph, tab_stats, tab_cleanup = st.tabs([
-        "🕸 Knowledge Graph", "📊 Statistics", "🧹 Dataset Cleanup",
+    tab_graph, tab_stats, tab_cleanup, tab_review = st.tabs([
+        "🕸 Knowledge Graph", "📊 Statistics", "🧹 Dataset Cleanup", "🔍 Manual Review",
     ])
 
     with tab_graph:
@@ -181,6 +188,9 @@ with col_graph:
 
     with tab_cleanup:
         render_cleanup_tab(nodes_data, edges_data, dataset_root="dataset_v7")
+
+    with tab_review:
+        render_review_tab(nodes_data)
 
 with col_chat:
     render_chat_panel(reasoner, lexicon, nodes_data, edges_data)
