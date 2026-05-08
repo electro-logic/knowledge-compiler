@@ -143,6 +143,9 @@ def main() -> None:
     parser.add_argument("--resolve-synonyms", action="store_true", help="Merge near-duplicate nodes via vector similarity")
     parser.add_argument("--query", type=str, help="Run a single reasoning query")
     parser.add_argument("--batch", type=str, help="Path to a specific file containing batch queries")
+    parser.add_argument("--report-json", type=str, default=None,
+                        help="When set with --batch, write a structured per-question JSON report to this path "
+                             "(intent, entry nodes, traversed edges with bridge_tier, numeric pass/fail).")
     parser.add_argument("--diagnose", action="store_true", help="Run calibration and structural diagnostic after build")
     args = parser.parse_args()
 
@@ -340,7 +343,12 @@ def main() -> None:
         result = reasoner.ask(args.query, lexicon=lexicon_string)
         print(f"\n[!] ANSWER:\n{result['answer']}")
     elif args.batch:
-        cli_runner.run_batch_queries(reasoner, args.batch, lexicon=lexicon_string)
+        cli_runner.run_batch_queries(
+            reasoner, args.batch,
+            lexicon=lexicon_string,
+            report_json_path=args.report_json,
+            db_path=sqlite_path,
+        )
     else:
         auto_questions_path = next((f for f in files if f.lower().endswith("questions.md")), None)
         if auto_questions_path:
