@@ -219,3 +219,233 @@ all folders complete (Phase 3).
 
 ---
 
+## Folder: 03 Analytic Geometry
+
+**Source:** `dataset_v7/01_formal_sciences/01_mathematics/03_analytic_geometry/_meta/questions.md`
+**Run timestamp:** 2026-05-08T09:24:16Z  ·  commit `bc09a04`
+**Questions:** 6 total (3 numeric, 3 qualitative)
+**Numeric pass rate:** 0/3 (0%)
+**Average compute time:** 21.04s
+**Average edges per query:** 306.3
+**Intent distribution:** root_cause=6
+**Bridge-tier usage (this folder):** 1670 (91%) same_subdomain, 114 (6%) cross_subdomain, 54 (3%) cross_pillar
+
+### Per-question results
+#### ANA-Q1: Distance Calculation
+
+**Type:** numeric
+**Expected:** 5.0 units (tolerance 0.01)
+**Extracted:** 1.0
+**Result:** ❌ FAIL
+
+**Compute time:** 23.575s
+
+**Question:**
+> Two points on a Cartesian coordinate plane are located at (1, 2) and (4, 6). What is the Euclidean distance between these points?
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_complex_plane`, `concept_vector_magnitude`, `concept_euclidean_geometry`, `concept_pythagorean_theorem`, `concept_euclidean_distance`, `concept_linear_combination`, `concept_modulus`, `concept_cartesian_coordinate_system`, `concept_distance_formula`, `concept_plane_equation_3d`
+**Edges traversed:** 308
+**Bridge tiers used:** 280 same_subdomain, 19 cross_subdomain, 9 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_force` | causes | `concept_acceleration` | 1.000 | same_subdomain |
+| `concept_mass` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_force` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `pattern_newtons_second_law` | enables | `pattern_free_body_diagram` | 0.980 | same_subdomain |
+| `concept_acceleration` | depends_on | `concept_force` | 0.980 | same_subdomain |
+
+**Answer:**
+> The Euclidean distance between the points (1, 2) and (4, 6) can be calculated using the Pythagorean theorem. By finding the differences in the x and y coordinates (3 and 4 respectively), squaring these values, summing them, and taking the square root of the result, we determine that the distance is 5 units.
+> 
+> **Answer:** The Euclidean distance between the points (1, 2) and (4, 6) is 5 units.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### ANA-Q2: Midpoint Computation
+
+**Type:** numeric
+**Expected:** 8.0 units (tolerance 0.01)
+**Extracted:** 2.0
+**Result:** ❌ FAIL
+
+**Compute time:** 16.747s
+
+**Question:**
+> A line segment connects the coordinates (2, 4) and (8, 12). What is the y-coordinate of the geometric midpoint?
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_midpoint_formula`, `concept_euclidean_geometry`, `concept_parallel_postulate`, `concept_pythagorean_theorem`, `concept_linear_combination`, `concept_cartesian_coordinate_system`, `concept_unit_circle`, `concept_line_equation_3d`, `concept_2x2_determinant`, `concept_ordinate`
+**Edges traversed:** 312
+**Bridge tiers used:** 284 same_subdomain, 19 cross_subdomain, 9 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_force` | causes | `concept_acceleration` | 1.000 | same_subdomain |
+| `concept_mass` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_force` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `pattern_newtons_second_law` | enables | `pattern_free_body_diagram` | 0.980 | same_subdomain |
+| `concept_acceleration` | depends_on | `concept_force` | 0.980 | same_subdomain |
+
+**Answer:**
+> The y-coordinate of the geometric midpoint between the points (2, 4) and (8, 12) is **8**. 
+> 
+> To determine this, we use the midpoint formula:
+> 
+> M = ((x₁ + x₂)/2, (y₁ + y₂)/2)
+> 
+> Plugging in the given coordinates:
+> - For the x-coordinate: (2 + 8)/2 = 5
+> - For the y-coordinate: (4 + 12)/2 = 8
+> 
+> Thus, the midpoint is at (5, 8), and the y-coordinate is 8.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### ANA-Q3: Circle Equation Parameters
+
+**Type:** qualitative — manual review required
+
+**Compute time:** 16.64s
+
+**Question:**
+> Which two defining geometric parameters are directly represented in the standard algebraic equation of a Cartesian circle?
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_law_of_cosines`, `concept_eulers_formula`, `concept_circle_equation`, `concept_euclidean_geometry`, `concept_area_of_triangle`, `concept_cartesian_coordinate_system`, `concept_identity_matrix`, `concept_unit_circle`, `concept_line_equation_3d`, `concept_imaginary_unit`
+**Edges traversed:** 312
+**Bridge tiers used:** 284 same_subdomain, 19 cross_subdomain, 9 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_force` | causes | `concept_acceleration` | 1.000 | same_subdomain |
+| `concept_mass` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_force` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `pattern_newtons_second_law` | enables | `pattern_free_body_diagram` | 0.980 | same_subdomain |
+| `concept_acceleration` | depends_on | `concept_force` | 0.980 | same_subdomain |
+
+**Answer:**
+> The standard algebraic equation of a Cartesian circle is directly represented by two key geometric parameters: the **center** (h, k) and the **radius** (r). These are explicitly defined in the general form of the circle's equation, \((x - h)^2 + (y - k)^2 = r^2\), where (h, k) denotes the coordinates of the center and \(r\) is the radius. The knowledge graph evidence confirms that the "Circle Equation" defines the "Radius," and related entries like the "Midpoint Formula" being used in the "Circle Equation" support the inclusion of the center as a defining parameter. Thus, these two parameters are directly represented in the equation.
+> 
+> ### DOMAIN CONFLICTS
+> No domain conflicts relevant to this query were detected in the knowledge graph evidence.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### ANA-Q4: Triangle Area Computation
+
+**Type:** numeric
+**Expected:** 12.0 units (tolerance 0.01)
+**Extracted:** 2.0
+**Result:** ❌ FAIL
+
+**Compute time:** 21.878s
+
+**Question:**
+> A right triangle mapped to a Cartesian grid has a base of 6 units and a perpendicular height of 4 units. What is the enclosed area?
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_right_triangle`, `concept_triangle_angle_sum`, `concept_basis_vectors`, `concept_euclidean_geometry`, `concept_hypotenuse`, `concept_pythagorean_theorem`, `concept_area_of_triangle`, `concept_cartesian_coordinate_system`, `pattern_inclined_plane_analysis`, `concept_n_dimensional_angle`
+**Edges traversed:** 309
+**Bridge tiers used:** 281 same_subdomain, 19 cross_subdomain, 9 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_force` | causes | `concept_acceleration` | 1.000 | same_subdomain |
+| `concept_force` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_mass` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_acceleration` | depends_on | `concept_force` | 0.980 | same_subdomain |
+| `pattern_newtons_second_law` | enables | `pattern_free_body_diagram` | 0.980 | same_subdomain |
+
+**Answer:**
+> The enclosed area of the right triangle is calculated using the formula for the area of a triangle: (base × height) / 2. Given the base is 6 units and the height is 4 units, the calculation is as follows:
+> 
+> Area = (6 × 4) / 2 = 24 / 2 = 12 square units.
+> 
+> This approach aligns with the knowledge graph evidence where "Base and Height" are used to calculate the area of a triangle. The right triangle's legs are perpendicular, making them the base and height, ensuring the calculation is straightforward without needing additional considerations for rotation or non-Euclidean geometry.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### ANA-Q5: Similar Triangles Property
+
+**Type:** qualitative — manual review required
+
+**Compute time:** 16.723s
+
+**Question:**
+> If two triangles are geometrically similar, what does this mathematically imply about the ratios of their corresponding side lengths?
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_law_of_cosines`, `concept_right_triangle`, `concept_triangle_angle_sum`, `concept_similar_triangles`, `concept_euclidean_geometry`, `concept_hypotenuse`, `concept_pythagorean_theorem`, `concept_area_of_triangle`, `concept_distance_formula`, `concept_law_of_sines`
+**Edges traversed:** 288
+**Bridge tiers used:** 260 same_subdomain, 19 cross_subdomain, 9 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_force` | causes | `concept_acceleration` | 1.000 | same_subdomain |
+| `concept_force` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_mass` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_acceleration` | depends_on | `concept_force` | 0.980 | same_subdomain |
+| `pattern_newtons_second_law` | enables | `pattern_free_body_diagram` | 0.980 | same_subdomain |
+
+**Answer:**
+> If two triangles are geometrically similar, this mathematically implies that the ratios of their corresponding side lengths are constant. This means each side in one triangle is proportionally scaled by a common factor relative to the corresponding side in the other triangle. The similarity ensures that all corresponding angles are equal and the sides maintain consistent proportions, as dictated by principles like the Law of Sines and Cosines, which relate sides and angles in triangles.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
+#### Q6: SUP-ANA1: Deep Analytic Traversal
+
+**Type:** qualitative — manual review required
+
+**Compute time:** 30.701s
+
+**Question:**
+> Trace the mathematical relationship starting from the Cartesian Coordinate System axes to the derivation of the Distance Formula, and explain how the Circle Equation utilizes this formula to constrain points to a constant radius.
+
+**Intent classified as:** root_cause
+**Entry nodes:** `concept_eulers_formula`, `concept_triangle_angle_sum`, `concept_circle_equation`, `concept_angle_measurement_systems`, `concept_sine_function`, `concept_pythagorean_theorem`, `concept_cosine_function`, `concept_cartesian_coordinate_system`, `concept_distance_formula`, `concept_unit_circle`
+**Edges traversed:** 309
+**Bridge tiers used:** 281 same_subdomain, 19 cross_subdomain, 9 cross_pillar
+
+**Top edges in path (by weight):**
+
+| Source | Relation | Target | Weight | Tier |
+|---|---|---|---|---|
+| `concept_force` | causes | `concept_acceleration` | 1.000 | same_subdomain |
+| `concept_force` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_mass` | part_of | `pattern_newtons_second_law` | 0.990 | same_subdomain |
+| `concept_acceleration` | depends_on | `concept_force` | 0.980 | same_subdomain |
+| `pattern_newtons_second_law` | enables | `pattern_free_body_diagram` | 0.980 | same_subdomain |
+
+**Answer:**
+> The Cartesian Coordinate System provides a framework where each point is defined by x and y coordinates, enabling the calculation of distances between points using the Distance Formula. This formula, derived from the Pythagorean Theorem, calculates the straight-line distance between two points as √[(x2 - x1)² + (y2 - y1)²]. 
+> 
+> The Circle Equation, given by (x - h)² + (y - k)² = r², uses this Distance Formula to define all points at a fixed radius r from the center (h, k). By squaring both sides of the distance equation, we eliminate the square root and constrain all points on the circle's perimeter. Thus, the Circle Equation effectively enforces that every point lies exactly r units away from the center, forming a perfect circle.
+> 
+> In summary, the Cartesian Coordinate System underpins the Distance Formula, which is then utilized by the Circle Equation to define a set of points equidistant from a central point, thereby constraining them to a circle with a constant radius.
+
+**Manual review:** _(blank — user fills in)_
+
+---
+
