@@ -1,12 +1,20 @@
 # Knowledge Compiler — Roadmap
 
 **Status:** Living document. Reflects intent, not commitment. Updated at the end of each shipped phase.
-**Current release:** v7.6.4 (Validation tightening: linter + Pydantic + JSON schema agreement on causality_type, context_scope and confidence checks at lint time, soft → correlative corpus migration)
-**Last updated:** 2026-05-07
+**Current release:** v7.6.5 (Corpus integrity finalization: cog_psych residual fixes, body-length spec updated to 180–300/380, fresh cold rebuild, baseline benchmark numbers committed for v7.7 reference)
+**Last updated:** 2026-05-08
 
 This document is forward-looking. The ground truth for what shipped is `CHANGELOG.md`; the rationale per release lives in `docs/release notes.md`.
 
 The plan below replaces the previous v7.7-onward plan after considering the v8.0 / v9.0 strategic specs. The decision was to **defer the full v8.0 strategic redesign** (full flattened-AST `SymbolicModule`, damped exponential consensus formula, MoE federation, sandboxed Conjecture Engine, strict SVG pipeline) and instead cherry-pick two specific, low-risk ideas from it. The rest is parked under a v9.0 R&D track to be revisited when the corpus and hardware envelope warrant it. See "Deferred Work" at the bottom for rationale.
+
+---
+
+## v7.6.5 — Corpus Integrity Finalization + Clean v7.7 Baseline ✅ shipped
+
+The parallel dataset cleanup that ran alongside v7.6.x engineering is closed. v7.6.5 is a finalization release, not a feature release: corpus_audit script added, two cog_psych files brought to canonical context_scope and ≥0.70 confidence, body-length spec updated to reflect the actual 512-token reality (180–300 hard ceiling 380), fresh cold rebuild, baseline benchmark numbers committed.
+
+Final corpus state (post-rebuild): 0 errors, 24 warnings (all uniform style on cross-pillar bridges using `Mathematics` instead of target subdomain), 135/135 files passing the linter. Bridge tier 408/19/9. 13 si_unit nodes. 266 nodes / 436 edges. FPGA 19/19, Mechanics 5/5, BRG-Q1 49 N within tolerance. Frozen reference at `logs/v7.6.5/BASELINE.md`.
 
 ---
 
@@ -285,7 +293,8 @@ Client-side Markov RWR with live recalculation as users tweak edge probabilities
 | Bug fixes from rebuild verification (bridge_tier hier-ID, si_unit on BaseNode) | v7.6.3 | ✅ shipped |
 | Validation tightening (causality_type, context_scope, confidence) | v7.6.4 | ✅ shipped |
 | Web UI v6.8 (Cleanup tab, v7.6.x field surfacing, linter --json) | webui v6.8 | ✅ shipped |
-| Bridge-aware traversal (3 tiers) | v7.7.0 | planned |
+| Corpus integrity finalization, body-length spec update, clean baseline | v7.6.5 | ✅ shipped |
+| Bridge-aware traversal (3 tiers) + deterministic glossary loader | v7.7.0 | planned |
 | Linear algebra + complex analysis batch | v7.8.0 | authored, awaiting v7.6.2 |
 | Calculus subdomain | v7.8.1 | planned |
 | Probability subdomain | v7.8.2 | planned |

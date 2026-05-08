@@ -2,6 +2,38 @@
 
 ---
 
+# v7.6.5 — Corpus Integrity Finalization + Clean v7.7 Baseline
+
+**Release Date:** May 2026
+**Theme:** Close the dataset cleanup chapter that's been running in parallel with v7.6.x engineering. Fix the few remaining residual issues, run a full cold rebuild against the cleaned corpus, capture baseline benchmark numbers, and tag the state. v7.7 then ships against a known-clean measurement foundation.
+
+## Why This Release
+
+The parallel cleanup pass was a long thread. It started with the v7.6.4 audit finding — the `causality_type: soft` migration cleared the data-correctness issues the linter had been masking. From there the user's manual review batches knocked the corpus down to 0 dangling references and 0 invalid causality types over several weeks. Two cog_psych files (04.01.0201, 04.01.0202) were the last residuals: free-text context_scope values that should have been canonical, a confidence at 0.68, and a spurious `causality_type` on a `similar_to` relation. v7.6.5 fixes all three, runs a fresh cold rebuild, and writes baseline numbers for the next phase to measure against.
+
+## What Shipped
+
+**Audit script (`tools/corpus_audit.py`).** Reports cross-corpus health (dangling targets, body-length distribution, threshold breaches, spurious causality on similarity). Returns non-zero exit code on blockers so it can gate sprint-start work. Complements `yaml_linter.py` — the linter validates per-file, the audit reports overall corpus state.
+
+**Cog_psych residual fixes.** 04.01.0202 (`Estimation Bias in Verification`): removed `causality_type: correlative` from the `similar_to` relation (per `dataset.md`, similarity relations omit causality), bumped confidence 0.68 → 0.70 (the reasoning supports it), replaced free-text `context_scope` with canonical `Digital Logic` and `Cognitive Psychology`. 04.01.0201 (`Conway Law Team Fragmentation`): replaced `ASIC Design Teams with Multiple Clock Domains` and `Multi-Team ASIC Design` with canonical `Digital Logic` on both cross-pillar bridges.
+
+**Body-length spec update (Option B).** The corpus has 17 atomic files in the 344–365 word range, plus another 19 between 251–343. The original 250-word target was conservative against a misread of the embedding model's actual 512-token capacity. v7.6.5 updates `dataset.md` to `180–300 words (hard ceiling 380)`. No content changes; the spec now matches the actual mxbai-embed-large headroom. The audit's `body_too_long` threshold tracks the new ceiling.
+
+**Cold rebuild + benchmarks.** Wiped graph + vector store + compiled artifacts (LLM cache preserved); ran `cache_admin --recompile dataset_v7` then `main.py --densify`. 58 minutes total. Linter: 0 errors, 24 warnings, 135/135 files passing. Bridge tier: 408 / 19 / 9. si_unit: 13 nodes. Graph: 266 nodes, 436 edges. Benchmarks: FPGA 19/19, Mechanics 5/5, BRG-Q1 49 N ✓.
+
+**`logs/v7.6.5/BASELINE.md`.** Frozen reference for v7.7. Records corpus state, graph totals, bridge tier distribution, benchmark answers, build timing — everything v7.7's bridge-aware traversal and deterministic glossary loader will be measured against.
+
+## What Didn't Quite Land
+
+- **Acceptance #8 ("<10 linter warnings") not met.** 24 remain. They are uniform — cross-pillar / cross-subdomain bridges using `context_scope: Mathematics` where the target subdomain is `Linear Algebra` or `Geometry And Topology`. No data-correctness implications. v7.7 or a small follow-up sweep can clear them mechanically.
+- **58-min rebuild vs ~30-min target.** The 12 newly-authored atomic files between v7.6.4 and v7.6.5 invalidated their artifacts; the multi-glossary LLM extraction also runs even with cache hits. The deterministic glossary loader (already queued for v7.7) is the targeted fix and should bring the floor back to ~30 min.
+
+## What's Next
+
+v7.7 picks up bridge-aware traversal (consuming the now-stable `bridge_tier` distribution) bundled with the deterministic glossary loader (eliminates the multi-minute LLM glossary cost). Both feed off the v7.6.5 baseline numbers.
+
+---
+
 # Web UI v6.8 — Dataset Cleanup Tab + v7.6.x Field Surfacing
 
 **Release Date:** May 2026

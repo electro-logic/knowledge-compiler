@@ -1,0 +1,4 @@
+BENCHMARKS:
+  fpga: rc=0 elapsed=532s
+  mechanics: rc=0 elapsed=174s
+  geometry/BRG: rc=0 elapsed=1645s

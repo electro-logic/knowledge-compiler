@@ -1,0 +1,128 @@
+{
+  "findings": [
+    {
+      "severity": "warning",
+      "file_path": "/home/leonardo/knowledge-compiler/dataset_v7/02_natural_sciences/01_classical_mechanics/02.01.0031_kinematic_equations.md",
+      "message": "bridge edge to 01.01.02.0404 (cross_pillar) has context_scope='Mathematics' but target's canonical context is 'Linear Algebra'. Per dataset.md, bridges should use the target's context."
+    },
+    {
+      "severity": "warning",
+      "file_path": "/home/leonardo/knowledge-compiler/dataset_v7/02_natural_sciences/01_classical_mechanics/02.01.0031_kinematic_equations.md",
+      "message": "bridge edge to 01.01.02.0403 (cross_pillar) has context_scope='Mathematics' but target's canonical context is 'Linear Algebra'. Per dataset.md, bridges should use the target's context."
+    },
+    {
+      "severity": "warning",
+      "file_path": "/home/leonardo/knowledge-compiler/dataset_v7/02_natural_sciences/01_classical_mechanics/02.01.0033_work_energy_theorem.md",
+      "message": "bridge edge to 01.01.02.0405 (cross_pillar) has context_scope='Mathematics' but target's canonical context is 'Linear Algebra'. Per dataset.md, bridges should use the target's context."
+    },
+    {
+      "severity": "warning",
+      "file_path": "/home/leonardo/knowledge-compiler/dataset_v7/02_natural_sciences/01_classical_mechanics/02.01.0034_linear_momentum.md",
+      "message": "bridge edge to 01.01.02.0404 (cross_pillar) has context_scope='Mathematics' but target's canonical context is 'Linear Algebra'. Per dataset.md, bridges should use the target's context."
+    },
+    {
+      "severity": "warning",
+      "file_path": "/home/leonardo/knowledge-compiler/dataset_v7/02_natural_sciences/01_classical_mechanics/02.01.0032_projectile_motion.md",
+      "message": "bridge edge to 01.01.02.0434 (cross_pillar) has context_scope='Mathematics' but target's canonical context is 'Linear Algebra'. Per dataset.md, bridges should use the target's context."
+    },
+    {
+      "severity": "warning",
+      "file_path": "/home/leonardo/knowledge-compiler/dataset_v7/01_formal_sciences/01_mathematics/03_analytic_geometry/01.01.03.0321_similar_triangles.md",
+      "message": "bridge edge to 01.01.01.0312 (cross_subdomain) has context_scope='Mathematics' but target's canonical context is 'Geometry And Topology'. Per dataset.md, bridges should use the target's context."
+    },
+    {
+      "severity": "warning",
+      "file_path": "/home/leonardo/knowledge-compiler/dataset_v7/01_formal_sciences/01_mathematics/03_analytic_geometry/01.01.03.0321_similar_triangles.md",
+      "message": "bridge edge to 01.01.01.0305 (cross_subdomain) has context_scope='Mathematics' but target's canonical context is 'Geometry And Topology'. Per dataset.md, bridges should use the target's context."
+    },
+    {
+      "severity": "warning",
+      "file_path": "/home/leonardo/knowledge-compiler/dataset_v7/01_formal_sciences/01_mathematics/03_analytic_geometry/01.01.03.0320_area_triangle.md",
+      "message": "bridge edge to 01.01.01.0305 (cross_subdomain) has context_scope='Mathematics' but target's canonical context is 'Geometry And Topology'. Per dataset.md, bridges should use the target's context."
+    },
+    {
+      "severity": "warning",
+      "file_path": "/home/leonardo/knowledge-compiler/dataset_v7/01_formal_sciences/01_mathematics/03_analytic_geometry/01.01.03.0319_circle_equation.md",
+      "message": "bridge edge to 01.01.01.0309 (cross_subdomain) has context_scope='Mathematics' but target's canonical context is 'Geometry And Topology'. Per dataset.md, bridges should use the target's context."
+    },
+    {
+      "severity": "warning",
+      "file_path": "/home/leonardo/knowledge-compiler/dataset_v7/01_formal_sciences/01_mathematics/03_analytic_geometry/01.01.03.0316_coordinate_system_cartesian.md",
+      "message": "bridge edge to 01.01.01.0309 (cross_subdomain) has context_scope='Mathematics' but target's canonical context is 'Geometry And Topology'. Per dataset.md, bridges should use the target's context."
+    },
+    {
+      "severity": "warning",
+      "file_path": "/home/leonardo/knowledge-compiler/dataset_v7/01_formal_sciences/01_mathematics/03_analytic_geometry/01.01.03.0317_distance_formula.md",
+      "message": "bridge edge to 01.01.01.0302 (cross_subdomain) has context_scope='Mathematics' but target's canonical context is 'Geometry And Topology'. Per dataset.md, bridges should use the target's context."
+    },
+    {
+      "severity": "warning",
+      "file_path": "/home/leonardo/knowledge-compiler/dataset_v7/01_formal_sciences/01_mathematics/01_geometry_and_topology/01.01.01.0306_cosine_function.md",
+      "message": "bridge edge to 01.01.02.0405 (cross_subdomain) has context_scope='Mathematics' but target's canonical context is 'Linear Algebra'. Per dataset.md, bridges should use the target's context."
+    },
+    {
+      "severity": "warning",
+      "file_path": "/home/leonardo/knowledge-compiler/dataset_v7/01_formal_sciences/01_mathematics/01_geometry_and_topology/01.01.01.0302_pythagorean_theorem.md",
+      "message": "bridge edge to 01.01.03.0317 (cross_subdomain) has context_scope='Mathematics' but target's canonical context is 'Analytic Geometry'. Per dataset.md, bridges should use the target's context."
+    },
+    {
+      "severity": "warning",
+      "file_path": "/home/leonardo/knowledge-compiler/dataset_v7/01_formal_sciences/01_mathematics/02_linear_algebra/01.01.02.0407_vector_magnitude.md",
+      "message": "bridge edge to 01.01.01.0302 (cross_subdomain) has context_scope='Mathematics' but target's canonical context is 'Geometry And Topology'. Per dataset.md, bridges should use the target's context."
+    },
+    {
+      "severity": "warning",
+      "file_path": "/home/leonardo/knowledge-compiler/dataset_v7/01_formal_sciences/01_mathematics/02_linear_algebra/01.01.02.0401_vector_2d.md",
+      "message": "bridge edge to 01.01.03.0316 (cross_subdomain) has context_scope='Mathematics' but target's canonical context is 'Analytic Geometry'. Per dataset.md, bridges should use the target's context."
+    },
+    {
+      "severity": "warning",
+      "file_path": "/home/leonardo/knowledge-compiler/dataset_v7/01_formal_sciences/01_mathematics/02_linear_algebra/01.01.02.0410_basis_vectors.md",
+      "message": "bridge edge to 01.01.03.0316 (cross_subdomain) has context_scope='Mathematics' but target's canonical context is 'Analytic Geometry'. Per dataset.md, bridges should use the target's context."
+    },
+    {
+      "severity": "warning",
+      "file_path": "/home/leonardo/knowledge-compiler/dataset_v7/01_formal_sciences/01_mathematics/02_linear_algebra/01.01.02.0405_dot_product.md",
+      "message": "bridge edge to 01.01.01.0306 (cross_subdomain) has context_scope='Mathematics' but target's canonical context is 'Geometry And Topology'. Per dataset.md, bridges should use the target's context."
+    },
+    {
+      "severity": "warning",
+      "file_path": "/home/leonardo/knowledge-compiler/dataset_v7/01_formal_sciences/01_mathematics/02_linear_algebra/01.01.02.0406_cross_product.md",
+      "message": "bridge edge to 01.01.01.0305 (cross_subdomain) has context_scope='Mathematics' but target's canonical context is 'Geometry And Topology'. Per dataset.md, bridges should use the target's context."
+    },
+    {
+      "severity": "warning",
+      "file_path": "/home/leonardo/knowledge-compiler/dataset_v7/01_formal_sciences/01_mathematics/04_complex_analysis/01.01.04.0003_complex_plane.md",
+      "message": "bridge edge to 01.01.03.0316 (cross_subdomain) has context_scope='Mathematics' but target's canonical context is 'Analytic Geometry'. Per dataset.md, bridges should use the target's context."
+    },
+    {
+      "severity": "warning",
+      "file_path": "/home/leonardo/knowledge-compiler/dataset_v7/01_formal_sciences/01_mathematics/04_complex_analysis/01.01.04.0005_polar_form_complex.md",
+      "message": "bridge edge to 01.01.01.0305 (cross_subdomain) has context_scope='Mathematics' but target's canonical context is 'Geometry And Topology'. Per dataset.md, bridges should use the target's context."
+    },
+    {
+      "severity": "warning",
+      "file_path": "/home/leonardo/knowledge-compiler/dataset_v7/01_formal_sciences/01_mathematics/04_complex_analysis/01.01.04.0005_polar_form_complex.md",
+      "message": "bridge edge to 01.01.01.0306 (cross_subdomain) has context_scope='Mathematics' but target's canonical context is 'Geometry And Topology'. Per dataset.md, bridges should use the target's context."
+    },
+    {
+      "severity": "warning",
+      "file_path": "/home/leonardo/knowledge-compiler/dataset_v7/01_formal_sciences/01_mathematics/04_complex_analysis/01.01.04.0002_complex_number.md",
+      "message": "bridge edge to 01.01.02.0401 (cross_subdomain) has context_scope='Mathematics' but target's canonical context is 'Linear Algebra'. Per dataset.md, bridges should use the target's context."
+    },
+    {
+      "severity": "warning",
+      "file_path": "/home/leonardo/knowledge-compiler/dataset_v7/01_formal_sciences/01_mathematics/04_complex_analysis/01.01.04.0006_eulers_formula.md",
+      "message": "bridge edge to 01.01.01.0305 (cross_subdomain) has context_scope='Mathematics' but target's canonical context is 'Geometry And Topology'. Per dataset.md, bridges should use the target's context."
+    },
+    {
+      "severity": "warning",
+      "file_path": "/home/leonardo/knowledge-compiler/dataset_v7/01_formal_sciences/01_mathematics/04_complex_analysis/01.01.04.0006_eulers_formula.md",
+      "message": "bridge edge to 01.01.01.0306 (cross_subdomain) has context_scope='Mathematics' but target's canonical context is 'Geometry And Topology'. Per dataset.md, bridges should use the target's context."
+    }
+  ],
+  "summary": {
+    "passed": 135,
+    "failed": 0
+  }
+}

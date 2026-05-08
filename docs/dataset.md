@@ -160,7 +160,7 @@ relations:
 
 # Matrix Definition
 
-Prose body here. 180–250 words exactly.
+Prose body here. 180–300 words (hard ceiling 380).
 ```
 
 **Every relation must declare a `context_scope`.** This is a required field on each relation per `schemas/atomic_node.schema.json`; omitting it fails the linter. Use the scope tag that matches the relation's domain (`Mathematics`, `Classical Mechanics`, `FPGA Fabric`, `Digital Logic`, etc.). For cross-pillar bridge edges, use the *target's* domain — the relation lives in the target's reasoning context.
@@ -258,7 +258,7 @@ increases   decreases   used_in     implies     mitigates
 
 ## Prose Body Rules
 
-1. **Length:** 180–250 words. Below 180 = too thin for semantic embedding. Above 250 = truncated at the embedding model's 512-token limit.
+1. **Length:** 180–300 words (hard ceiling 380). Below 180 = too thin for semantic embedding. The 512-token embedding hard limit is the actual constraint; 300 words leaves headroom, and 380 words is roughly 495 tokens — the empirically-tested upper bound at which mxbai-embed-large still produces non-truncated vectors. The earlier 250-word target was conservative against a misread of the limit. The corpus currently has 17 files in the 344–365 range (mostly digital_logic explainers); these are within bounds and not flagged.
 
 2. **Structure:** definition → properties → significance → connection to adjacent domain
 
@@ -473,7 +473,7 @@ RULE 7c — confidence ≥ 0.70 (v7.6.4):
   carry confidence < 0.70 to encode speculative content.
   The linter warns on sub-0.70 values otherwise.
 
-RULE 8 — Prose: 180–250 words. One H1 heading. No subheadings.
+RULE 8 — Prose: 180–300 words (hard ceiling 380). One H1 heading. No subheadings.
 No bullet points. No numbered lists. End with a sentence connecting
 to an adjacent discipline. Avoid: strictly, universally, definitively,
 absolutely, rigidly, unconditionally.
@@ -511,7 +511,7 @@ relations:
 
 # Concept Name
 
-Prose body here. 180–250 words.
+Prose body here. 180–300 words (hard ceiling 380).
 
 ═══════════════════════════════════════════════
 LAYER ENUM (use exactly one of these values)

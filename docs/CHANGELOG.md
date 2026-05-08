@@ -5,6 +5,43 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [7.6.5] — 2026-05-08
+
+### Corpus integrity finalization + clean v7.7 baseline
+
+The parallel dataset cleanup that ran alongside v7.6.x engineering is closed. v7.6.5 captures the final audit, applies last-mile fixes, runs a fresh cold rebuild, and commits baseline benchmark numbers that v7.7 will be measured against.
+
+#### Changes
+- **`tools/corpus_audit.py`** added. Cross-corpus health report (dangling targets, body-length distribution, threshold breaches, spurious causality on similarity). Returns non-zero on blocker categories so it can gate sprint/release work.
+- **`04.01.0202_estimation_bias_verification.md`** — three issues bundled: removed spurious `causality_type` from the `similar_to` relation; bumped 0.68 → 0.70 confidence on the same relation; replaced free-text `context_scope` (`ASIC Verification Planning`, `Organizational Failure Modes in CDC`) with canonical `Digital Logic` and `Cognitive Psychology`.
+- **`04.01.0201_conway_law_team_fragmentation.md`** — replaced free-text `context_scope` (`ASIC Design Teams with Multiple Clock Domains`, `Multi-Team ASIC Design`) with canonical `Digital Logic` on both cross-pillar bridges.
+- **Body-length spec** (Option B chosen). `dataset.md` "Prose Body Rules" updated from `180–250 words` to `180–300 words (hard ceiling 380)` across all four occurrences (concept template, RULE 8, two quoted templates). Rationale: mxbai-embed-large's 512-token hard limit accommodates ~380 words; the prior 250 was a conservative misread. The corpus has 17 files in the 344–365 range (mostly digital_logic explainers) that now sit within spec rather than being permanent exception cases.
+- **`tools/corpus_audit.py` `body_too_long` threshold** raised 300 → 380 to match the new spec.
+
+#### Verification
+- Pre-flight audit: 127 atomic files, 127 node IDs, 278 relation refs, 0 dangling, 0 spurious causality, 0 below-threshold confidence (post-fix). All blocker categories empty.
+- Cold rebuild: `recompile=1s, build=3511s, total=3512s` (~58 min). Logs in `logs/v7.6.5/`.
+- Linter post-rebuild: 0 errors, 24 warnings, 135/135 files passing. (Down from 28 pre-cleanup. All 24 are uniform — cross-pillar / cross-subdomain bridges using `Mathematics` where the target's canonical subdomain is more specific. Style-only; v7.7 follow-up.)
+- Bridge tier distribution: 408 same_subdomain / 19 cross_subdomain / 9 cross_pillar (compared to v7.6.4's 363/19/9; same_subdomain growth from the 12 new atomic files).
+- `si_unit` populated on 13 nodes (mass, force family, momentum, timing intervals).
+- Graph totals: 266 nodes, 436 edges.
+- Benchmarks: FPGA 19/19 substantive ✓, Mechanics 5/5 ✓ (10 m/s², 16 N, 29.4 N, F=ma, ~15.24 N), BRG-Q1 49 N within 0.1 tolerance ✓.
+
+#### Acceptance commentary
+The "<10 linter warnings" aspirational target was not met (24 remaining). All 24 are the same category — bridges using `context_scope: Mathematics` instead of the more specific target subdomain — and are pure style, not data correctness. The other 13 acceptance criteria all hit. The 58-min rebuild is above the 30-min sprint estimate; root cause is the 12 newly-authored atomic files invalidating their artifacts plus the per-glossary LLM extraction cost. The deterministic glossary loader (queued for v7.7) is the targeted fix.
+
+#### Out of scope (deferred)
+- Migrating the 24 `Mathematics` → specific-subdomain context_scope warnings — small mechanical sweep; folds cleanly into v7.7.
+- Trimming the 17 files in the 344–365 word range — under-spec now, no action needed.
+- Auto-scoring benchmarks via `benchmark/run_benchmark.py` instead of substantive review.
+- Pre-existing `> expected_value:` lines in geometry questions parsed as questions by `main.py --batch` — corpus annotation quirk, not v7.6.5.
+
+#### Files touched
+NEW: `tools/corpus_audit.py`, `logs/v7.6.5/BASELINE.md`, `logs/v7.6.5/00_timing.txt`, `logs/v7.6.5/01_recompile.log`, `logs/v7.6.5/02_build.log`, `logs/v7.6.5/03_linter.json`, `logs/v7.6.5/04_bench_fpga.log`, `logs/v7.6.5/05_bench_mechanics.log`, `logs/v7.6.5/06_bench_geometry.log`, `logs/v7.6.5/07_bench_summary.txt`.
+MODIFIED: `docs/dataset.md`, `docs/CHANGELOG.md`, `docs/release notes.md`, `docs/ROADMAP.md`, `dataset_v7/04_social_sciences/01_cognitive_psychology/04.01.0201_conway_law_team_fragmentation.md`, `dataset_v7/04_social_sciences/01_cognitive_psychology/04.01.0202_estimation_bias_verification.md`.
+
+---
+
 ## [Web UI v6.8] — 2026-05-07
 
 ### Dataset Cleanup tab + v7.6.x field surfacing
