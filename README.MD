@@ -165,7 +165,13 @@ Model options:
 
 Query options:
   --query "QUESTION"   Run a single query and exit
-  --batch FILE         Path to a .md file with one question per line
+  --batch FILE         Path to a .md file with `# --- ID: Topic ---` headers and
+                       optional `> expected_value:` annotation blocks. Multi-line
+                       question text is joined; `> ...` lines attach to the
+                       preceding question.
+  --report-json PATH   With --batch: write a structured JSON report (intent, entry
+                       nodes, traversed edges with bridge_tier, numeric pass/fail).
+                       See docs/development.md §9 for analyzer/rescore tooling.
   --diagnose           Run calibration and structural diagnostic after build
 ```
 

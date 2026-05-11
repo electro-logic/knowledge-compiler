@@ -11,6 +11,24 @@ The plan below replaces the previous v7.7-onward plan after considering the v8.0
 
 ---
 
+## v7.7 Baseline Evaluation — Pipelined Per-Folder Measurement ✅ shipped
+
+Not a tagged release. Pure evaluation tooling and a captured measurement against the linter-clean v7.6.6 corpus. v7.7's bridge-aware traversal will be measured against this. Web UI v6.9's Manual Review tab is the qualitative companion.
+
+Tooling: `cli/query_runner.py` rewritten with a structured `parse_questions_md()` (handles both `# --- ID: Topic ---` and `# --- Topic N: Title ---` formats; attaches `> expected_value:` annotation lines) and a `--report-json` plumbed through `main.py`. `tools/analyze_evaluation.py` produces per-folder sections + checkpoint summaries. `tools/finalize_evaluation.py` produces cross-folder aggregates. `tools/rescore_evaluation.py` re-scores existing JSONs with 3-path logic (None / number with marker-then-regex fallback / string with substring match) and adds `scoring_method`.
+
+Pipelined execution: six folders evaluated in spec order (mechanics → analytic_geometry → geometry → complex_analysis → fpga → linear_algebra) with explicit user checkpoints between folders. Total wall-clock ~62 min, but reading happens in parallel with later folders' compute. One commit per folder + rescore commit + finalize commit (`bc09a04` through `a547232`).
+
+Headline numbers: **11/32 numeric pass (34%) + 4/6 keyword pass** post-rescore (was 8/38 on first pass — the loose regex was grabbing input values). **BRG-Q1 passed at 49 N** and its trace touched 9/9 cross-pillar + 19/19 cross-subdomain edges. Bridge tier usage 91.4% / 5.7% / 2.9% vs corpus 93.2% / 4.2% / 2.6%. Coverage: 78 of 314 nodes never reached, 10 of 455 edges never fired. Full document at `logs/v7.7_baseline/EVALUATION.md`.
+
+### Defects surfaced (queued for v7.7)
+- **Reasoner intent is a dict, not a string.** `reasoner.py:110`'s `intent == "root_cause"` is always False → backward-BFS root-cause optimisation never fires. Predates the sprint.
+- **Graph drift in shared SQLite.** Mid-sprint state was 314 / 457 (+48 nodes, +21 edges) vs v7.6.6's 266 / 436, despite every batch using `--keep-graph`. Likely entry-resolution insertions in `reasoner.ask()`. Needs investigation before v7.7 quotes deltas.
+- **Hard cap of 10 entry nodes** on every query produces flat 70%-of-graph fan-out for math queries (vs 20–85% for FPGA queries that anchor on specific patterns). The asymmetry is exactly what bridge-aware traversal should fix.
+- **Inconsistent ground-truth conventions** across folders. Mechanics/FPGA carry it in `test_matrix_*.json`; math folders use inline `> expected_value:`; linear_algebra mixes numeric and string-keyword values in the same field.
+
+---
+
 ## Web UI v6.9 — Manual Review Tab ✅ shipped
 
 Pure UI sprint alongside v7.6.6. Adds a fourth tab to the dashboard for qualitative review of the v7.7 baseline (82 questions across 6 raw JSONs in `logs/v7.7_baseline/raw/`). Verdict (Correct / Partial / Wrong / Skip), 0–5 score, predefined + free-text tags, free-form notes per question. Atomic JSON persistence at `logs/v7.7_baseline/manual_reviews.json`, keyed by `<file_stem>::<question_id>` (because question IDs aren't globally unique — `Q9` collides between `complex_analysis.json` and `linear_algebra.json`). Sidebar list with progress meter and filters: reviewed/pending, folder, numeric/qualitative, and auto-result PASS/FAIL. "Show entry nodes in graph" reuses the v6.8 `focus_target` mechanism — no graph-view changes.
@@ -316,6 +334,7 @@ Client-side Markov RWR with live recalculation as users tweak edge probabilities
 | Corpus integrity finalization, body-length spec update, clean baseline | v7.6.5 | ✅ shipped |
 | Context scope cleanup sweep (linter-clean: 0/0/135) | v7.6.6 | ✅ shipped |
 | Web UI v6.9 (Manual Review tab, adaptive layout, outcome filter) | webui v6.9 | ✅ shipped |
+| v7.7 baseline evaluation (tooling + 82-question measurement, 11/32 numeric + 4/6 keyword) | (no tag) | ✅ shipped |
 | Bridge-aware traversal (3 tiers) + deterministic glossary loader | v7.7.0 | planned |
 | Linear algebra + complex analysis batch | v7.8.0 | authored, awaiting v7.6.2 |
 | Calculus subdomain | v7.8.1 | planned |

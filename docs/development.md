@@ -269,3 +269,77 @@ python main.py --path ./dataset_v7 --query "Should I use Clock Gating in an FPGA
 # Web UI
 streamlit run web_ui.py
 ```
+
+---
+
+## 9. Evaluation Tooling (v7.7 baseline)
+
+The v7.7 baseline sprint added a structured evaluation path on top of `--batch`. Use it when you want a per-question audit trail rather than just stdout transcripts.
+
+### Question file format
+
+```markdown
+# --- ANA-Q1: Distance Calculation ---
+Two points on a Cartesian plane are at (1, 2) and (4, 6). What is the Euclidean distance?
+> expected_value: 5.0
+> expected_unit: units
+> tolerance: 0.01
+> extraction_pattern: (\d+(?:\.\d+)?)
+```
+
+- `# --- ID: Topic ---` — one question per header. ID matching `\w+-Q\d+` becomes the question id; everything else becomes a topic-level header (FPGA-style multi-question topics also supported via `# --- Topic N: ... ---`).
+- Lines after the header through the next blank line are joined into a single question.
+- `>` annotation lines attach to the preceding question. `expected_value` may be numeric (auto-scored) or a string keyword (substring-matched in rescore).
+
+### Capturing a structured run
+
+```bash
+python main.py --path ./dataset_v7 \
+    --batch dataset_v7/01_formal_sciences/01_mathematics/01_geometry_and_topology/_meta/questions.md \
+    --keep-graph \
+    --report-json logs/eval/geometry.json
+```
+
+The JSON per question carries: `question_text`, `intent`, `entry_nodes`, `trace_edges` (with `bridge_tier`), `edges_used_count`, `compute_time_seconds`, `answer_text`, `extracted_value`, `passes_numeric_check`, plus the run's `git_commit` and `model_config`.
+
+### Per-folder analysis and checkpoint summaries
+
+```bash
+# Append a per-folder markdown section to EVALUATION.md
+python tools/analyze_evaluation.py \
+    --input logs/eval/geometry.json \
+    --append logs/eval/EVALUATION.md
+
+# Or print a 2-3 sentence checkpoint summary (used during pipelined runs)
+python tools/analyze_evaluation.py --input logs/eval/geometry.json --summary
+```
+
+### Rescore post-hoc
+
+The initial scoring path matches the FIRST regex hit in the answer, which often grabs an input value rather than the final answer. `tools/rescore_evaluation.py` rescores in place using a 3-path strategy:
+
+- `expected_value` None → `is_numeric=False`, no scoring (`scoring_method: none`).
+- `expected_value` number → try `**Answer:**` / `**Result:**` marker first (windowed 250 chars after the marker); fall back to whole-answer regex (`scoring_method: marker | regex | no_match`).
+- `expected_value` string → case-insensitive substring match against `answer_text` (`scoring_method: keyword`).
+
+```bash
+python tools/rescore_evaluation.py logs/eval/*.json
+```
+
+Re-run `analyze_evaluation.py` afterwards to regenerate the markdown sections (delete `EVALUATION.md` first if you want a clean rewrite — the analyzer always appends).
+
+### Cross-folder aggregates
+
+After every folder is done, append the cross-folder section:
+
+```bash
+python tools/finalize_evaluation.py \
+    --input-dir logs/eval/ \
+    --append logs/eval/EVALUATION.md
+```
+
+Produces: headline pass rates, per-category and per-folder tables, bridge-tier usage (corpus vs evaluation, read from `data/knowledge_compiler.db`), and graph coverage gaps (nodes never reached, edges never fired). The `--db-path` flag overrides the default `data/knowledge_compiler.db` if your run produced a separate SQLite.
+
+### Reference deliverable
+
+See `logs/v7.7_baseline/EVALUATION.md` for the first full corpus measurement (82 questions, 6 folders, 8 commits, full per-question detail + cross-folder aggregates). Treat that file as the schema reference if you author additional evaluation runs.

@@ -47,6 +47,47 @@ Before v6.9 the only way to do this was open the JSON files in an editor and rea
 
 ---
 
+# v7.7 Baseline Evaluation — Pipelined Per-Folder Measurement
+
+**Release Date:** May 2026
+**Theme:** Establish a complete pre-v7.7 measurement baseline against the linter-clean v7.6.6 corpus. Not a tagged release — pure evaluation tooling and a captured measurement. v7.7's bridge-aware traversal will be measured against this baseline.
+
+## Why This Release
+
+v7.6.5 / v7.6.6 closed the corpus-cleanup chapter, but the last full benchmark run was the v7.6.5 verification (FPGA 19/19, mechanics 5/5, BRG-Q1 49 N) — three questions, manually eyeballed for relevance. Before v7.7 commits to bridge-aware traversal changes, we need a real measurement across all 82 corpus questions, structured so each question's intent, entry nodes, traversed edges (with bridge_tier), citations, and answer are all captured and re-analysable post-hoc.
+
+## What Shipped
+
+**`--report-json` + structured batch runner.** `cli/query_runner.py` got a new `parse_questions_md()` that handles the two header conventions in the corpus (`# --- ID: Topic ---` and `# --- Topic N: Title ---`), joins multi-line questions, and attaches `>`-prefixed annotation lines as metadata. `main.py --report-json <path>` plumbs through to a structured per-question JSON document.
+
+**Pipelined per-folder evaluation.** Six folders evaluated one at a time in order (mechanics → analytic_geometry → geometry_and_topology → complex_analysis → fpga → linear_algebra). Between each folder a 2–3 sentence checkpoint surfaces headline numbers and at most one flagged surprise; the user reviews while the next folder runs. Total wall-clock ~62 minutes; perceived productivity much higher because reading happens in parallel with compute.
+
+**3-path rescore.** The first-pass auto-scorer flagged 8 numeric passes — a misleading number. `tools/rescore_evaluation.py` reads every JSON post-hoc and rescores: `expected_value` None → no scoring; number → try `**Answer:**`/`**Result:**` marker first, fall back to regex; string → case-insensitive substring match. New count: 15 passes across 32 genuine numeric questions plus 6 keyword questions correctly reclassified out of the numeric bucket.
+
+**Cross-folder aggregates.** `tools/finalize_evaluation.py` produces graph coverage gaps (78 of 314 nodes never reached, 10 of 455 edges never fired) and bridge-tier usage tables (corpus vs evaluation). The aggregate section is appended to `EVALUATION.md` once all six folders are done.
+
+## Headline Numbers
+
+- 82 questions, 6 folders, 8 commits (one per folder + rescore + finalize)
+- **Numeric pass rate: 11/32 (34%)** after rescore (was 8/38 on first pass — the loose `(\d+(?:\.\d+)?)` regex was grabbing input values, not answers)
+- **Keyword pass rate: 4/6**
+- **BRG-Q1 passed** (49 N) and its trace touched the entire 28-edge bridge inventory — every cross-pillar and cross-subdomain edge fired
+- Bridge tier usage 91.4% / 5.7% / 2.9% vs corpus 93.2% / 4.2% / 2.6% — bridges roughly proportional
+
+## Issues Surfaced
+
+Three real defects, all out of scope but worth queuing for v7.7:
+
+1. **Reasoner intent is a 4-key dict, not a string.** [reasoner.py:110](reasoner.py#L110) compares `intent == "root_cause"`, which is always False → the root-cause backward-BFS optimisation has never fired.
+2. **Graph drift** since v7.6.6: SQLite is now 314/457 vs the v7.6.6 BASELINE 266/436, despite every batch run using `--keep-graph`. Likely entry-resolution side-effects in `reasoner.ask()`.
+3. **Hard cap of 10 entry nodes** on every query produces a flat 70%-of-graph fan-out for math queries (vs 20–85% for FPGA topic-anchored queries) — exactly what bridge-aware traversal should fix.
+
+## What's Next
+
+v7.7 itself — bridge-aware traversal — measured against this baseline. The Web UI v6.9 Manual Review tab is the qualitative companion: the user clicks through each of the 82 questions and records verdict/score/tags/notes, persisting to `logs/v7.7_baseline/manual_reviews.json` for v7.7 to consume as a quality signal.
+
+---
+
 # v7.6.6 — Context Scope Cleanup Sweep
 
 **Release Date:** May 2026

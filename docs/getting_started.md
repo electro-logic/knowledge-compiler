@@ -119,9 +119,18 @@ Use `--workers N` with caution: each worker occupies a slice of GPU VRAM. On an 
 # Single query
 python main.py --path ./dataset_v7 --query "Should I use Clock Gating in an FPGA?"
 
-# Batch queries from a file (one question per line)
-python main.py --path ./dataset_v7 --batch ./dataset_v7/questions.md
+# Batch queries — questions in a structured file with `# --- ID: Topic ---`
+# headers and optional `> expected_value:` annotation blocks (numeric or keyword)
+python main.py --path ./dataset_v7 --batch ./dataset_v7/_meta/questions_mechanics.md
+
+# Same batch, but capture a structured per-question JSON report
+# (intent, entry nodes, edges with bridge_tier, numeric/keyword pass)
+python main.py --path ./dataset_v7 \
+    --batch ./dataset_v7/_meta/questions_mechanics.md \
+    --report-json ./logs/eval/mechanics.json
 ```
+
+See [docs/development.md §9](development.md#9-evaluation-tooling-v77-baseline) for the question file format, analyzer/rescore scripts, and the v7.7 baseline reference run.
 
 ---
 
@@ -167,7 +176,13 @@ Model options:
 
 Query options:
   --query "QUESTION"   Run a single query and exit
-  --batch FILE         Path to a .md file with one question per line
+  --batch FILE         Path to a .md file with `# --- ID: Topic ---` headers and
+                       optional `> expected_value:` annotation blocks. Multi-line
+                       question text is joined; `> ...` lines attach to the
+                       preceding question. Use --report-json to capture structured
+                       per-question output.
+  --report-json PATH   With --batch: write a structured JSON report (intent, entry
+                       nodes, traversed edges with bridge_tier, numeric pass/fail).
   --diagnose           Run calibration and structural diagnostic after build
 ```
 

@@ -38,6 +38,40 @@ MODIFIED: `web_ui.py`, `.gitignore`, `docs/CHANGELOG.md`, `docs/ROADMAP.md`.
 
 ---
 
+## [Tooling: v7.7 baseline evaluation] — 2026-05-08
+
+### Pipelined evaluation infrastructure + first full corpus measurement
+
+Not a tagged release — the corpus and runtime don't change. This entry documents the evaluation tooling added in preparation for v7.7, and the headline numbers from the first full corpus measurement. Web UI v6.9 (Manual Review tab) is the qualitative-review companion to this work.
+
+#### Changes
+- **`cli/query_runner.py`** — new `parse_questions_md()` recognises both `# --- ID: Topic ---` (one Q per header) and `# --- Topic N: Title ---` (N Qs per topic) header formats, joins multi-line question text, and attaches `> expected_value: ...`-style annotation lines to the preceding question. Replaces the prior one-liner that treated every non-comment line as a question (a bug v7.6.5 BASELINE flagged but couldn't fix in scope).
+- **`main.py --report-json <path>`** — when set with `--batch`, emits a structured per-question JSON document with intent, entry nodes, traversed edges (with `bridge_tier` from the SQLite store), citations, synthesis text, compute time, numeric pass/fail, and (after rescore) `scoring_method`. Sample output in `logs/v7.7_baseline/raw/`.
+- **`tools/analyze_evaluation.py`** — reads a single `--report-json` JSON; emits either a per-folder markdown section appended to `EVALUATION.md` or a 2–3 sentence checkpoint summary. Surfaces `scoring_method` in each per-question block; splits the folder header counts into numeric / keyword / qualitative.
+- **`tools/finalize_evaluation.py`** — reads every JSON in a directory and appends cross-folder aggregates to `EVALUATION.md`: headline numbers, per-category and per-folder pass-rate tables, bridge-tier usage (corpus vs evaluation), and graph coverage gaps (nodes never reached, edges never fired).
+- **`tools/rescore_evaluation.py`** — 3-path scoring applied post-hoc to existing JSONs: `expected_value` None → `is_numeric=False`, no scoring; number → try `**Answer:**`/`**Result:**` marker extraction first (windowed 250 chars), fall back to whole-answer regex; string → case-insensitive substring match. Adds `scoring_method` ∈ {marker, regex, keyword, no_match, none}. Bumped pass count from 8 (loose-regex first-match) to 15 of 32 numeric questions.
+
+#### Headline measurement (commit `a547232`)
+- 82 questions across 6 folders (mechanics → analytic_geometry → geometry_and_topology → complex_analysis → fpga → linear_algebra), evaluated in that order with explicit checkpoints between folders so the user could review while later folders ran.
+- **Numeric pass rate: 11/32 (34%)**. **Keyword pass rate: 4/6**.
+- BRG-Q1 (the cross-pillar test) passed at 49 N. Its trace touched **9/9 cross-pillar edges and 19/19 cross-subdomain edges** — the entire bridge inventory was visited and the synthesised answer correctly used `F = mg·sin(30°)`.
+- Bridge tier usage in evaluation: 91.4% / 5.7% / 2.9% (corpus 93.2% / 4.2% / 2.6%) — bridges roughly proportional, slightly cross-heavy.
+- Graph coverage: 78 of 314 nodes never reached during evaluation; 10 of 455 edges never fired.
+- Full document: [logs/v7.7_baseline/EVALUATION.md](../logs/v7.7_baseline/EVALUATION.md).
+
+#### Issues surfaced (out of scope for this sprint)
+- **Reasoner intent comparison broken.** `_analyze_query` returns intent as a 4-key dict (`root_cause` / `fix` / `alternative` / `explanation`), not a string label. [reasoner.py:110](../reasoner.py#L110) does `direction = "backward" if intent == "root_cause" else "both"` — that comparison is always False, so the root-cause backward-BFS optimisation never fires. Predates v7.7.
+- **Graph drift in shared SQLite.** Current state is **314 nodes / 457 edges** vs v7.6.6 BASELINE's **266 / 436** (+48 nodes, +21 edges). Every batch run used `--keep-graph` (no densify), so this is unexpected — likely the `reasoner.ask()` entry-resolution path is inserting nodes. Needs investigation before v7.7 quotes deltas "vs v7.6.6 baseline".
+- **Question-file ground-truth conventions are inconsistent.** Mechanics and FPGA question files have zero inline `> expected_value:` blocks (their ground truth lives in `test_matrix_*.json`); linear_algebra has 6 `expected_value` fields that are string keywords, not numbers — handled now via keyword scoring. Worth a uniform convention before v7.7.
+- **`SUP-XXX1`-style IDs fall through the parser.** Headers like `# --- SUP-VEC1: ... ---` don't match `\w+-Q\d+` (no literal `Q` before the digit), so they parse as bare `Q\d+`. ~12 fall-throughs across the math folders. Cosmetic; the question still runs.
+- **Hard cap of 10 entry nodes on every query.** Visible uniformly across all 82 questions. Math/linear-algebra queries then fan out to ~70% of the graph regardless of question specificity; FPGA queries fan out to 20%–85% depending on topic. This asymmetry is exactly what v7.7's bridge-aware traversal needs to address — math queries currently can't narrow.
+
+#### Files touched
+NEW: `tools/analyze_evaluation.py`, `tools/finalize_evaluation.py`, `tools/rescore_evaluation.py`, `logs/v7.7_baseline/EVALUATION.md`, `logs/v7.7_baseline/raw/{mechanics,analytic_geometry,geometry_and_topology,complex_analysis,fpga,linear_algebra}.{json,log}`, `logs/v7.7_baseline/00_phase0_*.log`, `logs/v7.7_baseline/00_phase0_timing.txt`.
+MODIFIED: `cli/query_runner.py`, `main.py`.
+
+---
+
 ## [7.6.6] — 2026-05-08
 
 ### Mechanical sweep of 24 context_scope warnings → linter-clean baseline
