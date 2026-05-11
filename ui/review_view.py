@@ -1,11 +1,15 @@
 """
-Manual Review tab renderer (v6.9).
+Manual Review tab renderer.
 
-Displays one question at a time from `logs/v7.7_baseline/raw/*.json`, captures
-verdict + score + tags + notes per question, and persists judgments to
-`logs/v7.7_baseline/manual_reviews.json` via atomic writes.
+Auto-discovers every `logs/v*/` subdir that has an `eval/` or `raw/` directory
+of per-question `--report-json` output, lets the user pick which baseline to
+review (default: newest), and persists verdict + score + tags + notes per
+baseline at `logs/<baseline>/manual_reviews.json` via atomic writes.
 
-The persistence file is keyed by question ID; missing keys mean unreviewed.
+The persistence file is keyed by `<file_stem>::<question_id>`; missing keys
+mean unreviewed. Each baseline gets its own reviews file, so switching
+baselines doesn't mix judgments across runs.
+
 The "Show entry nodes in graph" button reuses the v6.8 graph view's
 `focus_target` / `highlight_nodes` session-state mechanism — no graph-view
 changes required.
@@ -21,10 +25,37 @@ from typing import Any, Dict, List, Optional
 import streamlit as st
 
 
-# ── Constants ─────────────────────────────────────────────────────────────────
+# ── Baseline discovery ────────────────────────────────────────────────────────
 
-RAW_DIR = Path("logs/v7.7_baseline/raw")
-REVIEWS_PATH = Path("logs/v7.7_baseline/manual_reviews.json")
+_LOGS_ROOT = Path("logs")
+
+
+def _scan_baselines() -> List[Dict[str, Any]]:
+    """Find every `logs/v*/` subdir with per-question JSONs under `eval/` or
+    `raw/`. Returns newest-first (lex-sorted descending — works for the
+    current v7.6.x → v7.8 set; revisit if v7.10 lands).
+
+    Each entry: `{"name": "v7.8", "raw_dir": Path, "reviews_path": Path}`.
+    """
+    out: List[Dict[str, Any]] = []
+    if not _LOGS_ROOT.is_dir():
+        return out
+    for vdir in sorted(_LOGS_ROOT.glob("v*"), reverse=True):
+        if not vdir.is_dir():
+            continue
+        for sub_name in ("eval", "raw"):
+            sub = vdir / sub_name
+            if sub.is_dir() and any(sub.glob("*.json")):
+                out.append({
+                    "name": vdir.name,
+                    "raw_dir": sub,
+                    "reviews_path": vdir / "manual_reviews.json",
+                })
+                break
+    return out
+
+
+# ── Constants ─────────────────────────────────────────────────────────────────
 
 VERDICT_OPTIONS = ["correct", "partial", "wrong", "skip"]
 VERDICT_LABELS = {
@@ -76,40 +107,69 @@ def render_review_tab(nodes_data: Dict[str, Any]) -> None:
             help="Collapse the Reasoning Engine column for more review space.",
         )
 
-    if not RAW_DIR.exists():
+    baselines = _scan_baselines()
+    if not baselines:
         st.warning(
-            f"No evaluation data found at `{RAW_DIR}`. "
-            "Run the v7.7 baseline evaluation first."
+            "No baselines found. Expected `logs/v*/eval/*.json` or "
+            "`logs/v*/raw/*.json` from a `--report-json` run."
         )
         return
 
-    questions = _load_all_questions()
+    # Default: newest (index 0). Persist user's choice across reruns.
+    names = [b["name"] for b in baselines]
+    default_name = st.session_state.get("rv_baseline", names[0])
+    if default_name not in names:
+        default_name = names[0]
+    selected_name = st.selectbox(
+        "Baseline",
+        names,
+        index=names.index(default_name),
+        key="rv_baseline",
+        help="Pick which evaluation run to review. Defaults to the newest.",
+    )
+    baseline = next(b for b in baselines if b["name"] == selected_name)
+    raw_dir = baseline["raw_dir"]
+    reviews_path = baseline["reviews_path"]
+
+    # When the user switches baseline, drop the stale currently-selected
+    # question key so the list re-initialises to the new baseline's first
+    # pending question instead of an Error-not-found state.
+    if st.session_state.get("rv_last_baseline") != selected_name:
+        st.session_state.rv_last_baseline = selected_name
+        st.session_state.pop("rv_current_key", None)
+
+    st.caption(f"Reading `{raw_dir}` · reviews → `{reviews_path}`")
+
+    questions = _load_all_questions(raw_dir)
     if not questions:
-        st.warning(f"No questions found in `{RAW_DIR}`.")
+        st.warning(f"No questions found in `{raw_dir}`.")
         return
 
-    reviews = _load_reviews()
+    reviews = _load_reviews(reviews_path)
 
     col_list, col_detail = st.columns([1, 4], gap="medium")
     with col_list:
         _render_question_list(questions, reviews)
     with col_detail:
-        _render_current_question(questions, reviews, nodes_data)
+        _render_current_question(questions, reviews, nodes_data, reviews_path)
 
 
 # ── Loading / persistence ─────────────────────────────────────────────────────
 
 @st.cache_data(ttl=10)
-def _load_all_questions() -> List[Dict[str, Any]]:
-    """Load every question across all raw JSONs in deterministic file order.
+def _load_all_questions(raw_dir: Path) -> List[Dict[str, Any]]:
+    """Load every question across all per-question JSONs in deterministic
+    file order.
 
     Question IDs (`q["id"]`) are not globally unique — e.g. `Q9` appears in
     both `complex_analysis.json` and `linear_algebra.json`. We attach a stable
     `_review_key = "<file_stem>::<qid>"` that is used for widget keys, session
     state, and the persistence map. Display still uses the bare `id`.
+
+    `raw_dir` is a cache key — switching baselines uses a different entry.
     """
     out: List[Dict[str, Any]] = []
-    for path in sorted(RAW_DIR.glob("*.json")):
+    for path in sorted(raw_dir.glob("*.json")):
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
         except Exception:
@@ -127,10 +187,10 @@ def _load_all_questions() -> List[Dict[str, Any]]:
     return out
 
 
-def _load_reviews() -> Dict[str, Any]:
-    if REVIEWS_PATH.exists():
+def _load_reviews(reviews_path: Path) -> Dict[str, Any]:
+    if reviews_path.exists():
         try:
-            return json.loads(REVIEWS_PATH.read_text(encoding="utf-8"))
+            return json.loads(reviews_path.read_text(encoding="utf-8"))
         except Exception:
             return _init_reviews()
     return _init_reviews()
@@ -146,15 +206,20 @@ def _init_reviews() -> Dict[str, Any]:
     }
 
 
-def _save_reviews(reviews: Dict[str, Any], eval_run: str, git_commit: str) -> None:
+def _save_reviews(
+    reviews: Dict[str, Any],
+    eval_run: str,
+    git_commit: str,
+    reviews_path: Path,
+) -> None:
     """Atomically rewrite the reviews JSON (tmp file + rename)."""
     reviews["evaluation_run"] = eval_run
     reviews["git_commit"] = git_commit
     reviews["last_updated"] = datetime.now(timezone.utc).isoformat()
-    REVIEWS_PATH.parent.mkdir(parents=True, exist_ok=True)
-    tmp = REVIEWS_PATH.with_suffix(".json.tmp")
+    reviews_path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = reviews_path.with_suffix(".json.tmp")
     tmp.write_text(json.dumps(reviews, indent=2), encoding="utf-8")
-    tmp.replace(REVIEWS_PATH)
+    tmp.replace(reviews_path)
 
 
 # ── Sidebar: question list + filters + progress ───────────────────────────────
@@ -258,6 +323,7 @@ def _render_current_question(
     questions: List[Dict[str, Any]],
     reviews: Dict[str, Any],
     nodes_data: Dict[str, Any],
+    reviews_path: Path,
 ) -> None:
     current_key = st.session_state.get("rv_current_key")
     if not current_key:
@@ -286,13 +352,15 @@ def _render_current_question(
             _render_question_block(current, current_key)
         with col_form:
             _render_review_form(
-                current, current_id, current_key, existing_review, reviews, questions
+                current, current_id, current_key, existing_review,
+                reviews, questions, reviews_path,
             )
     else:
         _render_question_block(current, current_key)
         st.divider()
         _render_review_form(
-            current, current_id, current_key, existing_review, reviews, questions
+            current, current_id, current_key, existing_review,
+            reviews, questions, reviews_path,
         )
 
 
@@ -365,6 +433,7 @@ def _render_review_form(
     existing_review: Dict[str, Any],
     reviews: Dict[str, Any],
     questions: List[Dict[str, Any]],
+    reviews_path: Path,
 ) -> None:
     """Verdict buttons, score, tags, notes, and Save & Next / Next / Clear."""
     st.markdown("##### Your review")
@@ -442,7 +511,7 @@ def _render_review_form(
                 "notes": notes,
                 "reviewed_at": datetime.now(timezone.utc).isoformat(),
             }
-            _save_reviews(reviews, current["_eval_run"], current["_git_commit"])
+            _save_reviews(reviews, current["_eval_run"], current["_git_commit"], reviews_path)
             st.session_state.pop(pending_state_key, None)
 
             next_key = _find_next_pending(questions, reviews, current_key)
@@ -464,7 +533,7 @@ def _render_review_form(
                         key=f"rv_clear_{current_key}"):
         if current_key in reviews["reviews"]:
             del reviews["reviews"][current_key]
-            _save_reviews(reviews, current["_eval_run"], current["_git_commit"])
+            _save_reviews(reviews, current["_eval_run"], current["_git_commit"], reviews_path)
             st.session_state.pop(pending_state_key, None)
             _load_all_questions.clear()
             st.rerun()
