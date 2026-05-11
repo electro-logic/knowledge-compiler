@@ -13,3 +13,8 @@ data/
 # User-generated review data (manual review JSON, written by ui/review_view.py)
 logs/v7.7_baseline/manual_reviews.json
 logs/v7.7_baseline/manual_reviews.json.tmp
+
+# logs/: only README and version-tagged subdirs are tracked
+/logs/*
+!/logs/README.md
+!/logs/v*/
