@@ -4,10 +4,12 @@ CLI query execution: batch file processing and interactive REPL.
 Both modes delegate to ReasoningEngine.ask() and measure wall-clock latency
 so users can tune model and context-window settings for their hardware.
 
-The batch path also supports `--report-json` (v7.7 baseline evaluation):
-parse the question file into a structured list and emit per-question JSON
-with intent, entry nodes, traversed edges (with bridge_tier), citations,
-synthesis, compute time, and numeric pass/fail.
+The batch path also supports `--report-json`: parse the question file into
+a structured list and emit per-question JSON with intent, entry nodes,
+traversed edges (with bridge_tier), citations, synthesis, compute time,
+and numeric/keyword pass/fail. Scoring delegates to `tools._score_helpers`
+(shared with the post-hoc rescore tool) so the live and offline paths
+can never drift.
 """
 from __future__ import annotations
 
@@ -20,6 +22,8 @@ import subprocess
 import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
+
+from tools._score_helpers import score_keyword, score_numeric
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -164,39 +168,37 @@ def _build_edge_tier_map(db_path: str) -> Dict[Tuple[str, str, str], str]:
 
 
 # ──────────────────────────────────────────────────────────────────────────────
-# Numeric extraction / scoring
+# Numeric / keyword extraction (delegates to tools._score_helpers)
 # ──────────────────────────────────────────────────────────────────────────────
 
-def _try_extract_value(answer: str, pattern: Optional[str]) -> Optional[float]:
-    if not pattern or not answer:
-        return None
-    try:
-        m = re.search(pattern, answer)
-    except re.error:
-        return None
-    if not m:
-        return None
-    try:
-        return float(m.group(1))
-    except (ValueError, IndexError):
-        return None
-
-
-def _score_numeric(record: Dict[str, Any], answer: str) -> None:
-    if not record.get("is_numeric"):
-        return
-    pattern = record.get("extraction_pattern")
+def _score_record(record: Dict[str, Any], answer: str) -> None:
+    """Populate extracted_value, passes_numeric_check, scoring_method,
+    extracted_unit (when YAML-block path was used) on the record."""
+    record["answer_text"] = answer  # score_numeric reads from the dict
     expected = record.get("expected_value")
-    tolerance = record.get("tolerance", 0.0)
-    extracted = _try_extract_value(answer, pattern)
-    record["extracted_value"] = extracted
-    if expected is None or extracted is None:
-        record["passes_numeric_check"] = False
+    if expected is None:
+        record["extracted_value"] = None
+        record["passes_numeric_check"] = None
+        record["scoring_method"] = "none"
+        record["extracted_unit"] = None
         return
-    try:
-        record["passes_numeric_check"] = abs(float(extracted) - float(expected)) <= float(tolerance)
-    except Exception:
-        record["passes_numeric_check"] = False
+
+    if isinstance(expected, (int, float)) and not isinstance(expected, bool):
+        extracted, passes, method, unit = score_numeric(record)
+        record["is_numeric"] = True
+        record["extracted_value"] = extracted
+        record["passes_numeric_check"] = passes
+        record["scoring_method"] = method
+        record["extracted_unit"] = unit
+        return
+
+    # String expected_value → keyword (substring) match.
+    matched, passes, method = score_keyword(record)
+    record["is_numeric"] = False
+    record["extracted_value"] = matched
+    record["passes_numeric_check"] = passes
+    record["scoring_method"] = method
+    record["extracted_unit"] = None
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -299,7 +301,7 @@ def run_batch_queries(
             "compute_time_seconds": round(elapsed, 3),
             "errors": errors,
         })
-        _score_numeric(record, answer_text)
+        _score_record(record, answer_text)
         records.append(record)
 
     if report_json_path:

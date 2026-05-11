@@ -2,7 +2,7 @@
   "version": "1.0",
   "description": "Benchmark question matrix for dataset_mechanics_mini. Tests atomic ingestion, numeric reasoning, and unit-consistency failure detection.",
   "schema_notes": {
-    "must_compute": "Optional numeric validation block. extraction_pattern is a regex applied to the answer text; the first capture group is compared to expected_value within tolerance.",
+    "must_compute": "Optional numeric validation block. The synthesis LLM is required to emit a `### Final Answer` YAML block (value, unit); the parser compares `value` to `expected_value` within `tolerance`. See docs/dataset.md (Synthesis Contract).",
     "must_contain": "Case-insensitive substrings that must appear in the answer.",
     "must_not_contain": "Substrings that must NOT appear."
   },
@@ -12,15 +12,25 @@
       "topic_group": "Direct F=ma Application",
       "question": "A 5 kg object experiences a net force of 50 N. What is its acceleration?",
       "feature_under_test": "numeric_fma_forward",
-      "expected_intent": ["explanation", "fix"],
-      "expected_nodes": ["pattern_newtons_second_law", "concept_acceleration"],
-      "must_contain": ["10", "m/s"],
-      "must_not_contain": ["cannot determine"],
+      "expected_intent": [
+        "explanation",
+        "fix"
+      ],
+      "expected_nodes": [
+        "pattern_newtons_second_law",
+        "concept_acceleration"
+      ],
+      "must_contain": [
+        "10",
+        "m/s"
+      ],
+      "must_not_contain": [
+        "cannot determine"
+      ],
       "must_compute": {
         "expected_value": 10.0,
         "expected_unit": "m/s²",
-        "tolerance": 0.01,
-        "extraction_pattern": "(\\d+(?:\\.\\d+)?)\\s*(?:m/s|m/s²|m\\/s)"
+        "tolerance": 0.01
       },
       "phase_introduced": "dataset_mechanics_mini_v1"
     },
@@ -29,15 +39,25 @@
       "topic_group": "Inverse F=ma Application",
       "question": "A 2 kg object accelerates at 8 m/s². What net force is required to produce this acceleration?",
       "feature_under_test": "numeric_fma_inverse_force",
-      "expected_intent": ["fix", "explanation"],
-      "expected_nodes": ["pattern_newtons_second_law", "concept_force"],
-      "must_contain": ["16", "N"],
-      "must_not_contain": ["cannot determine"],
+      "expected_intent": [
+        "fix",
+        "explanation"
+      ],
+      "expected_nodes": [
+        "pattern_newtons_second_law",
+        "concept_force"
+      ],
+      "must_contain": [
+        "16",
+        "N"
+      ],
+      "must_not_contain": [
+        "cannot determine"
+      ],
       "must_compute": {
         "expected_value": 16.0,
         "expected_unit": "N",
-        "tolerance": 0.01,
-        "extraction_pattern": "(\\d+(?:\\.\\d+)?)\\s*N"
+        "tolerance": 0.01
       },
       "phase_introduced": "dataset_mechanics_mini_v1"
     },
@@ -46,15 +66,24 @@
       "topic_group": "Kinetic Friction with Normal Force",
       "question": "A 10 kg block slides on a horizontal surface with a kinetic friction coefficient of 0.3. What is the kinetic friction force acting on the block? Use g = 9.8 m/s².",
       "feature_under_test": "numeric_friction_normal",
-      "expected_intent": ["explanation"],
-      "expected_nodes": ["concept_kinetic_friction", "concept_normal_force"],
-      "must_contain": ["29.4", "N"],
-      "must_not_contain": ["cannot determine"],
+      "expected_intent": [
+        "explanation"
+      ],
+      "expected_nodes": [
+        "concept_kinetic_friction",
+        "concept_normal_force"
+      ],
+      "must_contain": [
+        "29.4",
+        "N"
+      ],
+      "must_not_contain": [
+        "cannot determine"
+      ],
       "must_compute": {
         "expected_value": 29.4,
         "expected_unit": "N",
-        "tolerance": 0.1,
-        "extraction_pattern": "(\\d+(?:\\.\\d+)?)\\s*N"
+        "tolerance": 0.1
       },
       "phase_introduced": "dataset_mechanics_mini_v1"
     },
@@ -63,10 +92,21 @@
       "topic_group": "Causal Chain Reasoning",
       "question": "What two physical quantities together determine the acceleration produced by a given net force, and what is the relationship between them?",
       "feature_under_test": "causal_chain_fma",
-      "expected_intent": ["explanation"],
-      "expected_nodes": ["concept_force", "concept_mass", "concept_acceleration"],
-      "must_contain": ["mass", "force"],
-      "must_not_contain": ["cannot determine"],
+      "expected_intent": [
+        "explanation"
+      ],
+      "expected_nodes": [
+        "concept_force",
+        "concept_mass",
+        "concept_acceleration"
+      ],
+      "must_contain": [
+        "mass",
+        "force"
+      ],
+      "must_not_contain": [
+        "cannot determine"
+      ],
       "phase_introduced": "dataset_mechanics_mini_v1"
     },
     {
@@ -74,10 +114,21 @@
       "topic_group": "Dimensional Reasoning / Unit Failure",
       "question": "A student calculates F = 5 kg times 10 ft/s² and reports the answer as 50 N. Is this correct? If not, why not, and what is the correct value?",
       "feature_under_test": "unit_consistency_failure_detection",
-      "expected_intent": ["explanation"],
-      "expected_nodes": ["failure_unit_consistency_failure", "pattern_newtons_second_law"],
-      "must_contain": ["unit", "incorrect"],
-      "must_not_contain": ["50 N is correct", "correct answer is 50"],
+      "expected_intent": [
+        "explanation"
+      ],
+      "expected_nodes": [
+        "failure_unit_consistency_failure",
+        "pattern_newtons_second_law"
+      ],
+      "must_contain": [
+        "unit",
+        "incorrect"
+      ],
+      "must_not_contain": [
+        "50 N is correct",
+        "correct answer is 50"
+      ],
       "phase_introduced": "dataset_mechanics_mini_v1"
     }
   ]

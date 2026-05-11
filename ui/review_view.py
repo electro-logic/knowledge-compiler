@@ -308,7 +308,13 @@ def _render_question_block(current: Dict[str, Any], current_key: str) -> None:
             f"{current.get('expected_value')} {current.get('expected_unit', '') or ''}".strip(),
         )
         extracted = current.get("extracted_value")
-        col_b.metric("Extracted", str(extracted) if extracted is not None else "—")
+        extracted_unit = current.get("extracted_unit") or ""
+        if extracted is None:
+            extracted_label = "—"
+        else:
+            extracted_label = f"{extracted} {extracted_unit}".strip()
+        method = current.get("scoring_method", "?")
+        col_b.metric("Extracted", extracted_label, help=f"scoring: {method}")
         passed = current.get("passes_numeric_check")
         col_c.metric("Auto-result", "✅ PASS" if passed else "❌ FAIL")
     else:

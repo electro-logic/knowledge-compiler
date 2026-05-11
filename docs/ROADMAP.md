@@ -1,13 +1,33 @@
 # Knowledge Compiler — Roadmap
 
 **Status:** Living document. Reflects intent, not commitment. Updated at the end of each shipped phase.
-**Current release:** v7.6.6 (Context scope cleanup sweep: 24+13 mechanical patches via tools/sweep_context_scope.py; corpus is now linter-clean — 0 errors, 0 warnings, 135/135 files passing; bridge tier 408/19/9 unchanged; relink only, no rebuild)
+**Current release:** v7.8 (Structured Final Answer block — the synthesis LLM emits a `### Final Answer` fenced YAML block with `value`/`unit`; the parser reads it directly via shared `tools/_score_helpers.py`. Closes the v7.7-baseline-revealed extraction-artifact gap that drove 21/32 numeric FAILs. One-time ~45 min glossary recompile from `compilation_version` hash bump.)
 **Web UI:** v6.9 (Manual Review tab — per-question verdict/score/tags/notes capture against the v7.7 baseline; adaptive 2-column layout when chat is hidden; PASS/FAIL outcome filter; atomic JSON persistence at `logs/v7.7_baseline/manual_reviews.json` keyed by `<file_stem>::<question_id>`)
-**Last updated:** 2026-05-08
+**Last updated:** 2026-05-11
 
 This document is forward-looking. The ground truth for what shipped is `CHANGELOG.md`; the rationale per release lives in `docs/release notes.md`.
 
 The plan below replaces the previous v7.7-onward plan after considering the v8.0 / v9.0 strategic specs. The decision was to **defer the full v8.0 strategic redesign** (full flattened-AST `SymbolicModule`, damped exponential consensus formula, MoE federation, sandboxed Conjecture Engine, strict SVG pipeline) and instead cherry-pick two specific, low-risk ideas from it. The rest is parked under a v9.0 R&D track to be revisited when the corpus and hardware envelope warrant it. See "Deferred Work" at the bottom for rationale.
+
+---
+
+## v7.8 — Structured Final Answer Block ✅ shipped
+
+Lands before v7.7 (the bridge-aware traversal release) because the synthesis-prompt fix is independent and the v7.7 baseline made the case for it inescapable: 21/32 numeric FAILs were the regex grabbing the first signed number in the question's coordinate echo (e.g. ANA-Q1 extracted `1.0` from `(1, 2)` instead of `5.0` from "5 units"), not actual reasoning errors.
+
+The synthesis LLM is now contractually required (rule 6 of `domain_prompts.json:reasoning.synthesis_instructions`) to end any numeric-answer response with a `### Final Answer` section containing a fenced YAML block: `value: <bare float>`, `unit: "<SymPy-parseable string>"`. The parser (`tools/_score_helpers.extract_from_yaml_block`) reads it directly. Both `cli/query_runner.py` (live `--report-json`) and `tools/rescore_evaluation.py` (post-hoc) import from the same helper module, so the two scoring paths can never drift again. 4-path chain: `yaml_block → yaml_malformed → marker → regex → no_match`; `yaml_malformed` is surfaced explicitly so prompt-iteration candidates show up in the analyzer instead of silently regex-falling-through.
+
+Migration: 38 `> extraction_pattern:` lines stripped from `_meta/questions*.md` and 37 `extraction_pattern` keys from `test_matrix*.json` via `tools/strip_extraction_patterns.py --apply` (mandatory `--dry-run` discipline taken from the v7.6.6 sweep_context_scope lesson). Five stale `schema_notes.must_compute` description strings rewritten to point at the Synthesis Contract. `logs/v7.7_baseline/manual_reviews.json` moved to `manual_reviews_pre_v7_8.json.bak` (the review keys are answer-text-derived and become stale after v7.8 ships).
+
+Cost: one-time ~45 min glossary recompile. Editing `domain_prompts.json` invalidates `graph/compilation_cache._compute_compilation_version()` (full-file SHA-256), forcing every glossary scope to re-extract on first run. A narrower cache key (hashing only the `extraction` section) was considered and deferred as out-of-scope. The cost amortises across all subsequent runs.
+
+Headline numbers: written to `logs/v7.8/EVALUATION.md` and `logs/v7.8/BASELINE.md` after the v7.8 re-baseline against the 6 corpus folders (Phase 5).
+
+### Numbering note for the user
+The v7.8 slot was previously placeholder for a corpus-expansion sprint (linear algebra extension, complex analysis batch, etc.). That work needs renumbering — left to the user, not unilaterally renamed here.
+
+### v6.10 candidate — **obsoleted by v7.8**
+The "Skip all extraction artifacts" bulk action was queued to clear ~25% of the v7.7 baseline's auto-FAILs that were actually correct answers. v7.8 eliminates the failure mode at its source; there's nothing left to bulk-skip. The Web UI v6.10 slot is open for a different purpose.
 
 ---
 
@@ -335,11 +355,12 @@ Client-side Markov RWR with live recalculation as users tweak edge probabilities
 | Context scope cleanup sweep (linter-clean: 0/0/135) | v7.6.6 | ✅ shipped |
 | Web UI v6.9 (Manual Review tab, adaptive layout, outcome filter) | webui v6.9 | ✅ shipped |
 | v7.7 baseline evaluation (tooling + 82-question measurement, 11/32 numeric + 4/6 keyword) | (no tag) | ✅ shipped |
+| Structured Final Answer block (YAML contract + shared scorer; closes 21/32 extraction artifacts) | v7.8 | ✅ shipped |
 | Bridge-aware traversal (3 tiers) + deterministic glossary loader | v7.7.0 | planned |
-| Linear algebra + complex analysis batch | v7.8.0 | authored, awaiting v7.6.2 |
-| Calculus subdomain | v7.8.1 | planned |
-| Probability subdomain | v7.8.2 | planned |
-| Electromagnetism subdomain | v7.8.3 | planned |
+| Linear algebra + complex analysis batch | (renumber needed — was v7.8.0) | authored, awaiting v7.6.2 |
+| Calculus subdomain | (renumber needed — was v7.8.1) | planned |
+| Probability subdomain | (renumber needed — was v7.8.2) | planned |
+| Electromagnetism subdomain | (renumber needed — was v7.8.3) | planned |
 | Epistemic schema split | v7.9.0 | planned |
 | Numeric guardrails / synthesis linter | v7.10.0 | planned |
 | Equation nodes (narrow `SymbolicModule`) | v7.11.0 | planned |

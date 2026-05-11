@@ -5,6 +5,45 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [7.8] — 2026-05-11
+
+### Structured Final Answer block — closes the v7.7-baseline extraction-artifact gap
+
+The v7.7 baseline measurement found that **21 of 32 numeric FAILs** were not reasoning failures at all: the regex extractor grabbed the FIRST signed number in the answer text, which on a question like ANA-Q1 ("distance between (1, 2) and (4, 6)") was the `1` from the coordinate echo, not the `5` from the prose conclusion. v7.8 replaces the regex-on-prose strategy with a structured contract: the synthesis LLM emits a fenced YAML block, and the parser reads `value` directly. Both the live `--report-json` path and the post-hoc rescore tool import from a single shared scorer module, so the two paths can never drift again.
+
+#### Added
+- **`domain_prompts.json:reasoning.synthesis_instructions[5]`** — rule 6 (FINAL ANSWER BLOCK) requires the synthesis LLM to end any numeric-answer response with a `### Final Answer` section containing a fenced YAML block: `value: <bare float>` and `unit: "<SymPy-parseable string>"`. Omitted for qualitative questions.
+- **`tools/_score_helpers.py`** — single source of truth for scoring. Exposes `extract_from_yaml_block`, `score_numeric` (4-path chain: `yaml_block → yaml_malformed → marker → regex → no_match`), and `score_keyword`. `yaml_malformed` is surfaced explicitly (does NOT silently fall through to regex) so the analyzer can flag prompt-iteration candidates.
+- **`tools/strip_extraction_patterns.py`** — one-shot migration tool with mandatory `--dry-run`. Removes obsolete `> extraction_pattern: ...` annotations from `dataset_v7/**/_meta/questions*.md` and the `extraction_pattern` key from every `must_compute` block in `test_matrix*.json`. Applied: 38 `.md` lines + 37 JSON keys across 9 files. Dry-run discipline taken from the v7.6.6 sweep_context_scope lesson.
+
+#### Changed
+- **`cli/query_runner.py`** — live `--report-json` scoring now delegates to `tools._score_helpers`. The per-question record gains `extracted_unit` (set when the YAML-block path supplied one) and `scoring_method` is populated at write time, so `rescore_evaluation.py` is unnecessary for v7.8+ JSONs.
+- **`tools/rescore_evaluation.py`** — duplicate scoring logic removed; imports from `tools._score_helpers`. The CLI summary table gains `yaml_block` and `yaml_malformed` columns. Kept for re-scoring legacy (pre-v7.8) JSONs.
+- **`tools/analyze_evaluation.py`** — per-folder section now includes a `Scoring methods (numeric):` line; per-question result block shows `extracted_unit` alongside the extracted value when the YAML path supplied one. Auto-init header derives the version label from the parent directory (`logs/v7.8/EVALUATION.md` → "# v7.8 Evaluation") instead of hard-coding "v7.7 Baseline".
+- **`ui/review_view.py`** — numeric detail panel renders `extracted_value` + `extracted_unit` in the same Extracted metric, with the `scoring_method` surfaced as a tooltip.
+- **`dataset_v7/**/_meta/test_matrix*.json`** — five `schema_notes.must_compute` description strings rewritten to point at the Synthesis Contract instead of the obsolete `extraction_pattern` regex.
+- **`docs/dataset.md`** — Benchmark Question Format example no longer carries `> extraction_pattern: ...`. New Synthesis Contract subsection documents the YAML block as a synthesis-side requirement.
+- **`docs/development.md` §9** — "Rescore post-hoc" renamed to "Scoring chain"; documents the 4-path strategy and the shared `_score_helpers` module.
+
+#### Removed
+- **`extraction_pattern` annotations** — 38 lines stripped from `_meta/questions*.md`, 37 keys stripped from `test_matrix*.json`. The parser no longer reads them; leaving them in place would be a footgun (stale patterns silently re-introducing the v7.7 coordinate-echo artifact).
+- **`tools/rescore_evaluation.py:_score_numeric` / `_score_keyword` / `_extract_after_marker` / `_try_number_from_segment`** — moved to `tools/_score_helpers.py`. The rescore CLI is now a thin wrapper.
+
+#### Migration notes
+- **One-time glossary recompile.** Editing `domain_prompts.json` invalidates `graph/compilation_cache._compute_compilation_version()` (which hashes the full file), forcing every glossary scope to re-extract on the first v7.8 run. ~5–6 min per scope, ~45 min total on this corpus. Amortised across all subsequent runs.
+- **Stale manual reviews.** `logs/v7.7_baseline/manual_reviews.json` keys answer-text-derived state that changes after v7.8 ships; the file is moved to `manual_reviews_pre_v7_8.json.bak` to preserve history without misleading the Web UI.
+
+#### Anti-goals (held)
+- No traversal, reasoner, or graph-store changes. v7.7's bridge-aware traversal is still planned (not shipped); perturbing it would conflate two changes in the measurement.
+- No corpus content changes (atomic .md files untouched).
+- No SymPy unit normalization — comparison is string equality this sprint. Unit normalization is v7.10 territory.
+
+#### Files touched
+NEW: `tools/_score_helpers.py`, `tools/__init__.py`, `tools/strip_extraction_patterns.py`.
+MODIFIED: `domain_prompts.json`, `cli/query_runner.py`, `tools/rescore_evaluation.py`, `tools/analyze_evaluation.py`, `ui/review_view.py`, `docs/dataset.md`, `docs/development.md`, `docs/CHANGELOG.md`, `docs/release notes.md`, `docs/ROADMAP.md`, all `dataset_v7/**/_meta/questions*.md` and `test_matrix*.json` with numeric questions.
+
+---
+
 ## [Web UI v6.9] — 2026-05-08
 
 ### Manual Review tab — qualitative review tooling for the v7.7 baseline

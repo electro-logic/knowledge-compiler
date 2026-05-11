@@ -5,14 +5,12 @@ Two points on a Cartesian coordinate plane are located at (1, 2) and (4, 6). Wha
 > expected_value: 5.0
 > expected_unit: units
 > tolerance: 0.01
-> extraction_pattern: (\d+(?:\.\d+)?)
 
 # --- ANA-Q2: Midpoint Computation ---
 A line segment connects the coordinates (2, 4) and (8, 12). What is the y-coordinate of the geometric midpoint?
 > expected_value: 8.0
 > expected_unit: units
 > tolerance: 0.01
-> extraction_pattern: (\d+(?:\.\d+)?)
 
 # --- ANA-Q3: Circle Equation Parameters ---
 Which two defining geometric parameters are directly represented in the standard algebraic equation of a Cartesian circle?
@@ -22,7 +20,6 @@ A right triangle mapped to a Cartesian grid has a base of 6 units and a perpendi
 > expected_value: 12.0
 > expected_unit: units
 > tolerance: 0.01
-> extraction_pattern: (\d+(?:\.\d+)?)
 
 # --- ANA-Q5: Similar Triangles Property ---
 If two triangles are geometrically similar, what does this mathematically imply about the ratios of their corresponding side lengths?

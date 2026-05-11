@@ -1,5 +1,5 @@
 """
-Per-folder evaluation analyzer for v7.7 baseline.
+Per-folder evaluation analyzer.
 
 Reads a single JSON file produced by `main.py --batch ... --report-json` and
 emits either:
@@ -8,6 +8,11 @@ emits either:
 
 The append mode is the per-folder section in EVALUATION.md. The summary mode
 is the post-folder checkpoint Claude posts before pausing for user review.
+
+Aware of v7.8 scoring methods: yaml_block (preferred), yaml_malformed (block
+present but unparseable — flag for prompt iteration), marker, regex,
+no_match. When yaml_block extraction supplies a unit, it is shown alongside
+the expected value.
 """
 from __future__ import annotations
 
@@ -60,12 +65,16 @@ def _format_per_question_md(q: Dict[str, Any]) -> str:
     compute_t = q.get("compute_time_seconds", 0.0)
 
     method = q.get("scoring_method", "?")
+    extracted_unit = q.get("extracted_unit")
     if is_numeric:
         result_icon = "✅ PASS" if passed else "❌ FAIL"
+        extracted_str = f"{extracted}"
+        if extracted_unit:
+            extracted_str += f" `{extracted_unit}`"
         result_block = (
             f"**Type:** numeric  ·  **Scoring:** `{method}`\n"
             f"**Expected:** {expected} {expected_unit} (tolerance {tolerance})\n"
-            f"**Extracted:** {extracted}\n"
+            f"**Extracted:** {extracted_str}\n"
             f"**Result:** {result_icon}\n"
         )
     elif method == "keyword":
@@ -162,6 +171,19 @@ def _format_folder_section(report: Dict[str, Any]) -> str:
     intent_dist = Counter(_intent_label(q) for q in questions)
     intent_line = ", ".join(f"{k}={v}" for k, v in intent_dist.most_common())
 
+    # Folder-level scoring-method distribution (numeric questions only).
+    method_dist = Counter(
+        q.get("scoring_method", "?") for q in questions if q.get("is_numeric")
+    )
+    method_order = ("yaml_block", "yaml_malformed", "marker", "regex", "no_match")
+    method_parts = [
+        f"{method_dist[k]} {k}" for k in method_order if method_dist.get(k)
+    ]
+    extras = [k for k in method_dist if k not in method_order]
+    for k in extras:
+        method_parts.append(f"{method_dist[k]} {k}")
+    method_line = ", ".join(method_parts) if method_parts else "—"
+
     # Folder-level bridge-tier usage
     tier_counts: Counter = Counter()
     for q in questions:
@@ -185,6 +207,7 @@ def _format_folder_section(report: Dict[str, Any]) -> str:
         f"**Average compute time:** {avg_time}s",
         f"**Average edges per query:** {avg_edges}",
         f"**Intent distribution:** {intent_line}",
+        f"**Scoring methods (numeric):** {method_line}",
         f"**Bridge-tier usage (this folder):** {tier_line or '—'}",
         "",
         "### Per-question results",
@@ -281,12 +304,15 @@ def main() -> int:
     target = Path(args.append)
     target.parent.mkdir(parents=True, exist_ok=True)
     if not target.exists():
-        # Initialize EVALUATION.md with a header on first append
+        # Initialize EVALUATION.md with a header on first append. Discover the
+        # version label from the parent directory name (e.g. logs/v7.8/ → v7.8)
+        # so the same tool works for v7.7_baseline, v7.8, and any later run.
+        version = target.parent.name
         target.write_text(
-            "# v7.7 Baseline Evaluation\n\n"
+            f"# {version} Evaluation\n\n"
             "This document grows as folders are evaluated. Each folder appends a section\n"
-            "below. The cross-folder aggregates and graph coverage analysis appear after\n"
-            "all folders complete (Phase 3).\n\n"
+            "below. The cross-folder aggregates and graph coverage analysis are appended\n"
+            "by `tools/finalize_evaluation.py` after all folders complete.\n\n"
             "---\n\n",
             encoding="utf-8",
         )

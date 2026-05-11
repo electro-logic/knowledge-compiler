@@ -2,7 +2,7 @@
   "version": "2.0",
   "description": "Benchmark question matrix for dataset_geometry_v7. Tests axiomatic Euclidean geometry, trigonometric properties, cross-pillar physics bridging, and contradiction arbitration using updated schema IDs.",
   "schema_notes": {
-    "must_compute": "Optional numeric validation block. extraction_pattern is a regex applied to the answer text; the first capture group is compared to expected_value within tolerance.",
+    "must_compute": "Optional numeric validation block. The synthesis LLM is required to emit a `### Final Answer` YAML block (value, unit); the parser compares `value` to `expected_value` within `tolerance`. See docs/dataset.md (Synthesis Contract).",
     "must_contain": "Case-insensitive substrings that must appear in the answer.",
     "must_not_contain": "Substrings that must NOT appear."
   },
@@ -12,29 +12,48 @@
       "topic_group": "Right Triangle Properties",
       "question": "What defines a right triangle and its longest side?",
       "feature_under_test": "concept_retrieval",
-      "expected_nodes": ["01.01.01.0301", "01.01.01.0304"],
-      "must_contain": ["90", "hypotenuse"]
+      "expected_nodes": [
+        "01.01.01.0301",
+        "01.01.01.0304"
+      ],
+      "must_contain": [
+        "90",
+        "hypotenuse"
+      ]
     },
     {
       "id": "GEO-Q2",
       "topic_group": "Trigonometric Functions",
       "question": "How are the sine, cosine, and tangent functions geometrically defined in relation to a right triangle?",
       "feature_under_test": "multi_concept_retrieval",
-      "expected_nodes": ["01.01.01.0305", "01.01.01.0306", "01.01.01.0307"],
-      "must_contain": ["ratio", "opposite", "adjacent", "hypotenuse"]
+      "expected_nodes": [
+        "01.01.01.0305",
+        "01.01.01.0306",
+        "01.01.01.0307"
+      ],
+      "must_contain": [
+        "ratio",
+        "opposite",
+        "adjacent",
+        "hypotenuse"
+      ]
     },
     {
       "id": "GEO-Q3",
       "topic_group": "Sine Function Application",
       "question": "A right triangle has an angle of 30° and a hypotenuse of 10. What is the length of the opposite side?",
       "feature_under_test": "numeric_trigonometry_forward",
-      "expected_nodes": ["01.01.01.0305", "01.01.01.0301"],
-      "must_contain": ["5"],
+      "expected_nodes": [
+        "01.01.01.0305",
+        "01.01.01.0301"
+      ],
+      "must_contain": [
+        "5"
+      ],
       "must_compute": {
         "expected_value": 5.0,
         "expected_unit": "units",
-        "tolerance": 0.01,
-        "extraction_pattern": "(\\d+(?:\\.\\d+)?)"
+        "tolerance": 0.01
       }
     },
     {
@@ -42,12 +61,14 @@
       "topic_group": "Hypotenuse Calculation",
       "question": "A right triangle has legs of length 3 and 4. What is the length of the hypotenuse?",
       "feature_under_test": "numeric_pythagorean_forward",
-      "expected_nodes": ["01.01.01.0302", "01.01.01.0303"],
+      "expected_nodes": [
+        "01.01.01.0302",
+        "01.01.01.0303"
+      ],
       "must_compute": {
         "expected_value": 5.0,
         "expected_unit": "units",
-        "tolerance": 0.01,
-        "extraction_pattern": "(\\d+(?:\\.\\d+)?)"
+        "tolerance": 0.01
       }
     },
     {
@@ -55,12 +76,14 @@
       "topic_group": "Inclined Plane Parallel Component",
       "question": "A 10 kg block sits on a 30-degree incline. What is the component of gravity acting parallel to the slope? Use g = 9.8 m/s².",
       "feature_under_test": "cross_pillar_bridge_numeric",
-      "expected_nodes": ["01.01.01.0305", "02.01.0008"],
+      "expected_nodes": [
+        "01.01.01.0305",
+        "02.01.0008"
+      ],
       "must_compute": {
         "expected_value": 49.0,
         "expected_unit": "N",
-        "tolerance": 0.1,
-        "extraction_pattern": "(\\d+(?:\\.\\d+)?)\\s*N"
+        "tolerance": 0.1
       }
     },
     {
@@ -68,20 +91,29 @@
       "topic_group": "Domain Generalization",
       "question": "How does the unit circle extend the mathematical domain of trigonometric functions beyond the limitations of classical right triangles?",
       "feature_under_test": "concept_retrieval_generalization",
-      "expected_nodes": ["01.01.01.0309", "01.01.01.0305", "01.01.01.0306"],
-      "must_contain": ["real numbers", "negative", "greater"]
+      "expected_nodes": [
+        "01.01.01.0309",
+        "01.01.01.0305",
+        "01.01.01.0306"
+      ],
+      "must_contain": [
+        "real numbers",
+        "negative",
+        "greater"
+      ]
     },
     {
       "id": "GEO-Q6",
       "topic_group": "Law of Cosines Application",
       "question": "A triangle has sides of length 5 and 7, with an included angle of 60°. What is the length of the third side?",
       "feature_under_test": "numeric_law_of_cosines",
-      "expected_nodes": ["01.01.01.0311"],
+      "expected_nodes": [
+        "01.01.01.0311"
+      ],
       "must_compute": {
         "expected_value": 6.24,
         "expected_unit": "units",
-        "tolerance": 0.1,
-        "extraction_pattern": "(\\d+(?:\\.\\d+)?)"
+        "tolerance": 0.1
       }
     },
     {
@@ -89,12 +121,13 @@
       "topic_group": "Triangle Angle Deduction",
       "question": "A planar triangle has two interior angles measuring 45° and 60°. What is the measure of the third angle?",
       "feature_under_test": "numeric_angle_sum",
-      "expected_nodes": ["01.01.01.0312"],
+      "expected_nodes": [
+        "01.01.01.0312"
+      ],
       "must_compute": {
         "expected_value": 75.0,
         "expected_unit": "degrees",
-        "tolerance": 0.1,
-        "extraction_pattern": "(\\d+(?:\\.\\d+)?)"
+        "tolerance": 0.1
       }
     },
     {
@@ -102,37 +135,63 @@
       "topic_group": "Triangle Angle Sum Contradiction",
       "question": "Do the interior angles of a triangle always sum to exactly 180 degrees, or are there geometric domains where this is false?",
       "feature_under_test": "contradiction_arbitration",
-      "expected_nodes": ["01.01.01.0312", "01.01.01.0313", "01.01.01.0314"],
-      "must_contain": ["non-Euclidean", "curved"],
-      "must_not_contain": ["always 180", "exactly 180"]
+      "expected_nodes": [
+        "01.01.01.0312",
+        "01.01.01.0313",
+        "01.01.01.0314"
+      ],
+      "must_contain": [
+        "non-Euclidean",
+        "curved"
+      ],
+      "must_not_contain": [
+        "always 180",
+        "exactly 180"
+      ]
     },
     {
       "id": "CON-Q2",
       "topic_group": "Parallel Postulate Distinction",
       "question": "Which specific postulate distinguishes Euclidean geometry from non-Euclidean geometry, and how does it affect the behavior of parallel lines?",
       "feature_under_test": "concept_comparison",
-      "expected_nodes": ["01.01.01.0313", "01.01.01.0314"],
-      "must_contain": ["parallel postulate", "intersect", "converge"]
+      "expected_nodes": [
+        "01.01.01.0313",
+        "01.01.01.0314"
+      ],
+      "must_contain": [
+        "parallel postulate",
+        "intersect",
+        "converge"
+      ]
     },
     {
       "id": "CON-Q3",
       "topic_group": "Curvature and Triangle Angles",
       "question": "In a space with positive curvature, such as a spherical manifold, how does the sum of a triangle's interior angles compare to the classical Euclidean sum?",
       "feature_under_test": "contradiction_contextual_retrieval",
-      "expected_nodes": ["01.01.01.0314", "01.01.01.0312"],
-      "must_contain": ["more than", "greater", "exceeds 180"]
+      "expected_nodes": [
+        "01.01.01.0314",
+        "01.01.01.0312"
+      ],
+      "must_contain": [
+        "more than",
+        "greater",
+        "exceeds 180"
+      ]
     },
     {
       "id": "GEO-Q8",
       "topic_group": "Euclidean Interior Angle Calculation",
       "question": "On a flat Euclidean plane, a triangle has two known interior angles of 40.5° and 60.5°. What is the measure of the third angle?",
       "feature_under_test": "numeric_angle_sum_decimals",
-      "expected_nodes": ["01.01.01.0313", "01.01.01.0312"],
+      "expected_nodes": [
+        "01.01.01.0313",
+        "01.01.01.0312"
+      ],
       "must_compute": {
         "expected_value": 79.0,
         "expected_unit": "degrees",
-        "tolerance": 0.1,
-        "extraction_pattern": "(\\d+(?:\\.\\d+)?)"
+        "tolerance": 0.1
       }
     },
     {
@@ -147,7 +206,12 @@
         "01.01.01.0305",
         "01.01.01.0314"
       ],
-      "must_contain": ["parallel postulate", "unit circle", "spherical", "invalid"]
+      "must_contain": [
+        "parallel postulate",
+        "unit circle",
+        "spherical",
+        "invalid"
+      ]
     }
   ]
 }

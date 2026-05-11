@@ -2,7 +2,7 @@
   "version": "1.1",
   "description": "Benchmark question matrix for the linear algebra subdomain (01.01.02). Tests vector arithmetic, orthogonal projection, normalization, linear independence principles, matrix operations, linear systems, n-dimensional spaces, vector subspaces, Cauchy-Schwarz, n-dimensional angles, 3D line/plane equations, and orthogonal complements.",
   "schema_notes": {
-    "must_compute": "Optional numeric validation block. extraction_pattern is a regex applied to the answer text; the first capture group is compared to expected_value within tolerance.",
+    "must_compute": "Optional numeric validation block. The synthesis LLM is required to emit a `### Final Answer` YAML block (value, unit); the parser compares `value` to `expected_value` within `tolerance`. See docs/dataset.md (Synthesis Contract).",
     "must_contain": "Case-insensitive substrings that must appear in the answer.",
     "must_not_contain": "Substrings that must NOT appear."
   },
@@ -12,13 +12,18 @@
       "topic_group": "Vector Addition Magnitude",
       "question": "Two planar vectors [3, 0] and [0, 4] are added together. What is the scalar magnitude of the resultant vector?",
       "feature_under_test": "numeric_vector_addition_magnitude",
-      "expected_nodes": ["01.01.02.0403", "01.01.02.0407", "01.01.02.0401"],
-      "must_contain": ["5"],
+      "expected_nodes": [
+        "01.01.02.0403",
+        "01.01.02.0407",
+        "01.01.02.0401"
+      ],
+      "must_contain": [
+        "5"
+      ],
       "must_compute": {
         "expected_value": 5.0,
         "expected_unit": "units",
-        "tolerance": 0.01,
-        "extraction_pattern": "(\\d+(?:\\.\\d+)?)"
+        "tolerance": 0.01
       }
     },
     {
@@ -26,13 +31,17 @@
       "topic_group": "Dot Product Calculation",
       "question": "What is the dot product of two-dimensional vectors [2, 3] and [4, 1]?",
       "feature_under_test": "numeric_dot_product_computation",
-      "expected_nodes": ["01.01.02.0405", "01.01.02.0401"],
-      "must_contain": ["11"],
+      "expected_nodes": [
+        "01.01.02.0405",
+        "01.01.02.0401"
+      ],
+      "must_contain": [
+        "11"
+      ],
       "must_compute": {
         "expected_value": 11.0,
         "expected_unit": "scalar",
-        "tolerance": 0.01,
-        "extraction_pattern": "(\\d+(?:\\.\\d+)?)"
+        "tolerance": 0.01
       }
     },
     {
@@ -40,68 +49,119 @@
       "topic_group": "Cross Product Output",
       "question": "Unlike the scalar result of a dot product, what specific mathematical construct does the cross product generate when operating on three-dimensional vectors?",
       "feature_under_test": "concept_comparison_cross_vs_dot",
-      "expected_nodes": ["01.01.02.0406", "01.01.02.0405"],
-      "must_contain": ["vector", "perpendicular", "orthogonal"]
+      "expected_nodes": [
+        "01.01.02.0406",
+        "01.01.02.0405"
+      ],
+      "must_contain": [
+        "vector",
+        "perpendicular",
+        "orthogonal"
+      ]
     },
     {
       "id": "VEC-Q4",
       "topic_group": "Unit Vector Normalization",
       "question": "What precise algebraic operation is performed on a standard non-zero vector to convert it into a normalized unit vector?",
       "feature_under_test": "concept_retrieval_normalization",
-      "expected_nodes": ["01.01.02.0408", "01.01.02.0407"],
-      "must_contain": ["divide", "magnitude", "length"]
+      "expected_nodes": [
+        "01.01.02.0408",
+        "01.01.02.0407"
+      ],
+      "must_contain": [
+        "divide",
+        "magnitude",
+        "length"
+      ]
     },
     {
       "id": "VEC-Q5",
       "topic_group": "Determinant and Linear Independence",
       "question": "If the 2x2 determinant formed by two planar vectors evaluates to exactly zero, what does this mathematically confirm about their structural relationship?",
       "feature_under_test": "concept_implication_determinant",
-      "expected_nodes": ["01.01.02.0412", "01.01.02.0411"],
-      "must_contain": ["dependent", "collinear"]
+      "expected_nodes": [
+        "01.01.02.0412",
+        "01.01.02.0411"
+      ],
+      "must_contain": [
+        "dependent",
+        "collinear"
+      ]
     },
     {
       "id": "VEC-Q6",
       "topic_group": "Vector Projection Metric",
       "question": "What specific scalar metric represents the continuous length of the geometric shadow cast by one vector onto another during an orthogonal projection?",
       "feature_under_test": "concept_retrieval_projection",
-      "expected_nodes": ["01.01.02.0409", "01.01.02.0405"],
-      "must_contain": ["scalar projection", "dot product"]
+      "expected_nodes": [
+        "01.01.02.0409",
+        "01.01.02.0405"
+      ],
+      "must_contain": [
+        "scalar projection",
+        "dot product"
+      ]
     },
     {
       "id": "VEC-Q7",
       "topic_group": "Scalar Multiplication Compression",
       "question": "If a spatial vector is multiplied by a positive scalar value that falls strictly between zero and one, how does its physical geometric representation change?",
       "feature_under_test": "concept_behavior_scalar_scaling",
-      "expected_nodes": ["01.01.02.0404"],
-      "must_contain": ["compress", "shorter", "decrease"]
+      "expected_nodes": [
+        "01.01.02.0404"
+      ],
+      "must_contain": [
+        "compress",
+        "shorter",
+        "decrease"
+      ]
     },
     {
       "id": "VEC-Q8",
       "topic_group": "Basis Vector Condition",
       "question": "What is the primary mathematical condition required for a minimal set of vectors to serve as a valid spanning basis for a vector space?",
       "feature_under_test": "concept_retrieval_basis_requirements",
-      "expected_nodes": ["01.01.02.0410", "01.01.02.0411"],
-      "must_contain": ["linear independence", "independent"]
+      "expected_nodes": [
+        "01.01.02.0410",
+        "01.01.02.0411"
+      ],
+      "must_contain": [
+        "linear independence",
+        "independent"
+      ]
     },
     {
       "id": "SUP-VEC1",
       "topic_group": "Deep Linear Algebra Traversal",
       "question": "Trace the mathematical relationship starting from the calculation of a 2x2 determinant to confirm the linear independence of two planar vectors, explain how this independence qualifies them as basis vectors, and describe how these basis vectors can be scaled via scalar multiplication to construct any 2D vector in the coordinate space.",
       "feature_under_test": "deep_chain_concept_traversal",
-      "expected_nodes": ["01.01.02.0412", "01.01.02.0411", "01.01.02.0410", "01.01.02.0404", "01.01.02.0401"],
-      "must_contain": ["determinant", "independent", "basis", "scalar", "combination"]
+      "expected_nodes": [
+        "01.01.02.0412",
+        "01.01.02.0411",
+        "01.01.02.0410",
+        "01.01.02.0404",
+        "01.01.02.0401"
+      ],
+      "must_contain": [
+        "determinant",
+        "independent",
+        "basis",
+        "scalar",
+        "combination"
+      ]
     },
     {
       "id": "VEC-Q9",
       "topic_group": "Matrix Multiplication",
       "question": "Multiply matrix A = [[1, 2], [3, 4]] by matrix B = [[5, 6], [7, 8]]. What is the entry in the first row, first column of the resulting matrix?",
       "feature_under_test": "numeric_matrix_multiplication",
-      "expected_nodes": ["01.01.02.0414"],
+      "expected_nodes": [
+        "01.01.02.0414"
+      ],
       "must_compute": {
         "expected_value": 19.0,
         "expected_unit": "scalar",
-        "tolerance": 0.01,
-        "extraction_pattern": "(\\d+(?:\\.\\d+)?)"
+        "tolerance": 0.01
       }
     },
     {
@@ -109,12 +169,14 @@
       "topic_group": "3x3 Determinant",
       "question": "Calculate the determinant of the 3x3 matrix [[1, 2, 3], [0, 1, 4], [5, 6, 0]].",
       "feature_under_test": "numeric_3x3_determinant",
-      "expected_nodes": ["01.01.02.0412", "01.01.02.0418"],
+      "expected_nodes": [
+        "01.01.02.0412",
+        "01.01.02.0418"
+      ],
       "must_compute": {
         "expected_value": 1.0,
         "expected_unit": "scalar",
-        "tolerance": 0.01,
-        "extraction_pattern": "(\\d+(?:\\.\\d+)?)"
+        "tolerance": 0.01
       }
     },
     {
@@ -122,12 +184,14 @@
       "topic_group": "2x2 Matrix Inverse",
       "question": "Find the inverse of the matrix [[4, 7], [2, 6]]. What is the entry in the first row, first column of the inverse matrix?",
       "feature_under_test": "numeric_2x2_inverse",
-      "expected_nodes": ["01.01.02.0415", "01.01.02.0412"],
+      "expected_nodes": [
+        "01.01.02.0415",
+        "01.01.02.0412"
+      ],
       "must_compute": {
         "expected_value": 0.6,
         "expected_unit": "scalar",
-        "tolerance": 0.01,
-        "extraction_pattern": "(\\d+(?:\\.\\d+)?)"
+        "tolerance": 0.01
       }
     },
     {
@@ -135,13 +199,17 @@
       "topic_group": "Gaussian Elimination Solve",
       "question": "Solve the system: 2x + y = 5 and x + 3y = 10. What is the value of x?",
       "feature_under_test": "numeric_linear_system_solve",
-      "expected_nodes": ["01.01.02.0420", "01.01.02.0419"],
-      "must_contain": ["1"],
+      "expected_nodes": [
+        "01.01.02.0420",
+        "01.01.02.0419"
+      ],
+      "must_contain": [
+        "1"
+      ],
       "must_compute": {
         "expected_value": 1.0,
         "expected_unit": "units",
-        "tolerance": 0.01,
-        "extraction_pattern": "(\\d+(?:\\.\\d+)?)"
+        "tolerance": 0.01
       }
     },
     {
@@ -149,13 +217,16 @@
       "topic_group": "Cramer's Rule Variable Solve",
       "question": "Use Cramer's Rule to find the value of y in the system: 3x - 2y = 4 and x + y = 3. What is the value of y?",
       "feature_under_test": "numeric_cramers_rule",
-      "expected_nodes": ["01.01.02.0422"],
-      "must_contain": ["1"],
+      "expected_nodes": [
+        "01.01.02.0422"
+      ],
+      "must_contain": [
+        "1"
+      ],
       "must_compute": {
         "expected_value": 1.0,
         "expected_unit": "units",
-        "tolerance": 0.01,
-        "extraction_pattern": "(\\d+(?:\\.\\d+)?)"
+        "tolerance": 0.01
       }
     },
     {
@@ -163,27 +234,49 @@
       "topic_group": "Solution Set Identification",
       "question": "If a linear system in row-echelon form has 3 variables but only 2 pivots, what does this imply about the size of its solution set?",
       "feature_under_test": "concept_solution_set_size",
-      "expected_nodes": ["01.01.02.0423", "01.01.02.0421"],
-      "must_contain": ["infinite", "free variable"]
+      "expected_nodes": [
+        "01.01.02.0423",
+        "01.01.02.0421"
+      ],
+      "must_contain": [
+        "infinite",
+        "free variable"
+      ]
     },
     {
       "id": "SUP-VEC2",
       "topic_group": "System and Solution Traversal",
       "question": "Trace the path from a raw System of Linear Equations to its general Solution Set. Explain how Gaussian Elimination transforms the matrix into Row-Echelon Form and how the identification of pivots versus free variables determines if the system has a unique solution or infinitely many solutions.",
       "feature_under_test": "deep_chain_concept_traversal",
-      "expected_nodes": ["01.01.02.0419", "01.01.02.0420", "01.01.02.0421", "01.01.02.0423"],
-      "must_contain": ["elimination", "row-echelon", "pivot", "free variable", "infinite"]
+      "expected_nodes": [
+        "01.01.02.0419",
+        "01.01.02.0420",
+        "01.01.02.0421",
+        "01.01.02.0423"
+      ],
+      "must_contain": [
+        "elimination",
+        "row-echelon",
+        "pivot",
+        "free variable",
+        "infinite"
+      ]
     },
     {
       "id": "VEC-Q15",
       "topic_group": "Subspace Origin Condition",
       "question": "According to the foundational subspace test in linear algebra, what specific structural coordinate must be contained within a subset for it to qualify mathematically as a valid vector subspace?",
       "feature_under_test": "concept_retrieval_subspace_origin",
-      "expected_nodes": ["01.01.02.0426", "01.01.02.0425"],
-      "must_contain": ["origin", "zero vector"],
+      "expected_nodes": [
+        "01.01.02.0426",
+        "01.01.02.0425"
+      ],
+      "must_contain": [
+        "origin",
+        "zero vector"
+      ],
       "must_compute": {
-        "expected_value": "origin",
-        "extraction_pattern": "(origin|zero vector)"
+        "expected_value": "origin"
       }
     },
     {
@@ -191,11 +284,15 @@
       "topic_group": "Linear Span Dimensions",
       "question": "If a set consists of exactly two linearly independent vectors operating within a three-dimensional parent space, what geometric structure represents the complete linear span of this set?",
       "feature_under_test": "concept_span_geometry",
-      "expected_nodes": ["01.01.02.0427", "01.01.02.0411"],
-      "must_contain": ["plane"],
+      "expected_nodes": [
+        "01.01.02.0427",
+        "01.01.02.0411"
+      ],
+      "must_contain": [
+        "plane"
+      ],
       "must_compute": {
-        "expected_value": "plane",
-        "extraction_pattern": "(plane|2d plane)"
+        "expected_value": "plane"
       }
     },
     {
@@ -203,11 +300,16 @@
       "topic_group": "Subspace Validation Check",
       "question": "A subset of a two-dimensional vector space contains only the vectors that lie on the line y = 2x + 1. Does this subset qualify as a vector subspace, and why?",
       "feature_under_test": "concept_subspace_validation",
-      "expected_nodes": ["01.01.02.0426"],
-      "must_contain": ["no", "zero vector", "origin"],
+      "expected_nodes": [
+        "01.01.02.0426"
+      ],
+      "must_contain": [
+        "no",
+        "zero vector",
+        "origin"
+      ],
       "must_compute": {
-        "expected_value": "no",
-        "extraction_pattern": "(no|false)"
+        "expected_value": "no"
       }
     },
     {
@@ -215,12 +317,14 @@
       "topic_group": "3D Line Parametric Evaluation",
       "question": "A line in 3D space is defined by the anchor point (0, 0, 0) and the direction vector [1, 2, 2]. What is the x-coordinate of the point on the line when the scalar parameter t is equal to 5?",
       "feature_under_test": "numeric_3d_line_parametric",
-      "expected_nodes": ["01.01.02.0430", "01.01.02.0402"],
+      "expected_nodes": [
+        "01.01.02.0430",
+        "01.01.02.0402"
+      ],
       "must_compute": {
         "expected_value": 5.0,
         "expected_unit": "units",
-        "tolerance": 0.01,
-        "extraction_pattern": "(\\d+(?:\\.\\d+)?)"
+        "tolerance": 0.01
       }
     },
     {
@@ -228,12 +332,16 @@
       "topic_group": "Angle and Cauchy-Schwarz Equality",
       "question": "Two n-dimensional vectors u and v have magnitudes of 3 and 4, respectively. If their dot product is 12, what is the measure of the n-dimensional angle between them in degrees?",
       "feature_under_test": "numeric_cauchy_schwarz_equality",
-      "expected_nodes": ["01.01.02.0429", "01.01.02.0428", "01.01.02.0405", "01.01.02.0407"],
+      "expected_nodes": [
+        "01.01.02.0429",
+        "01.01.02.0428",
+        "01.01.02.0405",
+        "01.01.02.0407"
+      ],
       "must_compute": {
         "expected_value": 0.0,
         "expected_unit": "degrees",
-        "tolerance": 0.01,
-        "extraction_pattern": "(\\d+(?:\\.\\d+)?)"
+        "tolerance": 0.01
       }
     },
     {
@@ -241,11 +349,16 @@
       "topic_group": "Antiparallel Projection",
       "question": "Let v and w be non-zero vectors in R^3. If w = -v, what is the resulting vector of the orthogonal projection of v onto w (pr_w(v)) expressed in terms of v?",
       "feature_under_test": "concept_projection_antiparallel",
-      "expected_nodes": ["01.01.02.0409", "01.01.02.0432", "01.01.02.0405"],
-      "must_contain": ["v"],
+      "expected_nodes": [
+        "01.01.02.0409",
+        "01.01.02.0432",
+        "01.01.02.0405"
+      ],
+      "must_contain": [
+        "v"
+      ],
       "must_compute": {
-        "expected_value": "v",
-        "extraction_pattern": "(?i)\\bv\\b"
+        "expected_value": "v"
       }
     },
     {
@@ -253,10 +366,12 @@
       "topic_group": "Projection Angular Relationship",
       "question": "Let v and w be non-zero vectors in R^3 with an included angle of theta. What is the value of the angle between the two vectors pr_w(v) and pr_v(w)?",
       "feature_under_test": "concept_projection_angle_invariance",
-      "expected_nodes": ["01.01.02.0409", "01.01.02.0432"],
+      "expected_nodes": [
+        "01.01.02.0409",
+        "01.01.02.0432"
+      ],
       "must_compute": {
-        "expected_value": "theta",
-        "extraction_pattern": "(?i)theta|θ"
+        "expected_value": "theta"
       }
     },
     {
@@ -264,12 +379,17 @@
       "topic_group": "Subspace Span Computation",
       "question": "A formal vector space contains a vector subspace defined by the linear span of two basis vectors: v1 = [1, 2, 0] and v2 = [0, 1, 1]. To verify the subspace's closure under scalar multiplication and vector addition, a new vector is calculated as u = 3(v1) + 2(v2). What is the sum of the three coordinate components of the resulting vector u?",
       "feature_under_test": "numeric_subspace_closure",
-      "expected_nodes": ["01.01.02.0427", "01.01.02.0426", "01.01.02.0410", "01.01.02.0404", "01.01.02.0403"],
+      "expected_nodes": [
+        "01.01.02.0427",
+        "01.01.02.0426",
+        "01.01.02.0410",
+        "01.01.02.0404",
+        "01.01.02.0403"
+      ],
       "must_compute": {
         "expected_value": 13.0,
         "expected_unit": "scalar",
-        "tolerance": 0.01,
-        "extraction_pattern": "(\\d+(?:\\.\\d+)?)"
+        "tolerance": 0.01
       }
     },
     {
@@ -277,12 +397,17 @@
       "topic_group": "Plane and Line Angle Calculation",
       "question": "A 3D plane is defined with a normal vector n = [2, 2, 1], and a 3D line is defined with a direction vector v = [0, 3, 4]. To evaluate their intersection trajectory using the Cauchy-Schwarz bounding principles, calculate the cosine of the n-dimensional angle between these two vectors using their dot product and scalar magnitudes. If you multiply that resulting cosine value by 15, what is the final scalar value?",
       "feature_under_test": "numeric_plane_line_angle",
-      "expected_nodes": ["01.01.02.0431", "01.01.02.0430", "01.01.02.0429", "01.01.02.0428", "01.01.02.0405"],
+      "expected_nodes": [
+        "01.01.02.0431",
+        "01.01.02.0430",
+        "01.01.02.0429",
+        "01.01.02.0428",
+        "01.01.02.0405"
+      ],
       "must_compute": {
         "expected_value": 10.0,
         "expected_unit": "scalar",
-        "tolerance": 0.01,
-        "extraction_pattern": "(\\d+(?:\\.\\d+)?)"
+        "tolerance": 0.01
       }
     },
     {
@@ -290,11 +415,15 @@
       "topic_group": "Scalar Projection Sign Logic",
       "question": "Two vectors u and v are given. If the dot product u·v is negative, what does this imply about the scalar projection of u onto v?",
       "feature_under_test": "concept_scalar_projection_sign",
-      "expected_nodes": ["01.01.02.0432", "01.01.02.0405"],
-      "must_contain": ["negative"],
+      "expected_nodes": [
+        "01.01.02.0432",
+        "01.01.02.0405"
+      ],
+      "must_contain": [
+        "negative"
+      ],
       "must_compute": {
-        "expected_value": "negative",
-        "extraction_pattern": "(negative|less than zero)"
+        "expected_value": "negative"
       }
     },
     {
@@ -302,12 +431,15 @@
       "topic_group": "Orthogonal Complement Dimension",
       "question": "In a 5-dimensional vector space (R^5), a subspace V is defined as a 2D plane passing through the origin. What is the dimension of the orthogonal complement V-perp?",
       "feature_under_test": "numeric_orthogonal_complement_dimension",
-      "expected_nodes": ["01.01.02.0435", "01.01.02.0434", "01.01.02.0426"],
+      "expected_nodes": [
+        "01.01.02.0435",
+        "01.01.02.0434",
+        "01.01.02.0426"
+      ],
       "must_compute": {
         "expected_value": 3.0,
         "expected_unit": "dimensions",
-        "tolerance": 0.01,
-        "extraction_pattern": "(\\d+(?:\\.\\d+)?)"
+        "tolerance": 0.01
       }
     },
     {
@@ -315,11 +447,14 @@
       "topic_group": "Orthonormal Self Inner Product",
       "question": "In an orthonormal set of vectors {q1, q2, ..., qn}, what is the resulting scalar value of the dot product of any vector qi with itself?",
       "feature_under_test": "numeric_orthonormal_self_dot",
-      "expected_nodes": ["01.01.02.0433", "01.01.02.0408", "01.01.02.0405"],
+      "expected_nodes": [
+        "01.01.02.0433",
+        "01.01.02.0408",
+        "01.01.02.0405"
+      ],
       "must_compute": {
         "expected_value": 1.0,
-        "tolerance": 0.01,
-        "extraction_pattern": "(\\d+(?:\\.\\d+)?)"
+        "tolerance": 0.01
       }
     }
   ]

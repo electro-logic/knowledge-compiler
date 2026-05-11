@@ -301,7 +301,6 @@ Full question text here?
 > expected_value: 49.0        # Numeric answer (omit for text questions)
 > expected_unit: N
 > tolerance: 0.1
-> extraction_pattern: (\d+(?:\.\d+)?)\s*N
 ```
 
 Each `_meta/` should contain:
@@ -318,6 +317,26 @@ Good: "A 10kg block on a 30° incline — what is the parallel gravity component
 Bad:  "What is 5 × 9?"
       Tests a calculator, not the knowledge graph.
 ```
+
+### Synthesis Contract (v7.8+)
+
+For any question whose `expected_value` is numeric, the synthesis LLM is contractually required (rule 6 of `domain_prompts.json:reasoning.synthesis_instructions`) to end its response with a `### Final Answer` section containing a fenced YAML block:
+
+````markdown
+The parallel gravity component is approximately 49 newtons …
+
+### Final Answer
+```yaml
+value: 49.0
+unit: "N"
+```
+````
+
+- `value` is a bare float (not a string, not "approximately 49", not "49 ± 0.1") — one number.
+- `unit` is a SymPy-parseable string in double quotes (`"N"`, `"m/s**2"`, `"kg"`, `"rad"`, `"s"`, `""` for dimensionless) matching the corpus `si_unit` convention.
+- Qualitative questions (those asking "why", "how", "what happens when") omit the block.
+
+The parser (`tools/_score_helpers.extract_from_yaml_block`) reads this block and is the authoritative numeric-extraction path. Older `> extraction_pattern: ...` annotations were removed in v7.8 — the scorer no longer needs them.
 
 ---
 
@@ -537,10 +556,11 @@ Full question text?
 > expected_value: 5.0
 > expected_unit: units
 > tolerance: 0.01
-> extraction_pattern: (\d+(?:\.\d+)?)
 
 Numeric questions must require traversing at least two concept nodes
-to answer. Single-operation guesses are not useful benchmarks.
+to answer. Single-operation guesses are not useful benchmarks. The
+synthesis LLM is contractually required to emit a `### Final Answer`
+YAML block (value, unit) — see Synthesis Contract above.
 
 ═══════════════════════════════════════════════
 TOPIC LIST

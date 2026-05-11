@@ -1,0 +1,48 @@
+{
+  "evaluation_run": "2026-05-08T10:04:48Z",
+  "git_commit": "9ce6e9f",
+  "reviewer": "leonardo",
+  "last_updated": "2026-05-08T15:04:47.369138+00:00",
+  "reviews": {
+    "analytic_geometry::ANA-Q1": {
+      "question_id": "ANA-Q1",
+      "verdict": "correct",
+      "score": 4,
+      "tags": [
+        "extraction artifact"
+      ],
+      "notes": "can show the calculation in steps",
+      "reviewed_at": "2026-05-08T14:55:15.726165+00:00"
+    },
+    "analytic_geometry::ANA-Q2": {
+      "question_id": "ANA-Q2",
+      "verdict": "correct",
+      "score": 5,
+      "tags": [
+        "extraction artifact"
+      ],
+      "notes": "",
+      "reviewed_at": "2026-05-08T15:00:57.813113+00:00"
+    },
+    "analytic_geometry::ANA-Q4": {
+      "question_id": "ANA-Q4",
+      "verdict": "correct",
+      "score": 3,
+      "tags": [
+        "extraction artifact"
+      ],
+      "notes": "",
+      "reviewed_at": "2026-05-08T15:02:49.622778+00:00"
+    },
+    "complex_analysis::CPLX-Q1": {
+      "question_id": "CPLX-Q1",
+      "verdict": "correct",
+      "score": 3,
+      "tags": [
+        "extraction artifact"
+      ],
+      "notes": "",
+      "reviewed_at": "2026-05-08T15:04:47.369115+00:00"
+    }
+  }
+}

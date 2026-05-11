@@ -2,6 +2,74 @@
 
 ---
 
+# v7.8 — Structured Final Answer Block
+
+**Release Date:** May 2026
+**Theme:** Close the v7.7-baseline-revealed extraction-artifact gap by making the synthesis output deterministically machine-extractable. Sharpens the measurement basis for everything that follows. Obsoletes the v6.10 "Skip all extraction artifacts" bulk action.
+
+## Why This Release
+
+The v7.7 baseline measurement (`logs/v7.7_baseline/EVALUATION.md`, 11/32 numeric pass) wasn't really measuring the engine — it was measuring the scorer's regex. The smoking gun was ANA-Q1: the synthesis answer ended with "**Answer:** The Euclidean distance between the points (1, 2) and (4, 6) is 5 units," but the scorer's whole-answer regex matched the FIRST signed number, which was the `1` in `(1, 2)`. Expected 5.0, extracted 1.0, marked FAIL. The per-folder breakdown showed this pattern accounted for **21 of 32 numeric FAILs** — about 65% of the "failures" weren't reasoning errors at all.
+
+Two compounding problems:
+
+1. **The synthesis output had no machine-readable answer marker.** The LLM was free to put the answer anywhere — at the end of the prose, in a `**Answer:**` line, embedded mid-paragraph — and the scorer had to guess.
+2. **The scoring code was duplicated.** `cli/query_runner.py` had a one-pattern regex extractor; `tools/rescore_evaluation.py` had a smarter marker-then-regex chain. Only the rescore tool understood markers. The live `--report-json` path never invoked them.
+
+v7.8 fixes both at once. The synthesis LLM is now contractually required to emit a fenced YAML block at the end of any numeric answer; the parser reads `value` directly. The two scoring paths now import from a single `tools/_score_helpers.py`, so they can never drift again.
+
+## What Shipped
+
+**`domain_prompts.json` rule 6 — FINAL ANSWER BLOCK.** A new entry in `reasoning.synthesis_instructions` requires:
+
+````markdown
+### Final Answer
+```yaml
+value: 49.0
+unit: "N"
+```
+````
+
+`value` is a bare float (not a string, not "approximately 49"). `unit` is a SymPy-parseable string matching the corpus `si_unit` convention (`"N"`, `"m/s**2"`, `""` for dimensionless). Qualitative questions omit the block.
+
+**`tools/_score_helpers.py` — shared 4-path scoring chain.** `yaml_block → yaml_malformed → marker → regex → no_match`. `yaml_block` is preferred; `yaml_malformed` is surfaced explicitly (does NOT silently fall through to regex) so prompt-iteration candidates are visible in the analyzer. `marker` and `regex` are kept for pre-v7.8 JSONs that lack the structured block.
+
+**`cli/query_runner.py` uses the shared helper at write time.** v7.8+ JSONs come out with `scoring_method: yaml_block`, `extracted_value: <float>`, `extracted_unit: "<string>"`, `passes_numeric_check: <bool>` directly — `rescore_evaluation.py` is no longer needed for fresh runs.
+
+**`tools/strip_extraction_patterns.py` — one-shot migration.** Mandatory `--dry-run` flag (dry-run discipline from the v7.6.6 sweep_context_scope lesson). Removed 38 `> extraction_pattern: ...` lines from `_meta/questions*.md` and 37 `extraction_pattern` keys from `test_matrix*.json`. The parser no longer reads them; keeping them would let stale patterns silently re-introduce the v7.7 coordinate-echo artifact.
+
+**`tools/analyze_evaluation.py` surfaces the new fields.** Per-folder section header includes a `Scoring methods (numeric):` line so the yaml_block / yaml_malformed / regex distribution is visible at a glance; per-question result block shows `extracted_unit` when present. Auto-init header reads the version label from the parent directory (`logs/v7.8/EVALUATION.md` → "# v7.8 Evaluation") instead of hard-coding "v7.7 Baseline".
+
+**`ui/review_view.py` binds the new fields.** The Extracted metric now shows `<value> <unit>` with the scoring method as a tooltip.
+
+**Docs updated.** `docs/dataset.md` Benchmark Question Format section has a new "Synthesis Contract" subsection. `docs/development.md §9` documents the 4-path scoring chain and the shared `_score_helpers.py` source of truth.
+
+**Stale review state archived.** `logs/v7.7_baseline/manual_reviews.json` is renamed to `manual_reviews_pre_v7_8.json.bak` — the keys are derived from answer text that changes after v7.8 ships, and the Web UI would mis-display them against the new JSONs.
+
+## What This Costs
+
+**One-time glossary recompile, ~45 min on this corpus.** Editing `domain_prompts.json` invalidates the `compilation_version` hash in `graph/compilation_cache.py` (which is the SHA-256 of the full prompt file plus `ir/schema.py`), and that forces every glossary scope to re-extract on the first v7.8 run. ~5-6 min per scope × 8 scopes. The cost amortises across all subsequent runs — the cache is sticky at the new hash until the next prompt edit.
+
+A narrower cache key (hashing only the `extraction` section, not `reasoning`) was considered and deferred. It's a cleaner long-term fix but a bigger change than v7.8's scope warrants.
+
+## What Didn't Need To Land
+
+**No traversal, reasoner, or graph-store changes.** v7.7's bridge-aware traversal is still planned (not yet shipped); perturbing it here would conflate two changes in the next measurement.
+
+**No corpus content changes.** No atomic .md edits, no new questions, no new domains.
+
+**No SymPy unit normalization.** Unit comparison is string equality this sprint. Real unit-aware comparison (so `49.0 N` matches `49.0 newton`) is v7.10 territory.
+
+**Web UI v6.10's "Skip all extraction artifacts" bulk action is obsoleted.** It existed to clear ~25% of the baseline's auto-FAILs that were actually correct answers. v7.8 eliminates the failure mode at its source — there's nothing to bulk-skip anymore.
+
+## What's Next
+
+**v7.7 (the actual release).** Bridge-aware traversal, the bridge-tier consumer that the v7.6.5 bridge-tier producer was prepared for, plus the deterministic glossary loader. Numbering note: v7.8 landed in front of v7.7 because the synthesis-prompt fix was independent and lower-risk than the traversal change, and the v7.7 baseline measurement made the case for it inescapable. The corpus-expansion slot previously labelled v7.8 (linear algebra extension, complex analysis batch, etc.) needs renumbering — flagged for the user.
+
+**v7.10 (eventual).** SymPy unit normalization on top of the YAML block's `unit` field, plus residual case-4 failures from the v7.8 baseline (right value, wrong unit).
+
+---
+
 # Web UI v6.9 — Manual Review Tab
 
 **Release Date:** May 2026

@@ -1,159 +1,82 @@
 """
-Re-score v7.7 baseline evaluation JSON files.
+Re-score evaluation JSON files using the v7.8+ scoring chain.
 
-The original `cli/query_runner.py` scoring path treated every question with an
-`expected_value` field as numeric, regardless of whether the value was a
-number or a string keyword. It also extracted the FIRST regex match in the
-answer text, which usually grabs an input value or a coordinate, not the
-final answer. Both are fixable post-hoc — the JSONs already capture the
-question metadata and the full answer text.
+Use this for legacy JSONs (pre-v7.8) whose `--report-json` output was scored
+with the old whole-answer-regex path. v7.8+ JSONs are already correctly
+scored at write time by `cli/query_runner.py` (both paths share
+`tools/_score_helpers.py`), so re-running this on them is idempotent but
+unnecessary.
 
-For each question this script:
-  - if `expected_value is None`        → is_numeric=False, no scoring
-  - if `expected_value` is a number    → try `**Answer:**` marker extraction
-                                          first, fall back to the question's
-                                          extraction_pattern; score against
-                                          expected ± tolerance
-  - if `expected_value` is a string    → case-insensitive substring match
-                                          against answer text
+For each question:
+  - `expected_value is None`     → is_numeric=False, scoring_method='none'
+  - `expected_value` is a number → 4-path numeric scoring
+                                    (yaml_block → marker → regex → no_match)
+  - `expected_value` is a string → case-insensitive substring match
 
-Updates `extracted_value`, `passes_numeric_check`, `is_numeric` in place and
-adds a `scoring_method` field. JSON files are mutated in place; commit after
-running so the diff is clear.
+Updates `extracted_value`, `extracted_unit`, `passes_numeric_check`,
+`is_numeric`, `scoring_method` in place. JSON files are mutated in place;
+commit after running so the diff is clear.
 """
 from __future__ import annotations
 
 import argparse
 import json
-import re
 import sys
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict
+
+# When invoked directly as `python tools/rescore_evaluation.py ...`, Python
+# adds tools/ to sys.path but not the repo root, so the absolute import below
+# would fail. Make the repo root importable so `tools._score_helpers` resolves
+# the same way it does for the live `cli/query_runner.py` consumer.
+_REPO_ROOT = Path(__file__).resolve().parent.parent
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
+
+from tools._score_helpers import score_keyword, score_numeric
 
 
-# Looks for "**Answer:**" / "Answer:" / "**Final answer:**" markers — Markdown
-# bold + colon variants the synthesizer commonly emits at the end of structured
-# answers.
-_ANSWER_MARKER_RE = re.compile(
-    r"(?:\*\*\s*(?:final\s*answer|answer|result)\s*\*\*\s*[:\-]?\s*"
-    r"|(?:^|\n)\s*(?:final\s*answer|answer|result)\s*[:\-]\s*)",
-    re.IGNORECASE,
-)
-
-
-def _try_number_from_segment(segment: str, pattern: Optional[str]) -> Optional[float]:
-    """Try the question's extraction_pattern first; fall back to a generic
-    signed-number regex. Returns the FIRST capture in the segment."""
-    if pattern:
-        try:
-            m = re.search(pattern, segment)
-        except re.error:
-            m = None
-        if m:
-            try:
-                return float(m.group(1) if m.groups() else m.group(0))
-            except (ValueError, IndexError):
-                pass
-    m = re.search(r"(-?\d+(?:\.\d+)?)", segment)
-    if m:
-        try:
-            return float(m.group(1))
-        except ValueError:
-            return None
-    return None
-
-
-def _extract_after_marker(answer: str, pattern: Optional[str]) -> Tuple[Optional[float], str]:
-    """If a `**Answer:**`-style marker is present, extract the first number
-    after the LAST such marker. Returns (value, source) where source is one
-    of: 'marker', 'no_marker', 'no_match'."""
-    matches = list(_ANSWER_MARKER_RE.finditer(answer))
-    if not matches:
-        return None, "no_marker"
-    tail = answer[matches[-1].end():]
-    # Limit search window to the next 250 chars after the marker — answers
-    # often follow with a blank line and unrelated commentary.
-    val = _try_number_from_segment(tail[:250], pattern)
-    return (val, "marker") if val is not None else (None, "no_match")
-
-
-def _score_numeric(q: Dict[str, Any]) -> Tuple[Optional[float], bool, str]:
-    """Returns (extracted, passes, scoring_method)."""
-    expected = q.get("expected_value")
-    tolerance = float(q.get("tolerance", 0.0) or 0.0)
-    pattern = q.get("extraction_pattern")
-    answer = q.get("answer_text", "") or ""
-
-    extracted, src = _extract_after_marker(answer, pattern)
-    if extracted is not None:
-        method = "marker"
-    else:
-        # Fall back to whole-answer regex
-        extracted = _try_number_from_segment(answer, pattern)
-        method = "regex" if extracted is not None else "no_match"
-
-    if extracted is None or expected is None:
-        return extracted, False, method
-    try:
-        passes = abs(float(extracted) - float(expected)) <= tolerance
-    except (TypeError, ValueError):
-        passes = False
-    return extracted, passes, method
-
-
-def _score_keyword(q: Dict[str, Any]) -> Tuple[Optional[str], bool, str]:
-    """Substring match (case-insensitive) of expected_value against answer.
-
-    Returns (matched_substring_or_none, passes, scoring_method).
-    """
-    expected = str(q.get("expected_value", "") or "").strip()
-    answer = q.get("answer_text", "") or ""
-    if not expected:
-        return None, False, "keyword"
-    found = expected.lower() in answer.lower()
-    matched = expected if found else None
-    return matched, found, "keyword"
+_METHOD_COLUMNS = ("yaml_block", "yaml_malformed", "marker", "regex", "no_match")
 
 
 def rescore_question(q: Dict[str, Any]) -> Dict[str, Any]:
     expected = q.get("expected_value")
     if expected is None:
-        # No ground truth → not numeric, no scoring
         q["is_numeric"] = False
         q["extracted_value"] = None
         q["passes_numeric_check"] = None
         q["scoring_method"] = "none"
+        q["extracted_unit"] = None
         return q
 
     if isinstance(expected, (int, float)) and not isinstance(expected, bool):
+        extracted, passes, method, unit = score_numeric(q)
         q["is_numeric"] = True
-        extracted, passes, method = _score_numeric(q)
         q["extracted_value"] = extracted
         q["passes_numeric_check"] = passes
         q["scoring_method"] = method
+        q["extracted_unit"] = unit
         return q
 
-    # String keyword → substring match
+    matched, passes, method = score_keyword(q)
     q["is_numeric"] = False
-    matched, passes, method = _score_keyword(q)
     q["extracted_value"] = matched
     q["passes_numeric_check"] = passes
     q["scoring_method"] = method
+    q["extracted_unit"] = None
     return q
 
 
 def rescore_file(path: Path) -> Dict[str, int]:
     data = json.loads(path.read_text(encoding="utf-8"))
-    counts = {"numeric": 0, "keyword": 0, "none": 0,
-              "marker": 0, "regex": 0, "no_match": 0,
-              "passes": 0, "fails": 0}
+    counts: Dict[str, int] = {k: 0 for k in ("numeric", "keyword", "none",
+                                              *_METHOD_COLUMNS, "passes", "fails")}
     for q in data.get("questions", []):
         rescore_question(q)
         method = q.get("scoring_method", "none")
-        if method in ("marker", "regex", "no_match"):
+        if method in _METHOD_COLUMNS:
             counts["numeric"] += 1
-            if method in counts:
-                counts[method] += 1
+            counts[method] += 1
         elif method == "keyword":
             counts["keyword"] += 1
         else:
@@ -166,30 +89,39 @@ def rescore_file(path: Path) -> Dict[str, int]:
     return counts
 
 
+def _print_header() -> None:
+    cols = ["File", "numeric", "keyword", "none", *_METHOD_COLUMNS, "pass", "fail"]
+    widths = [38, 7, 7, 5, 10, 14, 6, 5, 8, 5, 5]
+    line = " ".join(f"{c:>{w}s}" if i > 0 else f"{c:<{w}s}" for i, (c, w) in enumerate(zip(cols, widths)))
+    print(line)
+    print("-" * len(line))
+
+
+def _print_row(name: str, c: Dict[str, int]) -> None:
+    widths = [38, 7, 7, 5, 10, 14, 6, 5, 8, 5, 5]
+    cols = [name, c["numeric"], c["keyword"], c["none"],
+            c["yaml_block"], c["yaml_malformed"], c["marker"], c["regex"],
+            c["no_match"], c["passes"], c["fails"]]
+    line = " ".join(f"{str(v):>{w}s}" if i > 0 else f"{str(v):<{w}s}" for i, (v, w) in enumerate(zip(cols, widths)))
+    print(line)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("paths", nargs="+", help="JSON files to rescore in place")
     args = parser.parse_args()
 
-    print(f"{'File':40s} {'numeric':>7} {'keyword':>7} {'none':>5} "
-          f"{'marker':>6} {'regex':>5} {'no_match':>8} {'pass':>5} {'fail':>5}")
-    print("-" * 100)
+    _print_header()
 
-    total: Dict[str, int] = {"numeric": 0, "keyword": 0, "none": 0,
-                              "marker": 0, "regex": 0, "no_match": 0,
-                              "passes": 0, "fails": 0}
+    total: Dict[str, int] = {k: 0 for k in ("numeric", "keyword", "none",
+                                             *_METHOD_COLUMNS, "passes", "fails")}
     for path in args.paths:
         c = rescore_file(Path(path))
-        name = Path(path).name
-        print(f"{name:40s} {c['numeric']:>7} {c['keyword']:>7} {c['none']:>5} "
-              f"{c['marker']:>6} {c['regex']:>5} {c['no_match']:>8} "
-              f"{c['passes']:>5} {c['fails']:>5}")
+        _print_row(Path(path).name, c)
         for k, v in c.items():
             total[k] += v
-    print("-" * 100)
-    print(f"{'TOTAL':40s} {total['numeric']:>7} {total['keyword']:>7} {total['none']:>5} "
-          f"{total['marker']:>6} {total['regex']:>5} {total['no_match']:>8} "
-          f"{total['passes']:>5} {total['fails']:>5}")
+    print("-" * 120)
+    _print_row("TOTAL", total)
     return 0
 
 

@@ -284,12 +284,11 @@ Two points on a Cartesian plane are at (1, 2) and (4, 6). What is the Euclidean 
 > expected_value: 5.0
 > expected_unit: units
 > tolerance: 0.01
-> extraction_pattern: (\d+(?:\.\d+)?)
 ```
 
 - `# --- ID: Topic ---` — one question per header. ID matching `\w+-Q\d+` becomes the question id; everything else becomes a topic-level header (FPGA-style multi-question topics also supported via `# --- Topic N: ... ---`).
 - Lines after the header through the next blank line are joined into a single question.
-- `>` annotation lines attach to the preceding question. `expected_value` may be numeric (auto-scored) or a string keyword (substring-matched in rescore).
+- `>` annotation lines attach to the preceding question. `expected_value` may be numeric (auto-scored against the `### Final Answer` YAML block — see Synthesis Contract in `docs/dataset.md`) or a string keyword (substring-matched).
 
 ### Capturing a structured run
 
@@ -300,7 +299,7 @@ python main.py --path ./dataset_v7 \
     --report-json logs/eval/geometry.json
 ```
 
-The JSON per question carries: `question_text`, `intent`, `entry_nodes`, `trace_edges` (with `bridge_tier`), `edges_used_count`, `compute_time_seconds`, `answer_text`, `extracted_value`, `passes_numeric_check`, plus the run's `git_commit` and `model_config`.
+The JSON per question carries: `question_text`, `intent`, `entry_nodes`, `trace_edges` (with `bridge_tier`), `edges_used_count`, `compute_time_seconds`, `answer_text`, `extracted_value`, `extracted_unit` (set when the YAML-block path supplied one), `scoring_method`, `passes_numeric_check`, plus the run's `git_commit` and `model_config`.
 
 ### Per-folder analysis and checkpoint summaries
 
@@ -314,15 +313,22 @@ python tools/analyze_evaluation.py \
 python tools/analyze_evaluation.py --input logs/eval/geometry.json --summary
 ```
 
-### Rescore post-hoc
+### Scoring chain
 
-The initial scoring path matches the FIRST regex hit in the answer, which often grabs an input value rather than the final answer. `tools/rescore_evaluation.py` rescores in place using a 3-path strategy:
+Both the live `--report-json` path (`cli/query_runner.py`) and the post-hoc rescore tool (`tools/rescore_evaluation.py`) import from `tools/_score_helpers.py` so they can never drift. Numeric extraction is a 4-path chain (v7.8+):
 
 - `expected_value` None → `is_numeric=False`, no scoring (`scoring_method: none`).
-- `expected_value` number → try `**Answer:**` / `**Result:**` marker first (windowed 250 chars after the marker); fall back to whole-answer regex (`scoring_method: marker | regex | no_match`).
+- `expected_value` number — try in order:
+  - **`yaml_block`** — parse the `### Final Answer` fenced YAML block emitted by the v7.8 synthesis contract; surfaces `extracted_unit` alongside `extracted_value`. Always preferred.
+  - **`yaml_malformed`** — the block was present but unparseable (bad YAML, non-numeric `value`, wrong shape). Surfaced explicitly so the analyzer can flag it for prompt iteration; does NOT silently fall through to regex.
+  - **`marker`** — legacy `**Answer:**` / `**Result:**` marker followed by a number (windowed 250 chars after the marker). For pre-v7.8 outputs that lack the YAML block.
+  - **`regex`** — whole-answer signed-number regex. Last resort, prone to coordinate-echo artifacts.
+  - **`no_match`** — nothing extractable.
 - `expected_value` string → case-insensitive substring match against `answer_text` (`scoring_method: keyword`).
 
 ```bash
+# v7.8+ JSONs are already correctly scored at write time; no rescore needed.
+# Use this only on legacy (pre-v7.8) JSONs:
 python tools/rescore_evaluation.py logs/eval/*.json
 ```
 
