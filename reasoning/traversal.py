@@ -3,11 +3,54 @@ Graph traversal and consensus-boosted node retrieval for the reasoning engine.
 
 Responsible for: vector search, candidate scoring with functional-role bias,
 and fetching the decayed BFS subgraph from the SQLite store.
+
+v7.9 (Phase 2) changes the entry-node selection from a fixed `[:10]` slice
+to an adaptive cut based on the score gap from the top candidate. Phase 3
+will follow with bridge-tier-aware BFS decay.
 """
 import logging
 import math
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import Any, Dict, List, Set, Tuple
+
+
+# ── v7.9: adaptive entry-node selection ──────────────────────────────────────
+#
+# Math/physics hub queries score top-10 entry nodes nearly identically
+# (popular hubs always win the slot); FPGA queries see sharper drop-offs
+# (top 1-3 dominate). A fixed slice is the worst of both worlds.
+#
+# `_select_entry_nodes` keeps every candidate within `gap_threshold` of the
+# top score, with min/max bounds. Starting parameters from the v7.9 plan:
+# `gap_threshold=0.25`, `min_keep=3`, `max_keep=15`.
+DEFAULT_GAP_THRESHOLD = 0.25
+DEFAULT_MIN_KEEP = 3
+DEFAULT_MAX_KEEP = 15
+
+
+def _select_entry_nodes(
+    scored_candidates: List[Tuple[str, float]],
+    *,
+    min_keep: int = DEFAULT_MIN_KEEP,
+    max_keep: int = DEFAULT_MAX_KEEP,
+    gap_threshold: float = DEFAULT_GAP_THRESHOLD,
+) -> List[Tuple[str, float]]:
+    """Keep top candidates whose score is within `gap_threshold` of the top
+    score. Always keep at least `min_keep`; never exceed `max_keep`.
+
+    `scored_candidates` must be sorted descending by score (the caller does
+    this). Returns the truncated list in the same order.
+    """
+    if not scored_candidates:
+        return []
+    top_score = scored_candidates[0][1]
+    cutoff = top_score * (1 - gap_threshold)
+    above_cutoff = [c for c in scored_candidates if c[1] >= cutoff]
+    if len(above_cutoff) < min_keep:
+        return scored_candidates[:min_keep]
+    if len(above_cutoff) > max_keep:
+        return scored_candidates[:max_keep]
+    return above_cutoff
 
 
 class GraphTraversal:
@@ -41,12 +84,18 @@ class GraphTraversal:
         query: str,
         target_role: str | None,
     ) -> Set[str]:
-        """Returns the top-10 consensus-boosted candidate node IDs.
+        """Returns the consensus-boosted candidate node IDs to anchor BFS on.
 
         Scores combine vector similarity (40 %) and citation-based consensus
         (60 %) so well-supported nodes outrank purely text-similar but noisy ones.
         A functional-role boost / penalty prevents semantic cross-contamination
         (e.g., reset-tagged nodes polluting a power-domain query).
+
+        v7.9: the final cut uses `_select_entry_nodes` to keep nodes within
+        `gap_threshold` of the top score (default 25%), bounded by
+        `min_keep=3` / `max_keep=15`. Math hub queries with tightly-clustered
+        top scores keep ~10-15 anchors; FPGA queries with sharper drop-offs
+        keep just 3-5. The previous fixed `[:10]` slice was the worst of both.
         """
         search_targets = entities if entities else [query]
 
@@ -90,7 +139,15 @@ class GraphTraversal:
         scored_ids: List[Tuple[str, float]] = sorted(
             best.items(), key=lambda x: (-x[1], x[0])
         )
-        return {item[0] for item in scored_ids[:10]}
+        selected = _select_entry_nodes(scored_ids)
+        if self.logger.isEnabledFor(logging.DEBUG):
+            self.logger.debug(
+                "entry-node selection: kept %d of %d (top=%.3f, cutoff=%.3f)",
+                len(selected), len(scored_ids),
+                scored_ids[0][1] if scored_ids else 0.0,
+                (scored_ids[0][1] * (1 - DEFAULT_GAP_THRESHOLD)) if scored_ids else 0.0,
+            )
+        return {item[0] for item in selected}
 
     def get_subgraph(
         self, entry_node_ids: List[str], direction: str
