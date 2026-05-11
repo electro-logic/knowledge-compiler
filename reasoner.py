@@ -207,12 +207,31 @@ class ReasoningEngine:
         Passing a list into _apply_role_bias's `target_role in node_id`
         check causes: TypeError: 'in <string>' requires string as left operand, not list.
         We take the first element; if empty, treat as null.
+
+        Intent is supposed to be one of {root_cause, fix, alternative,
+        explanation} but phi4 (v7.7 baseline diagnostic confirmed in v7.9
+        Phase 0a) often returns it as a single-key dict whose KEY is the
+        label and whose VALUE is a sentence-long description, e.g.
+        `{"root_cause": "A setup time violation ..."}`. Without coercion
+        the direction check at ask() line 110 (`intent == "root_cause"`)
+        is always False — every query gets the bidirectional BFS sweep,
+        which is exactly the over-traversal v7.9 is trying to narrow.
+        Take the first key when intent is a dict; coerce other non-string
+        values to string; default to "explanation".
         """
         role = raw.get("functional_role")
         if isinstance(role, list):
             raw["functional_role"] = role[0] if role else None
         elif role is not None and not isinstance(role, str):
             raw["functional_role"] = str(role)
+
+        intent = raw.get("intent")
+        if isinstance(intent, dict):
+            raw["intent"] = next(iter(intent.keys()), "explanation")
+        elif intent is None:
+            raw["intent"] = "explanation"
+        elif not isinstance(intent, str):
+            raw["intent"] = str(intent)
 
         # Guard entities: must be a flat list of non-empty strings.
         entities = raw.get("entities", [])
