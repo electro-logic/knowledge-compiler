@@ -202,8 +202,22 @@ class SQLiteGraphStore:
             cursor.execute("DELETE FROM edges WHERE id = ?", (edge_id,))
             conn.commit()
 
-    def get_decayed_subgraph(self, start_node_ids: List[str], max_depth: int, decay_factor: float, direction: str = "both") -> Dict[str, Any]:
-        """Traverses the graph to retrieve a weighted causal neighborhood."""
+    def get_decayed_subgraph(
+        self,
+        start_node_ids: List[str],
+        max_depth: int,
+        decay_factor: float,
+        direction: str = "both",
+        decay_by_tier: Optional[Dict[str, float]] = None,
+    ) -> Dict[str, Any]:
+        """Traverses the graph to retrieve a weighted causal neighborhood.
+
+        When `decay_by_tier` is supplied (v7.9 Phase 3+), per-edge decay is
+        looked up by the edge's `bridge_tier` column: same-subdomain hops
+        propagate further than cross-pillar hops. Tiers not present in the
+        dict fall back to the scalar `decay_factor`. When `decay_by_tier`
+        is None, the legacy uniform-decay behaviour is preserved.
+        """
         nodes, edges, visited = {}, [], set()
         seen_edge_ids: Set[str] = set()
         queue = [(nid, 0, 1.0) for nid in start_node_ids]
@@ -231,7 +245,12 @@ class SQLiteGraphStore:
                         seen_edge_ids.add(edge["id"])
                         edges.append(edge)
                     nxt = edge["target"] if edge["source"] == curr_id else edge["source"]
-                    queue.append((nxt, depth + 1, edge["weight"] * weight * decay_factor))
+                    edge_decay = (
+                        decay_by_tier.get(edge.get("bridge_tier", "same_subdomain"),
+                                          decay_factor)
+                        if decay_by_tier is not None else decay_factor
+                    )
+                    queue.append((nxt, depth + 1, edge["weight"] * weight * edge_decay))
         return {"nodes": list(nodes.values()), "edges": edges}
 
     def get_connectivity_stats(self) -> Dict[str, Any]:

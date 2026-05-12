@@ -4,9 +4,11 @@ Graph traversal and consensus-boosted node retrieval for the reasoning engine.
 Responsible for: vector search, candidate scoring with functional-role bias,
 and fetching the decayed BFS subgraph from the SQLite store.
 
-v7.9 (Phase 2) changes the entry-node selection from a fixed `[:10]` slice
-to an adaptive cut based on the score gap from the top candidate. Phase 3
-will follow with bridge-tier-aware BFS decay.
+v7.9 changes the entry-node selection from a fixed `[:10]` slice to an
+adaptive cut based on the score gap from the top candidate (Phase 2),
+and replaces the single BFS decay constant with a per-`bridge_tier`
+table so cross-pillar edges attenuate faster than same-subdomain edges
+(Phase 3).
 """
 import logging
 import math
@@ -14,7 +16,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import Any, Dict, List, Set, Tuple
 
 
-# ── v7.9: adaptive entry-node selection ──────────────────────────────────────
+# ── v7.9 Phase 2: adaptive entry-node selection ──────────────────────────────
 #
 # Math/physics hub queries score top-10 entry nodes nearly identically
 # (popular hubs always win the slot); FPGA queries see sharper drop-offs
@@ -26,6 +28,28 @@ from typing import Any, Dict, List, Set, Tuple
 DEFAULT_GAP_THRESHOLD = 0.25
 DEFAULT_MIN_KEEP = 3
 DEFAULT_MAX_KEEP = 15
+
+
+# ── v7.9 Phase 3: bridge-tier-aware BFS decay ────────────────────────────────
+#
+# Pre-v7.9 every edge decayed uniformly at 0.9^depth, so a same-subdomain step
+# ("deeper into linear algebra") and a cross-pillar step ("from sine_function
+# to inclined_plane") propagated at the same rate even though their semantic
+# distance from the query is very different.
+#
+# At depth=4 the difference is dramatic:
+#   same_subdomain (0.95): 0.815 — propagates well; same idea, refined
+#   cross_subdomain (0.80): 0.41 — moderate attenuation
+#   cross_pillar    (0.65): 0.18 — strong attenuation; semantic jump
+#
+# The BRG-Q1 sine→inclined-plane bridge (weight 0.807) at depth 1-2 still
+# stays well above 0.5 with cross_pillar=0.65, so cross-domain composition
+# survives where the query needs it.
+TIER_DECAY: Dict[str, float] = {
+    "same_subdomain": 0.95,
+    "cross_subdomain": 0.80,
+    "cross_pillar": 0.65,
+}
 
 
 def _select_entry_nodes(
@@ -152,12 +176,19 @@ class GraphTraversal:
     def get_subgraph(
         self, entry_node_ids: List[str], direction: str
     ) -> Dict[str, Any]:
-        """Delegates to SQLiteGraphStore for the decayed BFS walk."""
+        """Delegates to SQLiteGraphStore for the decayed BFS walk.
+
+        v7.9 Phase 3: `decay_by_tier` overrides the scalar `decay_factor`
+        per `bridge_tier`. The store falls back to `decay_factor` for tiers
+        not in the dict (defensive — shouldn't happen with the v7.6.2
+        bridge_tier schema, but keeps the call backward-compatible).
+        """
         return self.graph_store.get_decayed_subgraph(
             start_node_ids=entry_node_ids,
             max_depth=self.max_depth,
             decay_factor=self.weight_decay,
             direction=direction,
+            decay_by_tier=TIER_DECAY,
         )
 
     # ── Private helpers ───────────────────────────────────────────────────────
