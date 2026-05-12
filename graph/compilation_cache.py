@@ -18,7 +18,12 @@ Staleness rules:
   - Deterministic artifacts (atomic .md) are immune to compilation_version
     changes; they don't go through LLM extraction.
 
-compilation_version = SHA-256 of (domain_prompts.json || ir/schema.py).
+compilation_version = SHA-256 of extraction-side inputs only:
+  - domain_prompts.json minus the `reasoning` subtree (query-time only)
+  - ir/schema.py
+The `reasoning` block (intent_analysis_prompt, synthesis_instructions) is
+excluded because it never affects .kir.json artifacts; editing it must not
+invalidate compiled artifacts (v7.10).
 """
 import hashlib
 import json
@@ -36,13 +41,27 @@ _KIR_VERSION = "7.2.5"
 
 
 def _compute_compilation_version() -> str:
-    """SHA-256 of domain_prompts.json + ir/schema.py content."""
-    content = b""
-    for rel in ("domain_prompts.json", "ir/schema.py"):
-        p = _REPO_ROOT / rel
-        if p.exists():
-            content += p.read_bytes()
-    return hashlib.sha256(content).hexdigest()
+    """SHA-256 of extraction-side inputs only.
+
+    Hashes domain_prompts.json with the `reasoning` subtree removed, plus
+    ir/schema.py. Synthesis-prompt edits (`reasoning.synthesis_instructions`,
+    `reasoning.intent_analysis_prompt`) therefore do NOT invalidate compiled
+    .kir.json artifacts.
+    """
+    h = hashlib.sha256()
+    prompts_path = _REPO_ROOT / "domain_prompts.json"
+    if prompts_path.exists():
+        try:
+            prompts = json.loads(prompts_path.read_text(encoding="utf-8"))
+            extraction_relevant = {k: v for k, v in prompts.items() if k != "reasoning"}
+            h.update(json.dumps(extraction_relevant, sort_keys=True, ensure_ascii=False).encode("utf-8"))
+        except Exception:
+            # Fall back to raw bytes if the file isn't valid JSON.
+            h.update(prompts_path.read_bytes())
+    schema_path = _REPO_ROOT / "ir" / "schema.py"
+    if schema_path.exists():
+        h.update(schema_path.read_bytes())
+    return h.hexdigest()
 
 
 def _file_hash(path: Path) -> str:
