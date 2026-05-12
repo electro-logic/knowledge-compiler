@@ -66,15 +66,18 @@ def _format_per_question_md(q: Dict[str, Any]) -> str:
 
     method = q.get("scoring_method", "?")
     extracted_unit = q.get("extracted_unit")
+    unit_match = q.get("unit_match")
     if is_numeric:
         result_icon = "✅ PASS" if passed else "❌ FAIL"
         extracted_str = f"{extracted}"
         if extracted_unit:
             extracted_str += f" `{extracted_unit}`"
+        unit_line = f"**Unit match:** `{unit_match}`\n" if unit_match else ""
         result_block = (
             f"**Type:** numeric  ·  **Scoring:** `{method}`\n"
             f"**Expected:** {expected} {expected_unit} (tolerance {tolerance})\n"
             f"**Extracted:** {extracted_str}\n"
+            f"{unit_line}"
             f"**Result:** {result_icon}\n"
         )
     elif method == "keyword":
@@ -184,6 +187,14 @@ def _format_folder_section(report: Dict[str, Any]) -> str:
         method_parts.append(f"{method_dist[k]} {k}")
     method_line = ", ".join(method_parts) if method_parts else "—"
 
+    # Folder-level unit_match distribution (numeric questions only — WARN-level).
+    unit_dist = Counter(
+        q.get("unit_match") for q in questions if q.get("is_numeric")
+    )
+    unit_order = ("match", "mismatch", "extracted_missing", "expected_missing")
+    unit_parts = [f"{unit_dist[k]} {k}" for k in unit_order if unit_dist.get(k)]
+    unit_line = ", ".join(unit_parts) if unit_parts else "—"
+
     # Folder-level bridge-tier usage
     tier_counts: Counter = Counter()
     for q in questions:
@@ -208,6 +219,7 @@ def _format_folder_section(report: Dict[str, Any]) -> str:
         f"**Average edges per query:** {avg_edges}",
         f"**Intent distribution:** {intent_line}",
         f"**Scoring methods (numeric):** {method_line}",
+        f"**Unit match (numeric, WARN):** {unit_line}",
         f"**Bridge-tier usage (this folder):** {tier_line or '—'}",
         "",
         "### Per-question results",

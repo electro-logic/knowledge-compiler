@@ -173,7 +173,7 @@ def _build_edge_tier_map(db_path: str) -> Dict[Tuple[str, str, str], str]:
 
 def _score_record(record: Dict[str, Any], answer: str) -> None:
     """Populate extracted_value, passes_numeric_check, scoring_method,
-    extracted_unit (when YAML-block path was used) on the record."""
+    extracted_unit (when YAML-block path was used), and unit_match on the record."""
     record["answer_text"] = answer  # score_numeric reads from the dict
     expected = record.get("expected_value")
     if expected is None:
@@ -181,15 +181,17 @@ def _score_record(record: Dict[str, Any], answer: str) -> None:
         record["passes_numeric_check"] = None
         record["scoring_method"] = "none"
         record["extracted_unit"] = None
+        record["unit_match"] = None
         return
 
     if isinstance(expected, (int, float)) and not isinstance(expected, bool):
-        extracted, passes, method, unit = score_numeric(record)
+        extracted, passes, method, unit, unit_match = score_numeric(record)
         record["is_numeric"] = True
         record["extracted_value"] = extracted
         record["passes_numeric_check"] = passes
         record["scoring_method"] = method
         record["extracted_unit"] = unit
+        record["unit_match"] = unit_match
         return
 
     # String expected_value → keyword (substring) match.
@@ -199,6 +201,7 @@ def _score_record(record: Dict[str, Any], answer: str) -> None:
     record["passes_numeric_check"] = passes
     record["scoring_method"] = method
     record["extracted_unit"] = None
+    record["unit_match"] = None
 
 
 # ──────────────────────────────────────────────────────────────────────────────

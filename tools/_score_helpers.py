@@ -112,13 +112,34 @@ def _extract_after_marker(answer: str, pattern: Optional[str]) -> Tuple[Optional
 # Public scoring API
 # ──────────────────────────────────────────────────────────────────────────────
 
-def score_numeric(q: Dict[str, Any]) -> Tuple[Optional[float], bool, str, Optional[str]]:
-    """Returns (extracted, passes, scoring_method, extracted_unit).
+def _compare_units(expected_unit: Optional[str], extracted_unit: Optional[str]) -> str:
+    """Returns one of: match | mismatch | expected_missing | extracted_missing.
+
+    String equality after .strip().lower(). WARN-only; never blocks pass/fail.
+    Treats empty string as "missing" because the corpus convention for
+    dimensionless values is unit: "" — and the rubric should not be expected
+    to populate something specifically for the dimensionless case.
+    """
+    eu = (expected_unit or "").strip().lower()
+    xu = (extracted_unit or "").strip().lower()
+    if not eu:
+        return "expected_missing"
+    if not xu:
+        return "extracted_missing"
+    return "match" if eu == xu else "mismatch"
+
+
+def score_numeric(q: Dict[str, Any]) -> Tuple[Optional[float], bool, str, Optional[str], Optional[str]]:
+    """Returns (extracted, passes, scoring_method, extracted_unit, unit_match).
 
     scoring_method ∈ {"yaml_block", "yaml_malformed", "marker", "regex", "no_match"}.
     extracted_unit is non-None only when scoring_method == "yaml_block".
+    unit_match ∈ {"match", "mismatch", "expected_missing", "extracted_missing", None}.
+    unit_match is None when the answer did not score (no_match / yaml_malformed).
+    Unit comparison is WARN-only — value tolerance alone controls passes_numeric_check.
     """
     expected = q.get("expected_value")
+    expected_unit = q.get("expected_unit")
     tolerance = float(q.get("tolerance", 0.0) or 0.0)
     pattern = q.get("extraction_pattern")
     answer = q.get("answer_text", "") or ""
@@ -130,7 +151,7 @@ def score_numeric(q: Dict[str, Any]) -> Tuple[Optional[float], bool, str, Option
     elif src == "yaml_malformed":
         # Block present but unparseable — surface explicitly so analyzer can
         # flag it for prompt iteration; do not silently fall through to regex.
-        return None, False, "yaml_malformed", None
+        return None, False, "yaml_malformed", None, None
     else:
         # 2. Legacy marker extraction.
         extracted_marker, _ = _extract_after_marker(answer, pattern)
@@ -142,15 +163,16 @@ def score_numeric(q: Dict[str, Any]) -> Tuple[Optional[float], bool, str, Option
             if extracted_regex is not None:
                 method, extracted, extracted_unit = "regex", extracted_regex, None
             else:
-                return None, False, "no_match", None
+                return None, False, "no_match", None, None
 
+    unit_match = _compare_units(expected_unit, extracted_unit)
     if expected is None:
-        return extracted, False, method, extracted_unit
+        return extracted, False, method, extracted_unit, unit_match
     try:
         passes = abs(float(extracted) - float(expected)) <= tolerance
     except (TypeError, ValueError):
         passes = False
-    return extracted, passes, method, extracted_unit
+    return extracted, passes, method, extracted_unit, unit_match
 
 
 def score_keyword(q: Dict[str, Any]) -> Tuple[Optional[str], bool, str]:

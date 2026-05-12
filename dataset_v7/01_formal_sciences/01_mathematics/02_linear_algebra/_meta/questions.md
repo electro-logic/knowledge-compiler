@@ -103,6 +103,7 @@ In a 5-dimensional vector space (R^5), a subspace V is defined as a 2D plane pas
 # --- SUP-VEC7: Orthonormal Self Inner Product ---
 In an orthonormal set of vectors {q1, q2, ..., qn}, what is the resulting scalar value of the dot product of any vector qi with itself?
 > expected_value: 1
+> expected_unit: scalar
 > tolerance: 0.01
 
 # --- VEC-Q20: Antiparallel Projection ---

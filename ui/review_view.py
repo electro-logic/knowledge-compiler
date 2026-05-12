@@ -385,6 +385,9 @@ def _render_question_block(current: Dict[str, Any], current_key: str) -> None:
         col_b.metric("Extracted", extracted_label, help=f"scoring: {method}")
         passed = current.get("passes_numeric_check")
         col_c.metric("Auto-result", "✅ PASS" if passed else "❌ FAIL")
+        unit_match = current.get("unit_match")
+        if unit_match:
+            st.caption(f"Unit match (WARN-only): `{unit_match}`")
     else:
         st.caption("**Type:** qualitative — manual review only")
 

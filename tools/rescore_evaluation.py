@@ -47,15 +47,17 @@ def rescore_question(q: Dict[str, Any]) -> Dict[str, Any]:
         q["passes_numeric_check"] = None
         q["scoring_method"] = "none"
         q["extracted_unit"] = None
+        q["unit_match"] = None
         return q
 
     if isinstance(expected, (int, float)) and not isinstance(expected, bool):
-        extracted, passes, method, unit = score_numeric(q)
+        extracted, passes, method, unit, unit_match = score_numeric(q)
         q["is_numeric"] = True
         q["extracted_value"] = extracted
         q["passes_numeric_check"] = passes
         q["scoring_method"] = method
         q["extracted_unit"] = unit
+        q["unit_match"] = unit_match
         return q
 
     matched, passes, method = score_keyword(q)
@@ -64,6 +66,7 @@ def rescore_question(q: Dict[str, Any]) -> Dict[str, Any]:
     q["passes_numeric_check"] = passes
     q["scoring_method"] = method
     q["extracted_unit"] = None
+    q["unit_match"] = None
     return q
 
 
