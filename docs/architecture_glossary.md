@@ -1,4 +1,4 @@
-# Architecture Glossary (v7.6.2)
+# Architecture Glossary (v7.9)
 
 ---
 
@@ -122,7 +122,7 @@ Nodes are tagged with a `functional_role` (e.g., `power`, `reset`, `timing`). Du
 Candidate nodes are scored as: `score = (vector_score × 0.4) + (consensus_metric × 0.6)`. This weights confirmed knowledge over raw semantic similarity.
 
 **Decayed Subgraph**
-BFS traversal where edge weight decays by a factor (0.90) per hop. Edges are deduplicated by `edge["id"]` to prevent the same relation from appearing multiple times at different traversal depths.
+BFS traversal where edge weight decays per hop. v7.9 made the decay factor per-`bridge_tier` (`TIER_DECAY = {same_subdomain: 0.95, cross_subdomain: 0.80, cross_pillar: 0.65}`) so cross-pillar edges attenuate faster than same-subdomain hops — a same-subdomain step is semantically close to the query, a math→physics cross-pillar step is a large semantic jump. Pre-v7.9 every edge decayed uniformly at 0.90. Edges are deduplicated by `edge["id"]` to prevent the same relation from appearing multiple times at different traversal depths.
 
 **`_node_type` Injection**
 `get_decayed_subgraph` injects `node_data["_node_type"] = n_row["type"]` when loading each node. This makes the SQLite `type` column available for structured law evaluation, which checks `src.get("_node_type")` when applying `ontology_law_no_phoenix`.
@@ -184,7 +184,7 @@ Nodes extracted from any `glossary.md` are tagged as canonical and take preceden
 Optional field on `RelationEdge`. `Optional[Literal["hard", "correlative"]]`. `hard` = logical/physical necessity; `correlative` = observed association including best-practice and often-required patterns; absent = relation type without causality semantics (`similar_to`, `trades_off`). The previously-permitted `soft` value was retired; corpus migrated `soft → correlative` in v7.6.4. Validated at three layers: JSON schema (`atomic_node.schema.json`), Pydantic (`ir/schema.py`), and the linter's `VALID_CAUSALITY_TYPES` constant — all four sources (including `dataset.md`) now agree.
 
 **`si_unit` (v7.6.2+, moved to `BaseNode` in v7.6.3)**
-Optional field on `BaseNode` (and therefore on every node type — concept, pattern, failure). SymPy-parseable string describing the SI unit of the physical quantity the node represents. Absent for non-quantity nodes. Format: `"kg"`, `"m/s**2"`, `"N"`, `"s"`, etc. Orthogonal to `node_type`: a `FailureNode` like `negative_slack` legitimately carries `si_unit: "s"` because it represents a measurable quantity (timing margin shortage in seconds), even though it's classified as a failure mode for arbitration purposes. Stored in the SQLite `nodes.si_unit` column for queryability. v7.10 introduces normalisation; v7.11 introduces dimensional checking. Currently informational only — no traversal, retrieval, or synthesis path consumes it yet.
+Optional field on `BaseNode` (and therefore on every node type — concept, pattern, failure). SymPy-parseable string describing the SI unit of the physical quantity the node represents. Absent for non-quantity nodes. Format: `"kg"`, `"m/s**2"`, `"N"`, `"s"`, etc. Orthogonal to `node_type`: a `FailureNode` like `negative_slack` legitimately carries `si_unit: "s"` because it represents a measurable quantity (timing margin shortage in seconds), even though it's classified as a failure mode for arbitration purposes. Stored in the SQLite `nodes.si_unit` column for queryability. v7.8 captures the value into the `extracted_unit` field of `--report-json` outputs (string-equality compared against `expected_unit`). v7.10 carryover sprint introduces SymPy normalisation (`"N"` vs `"newton"` match); v7.13 equation nodes introduce dimensional checking on inputs and outputs.
 
 **Scoped Glossary Protection (v7.6.2+)**
 A glossary at directory `D` protects nodes whose `node_id` hierarchical prefix matches `D`'s position in the dataset tree. The most-specific glossary wins for any node within its scope. Worked example: `01_formal_sciences/01_mathematics/02_linear_algebra/glossary.md` protects nodes starting with `01.01.02.`; `dataset_v7/glossary.md` is the fallback for cross-cutting concepts not covered by any subdomain glossary. The directory hierarchy itself is the source of truth for scope assignment — the helper `_glossary_scope_prefix` derives the prefix from each component's leading `NN_` digits.
@@ -256,7 +256,7 @@ The 3-part natural-sciences (`02.01.0001`) and 4-part applied-sciences (`03.01.0
 - `atomic_node.schema.json` accepts it as an optional enum, though authors normally don't set it manually — it's compile-time-computed.
 
 **Why it matters**
-Bridge edges let a single traversal compose a mathematical theorem, a physical law, and an engineering pattern into one chain of evidence. The BRG-Q1 benchmark ("parallel gravity component on a 30° incline") exercises this: entry nodes include `concept_sine_function` and `pattern_inclined_plane_analysis`, and the synthesis produces 49.0 N from the composed chain. v7.6.2 formalises what was previously detected ad-hoc; v7.7 adds the traversal-side decay and promotion logic that consumes it.
+Bridge edges let a single traversal compose a mathematical theorem, a physical law, and an engineering pattern into one chain of evidence. The BRG-Q1 benchmark ("parallel gravity component on a 30° incline") exercises this: entry nodes include `concept_sine_function` and `pattern_inclined_plane_analysis`, and the synthesis produces 49.0 N from the composed chain. v7.6.2 formalises what was previously detected ad-hoc; v7.9's `TIER_DECAY` table consumes it (per-tier BFS decay so cross-pillar attenuates faster than same-subdomain).
 
 **Contradicts pairs across pillars**
 Cross-pillar `contradicts` edges encode genuine paradigm splits — e.g., Euclidean Geometry ↔ Non-Euclidean Geometry, where the same statement (triangle angle sum = 180°) is true in one frame and false in another. The synthesis prompt sees these in the DOMAIN CONFLICTS section.

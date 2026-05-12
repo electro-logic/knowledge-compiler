@@ -91,7 +91,7 @@ prefixes — `same_subdomain`, `cross_subdomain`, or `cross_pillar`.
 | `--keep-graph` | Skip the SQLite/Qdrant wipe (incremental linking on top of existing graph) |
 | `--recompile` | Force recompile **all** files before linking |
 | `--clean` | Also delete `data/compiled/{dataset}/` before recompile |
-| `--rebuild` | **DEPRECATED**: now the default behaviour. Emits a stderr deprecation notice. Will be removed in v7.8.0. |
+| `--rebuild` | **DEPRECATED**: now the default behaviour. Emits a stderr deprecation notice. Slated for removal in v8.0 (the original v7.8.0 removal target slipped when v7.8 was used for the Structured Final Answer Block release). |
 
 #### Key classes
 - `graph/compilation_cache.py` — `CompilationCache`: manifest I/O, staleness check, artifact read/write. `_kir_stem` and `_manifest_key` helpers normalise paths.

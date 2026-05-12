@@ -1,4 +1,4 @@
-# 🧠 Knowledge Compiler (v7.6.2)
+# 🧠 Knowledge Compiler (v7.9)
 
 A modular, autonomous, local-first system that transforms raw engineering documents into a structured, queryable knowledge graph. It moves beyond traditional Vector RAG by acting as a **Probabilistic Neuro-Symbolic Consensus Engine** — compiling text into a Knowledge Intermediate Representation (KIR) that enforces strict domain physics, tracks weighted causal relationships, and mathematically arbitrates industry consensus across conflicting sources.
 
@@ -14,13 +14,13 @@ Imagine you feed your AI an ASIC manual from 2004 and a modern Xilinx FPGA manua
 > *"Clock gating is an effective way to reduce dynamic power consumption. However, it can also introduce clock skew. You should use it carefully."*
 > *(Result: Conflicting, non-committal text snippets that mix architectural domains.)*
 
-✅ **The Knowledge Compiler (v7.6.2):**
+✅ **The Knowledge Compiler (v7.9):**
 > *"DOMAIN CONFLICT: Clock Gating is standard practice in ASIC design [asic_design] but **CONTRADICTS** Clock Enable (CE) in FPGA fabric [fpga_fabric]. **DO NOT** use Clock Gating in an FPGA. The FPGA routing interconnect cannot guarantee balanced timing for gated clock signals, causing clock skew and metastability (confidence: 0.90, FPGA Fabric context). Use the dedicated Clock Enable (CE) pin instead, which suppresses register updates without altering the clock network."*
 > *(Result: Context-aware arbitration with explicit conflict detection, backed by a weighted causal path and enforceable domain laws.)*
 
 ---
 
-## 🚀 Core Architecture (The v7.6.2 Pillars)
+## 🚀 Core Architecture (The v7.9 Pillars)
 
 ### 1. Seven-Layer Scientific Hierarchy
 The engine enforces "Laws of the Land" via per-pillar `_schema/domain_schema.json` files that inherit from a global root via the `extends` field.
@@ -69,6 +69,16 @@ Every answer is fully auditable.
 - **Evidence Matrix:** A Markdown table with Source/Target nodes, Consensus Weights, Citation counts, and Context Scope is injected into the synthesis prompt.
 - **Conflict Section:** `contradicts` edges appear in a separate arbitration table before causal evidence.
 - **Provenance Trace:** The synthesis LLM is required to append the exact edges used to support each claim.
+
+### 10. Structured Answer Contract (v7.8)
+Numeric answers ride on a deterministic contract instead of regex-parsing prose. For any question with a numeric `expected_value`, the synthesis LLM is contractually required (rule 6 of `domain_prompts.json`) to end its response with a `### Final Answer` section containing a fenced YAML block: `value: <bare float>` and `unit: "<SymPy-parseable string>"`. The analyzer (`tools/_score_helpers.extract_from_yaml_block`) reads the block directly. Both the live `--report-json` scoring path and the post-hoc rescore tool import from a single shared module so the two paths can never drift. This eliminated ~21 of 32 pre-v7.8 numeric "FAILs" that were actually extraction artifacts — the legacy whole-answer regex was grabbing the first signed number in coordinate echoes (e.g. "1" from "(1, 2)") instead of the prose conclusion.
+
+### 11. Bridge-Aware Traversal (v7.9)
+Entry-node selection and BFS decay both honour the graph's tier structure.
+- **Adaptive entry-node selection** (`reasoning/traversal.py:_select_entry_nodes`): keep every candidate whose score is within `gap_threshold=0.25` of the top score, bounded by `min_keep=3` / `max_keep=15`. Replaces the legacy fixed `[:10]` cap. Math hub queries with tight score clusters keep up to 15 anchors; FPGA queries with sharp drop-offs narrow to 3-7.
+- **Per-tier BFS decay** (`TIER_DECAY = {same_subdomain: 0.95, cross_subdomain: 0.80, cross_pillar: 0.65}`): a deeper-into-same-domain hop is semantically close to the query and propagates well; a math→physics cross-pillar hop is a large semantic jump and attenuates fast. At depth 4 the cross-pillar weight drops from 0.66 (legacy uniform 0.9) to 0.18 — strong suppression of contamination without killing legitimate bridges (BRG-Q1's sine→inclined-plane composition survives at depth 1-2).
+- **Intent-aware directionality** (`reasoner._coerce_analysis`): phi4 returns intent as a single-key dict whose key is the label; coerce to its first-key string so the `intent == "root_cause"` check correctly triggers backward-BFS for "why does X happen" queries.
+- **Measured effect:** math edges/query down 17-28%, FPGA edges/query down 74%, cross-pillar fire rate down 0.6-0.9 pp in 5 of 6 folders (mechanics rises +0.56 pp — legitimately needs trig→physics composition, exactly the design target).
 
 ---
 

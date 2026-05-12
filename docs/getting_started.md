@@ -1,4 +1,4 @@
-# Knowledge Compiler: Getting Started Guide (v7.6.0)
+# Knowledge Compiler: Getting Started Guide (v7.9)
 
 ## Prerequisites
 
@@ -101,7 +101,7 @@ python main.py --path ./dataset_v7 --clean --densify
 
 ### `--rebuild` (deprecated)
 
-`--rebuild` is now the default behaviour and is no longer needed. Passing it still works but prints a deprecation notice on stderr. It will be removed in v7.8.0.
+`--rebuild` is now the default behaviour and is no longer needed. Passing it still works but prints a deprecation notice on stderr. Slated for removal in v8.0 (the original v7.8.0 removal target slipped when the v7.8 tag was used for the Structured Final Answer Block release — see `docs/ROADMAP.md`).
 
 ### Parallel ingestion (multiple workers)
 
@@ -161,7 +161,7 @@ Build options:
   --keep-graph         Skip the SQLite/Qdrant wipe (incremental linking on top of existing graph)
   --recompile          Force recompile all files before linking
   --clean              Delete compiled artifacts before rebuild, forcing full recompile
-  --rebuild            [DEPRECATED] Now the default; emits a stderr notice. Removed in v7.8.0.
+  --rebuild            [DEPRECATED] Now the default; emits a stderr notice. Slated for removal in v8.0.
   --densify            Run the graph densification (pruning) pass after ingestion
   --cleanup            Merge duplicate nodes and remove self-loops
   --resolve-synonyms   Merge near-duplicate nodes via vector similarity
