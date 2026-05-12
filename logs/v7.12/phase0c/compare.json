@@ -1,0 +1,95 @@
+{
+  "n_queries": 10,
+  "numeric_pass": {
+    "forward": 4,
+    "both": 4,
+    "denom": 4
+  },
+  "edges_per_query": {
+    "forward": 115.3,
+    "both": 233.7
+  },
+  "forward_ever_wins_count": 10,
+  "detail": [
+    {
+      "query_id": "ANA-Q1",
+      "fwd_numeric": true,
+      "both_numeric": true,
+      "fwd_edges": 178,
+      "both_edges": 308,
+      "verdict": "narrower(-130)"
+    },
+    {
+      "query_id": "GEO-Q1",
+      "fwd_numeric": null,
+      "both_numeric": null,
+      "fwd_edges": 85,
+      "both_edges": 288,
+      "verdict": "narrower(-203)"
+    },
+    {
+      "query_id": "GEO-Q4",
+      "fwd_numeric": true,
+      "both_numeric": true,
+      "fwd_edges": 89,
+      "both_edges": 288,
+      "verdict": "narrower(-199)"
+    },
+    {
+      "query_id": "Q10",
+      "fwd_numeric": null,
+      "both_numeric": null,
+      "fwd_edges": 15,
+      "both_edges": 71,
+      "verdict": "narrower(-56)"
+    },
+    {
+      "query_id": "Q7",
+      "fwd_numeric": null,
+      "both_numeric": null,
+      "fwd_edges": 197,
+      "both_edges": 312,
+      "verdict": "narrower(-115)"
+    },
+    {
+      "query_id": "Q8",
+      "fwd_numeric": null,
+      "both_numeric": null,
+      "fwd_edges": 7,
+      "both_edges": 66,
+      "verdict": "narrower(-59)"
+    },
+    {
+      "query_id": "Q9",
+      "fwd_numeric": null,
+      "both_numeric": null,
+      "fwd_edges": 4,
+      "both_edges": 63,
+      "verdict": "narrower(-59)"
+    },
+    {
+      "query_id": "VEC-Q10",
+      "fwd_numeric": true,
+      "both_numeric": true,
+      "fwd_edges": 190,
+      "both_edges": 312,
+      "verdict": "narrower(-122)"
+    },
+    {
+      "query_id": "VEC-Q2",
+      "fwd_numeric": true,
+      "both_numeric": true,
+      "fwd_edges": 197,
+      "both_edges": 315,
+      "verdict": "narrower(-118)"
+    },
+    {
+      "query_id": "VEC-Q8",
+      "fwd_numeric": null,
+      "both_numeric": null,
+      "fwd_edges": 191,
+      "both_edges": 314,
+      "verdict": "narrower(-123)"
+    }
+  ]
+}

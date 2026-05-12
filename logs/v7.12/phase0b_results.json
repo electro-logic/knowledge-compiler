@@ -1,0 +1,371 @@
+{
+  "model": "phi4:14b",
+  "n_pairs": 10,
+  "n_trials": 40,
+  "n_correct": 40,
+  "accuracy_pct": 100.0,
+  "gt_as_A_trials": [
+    {
+      "pair_num": 1,
+      "query_id": "ANA-Q1",
+      "ground_truth": "numeric_computation",
+      "decoy": "conceptual_property",
+      "verdict": "A",
+      "correct": true,
+      "raw_response": "A"
+    },
+    {
+      "pair_num": 1,
+      "query_id": "GEO-Q1",
+      "ground_truth": "conceptual_property",
+      "decoy": "numeric_computation",
+      "verdict": "A",
+      "correct": true,
+      "raw_response": "A"
+    },
+    {
+      "pair_num": 2,
+      "query_id": "MECH-Q1",
+      "ground_truth": "numeric_computation",
+      "decoy": "failure_diagnosis",
+      "verdict": "A",
+      "correct": true,
+      "raw_response": "A"
+    },
+    {
+      "pair_num": 2,
+      "query_id": "TOPIC1-Q1",
+      "ground_truth": "failure_diagnosis",
+      "decoy": "numeric_computation",
+      "verdict": "A",
+      "correct": true,
+      "raw_response": "A"
+    },
+    {
+      "pair_num": 3,
+      "query_id": "Q34",
+      "ground_truth": "mechanism_chain",
+      "decoy": "conceptual_property",
+      "verdict": "A",
+      "correct": true,
+      "raw_response": "A"
+    },
+    {
+      "pair_num": 3,
+      "query_id": "VEC-Q8",
+      "ground_truth": "conceptual_property",
+      "decoy": "mechanism_chain",
+      "verdict": "A",
+      "correct": true,
+      "raw_response": "A"
+    },
+    {
+      "pair_num": 4,
+      "query_id": "TOPIC4-Q1",
+      "ground_truth": "comparison_judgment",
+      "decoy": "numeric_computation",
+      "verdict": "A",
+      "correct": true,
+      "raw_response": "A"
+    },
+    {
+      "pair_num": 4,
+      "query_id": "VEC-Q10",
+      "ground_truth": "numeric_computation",
+      "decoy": "comparison_judgment",
+      "verdict": "A",
+      "correct": true,
+      "raw_response": "A"
+    },
+    {
+      "pair_num": 5,
+      "query_id": "TOPIC6-Q1",
+      "ground_truth": "failure_diagnosis",
+      "decoy": "mechanism_chain",
+      "verdict": "A",
+      "correct": true,
+      "raw_response": "A"
+    },
+    {
+      "pair_num": 5,
+      "query_id": "TOPIC2-Q2",
+      "ground_truth": "mechanism_chain",
+      "decoy": "failure_diagnosis",
+      "verdict": "A",
+      "correct": true,
+      "raw_response": "A"
+    },
+    {
+      "pair_num": 6,
+      "query_id": "GEO-Q4",
+      "ground_truth": "numeric_computation",
+      "decoy": "comparison_judgment",
+      "verdict": "A",
+      "correct": true,
+      "raw_response": "A"
+    },
+    {
+      "pair_num": 6,
+      "query_id": "CON-Q1",
+      "ground_truth": "comparison_judgment",
+      "decoy": "numeric_computation",
+      "verdict": "A",
+      "correct": true,
+      "raw_response": "A"
+    },
+    {
+      "pair_num": 7,
+      "query_id": "Q9",
+      "ground_truth": "mechanism_chain",
+      "decoy": "conceptual_property",
+      "verdict": "A",
+      "correct": true,
+      "raw_response": "A"
+    },
+    {
+      "pair_num": 7,
+      "query_id": "VEC-Q3",
+      "ground_truth": "conceptual_property",
+      "decoy": "mechanism_chain",
+      "verdict": "A",
+      "correct": true,
+      "raw_response": "A"
+    },
+    {
+      "pair_num": 8,
+      "query_id": "TOPIC9-Q1",
+      "ground_truth": "comparison_judgment",
+      "decoy": "failure_diagnosis",
+      "verdict": "A",
+      "correct": true,
+      "raw_response": "A"
+    },
+    {
+      "pair_num": 8,
+      "query_id": "TOPIC6-Q2",
+      "ground_truth": "failure_diagnosis",
+      "decoy": "comparison_judgment",
+      "verdict": "A",
+      "correct": true,
+      "raw_response": "A"
+    },
+    {
+      "pair_num": 9,
+      "query_id": "LIN-Q24",
+      "ground_truth": "numeric_computation",
+      "decoy": "conceptual_property",
+      "verdict": "A",
+      "correct": true,
+      "raw_response": "A"
+    },
+    {
+      "pair_num": 9,
+      "query_id": "CPLX-Q3",
+      "ground_truth": "conceptual_property",
+      "decoy": "numeric_computation",
+      "verdict": "A",
+      "correct": true,
+      "raw_response": "A"
+    },
+    {
+      "pair_num": 10,
+      "query_id": "TOPIC10-Q1",
+      "ground_truth": "comparison_judgment",
+      "decoy": "mechanism_chain",
+      "verdict": "A",
+      "correct": true,
+      "raw_response": "A"
+    },
+    {
+      "pair_num": 10,
+      "query_id": "TOPIC1-Q2",
+      "ground_truth": "mechanism_chain",
+      "decoy": "comparison_judgment",
+      "verdict": "A",
+      "correct": true,
+      "raw_response": "A"
+    }
+  ],
+  "gt_as_B_trials": [
+    {
+      "pair_num": 1,
+      "query_id": "ANA-Q1",
+      "ground_truth": "numeric_computation",
+      "decoy": "conceptual_property",
+      "verdict": "B",
+      "correct": true,
+      "raw_response": "B"
+    },
+    {
+      "pair_num": 1,
+      "query_id": "GEO-Q1",
+      "ground_truth": "conceptual_property",
+      "decoy": "numeric_computation",
+      "verdict": "B",
+      "correct": true,
+      "raw_response": "B"
+    },
+    {
+      "pair_num": 2,
+      "query_id": "MECH-Q1",
+      "ground_truth": "numeric_computation",
+      "decoy": "failure_diagnosis",
+      "verdict": "B",
+      "correct": true,
+      "raw_response": "B"
+    },
+    {
+      "pair_num": 2,
+      "query_id": "TOPIC1-Q1",
+      "ground_truth": "failure_diagnosis",
+      "decoy": "numeric_computation",
+      "verdict": "B",
+      "correct": true,
+      "raw_response": "B"
+    },
+    {
+      "pair_num": 3,
+      "query_id": "Q34",
+      "ground_truth": "mechanism_chain",
+      "decoy": "conceptual_property",
+      "verdict": "B",
+      "correct": true,
+      "raw_response": "B"
+    },
+    {
+      "pair_num": 3,
+      "query_id": "VEC-Q8",
+      "ground_truth": "conceptual_property",
+      "decoy": "mechanism_chain",
+      "verdict": "B",
+      "correct": true,
+      "raw_response": "B"
+    },
+    {
+      "pair_num": 4,
+      "query_id": "TOPIC4-Q1",
+      "ground_truth": "comparison_judgment",
+      "decoy": "numeric_computation",
+      "verdict": "B",
+      "correct": true,
+      "raw_response": "B"
+    },
+    {
+      "pair_num": 4,
+      "query_id": "VEC-Q10",
+      "ground_truth": "numeric_computation",
+      "decoy": "comparison_judgment",
+      "verdict": "B",
+      "correct": true,
+      "raw_response": "B"
+    },
+    {
+      "pair_num": 5,
+      "query_id": "TOPIC6-Q1",
+      "ground_truth": "failure_diagnosis",
+      "decoy": "mechanism_chain",
+      "verdict": "B",
+      "correct": true,
+      "raw_response": "B"
+    },
+    {
+      "pair_num": 5,
+      "query_id": "TOPIC2-Q2",
+      "ground_truth": "mechanism_chain",
+      "decoy": "failure_diagnosis",
+      "verdict": "B",
+      "correct": true,
+      "raw_response": "B"
+    },
+    {
+      "pair_num": 6,
+      "query_id": "GEO-Q4",
+      "ground_truth": "numeric_computation",
+      "decoy": "comparison_judgment",
+      "verdict": "B",
+      "correct": true,
+      "raw_response": "B"
+    },
+    {
+      "pair_num": 6,
+      "query_id": "CON-Q1",
+      "ground_truth": "comparison_judgment",
+      "decoy": "numeric_computation",
+      "verdict": "B",
+      "correct": true,
+      "raw_response": "B"
+    },
+    {
+      "pair_num": 7,
+      "query_id": "Q9",
+      "ground_truth": "mechanism_chain",
+      "decoy": "conceptual_property",
+      "verdict": "B",
+      "correct": true,
+      "raw_response": "B"
+    },
+    {
+      "pair_num": 7,
+      "query_id": "VEC-Q3",
+      "ground_truth": "conceptual_property",
+      "decoy": "mechanism_chain",
+      "verdict": "B",
+      "correct": true,
+      "raw_response": "B"
+    },
+    {
+      "pair_num": 8,
+      "query_id": "TOPIC9-Q1",
+      "ground_truth": "comparison_judgment",
+      "decoy": "failure_diagnosis",
+      "verdict": "B",
+      "correct": true,
+      "raw_response": "B"
+    },
+    {
+      "pair_num": 8,
+      "query_id": "TOPIC6-Q2",
+      "ground_truth": "failure_diagnosis",
+      "decoy": "comparison_judgment",
+      "verdict": "B",
+      "correct": true,
+      "raw_response": "B"
+    },
+    {
+      "pair_num": 9,
+      "query_id": "LIN-Q24",
+      "ground_truth": "numeric_computation",
+      "decoy": "conceptual_property",
+      "verdict": "B",
+      "correct": true,
+      "raw_response": "B"
+    },
+    {
+      "pair_num": 9,
+      "query_id": "CPLX-Q3",
+      "ground_truth": "conceptual_property",
+      "decoy": "numeric_computation",
+      "verdict": "B",
+      "correct": true,
+      "raw_response": "B"
+    },
+    {
+      "pair_num": 10,
+      "query_id": "TOPIC10-Q1",
+      "ground_truth": "comparison_judgment",
+      "decoy": "mechanism_chain",
+      "verdict": "B",
+      "correct": true,
+      "raw_response": "B"
+    },
+    {
+      "pair_num": 10,
+      "query_id": "TOPIC1-Q2",
+      "ground_truth": "mechanism_chain",
+      "decoy": "comparison_judgment",
+      "verdict": "B",
+      "correct": true,
+      "raw_response": "B"
+    }
+  ]
+}
