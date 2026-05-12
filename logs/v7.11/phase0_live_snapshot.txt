@@ -1,0 +1,5 @@
+nodes: 314
+edges: 457
+cross_pillar: 12
+cross_subdomain: 19
+same_subdomain: 426
