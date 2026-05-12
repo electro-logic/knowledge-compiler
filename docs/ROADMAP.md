@@ -1,13 +1,34 @@
 # Knowledge Compiler — Roadmap
 
 **Status:** Living document. Reflects intent, not commitment. Updated at the end of each shipped phase.
-**Current release:** v7.8 (Structured Final Answer block — the synthesis LLM emits a `### Final Answer` fenced YAML block with `value`/`unit`; the parser reads it directly via shared `tools/_score_helpers.py`. Closes the v7.7-baseline-revealed extraction-artifact gap that drove 21/32 numeric FAILs. One-time ~45 min glossary recompile from `compilation_version` hash bump.)
-**Web UI:** v6.9 (Manual Review tab — per-question verdict/score/tags/notes capture against the v7.7 baseline; adaptive 2-column layout when chat is hidden; PASS/FAIL outcome filter; atomic JSON persistence at `logs/v7.7_baseline/manual_reviews.json` keyed by `<file_stem>::<question_id>`)
-**Last updated:** 2026-05-11
+**Current release:** v7.9 (Bridge-aware traversal — adaptive entry-node selection (`gap_threshold=0.25`, `min=3`, `max=15`) replaces the fixed `[:10]` cap; per-`bridge_tier` BFS decay (same=0.95, cross_subdomain=0.80, cross_pillar=0.65) replaces the uniform 0.9; intent-dict comparison bug at reasoner.py:110 fixed by coercing to first-key string in `_coerce_analysis`. Combined measurement: 30/32 numeric + 5/6 keyword = 35/38 aggregate, BRG-Q1 cross-pillar bridge alive at 49.0, GEO-Q3 trace contamination removed, math edges/query down 17-28%, FPGA down 74%.)
+**Web UI:** v6.9.1 (auto-discover baselines + selector; defaults to newest. Reads per-baseline reviews from `logs/<baseline>/manual_reviews.json`.)
+**Last updated:** 2026-05-12
 
 This document is forward-looking. The ground truth for what shipped is `CHANGELOG.md`; the rationale per release lives in `docs/release notes.md`.
 
 The plan below replaces the previous v7.7-onward plan after considering the v8.0 / v9.0 strategic specs. The decision was to **defer the full v8.0 strategic redesign** (full flattened-AST `SymbolicModule`, damped exponential consensus formula, MoE federation, sandboxed Conjecture Engine, strict SVG pipeline) and instead cherry-pick two specific, low-risk ideas from it. The rest is parked under a v9.0 R&D track to be revisited when the corpus and hardware envelope warrant it. See "Deferred Work" at the bottom for rationale.
+
+---
+
+## v7.9 — Bridge-Aware Traversal ✅ shipped
+
+Closes the three traversal-layer defects the v7.7 baseline diagnosed: hardcoded `[:10]` entry-node cap, uniform `0.9^depth` BFS decay regardless of `bridge_tier`, and the intent-dict comparison bug at `reasoner.py:110` that silently disabled the backward-BFS branch for `root_cause` queries.
+
+**Phase 0 — intent-coercion fix** (`reasoner.py:_coerce_analysis`). phi4 returns intent as a single-key dict whose KEY is the label (e.g. `{"root_cause": "A setup time violation occurs when..."}`). Coerce the dict to its first-key string; downstream comparison at line 110 then works unchanged. This alone narrowed math edges/query by ~50 and FPGA by ~86 (155→69).
+
+**Phase 2 — adaptive entry-node selection** (`reasoning/traversal.py:_select_entry_nodes`). Keep every candidate within `gap_threshold=0.25` of the top score, bounded by `min_keep=3` / `max_keep=15`. FPGA queries narrow to 3-7 anchors (sharp score drop-off pattern); math queries keep up to 15 (tight cluster pattern). Replaces the fixed `[:10]` slice that was the worst of both.
+
+**Phase 3 — bridge-tier-aware BFS decay** (`reasoning/traversal.py:TIER_DECAY`, `graph/sqlite_store.py:get_decayed_subgraph` `decay_by_tier` parameter). Per-edge decay lookup by `bridge_tier`: `same_subdomain=0.95` (propagates well), `cross_subdomain=0.80` (moderate), `cross_pillar=0.65` (strong attenuation — at depth 4 the cross_pillar weight drops from 0.66 to 0.18). The BRG-Q1 sine→inclined-plane bridge survives at depth 1-2.
+
+**Headline measurement against v7.8 baseline (`logs/v7.8/BASELINE.md`):** 30/32 numeric + 5/6 keyword = 35/38 aggregate (same as v7.8 aggregate; case-shuffled — GEO-Q3 case-2 flake regressed, VEC-Q21 keyword recovered). BRG-Q1 cross-pillar bridge alive at 49.0. GEO-Q3 trace top edges now correctly geometric (cosine_function, sine_function, tangent_function at same_subdomain weight 0.850) — the v7.8 Newton's-law contamination is gone. Math edges/query down 17-28%; FPGA edges/query down 74%; cross-pillar fire rate down 0.6-0.8 pp in 4 of 6 folders. Full document at `logs/v7.9/EVALUATION.md` and `logs/v7.9/BASELINE.md`.
+
+**No glossary recompile cost** — v7.9 touches `reasoner.py`, `reasoning/traversal.py`, `graph/sqlite_store.py`. None are in the `compilation_version` hash. Glossary cache stays hot across the v7.8 → v7.9 transition.
+
+### Carryovers to v7.10
+- **GEO-Q3 case-2 flake** — synthesis LLM intermittently drops the `### Final Answer` header (right value in YAML every time). Two viable fixes: stronger few-shot anchoring on rule 6 of `domain_prompts.json`, OR relax the parser. The first is safer.
+- **LIN-Q25 directionality regression** — Kernel Geometry Check answers wrongly because Phase 0's backward-BFS removed an edge v7.8's bidirectional sweep was using. The intent classifier should distinguish "what is the shape" (needs both) from "why does X happen" (backward).
+- **Math edges/query still ~250** (target was 150-220). The `gap_threshold=0.25` parameter could be tightened to 0.15 — one round of sweep is allowed per the v7.9 plan, deferred so v7.9 ships with conservative parameters.
 
 ---
 
@@ -179,7 +200,9 @@ Each release reuses the playbook: atomic file authoring → `yaml_linter` → `-
 
 ---
 
-## v7.9 — Epistemic Schema Split (cherry-picked from v8.0)
+## v7.9 — Epistemic Schema Split (cherry-picked from v8.0) — **needs renumbering**
+
+> The v7.9 slot was taken by the Bridge-Aware Traversal release (see above). This planned-work section retains its v7.9 label below for git/PR history continuity, but the actual version assignment is open. Likely renumbering: v7.11 (after v7.10's prompt-follow + unit normalization).
 
 The one schema change from v8.0 that's worth pulling forward: split *literature consensus* (how many sources cite a claim) from *physical probability* (how often an event occurs). These are different things and the current single-`weight` field conflates them.
 
@@ -356,12 +379,13 @@ Client-side Markov RWR with live recalculation as users tweak edge probabilities
 | Web UI v6.9 (Manual Review tab, adaptive layout, outcome filter) | webui v6.9 | ✅ shipped |
 | v7.7 baseline evaluation (tooling + 82-question measurement, 11/32 numeric + 4/6 keyword) | (no tag) | ✅ shipped |
 | Structured Final Answer block (YAML contract + shared scorer; closes 21/32 extraction artifacts) | v7.8 | ✅ shipped |
-| Bridge-aware traversal (3 tiers) + deterministic glossary loader | v7.7.0 | planned |
+| Bridge-aware traversal (adaptive entry-node + per-tier BFS decay + intent-dict fix) | v7.9 | ✅ shipped |
+| Deterministic glossary loader (separated from v7.9 bridge-aware traversal; no shared interface) | (no tag yet) | planned |
 | Linear algebra + complex analysis batch | (renumber needed — was v7.8.0) | authored, awaiting v7.6.2 |
 | Calculus subdomain | (renumber needed — was v7.8.1) | planned |
 | Probability subdomain | (renumber needed — was v7.8.2) | planned |
 | Electromagnetism subdomain | (renumber needed — was v7.8.3) | planned |
-| Epistemic schema split | v7.9.0 | planned |
+| Epistemic schema split | (renumber needed — was v7.9.0) | planned |
 | Numeric guardrails / synthesis linter | v7.10.0 | planned |
 | Equation nodes (narrow `SymbolicModule`) | v7.11.0 | planned |
 | Web UI polish, conflict & bridge explorers | v7.12.0 | planned |

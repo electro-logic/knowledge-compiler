@@ -138,12 +138,17 @@ Source type reflects the authority of the ingestion source (e.g., glossary = pri
 
 ### Phase F — Reasoning
 `reasoner.py` `ask()` method:
-1. `_analyze_query` — calls `phi4:14b` (fast model) for intent, entities, functional role.
-2. `_get_consensus_boosted_nodes` — vector search + consensus logarithmic scoring + functional role penalties. Loads `get_all_edges()` once and reuses as `cached_edges` for all candidate scoring.
-3. `graph_store.get_decayed_subgraph` — BFS with hop-based decay, edge-ID deduplication, `_node_type` injection.
+1. `_analyze_query` — calls `phi4:14b` (fast model) for intent, entities, functional role. `_coerce_analysis` normalises intent to a string when phi4 returns it as a dict (v7.9 Phase 0a fix; the dict shape `{"root_cause": "<description>"}` was breaking the `intent == "root_cause"` comparison at line 110 and silently disabling the backward-BFS branch).
+2. `_get_consensus_boosted_nodes` — vector search + consensus logarithmic scoring + functional role penalties. Loads `get_all_edges()` once and reuses as `cached_edges` for all candidate scoring. Final cut uses `_select_entry_nodes` (v7.9 Phase 2): keep every candidate within `gap_threshold=0.25` of the top score, bounded by `min_keep=3` / `max_keep=15`. Math hub queries with tight clusters hit max_keep; FPGA queries with sharp drop-offs narrow to 3-7 anchors.
+3. `graph_store.get_decayed_subgraph` — BFS with per-`bridge_tier` decay (v7.9 Phase 3 — `TIER_DECAY = {same_subdomain: 0.95, cross_subdomain: 0.80, cross_pillar: 0.65}`), edge-ID deduplication, `_node_type` injection. `direction` is "backward" for `root_cause` intent, "both" otherwise. At depth 4 the cross_pillar weight drops from 0.66 (legacy uniform 0.9^4) to 0.18, while same_subdomain rises from 0.66 to 0.815 — semantic distance from the query is now respected in the BFS sweep. The BRG-Q1 sine→inclined-plane bridge survives because most cross-pillar firings happen at depth 1-2 where 0.65 is only slightly below the legacy 0.9.
 4. `_enforce_ontology_laws` — structured law evaluation. `contradicts` edges always pass through.
 5. `_format_evidence_table` — emits DOMAIN CONFLICTS section first, then CAUSAL EVIDENCE table.
-6. `deepseek-r1:14b` synthesis with seven arbitration rules.
+6. `deepseek-r1:14b` synthesis with the six arbitration rules (rule 6 added in v7.8: Final Answer YAML block requirement).
+
+#### Tuning knobs (v7.9)
+- `reasoning/traversal.py:DEFAULT_GAP_THRESHOLD` (0.25): tighten to 0.15 if math entry-pool widens too aggressively (currently hitting `max_keep=15` for most math queries because hub scores cluster tightly).
+- `reasoning/traversal.py:DEFAULT_MIN_KEEP` / `DEFAULT_MAX_KEEP` (3 / 15): bounds on the adaptive cut. min=3 prevents under-traversal; max=15 caps over-traversal worse than the legacy fixed `[:10]`.
+- `reasoning/traversal.py:TIER_DECAY` (0.95 / 0.80 / 0.65): per-tier BFS decay. The cross_pillar value is the most sensitive — too low (e.g. 0.55) and BRG-Q1 starts to break; too high (e.g. 0.75) and math queries regain physics contamination.
 
 ---
 

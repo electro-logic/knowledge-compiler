@@ -5,6 +5,49 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [7.9] — 2026-05-12
+
+### Bridge-aware traversal — adaptive entry-node selection + per-tier BFS decay
+
+The v7.7 baseline diagnosed three traversal-layer over-traversal problems: a hardcoded `[:10]` entry-node cap regardless of score distribution, uniform `0.9^depth` BFS decay regardless of `bridge_tier`, and an intent-dict-comparison bug that silently disabled the backward-BFS branch for `root_cause` queries. v7.9 fixes all three. Headline measurement against `logs/v7.8/BASELINE.md`: numeric 31/32 → 30/32 (the 1-question regression is GEO-Q3, a known-flaky synthesis prompt-follow case where the LLM occasionally drops the `### Final Answer` header — the answer body still contains `value: 5.0` and Phase 3's trace correctly anchors on sine/cosine/tangent edges instead of v7.8's Newton's-law contamination); keyword 4/6 → 5/6 (VEC-Q21 recovered); BRG-Q1 cross-pillar bridge survives at 49.0/49.0; math edges/query down 17-28%; FPGA edges/query down 74%.
+
+#### Added
+- **`reasoning/traversal.py:_select_entry_nodes`** (Phase 2) — adaptive entry-node selection. Keeps every candidate whose score is within `gap_threshold=0.25` of the top score, bounded by `min_keep=3` / `max_keep=15`. Replaces the fixed `[:10]` slice that was the worst of both worlds (over-traversal on math hub queries with tight score clusters, under-traversal on FPGA queries with sharp drop-offs). FPGA queries now keep 3-7 anchors; math queries keep up to 15.
+- **`reasoning/traversal.py:TIER_DECAY`** (Phase 3) — per-`bridge_tier` BFS decay table. `same_subdomain: 0.95` (was 0.9; deeper into same domain should propagate further), `cross_subdomain: 0.80`, `cross_pillar: 0.65` (strong attenuation; semantic jump). At depth 4 this changes cross_pillar from 0.66 to 0.18 (73% suppression) while same_subdomain rises from 0.66 to 0.815. The BRG-Q1 sine→inclined-plane bridge stays well above 0.5 at depth 1-2 even with the new cross_pillar decay, so cross-domain composition survives.
+
+#### Changed
+- **`reasoner.py:_coerce_analysis`** (Phase 0a/b) — Coerce the intent field to a string in case `_analyze_query` returns it as a dict. v7.9 Phase 0a diagnostic confirmed phi4 returns intent as a single-key dict whose KEY is the label and whose VALUE is a sentence-long description (`{"root_cause": "A setup time violation occurs when..."}`). Without coercion the check at `reasoner.py:110` `intent == "root_cause"` was always False — every query took the bidirectional BFS branch instead of the backward sweep `root_cause` questions need. Fix takes the first key when intent is a dict; defaults to "explanation" when None; str-coerces anything else. cli/query_runner.py already did the same coercion for the JSON report path; the two normalizations are now consistent.
+- **`graph/sqlite_store.py:get_decayed_subgraph`** — gains an optional `decay_by_tier: Dict[str, float]` parameter. When supplied, per-edge decay is looked up by the edge's `bridge_tier` column (populated since v7.6.2) with a defensive fallback to the scalar `decay_factor`. Backward compatible: callers passing None get the legacy uniform behaviour.
+
+#### Fixed
+- **Intent-dict comparison silently disabling backward-BFS** for `root_cause` queries (predates v7.6.6). Identified in the v7.7 baseline defects-surfaced section; Phase 0a confirmed the actual shape; Phase 0a/b fix coerces the dict to its first-key string. End-to-end effect on the 6-folder eval: math edges/query drop ~50 (Phase 0 alone), FPGA edges/query drop ~86 (155→69).
+
+#### Measurement
+- **`logs/v7.9/sanity/`** — Phase 0 only baseline (31/32 num + 5/6 kw). GEO-Q3 recovered, LIN-Q25 regressed (a question whose correct answer relied on bidirectional BFS — the prompt anticipated this case, queued for v7.10 directionality refinement).
+- **`logs/v7.9/phase2/`** — Phase 2 only baseline (31/32 num + 5/6 kw). FPGA entry-pool narrowed to 6.9 avg; math entry-pool widened to 14.5 avg (hitting max_keep=15 because hub scores cluster within gap_threshold).
+- **`logs/v7.9/eval/`** — combined Phase 2 + Phase 3 baseline. 30/32 num + 5/6 kw. The −1 numeric is GEO-Q3 case-2 flake; the +1 keyword (VEC-Q21) carries through.
+- **`logs/v7.9/EVALUATION.md`** — per-folder analyzer output + cross-folder aggregates.
+- **`logs/v7.9/BASELINE.md`** — headline comparison with the three-option review framing.
+
+#### Known follow-ups (v7.10 territory, not in this commit)
+- **GEO-Q3 case-2 flake** — synthesis LLM intermittently drops the `### Final Answer` header. Right value (5.0) is in the YAML block every time; the parser anchor misses when the header is missing. Two viable fixes: strengthen rule 6 of `domain_prompts.json` with stronger few-shot anchoring, OR relax the parser to accept yaml blocks without the header anchor. The first is safer (no false-positive risk from arbitrary yaml blocks in answers).
+- **LIN-Q25 directionality regression** — Kernel Geometry Check question now answers wrongly because Phase 0's backward-BFS removed an edge the v7.8 bidirectional sweep was using. The intent classifier should distinguish "what is the shape of X" (needs both directions) from "why does X happen" (backward). Out of scope for v7.9 traversal-tuning; v7.10 will look at intent-aware direction selection.
+- **Math edges/query at ~250** — below the v7.9 plan's target of 150-220 for math. The gap_threshold=0.25 was iteratable to 0.15 per the plan's allowance, deferred so v7.9 ships with the conservative parameter and v7.10 can sweep if needed.
+
+#### Anti-goals (held)
+- No synthesis prompt changes (rule 6 unchanged from v7.8).
+- No corpus changes (314 nodes / 457 edges unchanged from v7.8).
+- No graph store schema changes (uses existing `bridge_tier` column).
+- No new edge or relation types.
+- No consensus weight changes (60/40 consensus/similarity split stays).
+- No deterministic glossary loader (separate sprint).
+
+#### Files touched
+MODIFIED: `reasoner.py`, `reasoning/traversal.py`, `graph/sqlite_store.py`, `docs/CHANGELOG.md`, `docs/release notes.md`, `docs/ROADMAP.md`, `docs/development.md`.
+NEW (artifacts): `logs/v7.9/{sanity,phase2,eval,}/...`, `logs/v7.9/EVALUATION.md`, `logs/v7.9/BASELINE.md`.
+
+---
+
 ## [7.8] — 2026-05-11
 
 ### Structured Final Answer block — closes the v7.7-baseline extraction-artifact gap

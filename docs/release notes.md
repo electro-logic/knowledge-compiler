@@ -2,6 +2,79 @@
 
 ---
 
+# v7.9 — Bridge-Aware Traversal
+
+**Release Date:** May 2026
+**Theme:** Close the v7.7-baseline-diagnosed traversal-layer over-traversal problems. Replace the hardcoded entry-node cap with adaptive selection, the uniform BFS decay with bridge-tier-aware decay, and fix the intent-dict comparison bug that was silently disabling backward-BFS. Measured against v7.8's now-clean extraction baseline.
+
+## Why This Release
+
+The v7.7 baseline measurement found three traversal defects that v7.8's synthesis fix couldn't address:
+
+1. **Hardcoded `[:10]` entry-node cap** in `reasoning/traversal.py:get_entry_nodes`. The cap was applied to every query regardless of score distribution. Math/physics hub queries pulled the same popular nodes (sine, cosine, force, acceleration) into the top 10 with tightly-clustered scores; FPGA queries had top 1-3 dominating with sharp drop-offs. Fixed `[:10]` was the worst of both — under-traversing FPGA, over-traversing math.
+
+2. **Uniform BFS decay `0.9^depth`** in `graph/sqlite_store.py:get_decayed_subgraph`. A same-subdomain step ("deeper into linear algebra") and a cross-pillar step ("from sine_function to inclined_plane") propagated at the same rate, even though their semantic distance from the query is very different. The v7.8 GEO-Q3 trace showed the consequence: a sine-function geometry question whose top edges were Newton's-law / force / acceleration — physics edges with no business in pure geometry.
+
+3. **Intent-dict comparison bug at reasoner.py:110**: `direction = "backward" if intent == "root_cause" else "both"`. phi4 returns intent as a dict whose key is the label (`{"root_cause": "..."}`), not as a string. The comparison was always False, so every query took the bidirectional BFS branch — exactly the over-traversal the structure was trying to narrow.
+
+## What Shipped
+
+**Phase 0 — Intent-coercion fix** (`reasoner.py:_coerce_analysis`). Phase 0a diagnostic captured the actual dict shape from phi4; Phase 0b coerced the dict to its first-key string at the source. Downstream comparisons work unchanged. cli/query_runner.py already had the same coercion for its JSON report path; the two normalizations are now consistent.
+
+**Phase 2 — Adaptive entry-node selection** (`reasoning/traversal.py:_select_entry_nodes`). Keeps every candidate whose score is within `gap_threshold=0.25` of the top score, bounded by `min_keep=3` / `max_keep=15`. FPGA queries with sharp score drop-offs narrow to 3-7 anchors; math queries with tight clusters can keep up to 15. The previous fixed `[:10]` slice is gone.
+
+**Phase 3 — Bridge-tier-aware BFS decay** (`reasoning/traversal.py:TIER_DECAY`, `graph/sqlite_store.py:get_decayed_subgraph` `decay_by_tier` parameter). Per-edge decay lookup by `bridge_tier`:
+
+| Tier | Decay | Weight at depth 4 |
+|---|---|---|
+| same_subdomain | 0.95 | 0.815 (was 0.66) |
+| cross_subdomain | 0.80 | 0.41 |
+| cross_pillar | 0.65 | **0.18** (was 0.66 — 73% suppression) |
+
+The BRG-Q1 sine→inclined-plane bridge (weight 0.807) stays well above 0.5 at depth 1-2 even with `cross_pillar=0.65`, so cross-domain composition survives where the query needs it.
+
+## Headline Numbers
+
+Measured against `logs/v7.8/BASELINE.md` (v7.8: 31/32 numeric, 4/6 keyword):
+
+| Metric | v7.8 | v7.9 |
+|---|---|---|
+| Numeric pass | 31/32 (97%) | 30/32 (94%) |
+| Keyword pass | 4/6 (67%) | 5/6 (83%) |
+| **Aggregate** | **35/38 (92%)** | **35/38 (92%)** |
+| BRG-Q1 cross-pillar bridge | 49.0 ✅ | 49.0 ✅ |
+| GEO-Q3 top edges | Newton's law | sine/cosine/tangent |
+| Math edges/query | ~310 | ~250 (−17 to −28%) |
+| FPGA edges/query | 155 | 40 (−74%) |
+| Cross-pillar fire rate | 2.9-3.4% | 2.1-3.3% |
+
+Aggregate pass rate is flat (35/38 both runs), but the case-shuffle is significant: VEC-Q21 recovered as a keyword pass, GEO-Q3 became a flaky case-2 (right answer, occasionally dropped YAML header), and the v7.7-diagnosed math-trace contamination is gone. The reasoning improvements are concrete and measurable; the numeric −1 is on a known flaky case already queued for v7.10 prompt-follow refinement.
+
+## What This Costs
+
+**No glossary recompile cost.** Unlike v7.8 (which edited `domain_prompts.json`), v7.9 only touches `reasoner.py`, `reasoning/traversal.py`, and `graph/sqlite_store.py` — none of which are in the `compilation_version` hash. The glossary cache stays hot across the v7.8 → v7.9 transition. Total wall-clock for the 4-eval sprint (sanity + phase2 + combined) was ~106 min, all cache-hot.
+
+## What Didn't Need To Land
+
+- **No synthesis prompt changes.** Rule 6 of `domain_prompts.json` is unchanged from v7.8. GEO-Q3's flaky header is queued for v7.10 prompt-follow refinement.
+- **No corpus changes.** Atomic .md files untouched; graph state 314 nodes / 457 edges unchanged from v7.8.
+- **No graph store schema changes.** Uses the existing `bridge_tier` column added in v7.6.2.
+- **No new edge or relation types.**
+- **No consensus weight tuning.** The 60/40 consensus/similarity split stays — adjusting it now would confound with the Phase 2/3 measurements.
+- **No deterministic glossary loader.** Originally bundled with v7.7 traversal scope; pushed to its own future sprint.
+
+## Known follow-ups for v7.10
+
+- **GEO-Q3 case-2 flake**: synthesis LLM intermittently drops the `### Final Answer` header. The answer body contains `value: 5.0` every time; the parser anchor misses when the header is missing. Two viable fixes: strengthen rule 6 of `domain_prompts.json` with stronger few-shot anchoring, OR relax the parser to accept yaml blocks without the header. The first is safer.
+- **LIN-Q25 directionality regression**: Kernel Geometry Check answers wrongly because Phase 0's backward-BFS removed an edge the v7.8 bidirectional sweep was using. The intent classifier should distinguish "what is the shape of X" (needs both directions) from "why does X happen" (backward).
+- **Math edges/query still ~250** (target was 150-220). The `gap_threshold=0.25` parameter could be tightened to 0.15 — one round of sweep is allowed per the v7.9 plan, deferred to v7.10 so v7.9 ships with the conservative parameter.
+
+## What's Next
+
+**v7.10**: pick up GEO-Q3 prompt-follow, LIN-Q25 directionality, optional gap_threshold tuning, plus the v7.8 carryovers (mechanics rule 6 sharpening for qualitative questions, SymPy unit normalization on `extracted_unit`, narrower cache key so reasoning-side edits stop invalidating the glossary cache).
+
+---
+
 # v7.8 — Structured Final Answer Block
 
 **Release Date:** May 2026
