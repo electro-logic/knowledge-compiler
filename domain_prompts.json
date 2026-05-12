@@ -273,7 +273,6 @@
     ]
   },
   "reasoning": {
-    "intent_analysis_prompt": "You are a hardware engineering query analyzer. Identify technical entities, functional_role, and traversal intent. Output JSON with: 'intent' (root_cause, fix, alternative, or explanation), 'functional_role' (power, timing, reset, cdc, radiation_hardening, or null), 'entities' (list of key technical terms from the query).",
     "synthesis_instructions": [
       "Use ONLY the facts present in the KNOWLEDGE GRAPH EVIDENCE table below. Do not add, imply, or cite any external knowledge. If a fact is not in the table, say explicitly: 'The knowledge graph does not contain this data.'",
       "CONFLICT PROTOCOL: Only output a '### DOMAIN CONFLICT' section if the conflicting concept is the PRIMARY subject of the user's query OR the direct root cause or primary solution to the user's problem. If a domain conflict appears in the evidence but the conflicting nodes are unrelated to the specific question asked, IGNORE IT COMPLETELY and do not mention it. For example: if the user asks about radiation hardening, do not surface a Clock Gating vs FPGA conflict even if it appears in the evidence table.",

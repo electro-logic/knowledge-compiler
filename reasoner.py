@@ -1,15 +1,17 @@
 """
-Reasoning engine orchestrator for Knowledge Compiler v6.7.
+Reasoning engine orchestrator for Knowledge Compiler v7.12.
 
-Coordinates intent analysis, graph traversal, law enforcement, and evidence
+Coordinates entity analysis, graph traversal, law enforcement, and evidence
 synthesis. Heavy lifting is delegated to sub-modules in reasoning/.
 
-Split architecture: phi4:14b handles fast intent/entity classification;
+Split architecture: phi4:14b handles fast entity/role classification;
 deepseek-r1:14b handles final synthesis. This saves ~4 min per 13-question
 batch by avoiding <think> overhead on simple JSON tasks.
 
-# TODO(v6.8): Parallelise _analyze_query and initial vector search using
-# asyncio so entry-node candidates are ready by the time analysis completes.
+v7.12: intent-aware direction selection was removed (Phase 0c showed
+forward never wins on correctness; both-direction works universally on this
+corpus). Traversal direction is hardcoded to "both"; the intent field is
+no longer extracted by _analyze_query. See logs/v7.12/phase1_decision.md.
 """
 import json
 import logging
@@ -86,10 +88,9 @@ class ReasoningEngine:
         Existing callers that pass no callback are unaffected.
         """
         _t0 = time.perf_counter()
-        # 1. Intent and entity extraction (fast model).
+        # 1. Entity / functional-role extraction (fast model).
         analysis = self._analyze_query(query)
         entities = analysis.get("entities", [])
-        intent = analysis.get("intent", "explanation")
         target_role = analysis.get("functional_role", None)
 
         # 2. Consensus-boosted vector retrieval.
@@ -102,26 +103,20 @@ class ReasoningEngine:
                 "nodes": [], "edges": [],
             }
 
-        # 3. Directional BFS graph walk (v7.10).
-        # root_cause: bidirectional union — backward picks up causes upstream,
-        #   forward picks up related propagation (e.g. LIN-Q25's eigenvector →
-        #   span edge). The v7.9 backward-only walk dropped that edge and
-        #   produced a wrong answer; v7.10 restores both.
-        # other intents (explanation/fix/alternative): forward-only is the
-        #   default exploratory walk from the anchor outward; weight_decay and
-        #   per-tier decay prune distant noise.
-        # v7.11 attempted an intent-classifier rewrite + per-intent direction
-        # map, but two prompt-engineering iterations diverged in opposite
-        # directions on this corpus; reverted to the v7.10 selector. See
-        # logs/v7.11/phase2_revert.md.
-        direction = "both" if intent == "root_cause" else "forward"
-        subgraph = self._traversal.get_subgraph(sorted(entry_node_ids), direction)
+        # 3. Bidirectional BFS graph walk (v7.12).
+        # v7.10/v7.11 selected direction per intent ("both" for root_cause,
+        # "forward" otherwise) but the v7.11 baseline showed every query
+        # collapsing to root_cause, so direction was effectively "both" for all.
+        # v7.12 Phase 0c diagnostics confirmed "both" works universally on this
+        # corpus (numeric 4/4 in either direction; forward ⊂ both for every
+        # query's trace; no correctness win for forward) and removed the
+        # per-intent selector. See logs/v7.12/phase1_decision.md.
+        subgraph = self._traversal.get_subgraph(sorted(entry_node_ids), "both")
 
         # 4. Ontology law enforcement.
         nodes, edges = self._enforcer.enforce(
             subgraph.get("nodes", []),
             subgraph.get("edges", []),
-            intent,
             query,
             entry_node_ids=entry_node_ids,
         )
@@ -164,13 +159,15 @@ class ReasoningEngine:
                 for e in edges
             ],
             "mentions": list(entry_node_ids),
-            "intent": intent,
+            # v7.12: intent classification removed (Outcome C in
+            # logs/v7.12/phase1_decision.md). Field kept as a literal stub
+            # so historical eval JSONs and the analyzer still parse.
+            "intent": "removed_in_v7.12",
         }
 
         if trace_callback is not None:
             try:
                 trace_callback({
-                    "intent": intent,
                     "entry_node_ids": list(entry_node_ids),
                     "traversed_node_ids": [n["id"] for n in nodes],
                     "traversed_edge_ids": [e["id"] for e in edges],
@@ -184,22 +181,19 @@ class ReasoningEngine:
     # ── Private helpers ───────────────────────────────────────────────────────
 
     def _analyze_query(self, query: str) -> Dict[str, Any]:
-        """Extracts intent, entities, and functional role using the fast model.
+        """Extracts entities and functional_role using the fast model.
 
         Using phi4:14b here instead of deepseek-r1 avoids 15-25 s of <think>
         token overhead on a simple JSON classification task.
 
-        v7.11 note: the analyzer prompt could load from
-        domain_prompts.json's `reasoning.intent_analysis_prompt` via
-        self.prompts.get_reasoning_intent_prompt(), but the v7.11
-        prompt-engineering attempt to introduce a 5-category vocabulary
-        diverged on this corpus (two iterations converged in opposite
-        directions). Reverted to the v7.10 inline prompt + taxonomy.
-        Future v7.12+ work may revisit with model-side investigation.
+        v7.12: intent extraction removed (Outcome C). The prompt previously
+        also asked for 'intent' (root_cause/fix/alternative/explanation) but
+        every query collapsed to root_cause on this corpus, and Phase 0c
+        showed direction selection adds no correctness value. The intent
+        field is no longer extracted, classified, or coerced.
         """
         prompt = (
             "Analyze this hardware query. Output JSON with:\n"
-            "- 'intent': (root_cause, fix, alternative, explanation)\n"
             "- 'functional_role': (power, timing, reset, cdc, radiation_hardening, or null)\n"
             "- 'entities': [list of key terms]\n"
             f"Query: {query}"
@@ -212,7 +206,7 @@ class ReasoningEngine:
             return self._coerce_analysis(result)
         except Exception as e:
             self.logger.warning(f"Query analysis failed ({e}); using safe defaults.")
-            return {"entities": [], "intent": "explanation", "functional_role": None}
+            return {"entities": [], "functional_role": None}
 
     def _coerce_analysis(self, raw: Dict[str, Any]) -> Dict[str, Any]:
         """Sanitises LLM analysis output to known types.
@@ -220,33 +214,14 @@ class ReasoningEngine:
         The fast model occasionally returns functional_role as a list
         (e.g. ["timing","reset"]) when a query spans multiple domains.
         Passing a list into _apply_role_bias's `target_role in node_id`
-        check causes: TypeError: 'in <string>' requires string as left operand, not list.
-        We take the first element; if empty, treat as null.
-
-        Intent is supposed to be one of {root_cause, fix, alternative,
-        explanation} but phi4 (v7.7 baseline diagnostic confirmed in v7.9
-        Phase 0a) often returns it as a single-key dict whose KEY is the
-        label and whose VALUE is a sentence-long description, e.g.
-        `{"root_cause": "A setup time violation ..."}`. Without coercion
-        the direction check at ask() line 110 (`intent == "root_cause"`)
-        is always False — every query gets the bidirectional BFS sweep,
-        which is exactly the over-traversal v7.9 is trying to narrow.
-        Take the first key when intent is a dict; coerce other non-string
-        values to string; default to "explanation".
+        check causes: TypeError: 'in <string>' requires string as left
+        operand, not list. We take the first element; if empty, treat as null.
         """
         role = raw.get("functional_role")
         if isinstance(role, list):
             raw["functional_role"] = role[0] if role else None
         elif role is not None and not isinstance(role, str):
             raw["functional_role"] = str(role)
-
-        intent = raw.get("intent")
-        if isinstance(intent, dict):
-            raw["intent"] = next(iter(intent.keys()), "explanation")
-        elif intent is None:
-            raw["intent"] = "explanation"
-        elif not isinstance(intent, str):
-            raw["intent"] = str(intent)
 
         # Guard entities: must be a flat list of non-empty strings.
         entities = raw.get("entities", [])

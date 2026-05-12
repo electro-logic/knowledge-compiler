@@ -51,7 +51,6 @@ class LawEnforcer:
         self,
         nodes: List[Dict],
         edges: List[Dict],
-        intent: str,
         query: str,
         entry_node_ids: Set[str] | None = None,
     ) -> Tuple[List[Dict], List[Dict]]:
@@ -92,7 +91,7 @@ class LawEnforcer:
                 valid_edges.append(e)
                 continue
 
-            if self._is_hardcoded_violation(src, tgt, relation, intent, radiation_context):
+            if self._is_hardcoded_violation(src, tgt, relation, radiation_context):
                 continue
 
             if self._is_structured_law_violation(src, tgt, relation, query_lower, contradicted_ids, e):
@@ -118,12 +117,15 @@ class LawEnforcer:
         src: Dict,
         tgt: Dict,
         relation: str,
-        intent: str,
         radiation_context: bool,
     ) -> bool:
         """Checks invariants that cannot be overridden by config."""
-        # Law 1: Root-cause walks may only have physics/timing (rank ≤ 1) as causes.
-        if intent == "root_cause" and relation == "causes" and src["_rank"] > 1:
+        # Law 1: physics/timing layer (rank ≤ 1) is the only valid source for
+        # a "causes" edge. v7.10–v7.11 guarded this on intent == "root_cause";
+        # v7.12 removed intent classification (every query had collapsed to
+        # root_cause anyway) and made the law unconditional. See
+        # logs/v7.12/phase1_decision.md.
+        if relation == "causes" and src["_rank"] > 1:
             return True
 
         # Law 2: Aerospace domain affinity gate — mechanical nodes need very high

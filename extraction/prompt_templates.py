@@ -85,13 +85,6 @@ class IRPrompts:
             Fixed Output (JSON only):
         """).strip()
     
-    def get_reasoning_intent_prompt(self) -> str:
-        """Retrieves the intent analysis instructions from the domain schema."""
-        return self.prompt_data.get("reasoning", {}).get(
-            "intent_analysis_prompt", 
-            "Identify entities and traversal intent."
-        )
-
     def get_synthesis_instructions(self) -> str:
         """Joins synthesis guidelines into a formatted block for the final reasoning pass."""
         instructions = self.prompt_data.get("reasoning", {}).get("synthesis_instructions", [])

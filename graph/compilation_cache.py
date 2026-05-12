@@ -21,9 +21,9 @@ Staleness rules:
 compilation_version = SHA-256 of extraction-side inputs only:
   - domain_prompts.json minus the `reasoning` subtree (query-time only)
   - ir/schema.py
-The `reasoning` block (intent_analysis_prompt, synthesis_instructions) is
-excluded because it never affects .kir.json artifacts; editing it must not
-invalidate compiled artifacts (v7.10).
+The `reasoning` block (synthesis_instructions) is excluded because it
+never affects .kir.json artifacts; editing it must not invalidate
+compiled artifacts (v7.10).
 """
 import hashlib
 import json
@@ -44,9 +44,8 @@ def _compute_compilation_version() -> str:
     """SHA-256 of extraction-side inputs only.
 
     Hashes domain_prompts.json with the `reasoning` subtree removed, plus
-    ir/schema.py. Synthesis-prompt edits (`reasoning.synthesis_instructions`,
-    `reasoning.intent_analysis_prompt`) therefore do NOT invalidate compiled
-    .kir.json artifacts.
+    ir/schema.py. Synthesis-prompt edits (`reasoning.synthesis_instructions`)
+    therefore do NOT invalidate compiled .kir.json artifacts.
     """
     h = hashlib.sha256()
     prompts_path = _REPO_ROOT / "domain_prompts.json"
