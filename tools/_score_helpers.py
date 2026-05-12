@@ -29,8 +29,15 @@ from sympy.parsing.sympy_parser import parse_expr
 # v7.8: structured YAML block
 # ──────────────────────────────────────────────────────────────────────────────
 
+# v7.11: allow any intervening content (prose, blank lines, etc.) between the
+# `### Final Answer` header and the YAML fence. The synthesis LLM occasionally
+# writes prose under the header before emitting the fenced block (e.g.
+# LIN-Q23 in the v7.11 Phase 1b run); the v7.10 regex required only whitespace
+# between header and fence and would miss this shape, falling through to
+# regex and grabbing the wrong number from the question echo.
+# The fix is non-greedy: takes the FIRST YAML block that follows the header.
 _YAML_BLOCK_RE = re.compile(
-    r"###\s*Final\s*Answer\s*\n+```yaml\s*\n(.*?)\n```",
+    r"###\s*Final\s*Answer[\s\S]*?```yaml\s*\n(.*?)\n```",
     re.IGNORECASE | re.DOTALL,
 )
 
@@ -125,13 +132,19 @@ _UNIT_NORMALIZATIONS = {
     "·": "*",
     "×": "*",
     "−": "-",
+    "°": "degrees",  # v7.11 Phase 1b: GEO-Q8 LLM emitted unit: "°" not "degrees"
     "ω": "omega",
     "θ": "theta",
     "π": "pi",
     "Ω": "Ohm",
 }
 
-_DIMENSIONLESS_TOKENS = {"dimensionless", "scalar", "units", "ratio"}
+# Rubric authors use a few "count of things" labels for integer/dimensionless
+# answers. The LLM correctly emits unit: "" for these. v7.11 Phase 1b adds
+# 'roots' (CPLX-Q7) and 'dimensions' (LIN-Q22 / LIN-Q25 / linear_algebra Q26).
+_DIMENSIONLESS_TOKENS = {
+    "dimensionless", "scalar", "units", "ratio", "roots", "dimensions",
+}
 
 
 def _normalize_unit_notation(s: str) -> str:
