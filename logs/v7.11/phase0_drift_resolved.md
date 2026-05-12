@@ -1,65 +1,66 @@
-# v7.11 Phase 0 — Graph drift resolved
+# v7.11 Phase 0 — cleanup-pass non-persistence diagnosed
 
-**Outcome:** #2 (cold rebuild yields fewer nodes/edges than live).
-**Action taken:** cold rebuild already replaced live DB; backup retained as `data/knowledge_compiler.db.pre_v7_11_backup`.
+**Initial framing (wrong):** "Drift resolved 314/457 → 266/436."
+**Corrected framing:** No drift exists. The 266/436 was an ephemeral post-cleanup state; the deterministic-from-artifacts state is 314/457 and matches v7.10.
 
-## Snapshot diff
+## Snapshots
 
-|                  | live (pre-v7.11) | cold (v7.11 reference) | drift |
+|                  | live (pre-v7.11) | cold rebuild reported | post-Phase-1b (current) |
 |------------------|---:|---:|---:|
-| Nodes            | 314 | **266** | −48 |
-| Edges            | 457 | **436** | −21 |
-| cross_pillar     | 12  | 9   | −3 |
-| cross_subdomain  | 19  | 19  | 0 |
-| same_subdomain   | 426 | 408 | −18 |
+| Nodes            | 314 | 266 | 314 |
+| Edges            | 457 | 436 | 457 |
+| Match to v7.10 BASELINE | ✅ | ✗ (cleanup result) | ✅ |
 
-## Origin of the drift
+## What actually happened
 
-48 `concept_*`, `pattern_*`, and `failure_*` nodes appear in live but not in cold. These are LLM-extracted entity names from prose-era corpus iterations that were never reconciled with the atomic-file replacements added later.
+The Phase 0 cold rebuild ran `--clean --densify`. The `--densify` flag triggers a cleanup pass that merges duplicate nodes. The cold rebuild log explicitly reports:
 
-**Mechanism:** every v7.10 build used `--keep-graph` (canary + Phase 6 baseline). `--keep-graph` skips the SQLite/Qdrant wipe; the link phase added new nodes (atomic hierarchical IDs) on top of the existing graph without removing the old prose-extracted node IDs. Over many iterations through v7.6.6 → v7.7_baseline → v7.8 → v7.9 → v7.10 sprints, ~48 stale nodes accumulated.
+```
+Duplicate groups merged : 44
+Total Nodes:      266
+Total Edges:      436
+```
 
-## Examples of stale live-only nodes
+So cleanup merged 44 duplicate groups (mostly `concept_*` LLM-extracted entity names that have atomic-file equivalents under hierarchical IDs), reducing 314 → 266.
 
-Each has an atomic-file equivalent in cold under its hierarchical ID:
+**But cleanup is not persistent across `--keep-graph` link phases.** Each subsequent `python main.py --keep-graph --batch ...` invocation:
 
-| stale live node                                | atomic-file replacement (in cold) |
-|------------------------------------------------|------------------------------------|
-| `concept_newtons_second_law`                   | `02.01.0004_newtons_second_law`    |
-| `concept_complex_multiplication`               | `01.01.04.0007_complex_multiplication` |
-| `concept_matrix_multiplication`                | `01.01.02.0414_matrix_multiplication` |
-| `concept_kinematic_equations`                  | `02.01.0031_kinematic_equations`   |
-| `concept_two_ff_synchronizer`                  | (FPGA atomic atomic)               |
-| `failure_metastability`                        | (FPGA atomic)                      |
-| `pattern_two_ff_synchronizer`                  | (FPGA atomic)                      |
+1. Skips the SQLite/Qdrant wipe (per `--keep-graph`).
+2. Runs the compile phase (all 127 dataset + 8 glossary artifacts hit cache; no LLM call).
+3. Runs the link phase, which UPSERTs all artifact nodes back into SQLite.
+4. The link phase does NOT know which nodes were previously merged. It re-inserts them.
 
-Plus near-duplicates like `concept_triple_modular_redundancy` and `concept_triple_module_redundancy` in the same live state — typical of unreconciled LLM-extracted synonyms.
+So the "merged duplicates" come back on the next build. The 266/436 state requires re-running `--densify` (or equivalent cleanup) every time.
 
-## Examples of stale live-only edges (19 total)
+## Where the 48 "extras" come from
 
-Mostly low-consensus and a few self-loops:
+8 glossary `.md` files in the corpus go through full LLM extraction (cache-warm in v7.11 because v7.10 already ran them). Glossary extraction produces `concept_*`, `pattern_*`, `failure_*` style entity nodes — LLM-named, not hierarchical-ID-named like atomic files.
 
-| edge | tier |
-|---|---|
-| `(concept_determinant) -[indicates]-> (concept_determinant)` | same_subdomain (self-loop) |
-| `(concept_matrix_transpose) -[involutive_property]-> (concept_matrix_transpose)` | same_subdomain (self-loop) |
-| `(concept_basis_vectors) -[example_of]-> (concept_standard_basis)` | same_subdomain |
-| `(concept_x_propagation) -[causes]-> (failure_x_propagation)` | same_subdomain |
-| ... 15 more, mostly `similar_to` / `extends` / `claims to improve` | (mix) |
+When the cold rebuild runs, the 8 glossaries produce ~50 LLM-extracted nodes. The 127 atomic files produce their own hierarchical nodes. The combined set has 314 nodes total. Many of the LLM-named nodes are semantic duplicates of atomic nodes (e.g. `concept_newtons_second_law` vs atomic `02.01.0004_newtons_second_law`). Cleanup merges these pairs, dropping to 266.
 
-Zero cold-only edges. No information was lost; what cold removed was duplicate / synonym noise.
+## Implications
 
-## Implications for v7.11 baseline
+1. **No information was lost across v7.6.6 → v7.10.** The "drift" I attributed in the initial Phase 0 doc was a misreading. The 314/457 graph state has been the deterministic reference all along.
 
-v7.10's BASELINE.md (32/32 numeric, 4/6 keyword) was measured against the **drifted** 314/457 graph. v7.11's Phase 1b and Phase 3 measurements run against the **clean** 266/436 graph. Any numeric pass/fail or edges-per-query differences need attribution between:
+2. **v7.10 BASELINE measurements stand.** v7.10 was measured against 314/457 (no cleanup run between build and eval), which is the deterministic state.
 
-1. Graph-drift removal (this Phase 0 cleanup).
-2. SymPy unit comparison (Phase 1a — shouldn't affect value pass/fail because unit_match is WARN-only).
-3. Intent classifier sharpening + per-intent direction selection (Phase 2 — could substantially shift edges/query if direction map distributes queries across forward/backward/both).
+3. **v7.11 Phase 1b measurements are valid but against a different state.** Phase 1b ran the 6-folder eval against 266/436 (cleanup state). The next `--keep-graph` operation (the Phase 2 canaries) restored 314/457. Phase 1b's 32/32 numeric + 5/6 keyword + 31/32 unit_match results were achieved on the cleaner graph.
 
-Phase 1b isolates effect (1) cleanly: only Phase 1a is applied; any pass/fail change vs v7.10 is attributable to drift removal.
+4. **For Phase 3 apples-to-apples comparison with v7.10**, eval should run against 314/457 (the deterministic post-link state). Phase 1b results aren't directly comparable to v7.10 BASELINE because the graph differs.
 
-## Backup retention
+## What's actually needed for v7.12+
 
-- `data/knowledge_compiler.db.pre_v7_11_backup` — the drifted v7.10 live state. Keep until v7.11 ships; delete in v7.12 cleanup.
-- `data/qdrant_data.pre_v7_11_backup/` — corresponding Qdrant snapshot. Same retention.
+The cleanup persistence issue is a real architectural gap. Options:
+
+- **Persistent cleanup state.** Have the cleanup pass write its merge decisions to a sidecar file; the link phase consults it and skips re-introducing merged nodes.
+- **Cleanup runs on every link.** Make cleanup idempotent and run it automatically at the end of every link phase (cheap if there's nothing to merge).
+- **Atomic-vs-LLM resolution at extraction.** Detect during the link phase whether an LLM-extracted node has a hierarchical-ID twin and skip the LLM version.
+
+All are non-trivial. Out of scope for v7.11. Flag for v7.12 architecture work.
+
+## Snapshot file retention
+
+- `data/knowledge_compiler.db.pre_v7_11_backup` — the original live state (314/457, identical to the current state — no real drift).
+- `data/qdrant_data.pre_v7_11_backup/` — corresponding Qdrant snapshot.
+
+Can be deleted in v7.12 cleanup. Retaining for the v7.11 sprint to preserve the option of restoring to the pre-cold-rebuild state if needed.

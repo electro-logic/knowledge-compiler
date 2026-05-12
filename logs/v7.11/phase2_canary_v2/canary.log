@@ -1,0 +1,486 @@
+=== CANARY mechanics start: 2026-05-12T15:59:29+02:00 ===
+[INFO] Loaded 8 glossaries (32289 characters total).
+[INFO] Glossary scope: 01.01.01
+  [COMPILE] GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s]  [COMPILE] GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s, glossary.md]  [COMPILE] GLOSSARY: 100%|██████████| 1/1 [00:00<00:00, 257.27file/s, glossary.md]
+  [CACHE] GLOSSARY: 0 recompiled, 1 from cache
+  [LINK]    GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s]  [LINK]    GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s, glossary.md]  [LINK]    GLOSSARY: 100%|██████████| 1/1 [00:01<00:00,  1.14s/file, glossary.md]  [LINK]    GLOSSARY: 100%|██████████| 1/1 [00:01<00:00,  1.14s/file, glossary.md]
+  [ONTOLOGY] Cleaned 0 relations (0.0% drop rate).
+[INFO] Glossary scope: 01.01.02
+  [COMPILE] GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s]  [COMPILE] GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s, glossary.md]  [COMPILE] GLOSSARY: 100%|██████████| 1/1 [00:00<00:00, 63.26file/s, glossary.md]
+  [CACHE] GLOSSARY: 0 recompiled, 1 from cache
+  [LINK]    GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s]  [LINK]    GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s, glossary.md]  [LINK]    GLOSSARY: 100%|██████████| 1/1 [00:02<00:00,  2.73s/file, glossary.md]  [LINK]    GLOSSARY: 100%|██████████| 1/1 [00:02<00:00,  2.73s/file, glossary.md]
+  [ONTOLOGY] Cleaned 0 relations (0.0% drop rate).
+[INFO] Glossary scope: 01.01.03
+  [COMPILE] GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s]  [COMPILE] GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s, glossary.md]  [COMPILE] GLOSSARY: 100%|██████████| 1/1 [00:00<00:00, 683.56file/s, glossary.md]
+  [CACHE] GLOSSARY: 0 recompiled, 1 from cache
+  [LINK]    GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s]  [LINK]    GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s, glossary.md]  [LINK]    GLOSSARY: 100%|██████████| 1/1 [00:00<00:00,  1.81file/s, glossary.md]  [LINK]    GLOSSARY: 100%|██████████| 1/1 [00:00<00:00,  1.81file/s, glossary.md]
+  [ONTOLOGY] Cleaned 0 relations (0.0% drop rate).
+[INFO] Glossary scope: 01.01.04
+  [COMPILE] GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s]  [COMPILE] GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s, glossary.md]  [COMPILE] GLOSSARY: 100%|██████████| 1/1 [00:00<00:00, 804.89file/s, glossary.md]
+  [CACHE] GLOSSARY: 0 recompiled, 1 from cache
+  [LINK]    GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s]  [LINK]    GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s, glossary.md]  [LINK]    GLOSSARY: 100%|██████████| 1/1 [00:00<00:00,  1.97file/s, glossary.md]  [LINK]    GLOSSARY: 100%|██████████| 1/1 [00:00<00:00,  1.97file/s, glossary.md]
+  [ONTOLOGY] Cleaned 0 relations (0.0% drop rate).
+[INFO] Glossary scope: 03.01.01
+  [COMPILE] GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s]  [COMPILE] GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s, glossary.md]  [COMPILE] GLOSSARY: 100%|██████████| 1/1 [00:00<00:00, 512.06file/s, glossary.md]
+  [CACHE] GLOSSARY: 0 recompiled, 1 from cache
+  [LINK]    GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s]  [LINK]    GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s, glossary.md]  [LINK]    GLOSSARY: 100%|██████████| 1/1 [00:02<00:00,  2.92s/file, glossary.md]  [LINK]    GLOSSARY: 100%|██████████| 1/1 [00:02<00:00,  2.92s/file, glossary.md]
+  [ONTOLOGY] Cleaned 0 relations (0.0% drop rate).
+[INFO] Glossary scope: 02.01
+  [COMPILE] GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s]  [COMPILE] GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s, glossary.md]  [COMPILE] GLOSSARY: 100%|██████████| 1/1 [00:00<00:00, 706.35file/s, glossary.md]
+  [CACHE] GLOSSARY: 0 recompiled, 1 from cache
+  [LINK]    GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s]  [LINK]    GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s, glossary.md]  [LINK]    GLOSSARY: 100%|██████████| 1/1 [00:00<00:00,  1.10file/s, glossary.md]  [LINK]    GLOSSARY: 100%|██████████| 1/1 [00:00<00:00,  1.10file/s, glossary.md]
+  [ONTOLOGY] Cleaned 0 relations (0.0% drop rate).
+[INFO] Glossary scope: 04.01
+  [COMPILE] GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s]  [COMPILE] GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s, glossary.md]  [COMPILE] GLOSSARY: 100%|██████████| 1/1 [00:00<00:00, 1206.30file/s, glossary.md]
+  [CACHE] GLOSSARY: 0 recompiled, 1 from cache
+  [LINK]    GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s]  [LINK]    GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s, glossary.md]  [LINK]    GLOSSARY: 100%|██████████| 1/1 [00:00<00:00,  2.85file/s, glossary.md]  [LINK]    GLOSSARY: 100%|██████████| 1/1 [00:00<00:00,  2.85file/s, glossary.md]
+  [ONTOLOGY] Cleaned 0 relations (0.0% drop rate).
+[INFO] Glossary scope: <root>
+  [COMPILE] GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s]  [COMPILE] GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s, glossary.md]  [COMPILE] GLOSSARY: 100%|██████████| 1/1 [00:00<00:00, 788.55file/s, glossary.md]
+  [CACHE] GLOSSARY: 0 recompiled, 1 from cache
+  [LINK]    GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s]  [LINK]    GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s, glossary.md]  [LINK]    GLOSSARY: 100%|██████████| 1/1 [00:00<00:00,  3.50file/s, glossary.md]  [LINK]    GLOSSARY: 100%|██████████| 1/1 [00:00<00:00,  3.50file/s, glossary.md]
+  [ONTOLOGY] Cleaned 0 relations (0.0% drop rate).
+  [COMPILE] DATASET:   0%|          | 0/127 [00:00<?, ?file/s]  [COMPILE] DATASET:   0%|          | 0/127 [00:00<?, ?file/s, 04.01.0201_conway_law_team_fra]  [COMPILE] DATASET:   1%|          | 1/127 [00:00<00:01, 67.91file/s, 04.01.0202_estimation_bias_ver]  [COMPILE] DATASET:   2%|▏         | 2/127 [00:00<00:01, 124.62file/s, 02.01.0031_kinematic_equations]  [COMPILE] DATASET:   2%|▏         | 3/127 [00:00<00:00, 172.94file/s, 02.01.0010_unit_consistency.md]  [COMPILE] DATASET:   3%|▎         | 4/127 [00:00<00:00, 215.07file/s, 02.01.0002_mass.md]              [COMPILE] DATASET:   4%|▍         | 5/127 [00:00<00:00, 252.23file/s, 02.01.0006_friction_static.md]  [COMPILE] DATASET:   5%|▍         | 6/127 [00:00<00:00, 285.31file/s, 02.01.0005_friction_kinetic.md]  [COMPILE] DATASET:   6%|▌         | 7/127 [00:00<00:00, 313.90file/s, 02.01.0008_inclined_plane.md]    [COMPILE] DATASET:   6%|▋         | 8/127 [00:00<00:00, 339.34file/s, 02.01.0033_work_energy_theorem]  [COMPILE] DATASET:   7%|▋         | 9/127 [00:00<00:00, 362.18file/s, 02.01.0001_force.md]             [COMPILE] DATASET:   8%|▊         | 10/127 [00:00<00:00, 384.13file/s, 02.01.0007_normal_force.md]  [COMPILE] DATASET:   9%|▊         | 11/127 [00:00<00:00, 403.47file/s, 02.01.0034_linear_momentum.md]  [COMPILE] DATASET:   9%|▉         | 12/127 [00:00<00:00, 420.43file/s, 02.01.0004_newtons_second_law.]  [COMPILE] DATASET:  10%|█         | 13/127 [00:00<00:00, 435.76file/s, 02.01.0009_free_body_diagram.m]  [COMPILE] DATASET:  11%|█         | 14/127 [00:00<00:00, 450.48file/s, 02.01.0032_projectile_motion.m]  [COMPILE] DATASET:  12%|█▏        | 15/127 [00:00<00:00, 465.15file/s, 02.01.0003_acceleration.md]      [COMPILE] DATASET:  13%|█▎        | 16/127 [00:00<00:00, 478.78file/s, 03.01.01.0115_clock_enable.md]  [COMPILE] DATASET:  13%|█▎        | 17/127 [00:00<00:00, 490.70file/s, 03.01.01.0118_reset_synchroniz]  [COMPILE] DATASET:  14%|█▍        | 18/127 [00:00<00:00, 501.67file/s, 03.01.01.0135_debouncing_logic]  [COMPILE] DATASET:  15%|█▍        | 19/127 [00:00<00:00, 514.05file/s, 03.01.01.0116_fsm.md]            [COMPILE] DATASET:  16%|█▌        | 20/127 [00:00<00:00, 523.08file/s, 03.01.01.0114_clock_gating.md]  [COMPILE] DATASET:  17%|█▋        | 21/127 [00:00<00:00, 538.25file/s, 03.01.01.0111_negative_slack.m]  [COMPILE] DATASET:  17%|█▋        | 22/127 [00:00<00:00, 549.64file/s, 03.01.01.0128_majority_voter.m]  [COMPILE] DATASET:  18%|█▊        | 23/127 [00:00<00:00, 555.25file/s, 03.01.01.0142_four_ff_synchron]  [COMPILE] DATASET:  19%|█▉        | 24/127 [00:00<00:00, 560.80file/s, 03.01.01.0127_soft_error.md]     [COMPILE] DATASET:  20%|█▉        | 25/127 [00:00<00:00, 564.21file/s, 03.01.01.0113_register_retimin]  [COMPILE] DATASET:  20%|██        | 26/127 [00:00<00:00, 570.67file/s, 03.01.01.0109_phase_locked_loo]  [COMPILE] DATASET:  21%|██▏       | 27/127 [00:00<00:00, 576.55file/s, 03.01.01.0122_asynchronous_res]  [COMPILE] DATASET:  22%|██▏       | 28/127 [00:00<00:00, 582.87file/s, 03.01.01.0110_static_timing_an]  [COMPILE] DATASET:  23%|██▎       | 29/127 [00:00<00:00, 587.81file/s, 03.01.01.0106_asynchronous_fif]  [COMPILE] DATASET:  24%|██▎       | 30/127 [00:00<00:00, 591.50file/s, 03.01.01.0129_ionizing_radiati]  [COMPILE] DATASET:  24%|██▍       | 31/127 [00:00<00:00, 599.99file/s, 03.01.01.0102_setup_time.md]     [COMPILE] DATASET:  25%|██▌       | 32/127 [00:00<00:00, 607.18file/s, 03.01.01.0121_synchronous_rese]  [COMPILE] DATASET:  26%|██▌       | 33/127 [00:00<00:00, 614.11file/s, 03.01.01.0124_triple_modular_r]  [COMPILE] DATASET:  27%|██▋       | 34/127 [00:00<00:00, 621.13file/s, 03.01.01.0132_retention_regist]  [COMPILE] DATASET:  28%|██▊       | 35/127 [00:00<00:00, 628.72file/s, 03.01.01.0112_pipelining.md]     [COMPILE] DATASET:  28%|██▊       | 36/127 [00:00<00:00, 637.72file/s, 03.01.01.0101_metastability.md]  [COMPILE] DATASET:  29%|██▉       | 37/127 [00:00<00:00, 646.85file/s, 03.01.01.0123_aasd_reset.md]     [COMPILE] DATASET:  30%|██▉       | 38/127 [00:00<00:00, 654.88file/s, 03.01.01.0131_isolation_cell.m]  [COMPILE] DATASET:  31%|███       | 39/127 [00:00<00:00, 664.02file/s, 03.01.01.0117_handshake_protoc]  [COMPILE] DATASET:  31%|███▏      | 40/127 [00:00<00:00, 672.89file/s, 03.01.01.0105_two_ff_synchroni]  [COMPILE] DATASET:  32%|███▏      | 41/127 [00:00<00:00, 681.58file/s, 03.01.01.0137_block_ram.md]      [COMPILE] DATASET:  33%|███▎      | 42/127 [00:00<00:00, 688.79file/s, 03.01.01.0133_x_propagation.md]  [COMPILE] DATASET:  34%|███▍      | 43/127 [00:00<00:00, 695.91file/s, 03.01.01.0104_clock_domain_cro]  [COMPILE] DATASET:  35%|███▍      | 44/127 [00:00<00:00, 702.54file/s, 03.01.01.0136_input_synchroniz]  [COMPILE] DATASET:  35%|███▌      | 45/127 [00:00<00:00, 709.85file/s, 03.01.01.0130_multi_bit_cdc_co]  [COMPILE] DATASET:  36%|███▌      | 46/127 [00:00<00:00, 717.32file/s, 03.01.01.0134_power_gating.md]   [COMPILE] DATASET:  37%|███▋      | 47/127 [00:00<00:00, 722.53file/s, 03.01.01.0103_hold_time.md]     [COMPILE] DATASET:  38%|███▊      | 48/127 [00:00<00:00, 729.24file/s, 03.01.01.0107_gray_code.md]  [COMPILE] DATASET:  39%|███▊      | 49/127 [00:00<00:00, 736.15file/s, 03.01.01.0139_axi_bus.md]    [COMPILE] DATASET:  39%|███▉      | 50/127 [00:00<00:00, 742.75file/s, 03.01.01.0108_clock_skew.md]  [COMPILE] DATASET:  40%|████      | 51/127 [00:00<00:00, 749.49file/s, 03.01.01.0119_recovery_time.md]  [COMPILE] DATASET:  41%|████      | 52/127 [00:00<00:00, 755.68file/s, 03.01.01.0138_distributed_ram.]  [COMPILE] DATASET:  42%|████▏     | 53/127 [00:00<00:00, 761.57file/s, 03.01.01.0120_removal_time.md]   [COMPILE] DATASET:  43%|████▎     | 54/127 [00:00<00:00, 767.86file/s, 03.01.01.0125_configuration_sc]  [COMPILE] DATASET:  43%|████▎     | 55/127 [00:00<00:00, 774.11file/s, 03.01.01.0126_single_event_ups]  [COMPILE] DATASET:  44%|████▍     | 56/127 [00:00<00:00, 779.92file/s, 01.01.03.0321_similar_triangle]  [COMPILE] DATASET:  45%|████▍     | 57/127 [00:00<00:00, 785.09file/s, 01.01.03.0320_area_triangle.md]  [COMPILE] DATASET:  46%|████▌     | 58/127 [00:00<00:00, 790.14file/s, 01.01.03.0318_midpoint_formula]  [COMPILE] DATASET:  46%|████▋     | 59/127 [00:00<00:00, 794.52file/s, 01.01.03.0319_circle_equation.]  [COMPILE] DATASET:  47%|████▋     | 60/127 [00:00<00:00, 798.93file/s, 01.01.03.0316_coordinate_syste]  [COMPILE] DATASET:  48%|████▊     | 61/127 [00:00<00:00, 802.35file/s, 01.01.03.0317_distance_formula]  [COMPILE] DATASET:  49%|████▉     | 62/127 [00:00<00:00, 806.53file/s, 01.01.01.0308_angle_degrees_ra]  [COMPILE] DATASET:  50%|████▉     | 63/127 [00:00<00:00, 810.95file/s, 01.01.01.0309_unit_circle.md]    [COMPILE] DATASET:  50%|█████     | 64/127 [00:00<00:00, 814.85file/s, 01.01.01.0303_pythagorean_theo]  [COMPILE] DATASET:  51%|█████     | 65/127 [00:00<00:00, 817.96file/s, 01.01.01.0313_euclidean_geomet]  [COMPILE] DATASET:  52%|█████▏    | 66/127 [00:00<00:00, 822.10file/s, 01.01.01.0306_cosine_function.]  [COMPILE] DATASET:  53%|█████▎    | 67/127 [00:00<00:00, 825.74file/s, 01.01.01.0304_hypotenuse.md]     [COMPILE] DATASET:  54%|█████▎    | 68/127 [00:00<00:00, 829.53file/s, 01.01.01.0305_sine_function.md]  [COMPILE] DATASET:  54%|█████▍    | 69/127 [00:00<00:00, 832.72file/s, 01.01.01.0310_law_of_sines.md]   [COMPILE] DATASET:  55%|█████▌    | 70/127 [00:00<00:00, 836.32file/s, 01.01.01.0312_triangle_angle_s]  [COMPILE] DATASET:  56%|█████▌    | 71/127 [00:00<00:00, 840.79file/s, 01.01.01.0301_right_triangle.m]  [COMPILE] DATASET:  57%|█████▋    | 72/127 [00:00<00:00, 845.25file/s, 01.01.01.0302_pythagorean_theo]  [COMPILE] DATASET:  57%|█████▋    | 73/127 [00:00<00:00, 849.13file/s, 01.01.01.0307_tangent_function]  [COMPILE] DATASET:  58%|█████▊    | 74/127 [00:00<00:00, 852.79file/s, 01.01.01.0314_non_euclidean_ge]  [COMPILE] DATASET:  59%|█████▉    | 75/127 [00:00<00:00, 856.00file/s, 01.01.01.0311_law_of_cosines.m]  [COMPILE] DATASET:  60%|█████▉    | 76/127 [00:00<00:00, 859.25file/s, 01.01.02.0423_solution_set_lin]  [COMPILE] DATASET:  61%|██████    | 77/127 [00:00<00:00, 862.64file/s, 01.01.02.0427_linear_span.md]    [COMPILE] DATASET:  61%|██████▏   | 78/127 [00:00<00:00, 865.53file/s, 01.01.02.0431_plane_equation_3]  [COMPILE] DATASET:  62%|██████▏   | 79/127 [00:00<00:00, 868.67file/s, 01.01.02.0411_linear_independe]  [COMPILE] DATASET:  63%|██████▎   | 80/127 [00:00<00:00, 871.25file/s, 01.01.02.0441_eigenvalue.md]     [COMPILE] DATASET:  64%|██████▍   | 81/127 [00:00<00:00, 873.94file/s, 01.01.02.0422_cramers_rule.md]  [COMPILE] DATASET:  65%|██████▍   | 82/127 [00:00<00:00, 876.09file/s, 01.01.02.0429_n_dimensional_an]  [COMPILE] DATASET:  65%|██████▌   | 83/127 [00:00<00:00, 878.19file/s, 01.01.02.0404_scalar_multiplic]  [COMPILE] DATASET:  66%|██████▌   | 84/127 [00:00<00:00, 880.73file/s, 01.01.02.0416_matrix_transpose]  [COMPILE] DATASET:  67%|██████▋   | 85/127 [00:00<00:00, 883.74file/s, 01.01.02.0418_square_matrix.md]  [COMPILE] DATASET:  68%|██████▊   | 86/127 [00:00<00:00, 886.92file/s, 01.01.02.0403_vector_addition.]  [COMPILE] DATASET:  69%|██████▊   | 87/127 [00:00<00:00, 889.60file/s, 01.01.02.0417_identity_matrix.]  [COMPILE] DATASET:  69%|██████▉   | 88/127 [00:00<00:00, 891.92file/s, 01.01.02.0407_vector_magnitude]  [COMPILE] DATASET:  70%|███████   | 89/127 [00:00<00:00, 894.50file/s, 01.01.02.0439_determinant.md]    [COMPILE] DATASET:  71%|███████   | 90/127 [00:00<00:00, 896.44file/s, 01.01.02.0439_determinant.md]  [COMPILE] DATASET:  71%|███████   | 90/127 [00:00<00:00, 896.44file/s, 01.01.02.0428_cauchy_schwarz_i]  [COMPILE] DATASET:  72%|███████▏  | 91/127 [00:00<00:00, 896.44file/s, 01.01.02.0430_line_equation_3d]  [COMPILE] DATASET:  72%|███████▏  | 92/127 [00:00<00:00, 896.44file/s, 01.01.02.0401_vector_2d.md]      [COMPILE] DATASET:  73%|███████▎  | 93/127 [00:00<00:00, 896.44file/s, 01.01.02.0413_matrix.md]     [COMPILE] DATASET:  74%|███████▍  | 94/127 [00:00<00:00, 896.44file/s, 01.01.02.0443_matrix_diagonali]  [COMPILE] DATASET:  75%|███████▍  | 95/127 [00:00<00:00, 896.44file/s, 01.01.02.0426_vector_subspace.]  [COMPILE] DATASET:  76%|███████▌  | 96/127 [00:00<00:00, 896.44file/s, 01.01.02.0433_orthonormality.m]  [COMPILE] DATASET:  76%|███████▋  | 97/127 [00:00<00:00, 896.44file/s, 01.01.02.0442_characteristic_p]  [COMPILE] DATASET:  77%|███████▋  | 98/127 [00:00<00:00, 896.44file/s, 01.01.02.0435_orthogonal_compl]  [COMPILE] DATASET:  78%|███████▊  | 99/127 [00:00<00:00, 896.44file/s, 01.01.02.0410_basis_vectors.md]  [COMPILE] DATASET:  79%|███████▊  | 100/127 [00:00<00:00, 896.44file/s, 01.01.02.0405_dot_product.md]   [COMPILE] DATASET:  80%|███████▉  | 101/127 [00:00<00:00, 896.44file/s, 01.01.02.0402_vector_3d.md]    [COMPILE] DATASET:  80%|████████  | 102/127 [00:00<00:00, 896.44file/s, 01.01.02.0432_scalar_projectio]  [COMPILE] DATASET:  81%|████████  | 103/127 [00:00<00:00, 896.44file/s, 01.01.02.0409_vector_projectio]  [COMPILE] DATASET:  82%|████████▏ | 104/127 [00:00<00:00, 896.44file/s, 01.01.02.0436_linear_transform]  [COMPILE] DATASET:  83%|████████▎ | 105/127 [00:00<00:00, 896.44file/s, 01.01.02.0440_eigenvector.md]    [COMPILE] DATASET:  83%|████████▎ | 106/127 [00:00<00:00, 896.44file/s, 01.01.02.0415_matrix_inverse.m]  [COMPILE] DATASET:  84%|████████▍ | 107/127 [00:00<00:00, 896.44file/s, 01.01.02.0425_vector_space.md]   [COMPILE] DATASET:  85%|████████▌ | 108/127 [00:00<00:00, 896.44file/s, 01.01.02.0438_rank_nullity_the]  [COMPILE] DATASET:  86%|████████▌ | 109/127 [00:00<00:00, 896.44file/s, 01.01.02.0437_kernel_and_image]  [COMPILE] DATASET:  87%|████████▋ | 110/127 [00:00<00:00, 896.44file/s, 01.01.02.0412_determinant_2x2.]  [COMPILE] DATASET:  87%|████████▋ | 111/127 [00:00<00:00, 896.44file/s, 01.01.02.0406_cross_product.md]  [COMPILE] DATASET:  88%|████████▊ | 112/127 [00:00<00:00, 896.44file/s, 01.01.02.0424_n_dimensional_sp]  [COMPILE] DATASET:  89%|████████▉ | 113/127 [00:00<00:00, 896.44file/s, 01.01.02.0408_unit_vector.md]    [COMPILE] DATASET:  90%|████████▉ | 114/127 [00:00<00:00, 896.44file/s, 01.01.02.0414_matrix_multiplic]  [COMPILE] DATASET:  91%|█████████ | 115/127 [00:00<00:00, 896.44file/s, 01.01.02.0434_orthogonal_vecto]  [COMPILE] DATASET:  91%|█████████▏| 116/127 [00:00<00:00, 896.44file/s, 01.01.02.0421_row_echelon_form]  [COMPILE] DATASET:  92%|█████████▏| 117/127 [00:00<00:00, 896.44file/s, 01.01.02.0419_linear_system.md]  [COMPILE] DATASET:  93%|█████████▎| 118/127 [00:00<00:00, 896.44file/s, 01.01.02.0420_gaussian_elimina]  [COMPILE] DATASET:  94%|█████████▎| 119/127 [00:00<00:00, 896.44file/s, 01.01.04.0003_complex_plane.md]  [COMPILE] DATASET:  94%|█████████▍| 120/127 [00:00<00:00, 896.44file/s, 01.01.04.0005_polar_form_compl]  [COMPILE] DATASET:  95%|█████████▌| 121/127 [00:00<00:00, 896.44file/s, 01.01.04.0002_complex_number.m]  [COMPILE] DATASET:  96%|█████████▌| 122/127 [00:00<00:00, 896.44file/s, 01.01.04.0008_roots_of_unity.m]  [COMPILE] DATASET:  97%|█████████▋| 123/127 [00:00<00:00, 896.44file/s, 01.01.04.0004_complex_conjugat]  [COMPILE] DATASET:  98%|█████████▊| 124/127 [00:00<00:00, 896.44file/s, 01.01.04.0006_eulers_formula.m]  [COMPILE] DATASET:  98%|█████████▊| 125/127 [00:00<00:00, 896.44file/s, 01.01.04.0001_imaginary_unit.m]  [COMPILE] DATASET:  99%|█████████▉| 126/127 [00:00<00:00, 896.44file/s, 01.01.04.0007_complex_multipli]  [COMPILE] DATASET: 100%|██████████| 127/127 [00:00<00:00, 935.41file/s, 01.01.04.0007_complex_multipli]
+  [CACHE] DATASET: 0 recompiled, 127 from cache
+  [LINK]    DATASET:   0%|          | 0/127 [00:00<?, ?file/s]  [LINK]    DATASET:   0%|          | 0/127 [00:00<?, ?file/s, 04.01.0201_conway_law_team_fra]  [LINK]    DATASET:   1%|          | 1/127 [00:00<00:10, 12.28file/s, 04.01.0202_estimation_bias_ver]  [LINK]    DATASET:   2%|▏         | 2/127 [00:00<00:09, 13.12file/s, 04.01.0202_estimation_bias_ver]  [LINK]    DATASET:   2%|▏         | 2/127 [00:00<00:09, 13.12file/s, 02.01.0031_kinematic_equations]  [LINK]    DATASET:   2%|▏         | 3/127 [00:00<00:09, 13.12file/s, 02.01.0010_unit_consistency.md]  [LINK]    DATASET:   3%|▎         | 4/127 [00:00<00:08, 15.21file/s, 02.01.0010_unit_consistency.md]  [LINK]    DATASET:   3%|▎         | 4/127 [00:00<00:08, 15.21file/s, 02.01.0002_mass.md]              [LINK]    DATASET:   4%|▍         | 5/127 [00:00<00:08, 15.21file/s, 02.01.0006_friction_static.md]  [LINK]    DATASET:   5%|▍         | 6/127 [00:00<00:07, 15.78file/s, 02.01.0006_friction_static.md]  [LINK]    DATASET:   5%|▍         | 6/127 [00:00<00:07, 15.78file/s, 02.01.0005_friction_kinetic.md]  [LINK]    DATASET:   6%|▌         | 7/127 [00:00<00:07, 15.78file/s, 02.01.0008_inclined_plane.md]    [LINK]    DATASET:   6%|▋         | 8/127 [00:00<00:07, 15.06file/s, 02.01.0008_inclined_plane.md]  [LINK]    DATASET:   6%|▋         | 8/127 [00:00<00:07, 15.06file/s, 02.01.0033_work_energy_theorem]  [LINK]    DATASET:   7%|▋         | 9/127 [00:00<00:07, 15.06file/s, 02.01.0001_force.md]             [LINK]    DATASET:   8%|▊         | 10/127 [00:00<00:07, 15.56file/s, 02.01.0001_force.md]  [LINK]    DATASET:   8%|▊         | 10/127 [00:00<00:07, 15.56file/s, 02.01.0007_normal_force.md]  [LINK]    DATASET:   9%|▊         | 11/127 [00:00<00:07, 15.56file/s, 02.01.0034_linear_momentum.md]  [LINK]    DATASET:   9%|▉         | 12/127 [00:00<00:07, 15.97file/s, 02.01.0034_linear_momentum.md]  [LINK]    DATASET:   9%|▉         | 12/127 [00:00<00:07, 15.97file/s, 02.01.0004_newtons_second_law.]  [LINK]    DATASET:  10%|█         | 13/127 [00:00<00:07, 15.97file/s, 02.01.0009_free_body_diagram.m]  [LINK]    DATASET:  11%|█         | 14/127 [00:00<00:06, 16.36file/s, 02.01.0009_free_body_diagram.m]  [LINK]    DATASET:  11%|█         | 14/127 [00:00<00:06, 16.36file/s, 02.01.0032_projectile_motion.m]  [LINK]    DATASET:  12%|█▏        | 15/127 [00:00<00:06, 16.36file/s, 02.01.0003_acceleration.md]      [LINK]    DATASET:  13%|█▎        | 16/127 [00:01<00:06, 15.96file/s, 02.01.0003_acceleration.md]  [LINK]    DATASET:  13%|█▎        | 16/127 [00:01<00:06, 15.96file/s, 03.01.01.0115_clock_enable.md]  [LINK]    DATASET:  13%|█▎        | 17/127 [00:01<00:06, 15.96file/s, 03.01.01.0118_reset_synchroniz]  [LINK]    DATASET:  14%|█▍        | 18/127 [00:01<00:06, 16.25file/s, 03.01.01.0118_reset_synchroniz]  [LINK]    DATASET:  14%|█▍        | 18/127 [00:01<00:06, 16.25file/s, 03.01.01.0135_debouncing_logic]  [LINK]    DATASET:  15%|█▍        | 19/127 [00:01<00:06, 16.25file/s, 03.01.01.0116_fsm.md]            [LINK]    DATASET:  16%|█▌        | 20/127 [00:01<00:06, 16.72file/s, 03.01.01.0116_fsm.md]  [LINK]    DATASET:  16%|█▌        | 20/127 [00:01<00:06, 16.72file/s, 03.01.01.0114_clock_gating.md]  [LINK]    DATASET:  17%|█▋        | 21/127 [00:01<00:06, 16.72file/s, 03.01.01.0111_negative_slack.m]  [LINK]    DATASET:  17%|█▋        | 22/127 [00:01<00:06, 17.01file/s, 03.01.01.0111_negative_slack.m]  [LINK]    DATASET:  17%|█▋        | 22/127 [00:01<00:06, 17.01file/s, 03.01.01.0128_majority_voter.m]  [LINK]    DATASET:  18%|█▊        | 23/127 [00:01<00:06, 17.01file/s, 03.01.01.0142_four_ff_synchron]  [LINK]    DATASET:  19%|█▉        | 24/127 [00:01<00:05, 17.62file/s, 03.01.01.0142_four_ff_synchron]  [LINK]    DATASET:  19%|█▉        | 24/127 [00:01<00:05, 17.62file/s, 03.01.01.0127_soft_error.md]     [LINK]    DATASET:  20%|█▉        | 25/127 [00:01<00:05, 17.62file/s, 03.01.01.0113_register_retimin]  [LINK]    DATASET:  20%|██        | 26/127 [00:01<00:05, 17.89file/s, 03.01.01.0113_register_retimin]  [LINK]    DATASET:  20%|██        | 26/127 [00:01<00:05, 17.89file/s, 03.01.01.0109_phase_locked_loo]  [LINK]    DATASET:  21%|██▏       | 27/127 [00:01<00:05, 17.89file/s, 03.01.01.0122_asynchronous_res]  [LINK]    DATASET:  22%|██▏       | 28/127 [00:01<00:05, 17.45file/s, 03.01.01.0122_asynchronous_res]  [LINK]    DATASET:  22%|██▏       | 28/127 [00:01<00:05, 17.45file/s, 03.01.01.0110_static_timing_an]  [LINK]    DATASET:  23%|██▎       | 29/127 [00:01<00:05, 17.45file/s, 03.01.01.0106_asynchronous_fif]  [LINK]    DATASET:  24%|██▎       | 30/127 [00:01<00:05, 17.49file/s, 03.01.01.0106_asynchronous_fif]  [LINK]    DATASET:  24%|██▎       | 30/127 [00:01<00:05, 17.49file/s, 03.01.01.0129_ionizing_radiati]  [LINK]    DATASET:  24%|██▍       | 31/127 [00:01<00:05, 17.49file/s, 03.01.01.0102_setup_time.md]     [LINK]    DATASET:  25%|██▌       | 32/127 [00:01<00:05, 16.93file/s, 03.01.01.0102_setup_time.md]  [LINK]    DATASET:  25%|██▌       | 32/127 [00:01<00:05, 16.93file/s, 03.01.01.0121_synchronous_rese]  [LINK]    DATASET:  26%|██▌       | 33/127 [00:02<00:05, 16.93file/s, 03.01.01.0124_triple_modular_r]  [LINK]    DATASET:  27%|██▋       | 34/127 [00:02<00:05, 16.46file/s, 03.01.01.0124_triple_modular_r]  [LINK]    DATASET:  27%|██▋       | 34/127 [00:02<00:05, 16.46file/s, 03.01.01.0132_retention_regist]  [LINK]    DATASET:  28%|██▊       | 35/127 [00:02<00:05, 16.46file/s, 03.01.01.0112_pipelining.md]     [LINK]    DATASET:  28%|██▊       | 36/127 [00:02<00:05, 17.34file/s, 03.01.01.0112_pipelining.md]  [LINK]    DATASET:  28%|██▊       | 36/127 [00:02<00:05, 17.34file/s, 03.01.01.0101_metastability.md]  [LINK]    DATASET:  29%|██▉       | 37/127 [00:02<00:05, 17.34file/s, 03.01.01.0123_aasd_reset.md]     [LINK]    DATASET:  30%|██▉       | 38/127 [00:02<00:05, 17.73file/s, 03.01.01.0123_aasd_reset.md]  [LINK]    DATASET:  30%|██▉       | 38/127 [00:02<00:05, 17.73file/s, 03.01.01.0131_isolation_cell.m]  [LINK]    DATASET:  31%|███       | 39/127 [00:02<00:04, 17.73file/s, 03.01.01.0117_handshake_protoc]  [LINK]    DATASET:  31%|███▏      | 40/127 [00:02<00:04, 17.59file/s, 03.01.01.0117_handshake_protoc]  [LINK]    DATASET:  31%|███▏      | 40/127 [00:02<00:04, 17.59file/s, 03.01.01.0105_two_ff_synchroni]  [LINK]    DATASET:  32%|███▏      | 41/127 [00:02<00:04, 17.59file/s, 03.01.01.0137_block_ram.md]      [LINK]    DATASET:  33%|███▎      | 42/127 [00:02<00:04, 17.66file/s, 03.01.01.0137_block_ram.md]  [LINK]    DATASET:  33%|███▎      | 42/127 [00:02<00:04, 17.66file/s, 03.01.01.0133_x_propagation.md]  [LINK]    DATASET:  34%|███▍      | 43/127 [00:02<00:04, 17.66file/s, 03.01.01.0104_clock_domain_cro]  [LINK]    DATASET:  35%|███▍      | 44/127 [00:02<00:04, 17.66file/s, 03.01.01.0136_input_synchroniz]  [LINK]    DATASET:  35%|███▌      | 45/127 [00:02<00:04, 18.03file/s, 03.01.01.0136_input_synchroniz]  [LINK]    DATASET:  35%|███▌      | 45/127 [00:02<00:04, 18.03file/s, 03.01.01.0130_multi_bit_cdc_co]  [LINK]    DATASET:  36%|███▌      | 46/127 [00:02<00:04, 18.03file/s, 03.01.01.0134_power_gating.md]   [LINK]    DATASET:  37%|███▋      | 47/127 [00:02<00:04, 17.94file/s, 03.01.01.0134_power_gating.md]  [LINK]    DATASET:  37%|███▋      | 47/127 [00:02<00:04, 17.94file/s, 03.01.01.0103_hold_time.md]     [LINK]    DATASET:  38%|███▊      | 48/127 [00:02<00:04, 17.94file/s, 03.01.01.0107_gray_code.md]  [LINK]    DATASET:  39%|███▊      | 49/127 [00:02<00:04, 17.82file/s, 03.01.01.0107_gray_code.md]  [LINK]    DATASET:  39%|███▊      | 49/127 [00:02<00:04, 17.82file/s, 03.01.01.0139_axi_bus.md]    [LINK]    DATASET:  39%|███▉      | 50/127 [00:02<00:04, 17.82file/s, 03.01.01.0108_clock_skew.md]  [LINK]    DATASET:  40%|████      | 51/127 [00:03<00:04, 17.34file/s, 03.01.01.0108_clock_skew.md]  [LINK]    DATASET:  40%|████      | 51/127 [00:03<00:04, 17.34file/s, 03.01.01.0119_recovery_time.md]  [LINK]    DATASET:  41%|████      | 52/127 [00:03<00:04, 17.34file/s, 03.01.01.0138_distributed_ram.]  [LINK]    DATASET:  42%|████▏     | 53/127 [00:03<00:04, 17.27file/s, 03.01.01.0138_distributed_ram.]  [LINK]    DATASET:  42%|████▏     | 53/127 [00:03<00:04, 17.27file/s, 03.01.01.0120_removal_time.md]   [LINK]    DATASET:  43%|████▎     | 54/127 [00:03<00:04, 17.27file/s, 03.01.01.0125_configuration_sc]  [LINK]    DATASET:  43%|████▎     | 55/127 [00:03<00:04, 17.09file/s, 03.01.01.0125_configuration_sc]  [LINK]    DATASET:  43%|████▎     | 55/127 [00:03<00:04, 17.09file/s, 03.01.01.0126_single_event_ups]  [LINK]    DATASET:  44%|████▍     | 56/127 [00:03<00:04, 17.09file/s, 01.01.03.0321_similar_triangle]  [LINK]    DATASET:  45%|████▍     | 57/127 [00:03<00:04, 15.93file/s, 01.01.03.0321_similar_triangle]  [LINK]    DATASET:  45%|████▍     | 57/127 [00:03<00:04, 15.93file/s, 01.01.03.0320_area_triangle.md]  [LINK]    DATASET:  46%|████▌     | 58/127 [00:03<00:04, 15.93file/s, 01.01.03.0318_midpoint_formula]  [LINK]    DATASET:  46%|████▋     | 59/127 [00:03<00:04, 16.02file/s, 01.01.03.0318_midpoint_formula]  [LINK]    DATASET:  46%|████▋     | 59/127 [00:03<00:04, 16.02file/s, 01.01.03.0319_circle_equation.]  [LINK]    DATASET:  47%|████▋     | 60/127 [00:03<00:04, 16.02file/s, 01.01.03.0316_coordinate_syste]  [LINK]    DATASET:  48%|████▊     | 61/127 [00:03<00:04, 16.10file/s, 01.01.03.0316_coordinate_syste]  [LINK]    DATASET:  48%|████▊     | 61/127 [00:03<00:04, 16.10file/s, 01.01.03.0317_distance_formula]  [LINK]    DATASET:  49%|████▉     | 62/127 [00:03<00:04, 16.10file/s, 01.01.01.0308_angle_degrees_ra]  [LINK]    DATASET:  50%|████▉     | 63/127 [00:03<00:04, 15.99file/s, 01.01.01.0308_angle_degrees_ra]  [LINK]    DATASET:  50%|████▉     | 63/127 [00:03<00:04, 15.99file/s, 01.01.01.0309_unit_circle.md]    [LINK]    DATASET:  50%|█████     | 64/127 [00:03<00:03, 15.99file/s, 01.01.01.0303_pythagorean_theo]  [LINK]    DATASET:  51%|█████     | 65/127 [00:03<00:03, 15.69file/s, 01.01.01.0303_pythagorean_theo]  [LINK]    DATASET:  51%|█████     | 65/127 [00:03<00:03, 15.69file/s, 01.01.01.0313_euclidean_geomet]  [LINK]    DATASET:  52%|█████▏    | 66/127 [00:03<00:03, 15.69file/s, 01.01.01.0306_cosine_function.]  [LINK]    DATASET:  53%|█████▎    | 67/127 [00:04<00:03, 15.21file/s, 01.01.01.0306_cosine_function.]  [LINK]    DATASET:  53%|█████▎    | 67/127 [00:04<00:03, 15.21file/s, 01.01.01.0304_hypotenuse.md]     [LINK]    DATASET:  54%|█████▎    | 68/127 [00:04<00:03, 15.21file/s, 01.01.01.0305_sine_function.md]  [LINK]    DATASET:  54%|█████▍    | 69/127 [00:04<00:03, 14.99file/s, 01.01.01.0305_sine_function.md]  [LINK]    DATASET:  54%|█████▍    | 69/127 [00:04<00:03, 14.99file/s, 01.01.01.0310_law_of_sines.md]   [LINK]    DATASET:  55%|█████▌    | 70/127 [00:04<00:03, 14.99file/s, 01.01.01.0312_triangle_angle_s]  [LINK]    DATASET:  56%|█████▌    | 71/127 [00:04<00:03, 14.97file/s, 01.01.01.0312_triangle_angle_s]  [LINK]    DATASET:  56%|█████▌    | 71/127 [00:04<00:03, 14.97file/s, 01.01.01.0301_right_triangle.m]  [LINK]    DATASET:  57%|█████▋    | 72/127 [00:04<00:03, 14.97file/s, 01.01.01.0302_pythagorean_theo]  [LINK]    DATASET:  57%|█████▋    | 73/127 [00:04<00:03, 15.09file/s, 01.01.01.0302_pythagorean_theo]  [LINK]    DATASET:  57%|█████▋    | 73/127 [00:04<00:03, 15.09file/s, 01.01.01.0307_tangent_function]  [LINK]    DATASET:  58%|█████▊    | 74/127 [00:04<00:03, 15.09file/s, 01.01.01.0314_non_euclidean_ge]  [LINK]    DATASET:  59%|█████▉    | 75/127 [00:04<00:03, 15.08file/s, 01.01.01.0314_non_euclidean_ge]  [LINK]    DATASET:  59%|█████▉    | 75/127 [00:04<00:03, 15.08file/s, 01.01.01.0311_law_of_cosines.m]  [LINK]    DATASET:  60%|█████▉    | 76/127 [00:04<00:03, 15.08file/s, 01.01.02.0423_solution_set_lin]  [LINK]    DATASET:  61%|██████    | 77/127 [00:04<00:03, 15.40file/s, 01.01.02.0423_solution_set_lin]  [LINK]    DATASET:  61%|██████    | 77/127 [00:04<00:03, 15.40file/s, 01.01.02.0427_linear_span.md]    [LINK]    DATASET:  61%|██████▏   | 78/127 [00:04<00:03, 15.40file/s, 01.01.02.0431_plane_equation_3]  [LINK]    DATASET:  62%|██████▏   | 79/127 [00:04<00:03, 14.47file/s, 01.01.02.0431_plane_equation_3]  [LINK]    DATASET:  62%|██████▏   | 79/127 [00:04<00:03, 14.47file/s, 01.01.02.0411_linear_independe]  [LINK]    DATASET:  63%|██████▎   | 80/127 [00:04<00:03, 14.47file/s, 01.01.02.0441_eigenvalue.md]     [LINK]    DATASET:  64%|██████▍   | 81/127 [00:04<00:03, 14.93file/s, 01.01.02.0441_eigenvalue.md]  [LINK]    DATASET:  64%|██████▍   | 81/127 [00:04<00:03, 14.93file/s, 01.01.02.0422_cramers_rule.md]  [LINK]    DATASET:  65%|██████▍   | 82/127 [00:05<00:03, 14.93file/s, 01.01.02.0429_n_dimensional_an]  [LINK]    DATASET:  65%|██████▌   | 83/127 [00:05<00:03, 14.38file/s, 01.01.02.0429_n_dimensional_an]  [LINK]    DATASET:  65%|██████▌   | 83/127 [00:05<00:03, 14.38file/s, 01.01.02.0404_scalar_multiplic]  [LINK]    DATASET:  66%|██████▌   | 84/127 [00:05<00:02, 14.38file/s, 01.01.02.0416_matrix_transpose]  [LINK]    DATASET:  67%|██████▋   | 85/127 [00:05<00:02, 14.93file/s, 01.01.02.0416_matrix_transpose]  [LINK]    DATASET:  67%|██████▋   | 85/127 [00:05<00:02, 14.93file/s, 01.01.02.0418_square_matrix.md]  [LINK]    DATASET:  68%|██████▊   | 86/127 [00:05<00:02, 14.93file/s, 01.01.02.0403_vector_addition.]  [LINK]    DATASET:  69%|██████▊   | 87/127 [00:05<00:02, 14.96file/s, 01.01.02.0403_vector_addition.]  [LINK]    DATASET:  69%|██████▊   | 87/127 [00:05<00:02, 14.96file/s, 01.01.02.0417_identity_matrix.]  [LINK]    DATASET:  69%|██████▉   | 88/127 [00:05<00:02, 14.96file/s, 01.01.02.0407_vector_magnitude]  [LINK]    DATASET:  70%|███████   | 89/127 [00:05<00:02, 13.20file/s, 01.01.02.0407_vector_magnitude]  [LINK]    DATASET:  70%|███████   | 89/127 [00:05<00:02, 13.20file/s, 01.01.02.0439_determinant.md]    [LINK]    DATASET:  71%|███████   | 90/127 [00:05<00:02, 13.20file/s, 01.01.02.0428_cauchy_schwarz_i]  [LINK]    DATASET:  72%|███████▏  | 91/127 [00:05<00:02, 13.38file/s, 01.01.02.0428_cauchy_schwarz_i]  [LINK]    DATASET:  72%|███████▏  | 91/127 [00:05<00:02, 13.38file/s, 01.01.02.0430_line_equation_3d]  [LINK]    DATASET:  72%|███████▏  | 92/127 [00:05<00:02, 13.38file/s, 01.01.02.0401_vector_2d.md]      [LINK]    DATASET:  73%|███████▎  | 93/127 [00:05<00:02, 13.66file/s, 01.01.02.0401_vector_2d.md]  [LINK]    DATASET:  73%|███████▎  | 93/127 [00:05<00:02, 13.66file/s, 01.01.02.0413_matrix.md]     [LINK]    DATASET:  74%|███████▍  | 94/127 [00:05<00:02, 13.66file/s, 01.01.02.0443_matrix_diagonali]  [LINK]    DATASET:  75%|███████▍  | 95/127 [00:06<00:02, 13.73file/s, 01.01.02.0443_matrix_diagonali]  [LINK]    DATASET:  75%|███████▍  | 95/127 [00:06<00:02, 13.73file/s, 01.01.02.0426_vector_subspace.]  [LINK]    DATASET:  76%|███████▌  | 96/127 [00:06<00:02, 13.73file/s, 01.01.02.0433_orthonormality.m]  [LINK]    DATASET:  76%|███████▋  | 97/127 [00:06<00:02, 13.52file/s, 01.01.02.0433_orthonormality.m]  [LINK]    DATASET:  76%|███████▋  | 97/127 [00:06<00:02, 13.52file/s, 01.01.02.0442_characteristic_p]  [LINK]    DATASET:  77%|███████▋  | 98/127 [00:06<00:02, 13.52file/s, 01.01.02.0435_orthogonal_compl]  [LINK]    DATASET:  78%|███████▊  | 99/127 [00:06<00:02, 13.34file/s, 01.01.02.0435_orthogonal_compl]  [LINK]    DATASET:  78%|███████▊  | 99/127 [00:06<00:02, 13.34file/s, 01.01.02.0410_basis_vectors.md]  [LINK]    DATASET:  79%|███████▊  | 100/127 [00:06<00:02, 13.34file/s, 01.01.02.0405_dot_product.md]   [LINK]    DATASET:  80%|███████▉  | 101/127 [00:06<00:01, 13.36file/s, 01.01.02.0405_dot_product.md]  [LINK]    DATASET:  80%|███████▉  | 101/127 [00:06<00:01, 13.36file/s, 01.01.02.0402_vector_3d.md]    [LINK]    DATASET:  80%|████████  | 102/127 [00:06<00:01, 13.36file/s, 01.01.02.0432_scalar_projectio]  [LINK]    DATASET:  81%|████████  | 103/127 [00:06<00:01, 13.91file/s, 01.01.02.0432_scalar_projectio]  [LINK]    DATASET:  81%|████████  | 103/127 [00:06<00:01, 13.91file/s, 01.01.02.0409_vector_projectio]  [LINK]    DATASET:  82%|████████▏ | 104/127 [00:06<00:01, 13.91file/s, 01.01.02.0436_linear_transform]  [LINK]    DATASET:  83%|████████▎ | 105/127 [00:06<00:01, 13.32file/s, 01.01.02.0436_linear_transform]  [LINK]    DATASET:  83%|████████▎ | 105/127 [00:06<00:01, 13.32file/s, 01.01.02.0440_eigenvector.md]    [LINK]    DATASET:  83%|████████▎ | 106/127 [00:06<00:01, 13.32file/s, 01.01.02.0415_matrix_inverse.m]  [LINK]    DATASET:  84%|████████▍ | 107/127 [00:06<00:01, 13.19file/s, 01.01.02.0415_matrix_inverse.m]  [LINK]    DATASET:  84%|████████▍ | 107/127 [00:06<00:01, 13.19file/s, 01.01.02.0425_vector_space.md]   [LINK]    DATASET:  85%|████████▌ | 108/127 [00:06<00:01, 13.19file/s, 01.01.02.0438_rank_nullity_the]  [LINK]    DATASET:  86%|████████▌ | 109/127 [00:07<00:01, 13.18file/s, 01.01.02.0438_rank_nullity_the]  [LINK]    DATASET:  86%|████████▌ | 109/127 [00:07<00:01, 13.18file/s, 01.01.02.0437_kernel_and_image]  [LINK]    DATASET:  87%|████████▋ | 110/127 [00:07<00:01, 13.18file/s, 01.01.02.0412_determinant_2x2.]  [LINK]    DATASET:  87%|████████▋ | 111/127 [00:07<00:01, 13.52file/s, 01.01.02.0412_determinant_2x2.]  [LINK]    DATASET:  87%|████████▋ | 111/127 [00:07<00:01, 13.52file/s, 01.01.02.0406_cross_product.md]  [LINK]    DATASET:  88%|████████▊ | 112/127 [00:07<00:01, 13.52file/s, 01.01.02.0424_n_dimensional_sp]  [LINK]    DATASET:  89%|████████▉ | 113/127 [00:07<00:00, 14.09file/s, 01.01.02.0424_n_dimensional_sp]  [LINK]    DATASET:  89%|████████▉ | 113/127 [00:07<00:00, 14.09file/s, 01.01.02.0408_unit_vector.md]    [LINK]    DATASET:  90%|████████▉ | 114/127 [00:07<00:00, 14.09file/s, 01.01.02.0414_matrix_multiplic]  [LINK]    DATASET:  91%|█████████ | 115/127 [00:07<00:00, 14.54file/s, 01.01.02.0414_matrix_multiplic]  [LINK]    DATASET:  91%|█████████ | 115/127 [00:07<00:00, 14.54file/s, 01.01.02.0434_orthogonal_vecto]  [LINK]    DATASET:  91%|█████████▏| 116/127 [00:07<00:00, 14.54file/s, 01.01.02.0421_row_echelon_form]  [LINK]    DATASET:  92%|█████████▏| 117/127 [00:07<00:00, 15.13file/s, 01.01.02.0421_row_echelon_form]  [LINK]    DATASET:  92%|█████████▏| 117/127 [00:07<00:00, 15.13file/s, 01.01.02.0419_linear_system.md]  [LINK]    DATASET:  93%|█████████▎| 118/127 [00:07<00:00, 15.13file/s, 01.01.02.0420_gaussian_elimina]  [LINK]    DATASET:  94%|█████████▎| 119/127 [00:07<00:00, 15.41file/s, 01.01.02.0420_gaussian_elimina]  [LINK]    DATASET:  94%|█████████▎| 119/127 [00:07<00:00, 15.41file/s, 01.01.04.0003_complex_plane.md]  [LINK]    DATASET:  94%|█████████▍| 120/127 [00:07<00:00, 15.41file/s, 01.01.04.0005_polar_form_compl]  [LINK]    DATASET:  95%|█████████▌| 121/127 [00:07<00:00, 15.13file/s, 01.01.04.0005_polar_form_compl]  [LINK]    DATASET:  95%|█████████▌| 121/127 [00:07<00:00, 15.13file/s, 01.01.04.0002_complex_number.m]  [LINK]    DATASET:  96%|█████████▌| 122/127 [00:07<00:00, 15.13file/s, 01.01.04.0008_roots_of_unity.m]  [LINK]    DATASET:  97%|█████████▋| 123/127 [00:07<00:00, 15.24file/s, 01.01.04.0008_roots_of_unity.m]  [LINK]    DATASET:  97%|█████████▋| 123/127 [00:07<00:00, 15.24file/s, 01.01.04.0004_complex_conjugat]  [LINK]    DATASET:  98%|█████████▊| 124/127 [00:08<00:00, 15.24file/s, 01.01.04.0006_eulers_formula.m]  [LINK]    DATASET:  98%|█████████▊| 125/127 [00:08<00:00, 13.77file/s, 01.01.04.0006_eulers_formula.m]  [LINK]    DATASET:  98%|█████████▊| 125/127 [00:08<00:00, 13.77file/s, 01.01.04.0001_imaginary_unit.m]  [LINK]    DATASET:  99%|█████████▉| 126/127 [00:08<00:00, 13.77file/s, 01.01.04.0007_complex_multipli]  [LINK]    DATASET: 100%|██████████| 127/127 [00:08<00:00, 13.41file/s, 01.01.04.0007_complex_multipli]  [LINK]    DATASET: 100%|██████████| 127/127 [00:08<00:00, 15.28file/s, 01.01.04.0007_complex_multipli]
+  [ONTOLOGY] Cleaned 0 relations (0.0% drop rate).
+
+========================================
+       KNOWLEDGE INTEGRATION STATS
+========================================
+Total Nodes:      314
+Total Edges:      457
+Graph Density:    0.0093
+----------------------------------------
+Connected Nodes:  251
+Isolated Nodes:   64
+
+[!] Isolated Concept IDs (consider rebuilding with --densify):
+  - concept_row_reduction
+  - concept_solution_set
+  - concept_gaussian_elimination
+  - concept_handshake_protocol
+  - pattern_register_retiming
+  - concept_two_ff_synchronizer
+  - failure_unit_consistency_failure
+  - concept_rectangular_form
+  - concept_genus
+  - concept_euclidean_theorem
+  ... and 54 more.
+========================================
+
+
+==================================================
+            QUALITY DIAGNOSTICS
+==================================================
+
+[1] Edge Type Distribution (total: 457)
+  depends_on                        138 ( 30.2%) ██████████
+  enables                            50 ( 10.9%) ███
+  causes                             33 (  7.2%) ██
+  used_in                            17 (  3.7%) █
+  implements                         17 (  3.7%) █
+  similar_to                         16 (  3.5%) █
+  prevents                           15 (  3.3%) █
+  requires                           10 (  2.2%) █
+  fixes                              10 (  2.2%) █
+  defines                             9 (  2.0%) █
+  involves                            8 (  1.8%) █
+  includes                            7 (  1.5%) █
+  contradicts                         7 (  1.5%) █
+  supports                            6 (  1.3%) █
+  part_of                             6 (  1.3%) █
+
+[2] Top 12 Nodes by Citation Count  (potential gravity sources)
+  concept_metastability                              190
+  concept_dot_product                                180
+  concept_determinant                                158
+  pattern_newtons_second_law                         150
+  concept_sine_function                              150
+  concept_vector_subspace                            130
+  concept_vector_space                               130
+  concept_scalar_multiplication                      120
+  concept_pythagorean_theorem                        120
+  concept_cosine_function                            120
+  concept_complex_number                             120
+  concept_vector_magnitude                           110
+
+[3] Contradicts Edges  (7 total)
+  concept_clock_gating               ↔ concept_clock_enable                w=0.950  cit=10  files=1
+  concept_synchronous_reset          ↔ concept_asynchronous_reset          w=0.880  cit=10  files=1
+  concept_static_friction            ↔ concept_kinetic_friction            w=0.850  cit=10  files=1
+  concept_non_euclidean_geometry     ↔ concept_triangle_angle_sum          w=0.850  cit=10  files=1
+  concept_euclidean_geometry         ↔ concept_non_euclidean_geometry      w=0.807  cit=10  files=1
+  concept_non_euclidean_geometry     ↔ concept_euclidean_geometry          w=0.807  cit=10  files=1
+  concept_pythagorean_theorem        ↔ concept_non_euclidean_geometry      w=0.765  cit=10  files=1
+
+[4] Consensus Weight Distribution  (total: 457)
+  High   (≥0.80):  360  (78.8%)
+  Medium (0.50–0.79):   95  (20.8%)
+  Low    (<0.50):    2  (0.4%)
+
+[5] Isolated Nodes: 64 of 314
+  - concept_aasd_reset_pattern
+  - concept_abscissa
+  - concept_analytic_geometry
+  - concept_area_of_a_triangle
+  - concept_argand_diagram
+  - concept_asynchronous_fifo
+  - concept_betti_number
+  - concept_clock_domain_crossing_cdc
+  - concept_cognitive_psychology
+  - concept_compactness
+  ... and 54 more.
+==================================================
+
+[EXPORT] 314 nodes, 457 edges → ./data/graph_export.json
+[REPORT] Integrity snapshot saved to ./data/report.json
+
+========================================
+ BATCH REASONING MODE 
+========================================
+[INFO] Parsed 5 questions from dataset_v7/_meta/questions_mechanics.md
+
+[?] Question 1/5 [MECH-Q1]: A 5 kg object experiences a net force of 50 N. What is its acceleration?
+
+[!] ANSWER (40.85s):
+The acceleration of the object can be determined using Newton's Second Law, which states that force equals mass multiplied by acceleration (F = m * a). Rearranging this formula to solve for acceleration gives a = F/m. Substituting the given values, where F is 50 N and m is 5 kg, we find:
+
+a = 50 N / 5 kg = 10 m/s².
+
+### Final Answer
+```yaml
+value: 10.0
+unit: "m/s**2"
+```
+
+[?] Question 2/5 [MECH-Q2]: A 2 kg object accelerates at 8 m/s². What net force is required to produce this acceleration?
+
+[!] ANSWER (41.48s):
+To determine the net force required to accelerate a 2 kg object at 8 m/s², we apply Newton's Second Law, which states that force (F) is equal to mass (m) multiplied by acceleration (a). 
+
+Given:
+- Mass (m) = 2 kg
+- Acceleration (a) = 8 m/s²
+
+Using the formula F = m * a:
+
+\[
+F = 2 \, \text{kg} \times 8 \, \text{m/s}^2 = 16 \, \text{N}
+\]
+
+The calculation is straightforward as there are no additional forces mentioned in the problem. Newton's Second Law directly provides the solution without complications from other factors like friction.
+
+### Final Answer
+```yaml
+value: 16.0
+unit: "N"
+```
+
+[?] Question 3/5 [MECH-Q3]: A 10 kg block slides on a horizontal surface with a kinetic friction coefficient of 0.3. What is the kinetic friction force acting on the block? Use g = 9.8 m/s².
+
+[!] ANSWER (38.85s):
+The kinetic friction force acting on the block is calculated using the formula \( F_k = \mu_k \times N \), where \( N \) is the normal force. Since the block is on a horizontal surface, the normal force equals the weight of the block, which is \( m \times g \). 
+
+Calculating the normal force:
+\[
+N = 10 \, \text{kg} \times 9.8 \, \text{m/s}^2 = 98 \, \text{N}
+\]
+
+Then, applying the kinetic friction coefficient (\( \mu_k = 0.3 \)):
+\[
+F_k = 0.3 \times 98 \, \text{N} = 29.4 \, \text{N}
+\]
+
+### Final Answer
+```yaml
+value: 29.4
+unit: "N"
+```
+
+[?] Question 4/5 [MECH-Q4]: What two physical quantities together determine the acceleration produced by a given net force, and what is the relationship between them?
+
+[!] ANSWER (42.06s):
+The two physical quantities that determine acceleration when a net force is applied are **force** and **mass**. Their relationship is governed by Newton's Second Law of Motion, which states that the acceleration of an object is directly proportional to the net force acting on it and inversely proportional to its mass. Mathematically, this is expressed as:
+
+\[ a = \frac{F}{m} \]
+
+where:
+- \( a \) is the acceleration,
+- \( F \) is the net force applied to the object,
+- \( m \) is the mass of the object.
+
+This means that for a given net force, if the mass increases, the acceleration decreases, and vice versa. The relationship is linear when considering force and acceleration with mass held constant, but it's inversely proportional when considering mass and acceleration with force held constant.
+
+### Final Answer
+```yaml
+value: 0.85
+unit: "N·s²/kg"
+```
+
+[?] Question 5/5 [MECH-Q5]: A student calculates F = 5 kg times 10 ft/s² and reports the answer as 50 N. Is this correct? If not, why not, and what is the correct value?
+
+[!] ANSWER (59.57s):
+The student incorrectly used mixed unit systems in their calculation. While applying Newton's Second Law (F = ma), they multiplied mass in kilograms by acceleration in feet per second squared, resulting in an inconsistent unit for force. To obtain the correct value in Newtons, both mass and acceleration must be in SI units. Converting 10 ft/s² to approximately 3.048 m/s² and recalculating gives a force of about 15.24 N.
+
+### Final Answer
+```yaml
+value: 15.24
+unit: "N"
+```
+
+[INFO] Wrote structured report to logs/v7.11/phase2_canary_v2/mechanics.json
+=== CANARY mechanics end: 2026-05-12T16:03:51+02:00 ===
+=== CANARY analytic_geometry start: 2026-05-12T16:03:51+02:00 ===
+[INFO] Loaded 8 glossaries (32289 characters total).
+[INFO] Glossary scope: 01.01.01
+  [COMPILE] GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s]  [COMPILE] GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s, glossary.md]  [COMPILE] GLOSSARY: 100%|██████████| 1/1 [00:00<00:00, 294.42file/s, glossary.md]
+  [CACHE] GLOSSARY: 0 recompiled, 1 from cache
+  [LINK]    GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s]  [LINK]    GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s, glossary.md]  [LINK]    GLOSSARY: 100%|██████████| 1/1 [00:01<00:00,  1.18s/file, glossary.md]  [LINK]    GLOSSARY: 100%|██████████| 1/1 [00:01<00:00,  1.18s/file, glossary.md]
+  [ONTOLOGY] Cleaned 0 relations (0.0% drop rate).
+[INFO] Glossary scope: 01.01.02
+  [COMPILE] GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s]  [COMPILE] GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s, glossary.md]  [COMPILE] GLOSSARY: 100%|██████████| 1/1 [00:00<00:00, 63.00file/s, glossary.md]
+  [CACHE] GLOSSARY: 0 recompiled, 1 from cache
+  [LINK]    GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s]  [LINK]    GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s, glossary.md]  [LINK]    GLOSSARY: 100%|██████████| 1/1 [00:02<00:00,  2.78s/file, glossary.md]  [LINK]    GLOSSARY: 100%|██████████| 1/1 [00:02<00:00,  2.78s/file, glossary.md]
+  [ONTOLOGY] Cleaned 0 relations (0.0% drop rate).
+[INFO] Glossary scope: 01.01.03
+  [COMPILE] GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s]  [COMPILE] GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s, glossary.md]  [COMPILE] GLOSSARY: 100%|██████████| 1/1 [00:00<00:00, 579.96file/s, glossary.md]
+  [CACHE] GLOSSARY: 0 recompiled, 1 from cache
+  [LINK]    GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s]  [LINK]    GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s, glossary.md]  [LINK]    GLOSSARY: 100%|██████████| 1/1 [00:00<00:00,  1.79file/s, glossary.md]  [LINK]    GLOSSARY: 100%|██████████| 1/1 [00:00<00:00,  1.79file/s, glossary.md]
+  [ONTOLOGY] Cleaned 0 relations (0.0% drop rate).
+[INFO] Glossary scope: 01.01.04
+  [COMPILE] GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s]  [COMPILE] GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s, glossary.md]  [COMPILE] GLOSSARY: 100%|██████████| 1/1 [00:00<00:00, 189.95file/s, glossary.md]
+  [CACHE] GLOSSARY: 0 recompiled, 1 from cache
+  [LINK]    GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s]  [LINK]    GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s, glossary.md]  [LINK]    GLOSSARY: 100%|██████████| 1/1 [00:00<00:00,  1.97file/s, glossary.md]  [LINK]    GLOSSARY: 100%|██████████| 1/1 [00:00<00:00,  1.97file/s, glossary.md]
+  [ONTOLOGY] Cleaned 0 relations (0.0% drop rate).
+[INFO] Glossary scope: 03.01.01
+  [COMPILE] GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s]  [COMPILE] GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s, glossary.md]  [COMPILE] GLOSSARY: 100%|██████████| 1/1 [00:00<00:00, 411.61file/s, glossary.md]
+  [CACHE] GLOSSARY: 0 recompiled, 1 from cache
+  [LINK]    GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s]  [LINK]    GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s, glossary.md]  [LINK]    GLOSSARY: 100%|██████████| 1/1 [00:03<00:00,  3.04s/file, glossary.md]  [LINK]    GLOSSARY: 100%|██████████| 1/1 [00:03<00:00,  3.04s/file, glossary.md]
+  [ONTOLOGY] Cleaned 0 relations (0.0% drop rate).
+[INFO] Glossary scope: 02.01
+  [COMPILE] GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s]  [COMPILE] GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s, glossary.md]  [COMPILE] GLOSSARY: 100%|██████████| 1/1 [00:00<00:00, 518.52file/s, glossary.md]
+  [CACHE] GLOSSARY: 0 recompiled, 1 from cache
+  [LINK]    GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s]  [LINK]    GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s, glossary.md]  [LINK]    GLOSSARY: 100%|██████████| 1/1 [00:00<00:00,  1.08file/s, glossary.md]  [LINK]    GLOSSARY: 100%|██████████| 1/1 [00:00<00:00,  1.08file/s, glossary.md]
+  [ONTOLOGY] Cleaned 0 relations (0.0% drop rate).
+[INFO] Glossary scope: 04.01
+  [COMPILE] GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s]  [COMPILE] GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s, glossary.md]  [COMPILE] GLOSSARY: 100%|██████████| 1/1 [00:00<00:00, 614.55file/s, glossary.md]
+  [CACHE] GLOSSARY: 0 recompiled, 1 from cache
+  [LINK]    GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s]  [LINK]    GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s, glossary.md]  [LINK]    GLOSSARY: 100%|██████████| 1/1 [00:00<00:00,  2.75file/s, glossary.md]  [LINK]    GLOSSARY: 100%|██████████| 1/1 [00:00<00:00,  2.75file/s, glossary.md]
+  [ONTOLOGY] Cleaned 0 relations (0.0% drop rate).
+[INFO] Glossary scope: <root>
+  [COMPILE] GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s]  [COMPILE] GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s, glossary.md]  [COMPILE] GLOSSARY: 100%|██████████| 1/1 [00:00<00:00, 680.12file/s, glossary.md]
+  [CACHE] GLOSSARY: 0 recompiled, 1 from cache
+  [LINK]    GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s]  [LINK]    GLOSSARY:   0%|          | 0/1 [00:00<?, ?file/s, glossary.md]  [LINK]    GLOSSARY: 100%|██████████| 1/1 [00:00<00:00,  3.45file/s, glossary.md]  [LINK]    GLOSSARY: 100%|██████████| 1/1 [00:00<00:00,  3.45file/s, glossary.md]
+  [ONTOLOGY] Cleaned 0 relations (0.0% drop rate).
+  [COMPILE] DATASET:   0%|          | 0/127 [00:00<?, ?file/s]  [COMPILE] DATASET:   0%|          | 0/127 [00:00<?, ?file/s, 04.01.0201_conway_law_team_fra]  [COMPILE] DATASET:   1%|          | 1/127 [00:00<00:02, 58.52file/s, 04.01.0202_estimation_bias_ver]  [COMPILE] DATASET:   2%|▏         | 2/127 [00:00<00:01, 105.44file/s, 02.01.0031_kinematic_equations]  [COMPILE] DATASET:   2%|▏         | 3/127 [00:00<00:00, 149.74file/s, 02.01.0010_unit_consistency.md]  [COMPILE] DATASET:   3%|▎         | 4/127 [00:00<00:00, 189.30file/s, 02.01.0002_mass.md]              [COMPILE] DATASET:   4%|▍         | 5/127 [00:00<00:00, 225.85file/s, 02.01.0006_friction_static.md]  [COMPILE] DATASET:   5%|▍         | 6/127 [00:00<00:00, 259.90file/s, 02.01.0005_friction_kinetic.md]  [COMPILE] DATASET:   6%|▌         | 7/127 [00:00<00:00, 289.24file/s, 02.01.0008_inclined_plane.md]    [COMPILE] DATASET:   6%|▋         | 8/127 [00:00<00:00, 316.61file/s, 02.01.0033_work_energy_theorem]  [COMPILE] DATASET:   7%|▋         | 9/127 [00:00<00:00, 341.54file/s, 02.01.0001_force.md]             [COMPILE] DATASET:   8%|▊         | 10/127 [00:00<00:00, 366.75file/s, 02.01.0007_normal_force.md]  [COMPILE] DATASET:   9%|▊         | 11/127 [00:00<00:00, 390.88file/s, 02.01.0034_linear_momentum.md]  [COMPILE] DATASET:   9%|▉         | 12/127 [00:00<00:00, 410.33file/s, 02.01.0004_newtons_second_law.]  [COMPILE] DATASET:  10%|█         | 13/127 [00:00<00:00, 429.32file/s, 02.01.0009_free_body_diagram.m]  [COMPILE] DATASET:  11%|█         | 14/127 [00:00<00:00, 448.73file/s, 02.01.0032_projectile_motion.m]  [COMPILE] DATASET:  12%|█▏        | 15/127 [00:00<00:00, 465.69file/s, 02.01.0003_acceleration.md]      [COMPILE] DATASET:  13%|█▎        | 16/127 [00:00<00:00, 482.41file/s, 03.01.01.0115_clock_enable.md]  [COMPILE] DATASET:  13%|█▎        | 17/127 [00:00<00:00, 495.90file/s, 03.01.01.0118_reset_synchroniz]  [COMPILE] DATASET:  14%|█▍        | 18/127 [00:00<00:00, 500.84file/s, 03.01.01.0135_debouncing_logic]  [COMPILE] DATASET:  15%|█▍        | 19/127 [00:00<00:00, 514.58file/s, 03.01.01.0116_fsm.md]            [COMPILE] DATASET:  16%|█▌        | 20/127 [00:00<00:00, 526.69file/s, 03.01.01.0114_clock_gating.md]  [COMPILE] DATASET:  17%|█▋        | 21/127 [00:00<00:00, 539.80file/s, 03.01.01.0111_negative_slack.m]  [COMPILE] DATASET:  17%|█▋        | 22/127 [00:00<00:00, 551.02file/s, 03.01.01.0128_majority_voter.m]  [COMPILE] DATASET:  18%|█▊        | 23/127 [00:00<00:00, 562.69file/s, 03.01.01.0142_four_ff_synchron]  [COMPILE] DATASET:  19%|█▉        | 24/127 [00:00<00:00, 572.80file/s, 03.01.01.0127_soft_error.md]     [COMPILE] DATASET:  20%|█▉        | 25/127 [00:00<00:00, 582.46file/s, 03.01.01.0113_register_retimin]  [COMPILE] DATASET:  20%|██        | 26/127 [00:00<00:00, 583.04file/s, 03.01.01.0109_phase_locked_loo]  [COMPILE] DATASET:  21%|██▏       | 27/127 [00:00<00:00, 583.99file/s, 03.01.01.0122_asynchronous_res]  [COMPILE] DATASET:  22%|██▏       | 28/127 [00:00<00:00, 590.96file/s, 03.01.01.0110_static_timing_an]  [COMPILE] DATASET:  23%|██▎       | 29/127 [00:00<00:00, 598.84file/s, 03.01.01.0106_asynchronous_fif]  [COMPILE] DATASET:  24%|██▎       | 30/127 [00:00<00:00, 606.93file/s, 03.01.01.0129_ionizing_radiati]  [COMPILE] DATASET:  24%|██▍       | 31/127 [00:00<00:00, 615.36file/s, 03.01.01.0102_setup_time.md]     [COMPILE] DATASET:  25%|██▌       | 32/127 [00:00<00:00, 622.71file/s, 03.01.01.0121_synchronous_rese]  [COMPILE] DATASET:  26%|██▌       | 33/127 [00:00<00:00, 629.96file/s, 03.01.01.0124_triple_modular_r]  [COMPILE] DATASET:  27%|██▋       | 34/127 [00:00<00:00, 636.29file/s, 03.01.01.0132_retention_regist]  [COMPILE] DATASET:  28%|██▊       | 35/127 [00:00<00:00, 643.56file/s, 03.01.01.0112_pipelining.md]     [COMPILE] DATASET:  28%|██▊       | 36/127 [00:00<00:00, 650.82file/s, 03.01.01.0101_metastability.md]  [COMPILE] DATASET:  29%|██▉       | 37/127 [00:00<00:00, 657.69file/s, 03.01.01.0123_aasd_reset.md]     [COMPILE] DATASET:  30%|██▉       | 38/127 [00:00<00:00, 663.51file/s, 03.01.01.0131_isolation_cell.m]  [COMPILE] DATASET:  31%|███       | 39/127 [00:00<00:00, 669.97file/s, 03.01.01.0117_handshake_protoc]  [COMPILE] DATASET:  31%|███▏      | 40/127 [00:00<00:00, 676.00file/s, 03.01.01.0105_two_ff_synchroni]  [COMPILE] DATASET:  32%|███▏      | 41/127 [00:00<00:00, 681.95file/s, 03.01.01.0137_block_ram.md]      [COMPILE] DATASET:  33%|███▎      | 42/127 [00:00<00:00, 686.63file/s, 03.01.01.0133_x_propagation.md]  [COMPILE] DATASET:  34%|███▍      | 43/127 [00:00<00:00, 682.45file/s, 03.01.01.0104_clock_domain_cro]  [COMPILE] DATASET:  35%|███▍      | 44/127 [00:00<00:00, 677.55file/s, 03.01.01.0136_input_synchroniz]  [COMPILE] DATASET:  35%|███▌      | 45/127 [00:00<00:00, 674.73file/s, 03.01.01.0130_multi_bit_cdc_co]  [COMPILE] DATASET:  36%|███▌      | 46/127 [00:00<00:00, 673.78file/s, 03.01.01.0134_power_gating.md]   [COMPILE] DATASET:  37%|███▋      | 47/127 [00:00<00:00, 674.44file/s, 03.01.01.0103_hold_time.md]     [COMPILE] DATASET:  38%|███▊      | 48/127 [00:00<00:00, 679.28file/s, 03.01.01.0107_gray_code.md]  [COMPILE] DATASET:  39%|███▊      | 49/127 [00:00<00:00, 679.35file/s, 03.01.01.0139_axi_bus.md]    [COMPILE] DATASET:  39%|███▉      | 50/127 [00:00<00:00, 677.22file/s, 03.01.01.0108_clock_skew.md]  [COMPILE] DATASET:  40%|████      | 51/127 [00:00<00:00, 679.06file/s, 03.01.01.0119_recovery_time.md]  [COMPILE] DATASET:  41%|████      | 52/127 [00:00<00:00, 683.38file/s, 03.01.01.0138_distributed_ram.]  [COMPILE] DATASET:  42%|████▏     | 53/127 [00:00<00:00, 687.51file/s, 03.01.01.0120_removal_time.md]   [COMPILE] DATASET:  43%|████▎     | 54/127 [00:00<00:00, 692.16file/s, 03.01.01.0125_configuration_sc]  [COMPILE] DATASET:  43%|████▎     | 55/127 [00:00<00:00, 696.47file/s, 03.01.01.0126_single_event_ups]  [COMPILE] DATASET:  44%|████▍     | 56/127 [00:00<00:00, 700.50file/s, 01.01.03.0321_similar_triangle]  [COMPILE] DATASET:  45%|████▍     | 57/127 [00:00<00:00, 704.66file/s, 01.01.03.0320_area_triangle.md]  [COMPILE] DATASET:  46%|████▌     | 58/127 [00:00<00:00, 708.79file/s, 01.01.03.0318_midpoint_formula]  [COMPILE] DATASET:  46%|████▋     | 59/127 [00:00<00:00, 712.50file/s, 01.01.03.0319_circle_equation.]  [COMPILE] DATASET:  47%|████▋     | 60/127 [00:00<00:00, 716.45file/s, 01.01.03.0316_coordinate_syste]  [COMPILE] DATASET:  48%|████▊     | 61/127 [00:00<00:00, 720.21file/s, 01.01.03.0317_distance_formula]  [COMPILE] DATASET:  49%|████▉     | 62/127 [00:00<00:00, 723.81file/s, 01.01.01.0308_angle_degrees_ra]  [COMPILE] DATASET:  50%|████▉     | 63/127 [00:00<00:00, 727.68file/s, 01.01.01.0309_unit_circle.md]    [COMPILE] DATASET:  50%|█████     | 64/127 [00:00<00:00, 730.21file/s, 01.01.01.0303_pythagorean_theo]  [COMPILE] DATASET:  51%|█████     | 65/127 [00:00<00:00, 732.20file/s, 01.01.01.0313_euclidean_geomet]  [COMPILE] DATASET:  52%|█████▏    | 66/127 [00:00<00:00, 731.34file/s, 01.01.01.0306_cosine_function.]  [COMPILE] DATASET:  53%|█████▎    | 67/127 [00:00<00:00, 730.21file/s, 01.01.01.0304_hypotenuse.md]     [COMPILE] DATASET:  54%|█████▎    | 68/127 [00:00<00:00, 730.11file/s, 01.01.01.0305_sine_function.md]  [COMPILE] DATASET:  54%|█████▍    | 69/127 [00:00<00:00, 730.10file/s, 01.01.01.0310_law_of_sines.md]   [COMPILE] DATASET:  55%|█████▌    | 70/127 [00:00<00:00, 730.41file/s, 01.01.01.0312_triangle_angle_s]  [COMPILE] DATASET:  56%|█████▌    | 71/127 [00:00<00:00, 730.75file/s, 01.01.01.0301_right_triangle.m]  [COMPILE] DATASET:  57%|█████▋    | 72/127 [00:00<00:00, 730.88file/s, 01.01.01.0302_pythagorean_theo]  [COMPILE] DATASET:  57%|█████▋    | 73/127 [00:00<00:00, 730.86file/s, 01.01.01.0307_tangent_function]  [COMPILE] DATASET:  58%|█████▊    | 74/127 [00:00<00:00, 730.75file/s, 01.01.01.0307_tangent_function]  [COMPILE] DATASET:  58%|█████▊    | 74/127 [00:00<00:00, 730.75file/s, 01.01.01.0314_non_euclidean_ge]  [COMPILE] DATASET:  59%|█████▉    | 75/127 [00:00<00:00, 730.75file/s, 01.01.01.0311_law_of_cosines.m]  [COMPILE] DATASET:  60%|█████▉    | 76/127 [00:00<00:00, 730.75file/s, 01.01.02.0423_solution_set_lin]  [COMPILE] DATASET:  61%|██████    | 77/127 [00:00<00:00, 730.75file/s, 01.01.02.0427_linear_span.md]    [COMPILE] DATASET:  61%|██████▏   | 78/127 [00:00<00:00, 730.75file/s, 01.01.02.0431_plane_equation_3]  [COMPILE] DATASET:  62%|██████▏   | 79/127 [00:00<00:00, 730.75file/s, 01.01.02.0411_linear_independe]  [COMPILE] DATASET:  63%|██████▎   | 80/127 [00:00<00:00, 730.75file/s, 01.01.02.0441_eigenvalue.md]     [COMPILE] DATASET:  64%|██████▍   | 81/127 [00:00<00:00, 730.75file/s, 01.01.02.0422_cramers_rule.md]  [COMPILE] DATASET:  65%|██████▍   | 82/127 [00:00<00:00, 730.75file/s, 01.01.02.0429_n_dimensional_an]  [COMPILE] DATASET:  65%|██████▌   | 83/127 [00:00<00:00, 730.75file/s, 01.01.02.0404_scalar_multiplic]  [COMPILE] DATASET:  66%|██████▌   | 84/127 [00:00<00:00, 730.75file/s, 01.01.02.0416_matrix_transpose]  [COMPILE] DATASET:  67%|██████▋   | 85/127 [00:00<00:00, 730.75file/s, 01.01.02.0418_square_matrix.md]  [COMPILE] DATASET:  68%|██████▊   | 86/127 [00:00<00:00, 730.75file/s, 01.01.02.0403_vector_addition.]  [COMPILE] DATASET:  69%|██████▊   | 87/127 [00:00<00:00, 730.75file/s, 01.01.02.0417_identity_matrix.]  [COMPILE] DATASET:  69%|██████▉   | 88/127 [00:00<00:00, 730.75file/s, 01.01.02.0407_vector_magnitude]  [COMPILE] DATASET:  70%|███████   | 89/127 [00:00<00:00, 730.75file/s, 01.01.02.0439_determinant.md]    [COMPILE] DATASET:  71%|███████   | 90/127 [00:00<00:00, 730.75file/s, 01.01.02.0428_cauchy_schwarz_i]  [COMPILE] DATASET:  72%|███████▏  | 91/127 [00:00<00:00, 730.75file/s, 01.01.02.0430_line_equation_3d]  [COMPILE] DATASET:  72%|███████▏  | 92/127 [00:00<00:00, 730.75file/s, 01.01.02.0401_vector_2d.md]      [COMPILE] DATASET:  73%|███████▎  | 93/127 [00:00<00:00, 730.75file/s, 01.01.02.0413_matrix.md]     [COMPILE] DATASET:  74%|███████▍  | 94/127 [00:00<00:00, 730.75file/s, 01.01.02.0443_matrix_diagonali]  [COMPILE] DATASET:  75%|███████▍  | 95/127 [00:00<00:00, 730.75file/s, 01.01.02.0426_vector_subspace.]  [COMPILE] DATASET:  76%|███████▌  | 96/127 [00:00<00:00, 730.75file/s, 01.01.02.0433_orthonormality.m]  [COMPILE] DATASET:  76%|███████▋  | 97/127 [00:00<00:00, 730.75file/s, 01.01.02.0442_characteristic_p]  [COMPILE] DATASET:  77%|███████▋  | 98/127 [00:00<00:00, 730.75file/s, 01.01.02.0435_orthogonal_compl]  [COMPILE] DATASET:  78%|███████▊  | 99/127 [00:00<00:00, 730.75file/s, 01.01.02.0410_basis_vectors.md]  [COMPILE] DATASET:  79%|███████▊  | 100/127 [00:00<00:00, 730.75file/s, 01.01.02.0405_dot_product.md]   [COMPILE] DATASET:  80%|███████▉  | 101/127 [00:00<00:00, 730.75file/s, 01.01.02.0402_vector_3d.md]    [COMPILE] DATASET:  80%|████████  | 102/127 [00:00<00:00, 730.75file/s, 01.01.02.0432_scalar_projectio]  [COMPILE] DATASET:  81%|████████  | 103/127 [00:00<00:00, 730.75file/s, 01.01.02.0409_vector_projectio]  [COMPILE] DATASET:  82%|████████▏ | 104/127 [00:00<00:00, 730.75file/s, 01.01.02.0436_linear_transform]  [COMPILE] DATASET:  83%|████████▎ | 105/127 [00:00<00:00, 730.75file/s, 01.01.02.0440_eigenvector.md]    [COMPILE] DATASET:  83%|████████▎ | 106/127 [00:00<00:00, 730.75file/s, 01.01.02.0415_matrix_inverse.m]  [COMPILE] DATASET:  84%|████████▍ | 107/127 [00:00<00:00, 730.75file/s, 01.01.02.0425_vector_space.md]   [COMPILE] DATASET:  85%|████████▌ | 108/127 [00:00<00:00, 730.75file/s, 01.01.02.0438_rank_nullity_the]  [COMPILE] DATASET:  86%|████████▌ | 109/127 [00:00<00:00, 730.75file/s, 01.01.02.0437_kernel_and_image]  [COMPILE] DATASET:  87%|████████▋ | 110/127 [00:00<00:00, 730.75file/s, 01.01.02.0412_determinant_2x2.]  [COMPILE] DATASET:  87%|████████▋ | 111/127 [00:00<00:00, 730.75file/s, 01.01.02.0406_cross_product.md]  [COMPILE] DATASET:  88%|████████▊ | 112/127 [00:00<00:00, 730.75file/s, 01.01.02.0424_n_dimensional_sp]  [COMPILE] DATASET:  89%|████████▉ | 113/127 [00:00<00:00, 730.75file/s, 01.01.02.0408_unit_vector.md]    [COMPILE] DATASET:  90%|████████▉ | 114/127 [00:00<00:00, 730.75file/s, 01.01.02.0414_matrix_multiplic]  [COMPILE] DATASET:  91%|█████████ | 115/127 [00:00<00:00, 730.75file/s, 01.01.02.0434_orthogonal_vecto]  [COMPILE] DATASET:  91%|█████████▏| 116/127 [00:00<00:00, 730.75file/s, 01.01.02.0421_row_echelon_form]  [COMPILE] DATASET:  92%|█████████▏| 117/127 [00:00<00:00, 730.75file/s, 01.01.02.0419_linear_system.md]  [COMPILE] DATASET:  93%|█████████▎| 118/127 [00:00<00:00, 730.75file/s, 01.01.02.0420_gaussian_elimina]  [COMPILE] DATASET:  94%|█████████▎| 119/127 [00:00<00:00, 730.75file/s, 01.01.04.0003_complex_plane.md]  [COMPILE] DATASET:  94%|█████████▍| 120/127 [00:00<00:00, 730.75file/s, 01.01.04.0005_polar_form_compl]  [COMPILE] DATASET:  95%|█████████▌| 121/127 [00:00<00:00, 730.75file/s, 01.01.04.0002_complex_number.m]  [COMPILE] DATASET:  96%|█████████▌| 122/127 [00:00<00:00, 730.75file/s, 01.01.04.0008_roots_of_unity.m]  [COMPILE] DATASET:  97%|█████████▋| 123/127 [00:00<00:00, 730.75file/s, 01.01.04.0004_complex_conjugat]  [COMPILE] DATASET:  98%|█████████▊| 124/127 [00:00<00:00, 730.75file/s, 01.01.04.0006_eulers_formula.m]  [COMPILE] DATASET:  98%|█████████▊| 125/127 [00:00<00:00, 730.75file/s, 01.01.04.0001_imaginary_unit.m]  [COMPILE] DATASET:  99%|█████████▉| 126/127 [00:00<00:00, 730.75file/s, 01.01.04.0007_complex_multipli]  [COMPILE] DATASET: 100%|██████████| 127/127 [00:00<00:00, 715.81file/s, 01.01.04.0007_complex_multipli]
+  [CACHE] DATASET: 0 recompiled, 127 from cache
+  [LINK]    DATASET:   0%|          | 0/127 [00:00<?, ?file/s]  [LINK]    DATASET:   0%|          | 0/127 [00:00<?, ?file/s, 04.01.0201_conway_law_team_fra]  [LINK]    DATASET:   1%|          | 1/127 [00:00<00:09, 13.05file/s, 04.01.0202_estimation_bias_ver]  [LINK]    DATASET:   2%|▏         | 2/127 [00:00<00:08, 14.01file/s, 04.01.0202_estimation_bias_ver]  [LINK]    DATASET:   2%|▏         | 2/127 [00:00<00:08, 14.01file/s, 02.01.0031_kinematic_equations]  [LINK]    DATASET:   2%|▏         | 3/127 [00:00<00:08, 14.01file/s, 02.01.0010_unit_consistency.md]  [LINK]    DATASET:   3%|▎         | 4/127 [00:00<00:08, 14.85file/s, 02.01.0010_unit_consistency.md]  [LINK]    DATASET:   3%|▎         | 4/127 [00:00<00:08, 14.85file/s, 02.01.0002_mass.md]              [LINK]    DATASET:   4%|▍         | 5/127 [00:00<00:08, 14.85file/s, 02.01.0006_friction_static.md]  [LINK]    DATASET:   5%|▍         | 6/127 [00:00<00:07, 15.25file/s, 02.01.0006_friction_static.md]  [LINK]    DATASET:   5%|▍         | 6/127 [00:00<00:07, 15.25file/s, 02.01.0005_friction_kinetic.md]  [LINK]    DATASET:   6%|▌         | 7/127 [00:00<00:07, 15.25file/s, 02.01.0008_inclined_plane.md]    [LINK]    DATASET:   6%|▋         | 8/127 [00:00<00:08, 14.52file/s, 02.01.0008_inclined_plane.md]  [LINK]    DATASET:   6%|▋         | 8/127 [00:00<00:08, 14.52file/s, 02.01.0033_work_energy_theorem]  [LINK]    DATASET:   7%|▋         | 9/127 [00:00<00:08, 14.52file/s, 02.01.0001_force.md]             [LINK]    DATASET:   8%|▊         | 10/127 [00:00<00:07, 14.77file/s, 02.01.0001_force.md]  [LINK]    DATASET:   8%|▊         | 10/127 [00:00<00:07, 14.77file/s, 02.01.0007_normal_force.md]  [LINK]    DATASET:   9%|▊         | 11/127 [00:00<00:07, 14.77file/s, 02.01.0034_linear_momentum.md]  [LINK]    DATASET:   9%|▉         | 12/127 [00:00<00:07, 14.61file/s, 02.01.0034_linear_momentum.md]  [LINK]    DATASET:   9%|▉         | 12/127 [00:00<00:07, 14.61file/s, 02.01.0004_newtons_second_law.]  [LINK]    DATASET:  10%|█         | 13/127 [00:00<00:07, 14.61file/s, 02.01.0009_free_body_diagram.m]  [LINK]    DATASET:  11%|█         | 14/127 [00:00<00:07, 14.92file/s, 02.01.0009_free_body_diagram.m]  [LINK]    DATASET:  11%|█         | 14/127 [00:00<00:07, 14.92file/s, 02.01.0032_projectile_motion.m]  [LINK]    DATASET:  12%|█▏        | 15/127 [00:01<00:07, 14.92file/s, 02.01.0003_acceleration.md]      [LINK]    DATASET:  13%|█▎        | 16/127 [00:01<00:07, 14.65file/s, 02.01.0003_acceleration.md]  [LINK]    DATASET:  13%|█▎        | 16/127 [00:01<00:07, 14.65file/s, 03.01.01.0115_clock_enable.md]  [LINK]    DATASET:  13%|█▎        | 17/127 [00:01<00:07, 14.65file/s, 03.01.01.0118_reset_synchroniz]  [LINK]    DATASET:  14%|█▍        | 18/127 [00:01<00:07, 15.26file/s, 03.01.01.0118_reset_synchroniz]  [LINK]    DATASET:  14%|█▍        | 18/127 [00:01<00:07, 15.26file/s, 03.01.01.0135_debouncing_logic]  [LINK]    DATASET:  15%|█▍        | 19/127 [00:01<00:07, 15.26file/s, 03.01.01.0116_fsm.md]            [LINK]    DATASET:  16%|█▌        | 20/127 [00:01<00:06, 15.58file/s, 03.01.01.0116_fsm.md]  [LINK]    DATASET:  16%|█▌        | 20/127 [00:01<00:06, 15.58file/s, 03.01.01.0114_clock_gating.md]  [LINK]    DATASET:  17%|█▋        | 21/127 [00:01<00:06, 15.58file/s, 03.01.01.0111_negative_slack.m]  [LINK]    DATASET:  17%|█▋        | 22/127 [00:01<00:06, 15.94file/s, 03.01.01.0111_negative_slack.m]  [LINK]    DATASET:  17%|█▋        | 22/127 [00:01<00:06, 15.94file/s, 03.01.01.0128_majority_voter.m]  [LINK]    DATASET:  18%|█▊        | 23/127 [00:01<00:06, 15.94file/s, 03.01.01.0142_four_ff_synchron]  [LINK]    DATASET:  19%|█▉        | 24/127 [00:01<00:06, 16.70file/s, 03.01.01.0142_four_ff_synchron]  [LINK]    DATASET:  19%|█▉        | 24/127 [00:01<00:06, 16.70file/s, 03.01.01.0127_soft_error.md]     [LINK]    DATASET:  20%|█▉        | 25/127 [00:01<00:06, 16.70file/s, 03.01.01.0113_register_retimin]  [LINK]    DATASET:  20%|██        | 26/127 [00:01<00:05, 17.20file/s, 03.01.01.0113_register_retimin]  [LINK]    DATASET:  20%|██        | 26/127 [00:01<00:05, 17.20file/s, 03.01.01.0109_phase_locked_loo]  [LINK]    DATASET:  21%|██▏       | 27/127 [00:01<00:05, 17.20file/s, 03.01.01.0122_asynchronous_res]  [LINK]    DATASET:  22%|██▏       | 28/127 [00:01<00:06, 16.41file/s, 03.01.01.0122_asynchronous_res]  [LINK]    DATASET:  22%|██▏       | 28/127 [00:01<00:06, 16.41file/s, 03.01.01.0110_static_timing_an]  [LINK]    DATASET:  23%|██▎       | 29/127 [00:01<00:05, 16.41file/s, 03.01.01.0106_asynchronous_fif]  [LINK]    DATASET:  24%|██▎       | 30/127 [00:01<00:05, 16.52file/s, 03.01.01.0106_asynchronous_fif]  [LINK]    DATASET:  24%|██▎       | 30/127 [00:01<00:05, 16.52file/s, 03.01.01.0129_ionizing_radiati]  [LINK]    DATASET:  24%|██▍       | 31/127 [00:01<00:05, 16.52file/s, 03.01.01.0102_setup_time.md]     [LINK]    DATASET:  25%|██▌       | 32/127 [00:02<00:05, 16.65file/s, 03.01.01.0102_setup_time.md]  [LINK]    DATASET:  25%|██▌       | 32/127 [00:02<00:05, 16.65file/s, 03.01.01.0121_synchronous_rese]  [LINK]    DATASET:  26%|██▌       | 33/127 [00:02<00:05, 16.65file/s, 03.01.01.0124_triple_modular_r]  [LINK]    DATASET:  27%|██▋       | 34/127 [00:02<00:05, 16.13file/s, 03.01.01.0124_triple_modular_r]  [LINK]    DATASET:  27%|██▋       | 34/127 [00:02<00:05, 16.13file/s, 03.01.01.0132_retention_regist]  [LINK]    DATASET:  28%|██▊       | 35/127 [00:02<00:05, 16.13file/s, 03.01.01.0112_pipelining.md]     [LINK]    DATASET:  28%|██▊       | 36/127 [00:02<00:05, 16.45file/s, 03.01.01.0112_pipelining.md]  [LINK]    DATASET:  28%|██▊       | 36/127 [00:02<00:05, 16.45file/s, 03.01.01.0101_metastability.md]  [LINK]    DATASET:  29%|██▉       | 37/127 [00:02<00:05, 16.45file/s, 03.01.01.0123_aasd_reset.md]     [LINK]    DATASET:  30%|██▉       | 38/127 [00:02<00:05, 16.56file/s, 03.01.01.0123_aasd_reset.md]  [LINK]    DATASET:  30%|██▉       | 38/127 [00:02<00:05, 16.56file/s, 03.01.01.0131_isolation_cell.m]  [LINK]    DATASET:  31%|███       | 39/127 [00:02<00:05, 16.56file/s, 03.01.01.0117_handshake_protoc]  [LINK]    DATASET:  31%|███▏      | 40/127 [00:02<00:05, 16.46file/s, 03.01.01.0117_handshake_protoc]  [LINK]    DATASET:  31%|███▏      | 40/127 [00:02<00:05, 16.46file/s, 03.01.01.0105_two_ff_synchroni]  [LINK]    DATASET:  32%|███▏      | 41/127 [00:02<00:05, 16.46file/s, 03.01.01.0137_block_ram.md]      [LINK]    DATASET:  33%|███▎      | 42/127 [00:02<00:05, 16.36file/s, 03.01.01.0137_block_ram.md]  [LINK]    DATASET:  33%|███▎      | 42/127 [00:02<00:05, 16.36file/s, 03.01.01.0133_x_propagation.md]  [LINK]    DATASET:  34%|███▍      | 43/127 [00:02<00:05, 16.36file/s, 03.01.01.0104_clock_domain_cro]  [LINK]    DATASET:  35%|███▍      | 44/127 [00:02<00:04, 16.70file/s, 03.01.01.0104_clock_domain_cro]  [LINK]    DATASET:  35%|███▍      | 44/127 [00:02<00:04, 16.70file/s, 03.01.01.0136_input_synchroniz]  [LINK]    DATASET:  35%|███▌      | 45/127 [00:02<00:04, 16.70file/s, 03.01.01.0130_multi_bit_cdc_co]  [LINK]    DATASET:  36%|███▌      | 46/127 [00:02<00:04, 16.90file/s, 03.01.01.0130_multi_bit_cdc_co]  [LINK]    DATASET:  36%|███▌      | 46/127 [00:02<00:04, 16.90file/s, 03.01.01.0134_power_gating.md]   [LINK]    DATASET:  37%|███▋      | 47/127 [00:02<00:04, 16.90file/s, 03.01.01.0103_hold_time.md]     [LINK]    DATASET:  38%|███▊      | 48/127 [00:03<00:04, 16.22file/s, 03.01.01.0103_hold_time.md]  [LINK]    DATASET:  38%|███▊      | 48/127 [00:03<00:04, 16.22file/s, 03.01.01.0107_gray_code.md]  [LINK]    DATASET:  39%|███▊      | 49/127 [00:03<00:04, 16.22file/s, 03.01.01.0139_axi_bus.md]    [LINK]    DATASET:  39%|███▉      | 50/127 [00:03<00:04, 16.27file/s, 03.01.01.0139_axi_bus.md]  [LINK]    DATASET:  39%|███▉      | 50/127 [00:03<00:04, 16.27file/s, 03.01.01.0108_clock_skew.md]  [LINK]    DATASET:  40%|████      | 51/127 [00:03<00:04, 16.27file/s, 03.01.01.0119_recovery_time.md]  [LINK]    DATASET:  41%|████      | 52/127 [00:03<00:04, 15.99file/s, 03.01.01.0119_recovery_time.md]  [LINK]    DATASET:  41%|████      | 52/127 [00:03<00:04, 15.99file/s, 03.01.01.0138_distributed_ram.]  [LINK]    DATASET:  42%|████▏     | 53/127 [00:03<00:04, 15.99file/s, 03.01.01.0120_removal_time.md]   [LINK]    DATASET:  43%|████▎     | 54/127 [00:03<00:04, 15.37file/s, 03.01.01.0120_removal_time.md]  [LINK]    DATASET:  43%|████▎     | 54/127 [00:03<00:04, 15.37file/s, 03.01.01.0125_configuration_sc]  [LINK]    DATASET:  43%|████▎     | 55/127 [00:03<00:04, 15.37file/s, 03.01.01.0126_single_event_ups]  [LINK]    DATASET:  44%|████▍     | 56/127 [00:03<00:05, 14.02file/s, 03.01.01.0126_single_event_ups]  [LINK]    DATASET:  44%|████▍     | 56/127 [00:03<00:05, 14.02file/s, 01.01.03.0321_similar_triangle]  [LINK]    DATASET:  45%|████▍     | 57/127 [00:03<00:04, 14.02file/s, 01.01.03.0320_area_triangle.md]  [LINK]    DATASET:  46%|████▌     | 58/127 [00:03<00:04, 14.40file/s, 01.01.03.0320_area_triangle.md]  [LINK]    DATASET:  46%|████▌     | 58/127 [00:03<00:04, 14.40file/s, 01.01.03.0318_midpoint_formula]  [LINK]    DATASET:  46%|████▋     | 59/127 [00:03<00:04, 14.40file/s, 01.01.03.0319_circle_equation.]  [LINK]    DATASET:  47%|████▋     | 60/127 [00:03<00:04, 14.68file/s, 01.01.03.0319_circle_equation.]  [LINK]    DATASET:  47%|████▋     | 60/127 [00:03<00:04, 14.68file/s, 01.01.03.0316_coordinate_syste]  [LINK]    DATASET:  48%|████▊     | 61/127 [00:03<00:04, 14.68file/s, 01.01.03.0317_distance_formula]  [LINK]    DATASET:  49%|████▉     | 62/127 [00:03<00:04, 14.72file/s, 01.01.03.0317_distance_formula]  [LINK]    DATASET:  49%|████▉     | 62/127 [00:03<00:04, 14.72file/s, 01.01.01.0308_angle_degrees_ra]  [LINK]    DATASET:  50%|████▉     | 63/127 [00:04<00:04, 14.72file/s, 01.01.01.0309_unit_circle.md]    [LINK]    DATASET:  50%|█████     | 64/127 [00:04<00:04, 14.49file/s, 01.01.01.0309_unit_circle.md]  [LINK]    DATASET:  50%|█████     | 64/127 [00:04<00:04, 14.49file/s, 01.01.01.0303_pythagorean_theo]  [LINK]    DATASET:  51%|█████     | 65/127 [00:04<00:04, 14.49file/s, 01.01.01.0313_euclidean_geomet]  [LINK]    DATASET:  52%|█████▏    | 66/127 [00:04<00:04, 14.53file/s, 01.01.01.0313_euclidean_geomet]  [LINK]    DATASET:  52%|█████▏    | 66/127 [00:04<00:04, 14.53file/s, 01.01.01.0306_cosine_function.]  [LINK]    DATASET:  53%|█████▎    | 67/127 [00:04<00:04, 14.53file/s, 01.01.01.0304_hypotenuse.md]     [LINK]    DATASET:  54%|█████▎    | 68/127 [00:04<00:04, 13.91file/s, 01.01.01.0304_hypotenuse.md]  [LINK]    DATASET:  54%|█████▎    | 68/127 [00:04<00:04, 13.91file/s, 01.01.01.0305_sine_function.md]  [LINK]    DATASET:  54%|█████▍    | 69/127 [00:04<00:04, 13.91file/s, 01.01.01.0310_law_of_sines.md]   [LINK]    DATASET:  55%|█████▌    | 70/127 [00:04<00:04, 13.61file/s, 01.01.01.0310_law_of_sines.md]  [LINK]    DATASET:  55%|█████▌    | 70/127 [00:04<00:04, 13.61file/s, 01.01.01.0312_triangle_angle_s]  [LINK]    DATASET:  56%|█████▌    | 71/127 [00:04<00:04, 13.61file/s, 01.01.01.0301_right_triangle.m]  [LINK]    DATASET:  57%|█████▋    | 72/127 [00:04<00:04, 13.75file/s, 01.01.01.0301_right_triangle.m]  [LINK]    DATASET:  57%|█████▋    | 72/127 [00:04<00:04, 13.75file/s, 01.01.01.0302_pythagorean_theo]  [LINK]    DATASET:  57%|█████▋    | 73/127 [00:04<00:03, 13.75file/s, 01.01.01.0307_tangent_function]  [LINK]    DATASET:  58%|█████▊    | 74/127 [00:04<00:03, 13.63file/s, 01.01.01.0307_tangent_function]  [LINK]    DATASET:  58%|█████▊    | 74/127 [00:04<00:03, 13.63file/s, 01.01.01.0314_non_euclidean_ge]  [LINK]    DATASET:  59%|█████▉    | 75/127 [00:04<00:03, 13.63file/s, 01.01.01.0311_law_of_cosines.m]  [LINK]    DATASET:  60%|█████▉    | 76/127 [00:04<00:03, 14.11file/s, 01.01.01.0311_law_of_cosines.m]  [LINK]    DATASET:  60%|█████▉    | 76/127 [00:04<00:03, 14.11file/s, 01.01.02.0423_solution_set_lin]  [LINK]    DATASET:  61%|██████    | 77/127 [00:05<00:03, 14.11file/s, 01.01.02.0427_linear_span.md]    [LINK]    DATASET:  61%|██████▏   | 78/127 [00:05<00:03, 13.76file/s, 01.01.02.0427_linear_span.md]  [LINK]    DATASET:  61%|██████▏   | 78/127 [00:05<00:03, 13.76file/s, 01.01.02.0431_plane_equation_3]  [LINK]    DATASET:  62%|██████▏   | 79/127 [00:05<00:03, 13.76file/s, 01.01.02.0411_linear_independe]  [LINK]    DATASET:  63%|██████▎   | 80/127 [00:05<00:03, 13.68file/s, 01.01.02.0411_linear_independe]  [LINK]    DATASET:  63%|██████▎   | 80/127 [00:05<00:03, 13.68file/s, 01.01.02.0441_eigenvalue.md]     [LINK]    DATASET:  64%|██████▍   | 81/127 [00:05<00:03, 13.68file/s, 01.01.02.0422_cramers_rule.md]  [LINK]    DATASET:  65%|██████▍   | 82/127 [00:05<00:03, 13.22file/s, 01.01.02.0422_cramers_rule.md]  [LINK]    DATASET:  65%|██████▍   | 82/127 [00:05<00:03, 13.22file/s, 01.01.02.0429_n_dimensional_an]  [LINK]    DATASET:  65%|██████▌   | 83/127 [00:05<00:03, 13.22file/s, 01.01.02.0404_scalar_multiplic]  [LINK]    DATASET:  66%|██████▌   | 84/127 [00:05<00:03, 13.13file/s, 01.01.02.0404_scalar_multiplic]  [LINK]    DATASET:  66%|██████▌   | 84/127 [00:05<00:03, 13.13file/s, 01.01.02.0416_matrix_transpose]  [LINK]    DATASET:  67%|██████▋   | 85/127 [00:05<00:03, 13.13file/s, 01.01.02.0418_square_matrix.md]  [LINK]    DATASET:  68%|██████▊   | 86/127 [00:05<00:03, 13.37file/s, 01.01.02.0418_square_matrix.md]  [LINK]    DATASET:  68%|██████▊   | 86/127 [00:05<00:03, 13.37file/s, 01.01.02.0403_vector_addition.]  [LINK]    DATASET:  69%|██████▊   | 87/127 [00:05<00:02, 13.37file/s, 01.01.02.0417_identity_matrix.]  [LINK]    DATASET:  69%|██████▉   | 88/127 [00:05<00:03, 12.35file/s, 01.01.02.0417_identity_matrix.]  [LINK]    DATASET:  69%|██████▉   | 88/127 [00:05<00:03, 12.35file/s, 01.01.02.0407_vector_magnitude]  [LINK]    DATASET:  70%|███████   | 89/127 [00:06<00:03, 12.35file/s, 01.01.02.0439_determinant.md]    [LINK]    DATASET:  71%|███████   | 90/127 [00:06<00:02, 12.48file/s, 01.01.02.0439_determinant.md]  [LINK]    DATASET:  71%|███████   | 90/127 [00:06<00:02, 12.48file/s, 01.01.02.0428_cauchy_schwarz_i]  [LINK]    DATASET:  72%|███████▏  | 91/127 [00:06<00:02, 12.48file/s, 01.01.02.0430_line_equation_3d]  [LINK]    DATASET:  72%|███████▏  | 92/127 [00:06<00:02, 12.51file/s, 01.01.02.0430_line_equation_3d]  [LINK]    DATASET:  72%|███████▏  | 92/127 [00:06<00:02, 12.51file/s, 01.01.02.0401_vector_2d.md]      [LINK]    DATASET:  73%|███████▎  | 93/127 [00:06<00:02, 12.51file/s, 01.01.02.0413_matrix.md]     [LINK]    DATASET:  74%|███████▍  | 94/127 [00:06<00:02, 12.85file/s, 01.01.02.0413_matrix.md]  [LINK]    DATASET:  74%|███████▍  | 94/127 [00:06<00:02, 12.85file/s, 01.01.02.0443_matrix_diagonali]  [LINK]    DATASET:  75%|███████▍  | 95/127 [00:06<00:02, 12.85file/s, 01.01.02.0426_vector_subspace.]  [LINK]    DATASET:  76%|███████▌  | 96/127 [00:06<00:02, 12.14file/s, 01.01.02.0426_vector_subspace.]  [LINK]    DATASET:  76%|███████▌  | 96/127 [00:06<00:02, 12.14file/s, 01.01.02.0433_orthonormality.m]  [LINK]    DATASET:  76%|███████▋  | 97/127 [00:06<00:02, 12.14file/s, 01.01.02.0442_characteristic_p]  [LINK]    DATASET:  77%|███████▋  | 98/127 [00:06<00:02, 12.36file/s, 01.01.02.0442_characteristic_p]  [LINK]    DATASET:  77%|███████▋  | 98/127 [00:06<00:02, 12.36file/s, 01.01.02.0435_orthogonal_compl]  [LINK]    DATASET:  78%|███████▊  | 99/127 [00:06<00:02, 12.36file/s, 01.01.02.0410_basis_vectors.md]  [LINK]    DATASET:  79%|███████▊  | 100/127 [00:06<00:02, 12.40file/s, 01.01.02.0410_basis_vectors.md]  [LINK]    DATASET:  79%|███████▊  | 100/127 [00:06<00:02, 12.40file/s, 01.01.02.0405_dot_product.md]    [LINK]    DATASET:  80%|███████▉  | 101/127 [00:06<00:02, 12.40file/s, 01.01.02.0402_vector_3d.md]    [LINK]    DATASET:  80%|████████  | 102/127 [00:07<00:01, 12.74file/s, 01.01.02.0402_vector_3d.md]  [LINK]    DATASET:  80%|████████  | 102/127 [00:07<00:01, 12.74file/s, 01.01.02.0432_scalar_projectio]  [LINK]    DATASET:  81%|████████  | 103/127 [00:07<00:01, 12.74file/s, 01.01.02.0409_vector_projectio]  [LINK]    DATASET:  82%|████████▏ | 104/127 [00:07<00:01, 13.12file/s, 01.01.02.0409_vector_projectio]  [LINK]    DATASET:  82%|████████▏ | 104/127 [00:07<00:01, 13.12file/s, 01.01.02.0436_linear_transform]  [LINK]    DATASET:  83%|████████▎ | 105/127 [00:07<00:01, 13.12file/s, 01.01.02.0440_eigenvector.md]    [LINK]    DATASET:  83%|████████▎ | 106/127 [00:07<00:01, 12.54file/s, 01.01.02.0440_eigenvector.md]  [LINK]    DATASET:  83%|████████▎ | 106/127 [00:07<00:01, 12.54file/s, 01.01.02.0415_matrix_inverse.m]  [LINK]    DATASET:  84%|████████▍ | 107/127 [00:07<00:01, 12.54file/s, 01.01.02.0425_vector_space.md]   [LINK]    DATASET:  85%|████████▌ | 108/127 [00:07<00:01, 11.26file/s, 01.01.02.0425_vector_space.md]  [LINK]    DATASET:  85%|████████▌ | 108/127 [00:07<00:01, 11.26file/s, 01.01.02.0438_rank_nullity_the]  [LINK]    DATASET:  86%|████████▌ | 109/127 [00:07<00:01, 11.26file/s, 01.01.02.0437_kernel_and_image]  [LINK]    DATASET:  87%|████████▋ | 110/127 [00:07<00:01, 11.48file/s, 01.01.02.0437_kernel_and_image]  [LINK]    DATASET:  87%|████████▋ | 110/127 [00:07<00:01, 11.48file/s, 01.01.02.0412_determinant_2x2.]  [LINK]    DATASET:  87%|████████▋ | 111/127 [00:07<00:01, 11.48file/s, 01.01.02.0406_cross_product.md]  [LINK]    DATASET:  88%|████████▊ | 112/127 [00:07<00:01, 12.00file/s, 01.01.02.0406_cross_product.md]  [LINK]    DATASET:  88%|████████▊ | 112/127 [00:07<00:01, 12.00file/s, 01.01.02.0424_n_dimensional_sp]  [LINK]    DATASET:  89%|████████▉ | 113/127 [00:07<00:01, 12.00file/s, 01.01.02.0408_unit_vector.md]    [LINK]    DATASET:  90%|████████▉ | 114/127 [00:08<00:01, 12.42file/s, 01.01.02.0408_unit_vector.md]  [LINK]    DATASET:  90%|████████▉ | 114/127 [00:08<00:01, 12.42file/s, 01.01.02.0414_matrix_multiplic]  [LINK]    DATASET:  91%|█████████ | 115/127 [00:08<00:00, 12.42file/s, 01.01.02.0434_orthogonal_vecto]  [LINK]    DATASET:  91%|█████████▏| 116/127 [00:08<00:00, 13.03file/s, 01.01.02.0434_orthogonal_vecto]  [LINK]    DATASET:  91%|█████████▏| 116/127 [00:08<00:00, 13.03file/s, 01.01.02.0421_row_echelon_form]  [LINK]    DATASET:  92%|█████████▏| 117/127 [00:08<00:00, 13.03file/s, 01.01.02.0419_linear_system.md]  [LINK]    DATASET:  93%|█████████▎| 118/127 [00:08<00:00, 13.52file/s, 01.01.02.0419_linear_system.md]  [LINK]    DATASET:  93%|█████████▎| 118/127 [00:08<00:00, 13.52file/s, 01.01.02.0420_gaussian_elimina]  [LINK]    DATASET:  94%|█████████▎| 119/127 [00:08<00:00, 13.52file/s, 01.01.04.0003_complex_plane.md]  [LINK]    DATASET:  94%|█████████▍| 120/127 [00:08<00:00, 13.79file/s, 01.01.04.0003_complex_plane.md]  [LINK]    DATASET:  94%|█████████▍| 120/127 [00:08<00:00, 13.79file/s, 01.01.04.0005_polar_form_compl]  [LINK]    DATASET:  95%|█████████▌| 121/127 [00:08<00:00, 13.79file/s, 01.01.04.0002_complex_number.m]  [LINK]    DATASET:  96%|█████████▌| 122/127 [00:08<00:00, 13.20file/s, 01.01.04.0002_complex_number.m]  [LINK]    DATASET:  96%|█████████▌| 122/127 [00:08<00:00, 13.20file/s, 01.01.04.0008_roots_of_unity.m]  [LINK]    DATASET:  97%|█████████▋| 123/127 [00:08<00:00, 13.20file/s, 01.01.04.0004_complex_conjugat]  [LINK]    DATASET:  98%|█████████▊| 124/127 [00:08<00:00, 12.40file/s, 01.01.04.0004_complex_conjugat]  [LINK]    DATASET:  98%|█████████▊| 124/127 [00:08<00:00, 12.40file/s, 01.01.04.0006_eulers_formula.m]  [LINK]    DATASET:  98%|█████████▊| 125/127 [00:08<00:00, 12.40file/s, 01.01.04.0001_imaginary_unit.m]  [LINK]    DATASET:  99%|█████████▉| 126/127 [00:09<00:00, 11.71file/s, 01.01.04.0001_imaginary_unit.m]  [LINK]    DATASET:  99%|█████████▉| 126/127 [00:09<00:00, 11.71file/s, 01.01.04.0007_complex_multipli]  [LINK]    DATASET: 100%|██████████| 127/127 [00:09<00:00, 14.00file/s, 01.01.04.0007_complex_multipli]
+  [ONTOLOGY] Cleaned 0 relations (0.0% drop rate).
+
+========================================
+       KNOWLEDGE INTEGRATION STATS
+========================================
+Total Nodes:      314
+Total Edges:      457
+Graph Density:    0.0093
+----------------------------------------
+Connected Nodes:  251
+Isolated Nodes:   64
+
+[!] Isolated Concept IDs (consider rebuilding with --densify):
+  - concept_tmr
+  - concept_triangle_area_analytic
+  - concept_solution_set
+  - concept_configuration_scrubbing
+  - pattern_complex_conjugate
+  - concept_cognitive_psychology
+  - concept_plane_equation
+  - concept_compactness
+  - concept_row_reduction
+  - pattern_gaussian_elimination_process
+  ... and 54 more.
+========================================
+
+
+==================================================
+            QUALITY DIAGNOSTICS
+==================================================
+
+[1] Edge Type Distribution (total: 457)
+  depends_on                        138 ( 30.2%) ██████████
+  enables                            50 ( 10.9%) ███
+  causes                             33 (  7.2%) ██
+  used_in                            17 (  3.7%) █
+  implements                         17 (  3.7%) █
+  similar_to                         16 (  3.5%) █
+  prevents                           15 (  3.3%) █
+  requires                           10 (  2.2%) █
+  fixes                              10 (  2.2%) █
+  defines                             9 (  2.0%) █
+  involves                            8 (  1.8%) █
+  includes                            7 (  1.5%) █
+  contradicts                         7 (  1.5%) █
+  supports                            6 (  1.3%) █
+  part_of                             6 (  1.3%) █
+
+[2] Top 12 Nodes by Citation Count  (potential gravity sources)
+  concept_metastability                              209
+  concept_dot_product                                198
+  concept_determinant                                174
+  pattern_newtons_second_law                         165
+  concept_sine_function                              165
+  concept_vector_subspace                            143
+  concept_vector_space                               143
+  concept_scalar_multiplication                      132
+  concept_pythagorean_theorem                        132
+  concept_cosine_function                            132
+  concept_complex_number                             132
+  concept_vector_magnitude                           121
+
+[3] Contradicts Edges  (7 total)
+  concept_clock_gating               ↔ concept_clock_enable                w=0.950  cit=11  files=1
+  concept_synchronous_reset          ↔ concept_asynchronous_reset          w=0.880  cit=11  files=1
+  concept_static_friction            ↔ concept_kinetic_friction            w=0.850  cit=11  files=1
+  concept_non_euclidean_geometry     ↔ concept_triangle_angle_sum          w=0.850  cit=11  files=1
+  concept_euclidean_geometry         ↔ concept_non_euclidean_geometry      w=0.807  cit=11  files=1
+  concept_non_euclidean_geometry     ↔ concept_euclidean_geometry          w=0.807  cit=11  files=1
+  concept_pythagorean_theorem        ↔ concept_non_euclidean_geometry      w=0.765  cit=11  files=1
+
+[4] Consensus Weight Distribution  (total: 457)
+  High   (≥0.80):  360  (78.8%)
+  Medium (0.50–0.79):   95  (20.8%)
+  Low    (<0.50):    2  (0.4%)
+
+[5] Isolated Nodes: 64 of 314
+  - concept_aasd_reset_pattern
+  - concept_abscissa
+  - concept_analytic_geometry
+  - concept_area_of_a_triangle
+  - concept_argand_diagram
+  - concept_asynchronous_fifo
+  - concept_betti_number
+  - concept_clock_domain_crossing_cdc
+  - concept_cognitive_psychology
+  - concept_compactness
+  ... and 54 more.
+==================================================
+
+[EXPORT] 314 nodes, 457 edges → ./data/graph_export.json
+[REPORT] Integrity snapshot saved to ./data/report.json
+
+========================================
+ BATCH REASONING MODE 
+========================================
+[INFO] Parsed 6 questions from dataset_v7/01_formal_sciences/01_mathematics/03_analytic_geometry/_meta/questions.md
+
+[?] Question 1/6 [ANA-Q1]: Two points on a Cartesian coordinate plane are located at (1, 2) and (4, 6). What is the Euclidean distance between these points?
+
+[!] ANSWER (54.73s):
+The Euclidean distance between two points on a Cartesian coordinate plane can be calculated using the Distance Formula, which is derived from the Pythagorean Theorem. For points (1, 2) and (4, 6), the differences in their coordinates are:
+
+- Change in x: \(4 - 1 = 3\)
+- Change in y: \(6 - 2 = 4\)
+
+Applying the Distance Formula:
+\[
+\text{Distance} = \sqrt{(3)^2 + (4)^2} = \sqrt{9 + 16} = \sqrt{25} = 5
+\]
+
+This calculation aligns with the knowledge graph, as the Distance Formula depends on the Cartesian Coordinate System and implements the Pythagorean Theorem. There are no domain conflicts relevant to this query.
+
+### Final Answer
+```yaml
+value: 5.0
+unit: ""
+```
+
+[?] Question 2/6 [ANA-Q2]: A line segment connects the coordinates (2, 4) and (8, 12). What is the y-coordinate of the geometric midpoint?
+
+[!] ANSWER (56.64s):
+The y-coordinate of the geometric midpoint between the points (2, 4) and (8, 12) can be found using the midpoint formula. The formula for the midpoint \( M \) between two points \( P_1(x_1, y_1) \) and \( P_2(x_2, y_2) \) is:
+
+\[
+M = \left( \frac{x_1 + x_2}{2}, \frac{y_1 + y_2}{2} \right)
+\]
+
+Applying this to the given points (2, 4) and (8, 12):
+
+- \( x_1 = 2 \), \( y_1 = 4 \)
+- \( x_2 = 8 \), \( y_2 = 12 \)
+
+Calculating the y-coordinate:
+
+\[
+y_{\text{mid}} = \frac{y_1 + y_2}{2} = \frac{4 + 12}{2} = \frac{16}{2} = 8
+\]
+
+### Final Answer
+```yaml
+value: 8.0
+unit: ""
+```
+
+[?] Question 3/6 [ANA-Q3]: Which two defining geometric parameters are directly represented in the standard algebraic equation of a Cartesian circle?
+
+[!] ANSWER (53.69s):
+The standard algebraic equation of a Cartesian circle is given by \((x - h)^2 + (y - k)^2 = r^2\), where \((h, k)\) represents the center of the circle and \(r\) denotes its radius. These two defining geometric parameters are directly represented in the equation: the center coordinates \((h, k)\) and the radius \(r\).
+
+### Final Answer
+The two defining geometric parameters are the center (represented by \(h\) and \(k\)) and the radius (\(r\)). 
+
+```yaml
+value: 2
+unit: ""
+```
+
+[?] Question 4/6 [ANA-Q4]: A right triangle mapped to a Cartesian grid has a base of 6 units and a perpendicular height of 4 units. What is the enclosed area?
+
+[!] ANSWER (56.46s):
+The area of a right triangle can be calculated using the formula:
+
+\[
+\text{Area} = \frac{\text{base} \times \text{height}}{2}
+\]
+
+Given that the base is 6 units and the height is 4 units, we substitute these values into the formula:
+
+\[
+\text{Area} = \frac{6 \times 4}{2} = \frac{24}{2} = 12
+\]
+
+Thus, the enclosed area is 12 square units.
+
+### Final Answer
+```yaml
+value: 12.0
+unit: "square units"
+```
+
+[?] Question 5/6 [ANA-Q5]: If two triangles are geometrically similar, what does this mathematically imply about the ratios of their corresponding side lengths?
+
+[!] ANSWER (49.49s):
+When two triangles are geometrically similar, it mathematically implies that the ratios of their corresponding side lengths are equal. This is because similarity in geometry means that the shapes are identical in form but may differ in size, which results in a consistent scaling factor between corresponding sides.
+
+### Final Answer
+```yaml
+value: 1.0
+unit: ""
+```
+
+[?] Question 6/6 [Q6]: Trace the mathematical relationship starting from the Cartesian Coordinate System axes to the derivation of the Distance Formula, and explain how the Circle Equation utilizes this formula to constrain points to a constant radius.
+
+[!] ANSWER (67.85s):
+The mathematical relationship begins with the **Cartesian Coordinate System**, which provides a framework for representing points in space using perpendicular axes. This system enables the calculation of distances between points, leading directly to the **Distance Formula**. The formula is derived from the Pythagorean Theorem, which relates the sides of a right triangle—where the distance between two points forms the hypotenuse.
+
+The **Circle Equation** leverages this Distance Formula by constraining all points (x, y) that are at a fixed radius from a given center point (h, k). Specifically, any point on the circle satisfies the equation \((x - h)^2 + (y - k)^2 = r^2\), where \(r\) is the radius. This ensures that every point on the circle is exactly \(r\) units away from the center.
+
+### Final Answer
+```yaml
+value: 0.85
+unit: "weight"
+```
+
+[INFO] Wrote structured report to logs/v7.11/phase2_canary_v2/analytic_geometry.json
+=== CANARY analytic_geometry end: 2026-05-12T16:10:13+02:00 ===
+=== CANARY COMPLETE: 2026-05-12T16:10:13+02:00 ===

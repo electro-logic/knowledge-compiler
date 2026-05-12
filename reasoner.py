@@ -110,6 +110,10 @@ class ReasoningEngine:
         # other intents (explanation/fix/alternative): forward-only is the
         #   default exploratory walk from the anchor outward; weight_decay and
         #   per-tier decay prune distant noise.
+        # v7.11 attempted an intent-classifier rewrite + per-intent direction
+        # map, but two prompt-engineering iterations diverged in opposite
+        # directions on this corpus; reverted to the v7.10 selector. See
+        # logs/v7.11/phase2_revert.md.
         direction = "both" if intent == "root_cause" else "forward"
         subgraph = self._traversal.get_subgraph(sorted(entry_node_ids), direction)
 
@@ -184,6 +188,14 @@ class ReasoningEngine:
 
         Using phi4:14b here instead of deepseek-r1 avoids 15-25 s of <think>
         token overhead on a simple JSON classification task.
+
+        v7.11 note: the analyzer prompt could load from
+        domain_prompts.json's `reasoning.intent_analysis_prompt` via
+        self.prompts.get_reasoning_intent_prompt(), but the v7.11
+        prompt-engineering attempt to introduce a 5-category vocabulary
+        diverged on this corpus (two iterations converged in opposite
+        directions). Reverted to the v7.10 inline prompt + taxonomy.
+        Future v7.12+ work may revisit with model-side investigation.
         """
         prompt = (
             "Analyze this hardware query. Output JSON with:\n"

@@ -1,0 +1,4613 @@
+{
+  "question_file": "dataset_v7/_meta/questions_mechanics.md",
+  "run_timestamp": "2026-05-12T13:42:43Z",
+  "git_commit": "eeeefb9",
+  "model_config": {
+    "extraction_model": "phi4:14b",
+    "reasoner_model": "deepseek-r1:14b",
+    "embedding_model": "mxbai-embed-large"
+  },
+  "questions": [
+    {
+      "id": "MECH-Q1",
+      "category": "MECH",
+      "topic": "Direct F=ma application",
+      "question_text": "A 5 kg object experiences a net force of 50 N. What is its acceleration?",
+      "is_numeric": false,
+      "answer_text": "To determine the acceleration of a 5 kg object experiencing a net force of 50 N, we apply Newton's Second Law, which states that \\( F = ma \\). Rearranging for acceleration, \\( a = \\frac{F}{m} \\).\n\nGiven:\n- Mass (\\( m \\)) = 5 kg\n- Net Force (\\( F \\)) = 50 N\n\nSubstituting the values:\n\\[\na = \\frac{50 \\, \\text{N}}{5 \\, \\text{kg}} = 10 \\, \\text{m/s}^2\n\\]\n\nThe acceleration of the object is \\( 10 \\, \\text{m/s}^2 \\).\n\n### Final Answer\n```yaml\nvalue: 10.0\nunit: \"m/s**2\"\n```",
+      "intent": "computation",
+      "entry_nodes": [
+        "concept_force",
+        "concept_normal_force",
+        "concept_linear_momentum",
+        "concept_mass",
+        "pattern_newtons_second_law"
+      ],
+      "trace_edges": [
+        {
+          "source": "concept_force",
+          "target": "concept_acceleration",
+          "relation": "causes",
+          "weight": 1.0,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_force",
+          "target": "pattern_newtons_second_law",
+          "relation": "part_of",
+          "weight": 0.99,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_momentum",
+          "target": "concept_conservation_of_momentum",
+          "relation": "is conserved by",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_momentum",
+          "target": "concept_scalar_multiplication",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "cross_pillar"
+        },
+        {
+          "source": "concept_linear_momentum",
+          "target": "concept_force",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_mass",
+          "target": "pattern_newtons_second_law",
+          "relation": "used_in",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_mass",
+          "target": "concept_acceleration",
+          "relation": "decreases",
+          "weight": 0.95,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_mass",
+          "target": "pattern_newtons_second_law",
+          "relation": "part_of",
+          "weight": 0.99,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_normal_force",
+          "target": "pattern_newtons_second_law",
+          "relation": "example_of",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_normal_force",
+          "target": "concept_kinetic_friction",
+          "relation": "enables",
+          "weight": 0.97,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_normal_force",
+          "target": "concept_static_friction",
+          "relation": "enables",
+          "weight": 0.97,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_newtons_second_law",
+          "target": "concept_force",
+          "relation": "defines",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_newtons_second_law",
+          "target": "concept_momentum",
+          "relation": "involves",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_newtons_second_law",
+          "target": "concept_rate_of_change",
+          "relation": "involves",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_newtons_second_law",
+          "target": "pattern_free_body_diagram",
+          "relation": "enables",
+          "weight": 0.98,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_newtons_second_law",
+          "target": "concept_unit_consistency_failure",
+          "relation": "prevents",
+          "weight": 0.88,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_acceleration",
+          "target": "concept_force",
+          "relation": "depends_on",
+          "weight": 0.98,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_acceleration",
+          "target": "concept_mass",
+          "relation": "depends_on",
+          "weight": 0.98,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_scalar_multiplication",
+          "target": "concept_unit_vector",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_scalar_multiplication",
+          "target": "concept_linear_independence",
+          "relation": "used_in",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_kinetic_friction",
+          "target": "concept_friction_coefficient",
+          "relation": "calculated_by",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_kinetic_friction",
+          "target": "concept_normal_force",
+          "relation": "opposes",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_kinetic_friction",
+          "target": "concept_normal_force",
+          "relation": "depends_on",
+          "weight": 0.97,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_kinetic_friction",
+          "target": "concept_acceleration",
+          "relation": "decreases",
+          "weight": 0.92,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_static_friction",
+          "target": "pattern_newtons_second_law",
+          "relation": "example_of",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_static_friction",
+          "target": "concept_normal_force",
+          "relation": "depends_on",
+          "weight": 0.97,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_static_friction",
+          "target": "concept_kinetic_friction",
+          "relation": "contradicts",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_free_body_diagram",
+          "target": "pattern_newtons_second_law",
+          "relation": "enables",
+          "weight": 0.95,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_unit_consistency_failure",
+          "target": "failure_unit_mismatch",
+          "relation": "causes",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_unit_vector",
+          "target": "concept_line_equation_3d",
+          "relation": "defines",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_unit_vector",
+          "target": "concept_vector_magnitude",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_unit_vector",
+          "target": "concept_basis_vectors",
+          "relation": "used_in",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_independence",
+          "target": "concept_linear_combination",
+          "relation": "prevents",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_independence",
+          "target": "concept_scalar_multiplication",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_independence",
+          "target": "concept_vector_addition",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_line_equation_3d",
+          "target": "concept_three_dimensional_vector",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_line_equation_3d",
+          "target": "concept_vector_addition",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_line_equation_3d",
+          "target": "concept_scalar_multiplication",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_line_equation_3d",
+          "target": "concept_plane_equation_3d",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_vector_magnitude",
+          "target": "concept_pythagorean_theorem",
+          "relation": "implements",
+          "weight": 0.85,
+          "bridge_tier": "cross_subdomain"
+        },
+        {
+          "source": "concept_vector_magnitude",
+          "target": "concept_dot_product",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_vector_magnitude",
+          "target": "concept_unit_vector",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_basis_vectors",
+          "target": "concept_linear_independence",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_basis_vectors",
+          "target": "concept_linear_span",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_basis_vectors",
+          "target": "concept_cartesian_coordinate_system",
+          "relation": "implements",
+          "weight": 0.8075,
+          "bridge_tier": "cross_subdomain"
+        },
+        {
+          "source": "concept_basis_vectors",
+          "target": "concept_standard_basis",
+          "relation": "example_of",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_combination",
+          "target": "concept_linear_span",
+          "relation": "constructs",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_vector_addition",
+          "target": "concept_two_dimensional_vector",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_vector_addition",
+          "target": "pattern_newtons_second_law",
+          "relation": "implements",
+          "weight": 0.8075,
+          "bridge_tier": "cross_pillar"
+        },
+        {
+          "source": "concept_three_dimensional_vector",
+          "target": "concept_two_dimensional_vector",
+          "relation": "similar_to",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_plane_equation_3d",
+          "target": "concept_dot_product",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_plane_equation_3d",
+          "target": "concept_line_equation_3d",
+          "relation": "similar_to",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_dot_product",
+          "target": "concept_vector_magnitude",
+          "relation": "geometrically_represents",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_dot_product",
+          "target": "concept_vector_magnitude",
+          "relation": "depends_on",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_dot_product",
+          "target": "concept_normal_force",
+          "relation": "enables",
+          "weight": 0.765,
+          "bridge_tier": "cross_pillar"
+        },
+        {
+          "source": "concept_linear_span",
+          "target": "concept_linear_combination",
+          "relation": "includes",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_span",
+          "target": "concept_basis_vectors",
+          "relation": "used_in",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_span",
+          "target": "concept_vector_addition",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_span",
+          "target": "concept_scalar_multiplication",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_two_dimensional_vector",
+          "target": "concept_cartesian_coordinate_system",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "cross_subdomain"
+        },
+        {
+          "source": "concept_two_dimensional_vector",
+          "target": "concept_vector_magnitude",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        }
+      ],
+      "edges_used_count": 61,
+      "compute_time_seconds": 54.623,
+      "errors": [],
+      "extracted_value": null,
+      "passes_numeric_check": null,
+      "scoring_method": "none",
+      "extracted_unit": null,
+      "unit_match": null
+    },
+    {
+      "id": "MECH-Q2",
+      "category": "MECH",
+      "topic": "Inverse F=ma application",
+      "question_text": "A 2 kg object accelerates at 8 m/s². What net force is required to produce this acceleration?",
+      "is_numeric": false,
+      "answer_text": "To determine the net force required to accelerate a 2 kg object at 8 m/s², we apply Newton's Second Law of Motion, which states that force (F) is equal to mass (m) multiplied by acceleration (a). \n\nGiven:\n- Mass (m) = 2 kg\n- Acceleration (a) = 8 m/s²\n\nUsing the formula F = m * a:\n\n\\[\nF = 2 \\, \\text{kg} \\times 8 \\, \\text{m/s}^2 = 16 \\, \\text{N}\n\\]\n\n### Final Answer\n```yaml\nvalue: 16.0\nunit: \"N\"\n```",
+      "intent": "computation",
+      "entry_nodes": [
+        "pattern_kinematic_equations",
+        "concept_acceleration",
+        "concept_projectile_motion",
+        "concept_force",
+        "concept_linear_momentum",
+        "concept_mass",
+        "pattern_newtons_second_law"
+      ],
+      "trace_edges": [
+        {
+          "source": "concept_acceleration",
+          "target": "concept_force",
+          "relation": "depends_on",
+          "weight": 0.98,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_acceleration",
+          "target": "concept_mass",
+          "relation": "depends_on",
+          "weight": 0.98,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_force",
+          "target": "concept_acceleration",
+          "relation": "causes",
+          "weight": 1.0,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_force",
+          "target": "pattern_newtons_second_law",
+          "relation": "part_of",
+          "weight": 0.99,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_momentum",
+          "target": "concept_conservation_of_momentum",
+          "relation": "is conserved by",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_momentum",
+          "target": "concept_scalar_multiplication",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "cross_pillar"
+        },
+        {
+          "source": "concept_linear_momentum",
+          "target": "concept_force",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_mass",
+          "target": "pattern_newtons_second_law",
+          "relation": "used_in",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_mass",
+          "target": "concept_acceleration",
+          "relation": "decreases",
+          "weight": 0.95,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_mass",
+          "target": "pattern_newtons_second_law",
+          "relation": "part_of",
+          "weight": 0.99,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_projectile_motion",
+          "target": "pattern_newtons_second_law",
+          "relation": "analyzed_by",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_projectile_motion",
+          "target": "pattern_kinematic_equations",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_projectile_motion",
+          "target": "concept_orthogonal_vectors",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "cross_pillar"
+        },
+        {
+          "source": "pattern_kinematic_equations",
+          "target": "concept_constant_acceleration",
+          "relation": "requires",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_kinematic_equations",
+          "target": "concept_scalar_multiplication",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "cross_pillar"
+        },
+        {
+          "source": "pattern_kinematic_equations",
+          "target": "concept_vector_addition",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "cross_pillar"
+        },
+        {
+          "source": "pattern_kinematic_equations",
+          "target": "concept_projectile_motion",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_newtons_second_law",
+          "target": "concept_force",
+          "relation": "defines",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_newtons_second_law",
+          "target": "concept_momentum",
+          "relation": "involves",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_newtons_second_law",
+          "target": "concept_rate_of_change",
+          "relation": "involves",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_newtons_second_law",
+          "target": "pattern_free_body_diagram",
+          "relation": "enables",
+          "weight": 0.98,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_newtons_second_law",
+          "target": "concept_unit_consistency_failure",
+          "relation": "prevents",
+          "weight": 0.88,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_scalar_multiplication",
+          "target": "concept_unit_vector",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_scalar_multiplication",
+          "target": "concept_linear_independence",
+          "relation": "used_in",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_orthogonal_vectors",
+          "target": "concept_n_dimensional_angle",
+          "relation": "defines",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_orthogonal_vectors",
+          "target": "concept_dot_product",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_orthogonal_vectors",
+          "target": "concept_plane_equation_3d",
+          "relation": "used_in",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_vector_addition",
+          "target": "concept_two_dimensional_vector",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_vector_addition",
+          "target": "pattern_newtons_second_law",
+          "relation": "implements",
+          "weight": 0.8075,
+          "bridge_tier": "cross_pillar"
+        },
+        {
+          "source": "pattern_free_body_diagram",
+          "target": "pattern_newtons_second_law",
+          "relation": "enables",
+          "weight": 0.95,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_unit_consistency_failure",
+          "target": "failure_unit_mismatch",
+          "relation": "causes",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_unit_vector",
+          "target": "concept_line_equation_3d",
+          "relation": "defines",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_unit_vector",
+          "target": "concept_vector_magnitude",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_unit_vector",
+          "target": "concept_basis_vectors",
+          "relation": "used_in",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_independence",
+          "target": "concept_linear_combination",
+          "relation": "prevents",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_independence",
+          "target": "concept_scalar_multiplication",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_independence",
+          "target": "concept_vector_addition",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_n_dimensional_angle",
+          "target": "concept_cauchy_schwarz_inequality",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_n_dimensional_angle",
+          "target": "concept_dot_product",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_n_dimensional_angle",
+          "target": "concept_orthogonal_vectors",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_n_dimensional_angle",
+          "target": "pattern_vector_projection",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_dot_product",
+          "target": "concept_vector_magnitude",
+          "relation": "geometrically_represents",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_dot_product",
+          "target": "concept_vector_magnitude",
+          "relation": "depends_on",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_dot_product",
+          "target": "concept_normal_force",
+          "relation": "enables",
+          "weight": 0.765,
+          "bridge_tier": "cross_pillar"
+        },
+        {
+          "source": "concept_dot_product",
+          "target": "pattern_vector_projection",
+          "relation": "enables",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_dot_product",
+          "target": "concept_cosine_function",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "cross_subdomain"
+        },
+        {
+          "source": "concept_plane_equation_3d",
+          "target": "concept_orthogonal_vectors",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_plane_equation_3d",
+          "target": "concept_dot_product",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_plane_equation_3d",
+          "target": "concept_line_equation_3d",
+          "relation": "similar_to",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_two_dimensional_vector",
+          "target": "concept_cartesian_coordinate_system",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "cross_subdomain"
+        },
+        {
+          "source": "concept_two_dimensional_vector",
+          "target": "concept_vector_magnitude",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_line_equation_3d",
+          "target": "concept_three_dimensional_vector",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_line_equation_3d",
+          "target": "concept_vector_addition",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_line_equation_3d",
+          "target": "concept_scalar_multiplication",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_line_equation_3d",
+          "target": "concept_plane_equation_3d",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_vector_magnitude",
+          "target": "concept_pythagorean_theorem",
+          "relation": "implements",
+          "weight": 0.85,
+          "bridge_tier": "cross_subdomain"
+        },
+        {
+          "source": "concept_vector_magnitude",
+          "target": "concept_dot_product",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_vector_magnitude",
+          "target": "concept_unit_vector",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_basis_vectors",
+          "target": "concept_linear_independence",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_basis_vectors",
+          "target": "concept_linear_span",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_basis_vectors",
+          "target": "concept_cartesian_coordinate_system",
+          "relation": "implements",
+          "weight": 0.8075,
+          "bridge_tier": "cross_subdomain"
+        },
+        {
+          "source": "concept_basis_vectors",
+          "target": "concept_standard_basis",
+          "relation": "example_of",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_combination",
+          "target": "concept_linear_span",
+          "relation": "constructs",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_cauchy_schwarz_inequality",
+          "target": "concept_dot_product",
+          "relation": "bounds",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_cauchy_schwarz_inequality",
+          "target": "concept_vector_magnitude",
+          "relation": "involves",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_cauchy_schwarz_inequality",
+          "target": "concept_linear_dependency",
+          "relation": "equals_condition",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_cauchy_schwarz_inequality",
+          "target": "concept_dot_product",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_cauchy_schwarz_inequality",
+          "target": "concept_vector_magnitude",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_cauchy_schwarz_inequality",
+          "target": "concept_n_dimensional_angle",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_vector_projection",
+          "target": "concept_dot_product",
+          "relation": "implements",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_vector_projection",
+          "target": "concept_unit_vector",
+          "relation": "depends_on",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_normal_force",
+          "target": "pattern_newtons_second_law",
+          "relation": "example_of",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_normal_force",
+          "target": "concept_kinetic_friction",
+          "relation": "enables",
+          "weight": 0.97,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_normal_force",
+          "target": "concept_static_friction",
+          "relation": "enables",
+          "weight": 0.97,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_cosine_function",
+          "target": "concept_unit_circle",
+          "relation": "generalizes_to",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_cosine_function",
+          "target": "pattern_inclined_plane_analysis",
+          "relation": "implements",
+          "weight": 0.8075,
+          "bridge_tier": "cross_pillar"
+        },
+        {
+          "source": "concept_cosine_function",
+          "target": "concept_dot_product",
+          "relation": "implements",
+          "weight": 0.8075,
+          "bridge_tier": "cross_subdomain"
+        },
+        {
+          "source": "concept_cosine_function",
+          "target": "concept_right_triangle",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_cosine_function",
+          "target": "concept_angle_measurement_systems",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_cartesian_coordinate_system",
+          "target": "concept_distance_formula",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_cartesian_coordinate_system",
+          "target": "concept_unit_circle",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "cross_subdomain"
+        },
+        {
+          "source": "concept_three_dimensional_vector",
+          "target": "concept_two_dimensional_vector",
+          "relation": "similar_to",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_pythagorean_theorem",
+          "target": "concept_right_triangle",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_pythagorean_theorem",
+          "target": "concept_distance_formula",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "cross_subdomain"
+        },
+        {
+          "source": "concept_linear_span",
+          "target": "concept_linear_combination",
+          "relation": "includes",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_span",
+          "target": "concept_basis_vectors",
+          "relation": "used_in",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_span",
+          "target": "concept_vector_addition",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_span",
+          "target": "concept_scalar_multiplication",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_kinetic_friction",
+          "target": "concept_normal_force",
+          "relation": "opposes",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_kinetic_friction",
+          "target": "concept_normal_force",
+          "relation": "depends_on",
+          "weight": 0.97,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_kinetic_friction",
+          "target": "concept_acceleration",
+          "relation": "decreases",
+          "weight": 0.92,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_static_friction",
+          "target": "pattern_newtons_second_law",
+          "relation": "example_of",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_static_friction",
+          "target": "concept_normal_force",
+          "relation": "depends_on",
+          "weight": 0.97,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_static_friction",
+          "target": "concept_kinetic_friction",
+          "relation": "contradicts",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_unit_circle",
+          "target": "concept_cosine_function",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_unit_circle",
+          "target": "concept_pythagorean_theorem",
+          "relation": "implements",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_inclined_plane_analysis",
+          "target": "concept_force",
+          "relation": "depends_on",
+          "weight": 0.97,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_inclined_plane_analysis",
+          "target": "concept_normal_force",
+          "relation": "depends_on",
+          "weight": 0.97,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_inclined_plane_analysis",
+          "target": "pattern_newtons_second_law",
+          "relation": "depends_on",
+          "weight": 0.97,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_right_triangle",
+          "target": "concept_pythagorean_theorem",
+          "relation": "applies_to",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_right_triangle",
+          "target": "concept_pythagorean_theorem",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_angle_measurement_systems",
+          "target": "concept_cosine_function",
+          "relation": "used_in",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_distance_formula",
+          "target": "concept_cartesian_coordinate_system",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_distance_formula",
+          "target": "concept_pythagorean_theorem",
+          "relation": "implements",
+          "weight": 0.85,
+          "bridge_tier": "cross_subdomain"
+        }
+      ],
+      "edges_used_count": 104,
+      "compute_time_seconds": 57.916,
+      "errors": [],
+      "extracted_value": null,
+      "passes_numeric_check": null,
+      "scoring_method": "none",
+      "extracted_unit": null,
+      "unit_match": null
+    },
+    {
+      "id": "MECH-Q3",
+      "category": "MECH",
+      "topic": "Kinetic friction with normal force",
+      "question_text": "A 10 kg block slides on a horizontal surface with a kinetic friction coefficient of 0.3. What is the kinetic friction force acting on the block? Use g = 9.8 m/s².",
+      "is_numeric": false,
+      "answer_text": "The kinetic friction force acting on the block can be calculated using the formula \\( F_k = \\mu_k \\times N \\), where \\( \\mu_k \\) is the coefficient of kinetic friction and \\( N \\) is the normal force. Since the block is on a horizontal surface, the normal force \\( N \\) equals the weight of the block, which is \\( m \\times g \\). \n\nGiven:\n- Mass \\( m = 10 \\, \\text{kg} \\)\n- Gravitational acceleration \\( g = 9.8 \\, \\text{m/s}^2 \\)\n- Coefficient of kinetic friction \\( \\mu_k = 0.3 \\)\n\nFirst, calculate the normal force:\n\\[\nN = m \\times g = 10 \\, \\text{kg} \\times 9.8 \\, \\text{m/s}^2 = 98 \\, \\text{N}\n\\]\n\nThen, calculate the kinetic friction force:\n\\[\nF_k = \\mu_k \\times N = 0.3 \\times 98 \\, \\text{N} = 29.4 \\, \\text{N}\n\\]\n\n### Final Answer\n```yaml\nvalue: 29.4\nunit: \"N\"\n```",
+      "intent": "computation",
+      "entry_nodes": [
+        "concept_static_friction",
+        "concept_work_energy_theorem",
+        "pattern_kinematic_equations",
+        "concept_kinetic_friction",
+        "concept_force",
+        "concept_normal_force",
+        "pattern_newtons_second_law"
+      ],
+      "trace_edges": [
+        {
+          "source": "concept_force",
+          "target": "concept_acceleration",
+          "relation": "causes",
+          "weight": 1.0,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_force",
+          "target": "pattern_newtons_second_law",
+          "relation": "part_of",
+          "weight": 0.99,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_kinetic_friction",
+          "target": "concept_friction_coefficient",
+          "relation": "calculated_by",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_kinetic_friction",
+          "target": "concept_normal_force",
+          "relation": "opposes",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_kinetic_friction",
+          "target": "concept_normal_force",
+          "relation": "depends_on",
+          "weight": 0.97,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_kinetic_friction",
+          "target": "concept_acceleration",
+          "relation": "decreases",
+          "weight": 0.92,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_normal_force",
+          "target": "pattern_newtons_second_law",
+          "relation": "example_of",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_normal_force",
+          "target": "concept_kinetic_friction",
+          "relation": "enables",
+          "weight": 0.97,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_normal_force",
+          "target": "concept_static_friction",
+          "relation": "enables",
+          "weight": 0.97,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_static_friction",
+          "target": "pattern_newtons_second_law",
+          "relation": "example_of",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_static_friction",
+          "target": "concept_normal_force",
+          "relation": "depends_on",
+          "weight": 0.97,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_static_friction",
+          "target": "concept_kinetic_friction",
+          "relation": "contradicts",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_work_energy_theorem",
+          "target": "concept_kinetic_energy",
+          "relation": "defines_change_in",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_work_energy_theorem",
+          "target": "concept_force",
+          "relation": "involves",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_work_energy_theorem",
+          "target": "concept_dot_product",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "cross_pillar"
+        },
+        {
+          "source": "concept_work_energy_theorem",
+          "target": "pattern_newtons_second_law",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_kinematic_equations",
+          "target": "concept_constant_acceleration",
+          "relation": "requires",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_kinematic_equations",
+          "target": "concept_scalar_multiplication",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "cross_pillar"
+        },
+        {
+          "source": "pattern_kinematic_equations",
+          "target": "concept_vector_addition",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "cross_pillar"
+        },
+        {
+          "source": "pattern_kinematic_equations",
+          "target": "concept_projectile_motion",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_newtons_second_law",
+          "target": "concept_force",
+          "relation": "defines",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_newtons_second_law",
+          "target": "concept_momentum",
+          "relation": "involves",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_newtons_second_law",
+          "target": "concept_rate_of_change",
+          "relation": "involves",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_newtons_second_law",
+          "target": "pattern_free_body_diagram",
+          "relation": "enables",
+          "weight": 0.98,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_newtons_second_law",
+          "target": "concept_unit_consistency_failure",
+          "relation": "prevents",
+          "weight": 0.88,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_acceleration",
+          "target": "concept_force",
+          "relation": "depends_on",
+          "weight": 0.98,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_acceleration",
+          "target": "concept_mass",
+          "relation": "depends_on",
+          "weight": 0.98,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_dot_product",
+          "target": "concept_vector_magnitude",
+          "relation": "geometrically_represents",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_dot_product",
+          "target": "concept_vector_magnitude",
+          "relation": "depends_on",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_dot_product",
+          "target": "concept_normal_force",
+          "relation": "enables",
+          "weight": 0.765,
+          "bridge_tier": "cross_pillar"
+        },
+        {
+          "source": "concept_dot_product",
+          "target": "pattern_vector_projection",
+          "relation": "enables",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_dot_product",
+          "target": "concept_cosine_function",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "cross_subdomain"
+        },
+        {
+          "source": "concept_scalar_multiplication",
+          "target": "concept_unit_vector",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_scalar_multiplication",
+          "target": "concept_linear_independence",
+          "relation": "used_in",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_vector_addition",
+          "target": "concept_two_dimensional_vector",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_vector_addition",
+          "target": "pattern_newtons_second_law",
+          "relation": "implements",
+          "weight": 0.8075,
+          "bridge_tier": "cross_pillar"
+        },
+        {
+          "source": "concept_projectile_motion",
+          "target": "pattern_newtons_second_law",
+          "relation": "analyzed_by",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_projectile_motion",
+          "target": "pattern_kinematic_equations",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_projectile_motion",
+          "target": "concept_orthogonal_vectors",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "cross_pillar"
+        },
+        {
+          "source": "pattern_free_body_diagram",
+          "target": "pattern_newtons_second_law",
+          "relation": "enables",
+          "weight": 0.95,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_unit_consistency_failure",
+          "target": "failure_unit_mismatch",
+          "relation": "causes",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_mass",
+          "target": "pattern_newtons_second_law",
+          "relation": "used_in",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_mass",
+          "target": "concept_acceleration",
+          "relation": "decreases",
+          "weight": 0.95,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_mass",
+          "target": "pattern_newtons_second_law",
+          "relation": "part_of",
+          "weight": 0.99,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_vector_magnitude",
+          "target": "concept_pythagorean_theorem",
+          "relation": "implements",
+          "weight": 0.85,
+          "bridge_tier": "cross_subdomain"
+        },
+        {
+          "source": "concept_vector_magnitude",
+          "target": "concept_dot_product",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_vector_magnitude",
+          "target": "concept_unit_vector",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_vector_projection",
+          "target": "concept_dot_product",
+          "relation": "implements",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_vector_projection",
+          "target": "concept_unit_vector",
+          "relation": "depends_on",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_cosine_function",
+          "target": "concept_unit_circle",
+          "relation": "generalizes_to",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_cosine_function",
+          "target": "pattern_inclined_plane_analysis",
+          "relation": "implements",
+          "weight": 0.8075,
+          "bridge_tier": "cross_pillar"
+        },
+        {
+          "source": "concept_cosine_function",
+          "target": "concept_dot_product",
+          "relation": "implements",
+          "weight": 0.8075,
+          "bridge_tier": "cross_subdomain"
+        },
+        {
+          "source": "concept_cosine_function",
+          "target": "concept_right_triangle",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_cosine_function",
+          "target": "concept_angle_measurement_systems",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_unit_vector",
+          "target": "concept_line_equation_3d",
+          "relation": "defines",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_unit_vector",
+          "target": "concept_vector_magnitude",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_unit_vector",
+          "target": "concept_basis_vectors",
+          "relation": "used_in",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_independence",
+          "target": "concept_linear_combination",
+          "relation": "prevents",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_independence",
+          "target": "concept_scalar_multiplication",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_independence",
+          "target": "concept_vector_addition",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_two_dimensional_vector",
+          "target": "concept_cartesian_coordinate_system",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "cross_subdomain"
+        },
+        {
+          "source": "concept_two_dimensional_vector",
+          "target": "concept_vector_magnitude",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_orthogonal_vectors",
+          "target": "concept_n_dimensional_angle",
+          "relation": "defines",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_orthogonal_vectors",
+          "target": "concept_dot_product",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_orthogonal_vectors",
+          "target": "concept_plane_equation_3d",
+          "relation": "used_in",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_pythagorean_theorem",
+          "target": "concept_non_euclidean_geometry",
+          "relation": "contradicts",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_pythagorean_theorem",
+          "target": "concept_right_triangle",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_pythagorean_theorem",
+          "target": "concept_distance_formula",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "cross_subdomain"
+        },
+        {
+          "source": "concept_pythagorean_theorem",
+          "target": "pattern_pythagorean_theorem_application",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_unit_circle",
+          "target": "concept_trigonometric_functions_extension",
+          "relation": "supports",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_unit_circle",
+          "target": "concept_sine_function",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_unit_circle",
+          "target": "concept_cosine_function",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_unit_circle",
+          "target": "concept_pythagorean_theorem",
+          "relation": "implements",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_inclined_plane_analysis",
+          "target": "concept_gravity_decomposition",
+          "relation": "utilizes",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_inclined_plane_analysis",
+          "target": "concept_force",
+          "relation": "depends_on",
+          "weight": 0.97,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_inclined_plane_analysis",
+          "target": "concept_normal_force",
+          "relation": "depends_on",
+          "weight": 0.97,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_inclined_plane_analysis",
+          "target": "pattern_newtons_second_law",
+          "relation": "depends_on",
+          "weight": 0.97,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_right_triangle",
+          "target": "concept_pythagorean_theorem",
+          "relation": "applies_to",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_right_triangle",
+          "target": "concept_pythagorean_theorem",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_right_triangle",
+          "target": "concept_triangle_angle_sum",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_angle_measurement_systems",
+          "target": "concept_radians",
+          "relation": "includes",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_angle_measurement_systems",
+          "target": "concept_sine_function",
+          "relation": "used_in",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_angle_measurement_systems",
+          "target": "concept_cosine_function",
+          "relation": "used_in",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_angle_measurement_systems",
+          "target": "concept_degrees",
+          "relation": "includes",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_line_equation_3d",
+          "target": "concept_three_dimensional_vector",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_line_equation_3d",
+          "target": "concept_vector_addition",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_line_equation_3d",
+          "target": "concept_scalar_multiplication",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_line_equation_3d",
+          "target": "concept_plane_equation_3d",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_basis_vectors",
+          "target": "concept_linear_independence",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_basis_vectors",
+          "target": "concept_linear_span",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_basis_vectors",
+          "target": "concept_cartesian_coordinate_system",
+          "relation": "implements",
+          "weight": 0.8075,
+          "bridge_tier": "cross_subdomain"
+        },
+        {
+          "source": "concept_basis_vectors",
+          "target": "concept_standard_basis",
+          "relation": "example_of",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_combination",
+          "target": "concept_linear_span",
+          "relation": "constructs",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_cartesian_coordinate_system",
+          "target": "concept_distance_formula",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_cartesian_coordinate_system",
+          "target": "concept_unit_circle",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "cross_subdomain"
+        },
+        {
+          "source": "concept_n_dimensional_angle",
+          "target": "concept_cauchy_schwarz_inequality",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_n_dimensional_angle",
+          "target": "concept_dot_product",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_n_dimensional_angle",
+          "target": "concept_orthogonal_vectors",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_n_dimensional_angle",
+          "target": "pattern_vector_projection",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_plane_equation_3d",
+          "target": "concept_orthogonal_vectors",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_plane_equation_3d",
+          "target": "concept_dot_product",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_plane_equation_3d",
+          "target": "concept_line_equation_3d",
+          "relation": "similar_to",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_non_euclidean_geometry",
+          "target": "concept_triangle_angle_sum",
+          "relation": "contradicts",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_distance_formula",
+          "target": "concept_cartesian_coordinate_system",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_distance_formula",
+          "target": "concept_pythagorean_theorem",
+          "relation": "implements",
+          "weight": 0.85,
+          "bridge_tier": "cross_subdomain"
+        },
+        {
+          "source": "pattern_pythagorean_theorem_application",
+          "target": "concept_pythagorean_theorem",
+          "relation": "implements",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_sine_function",
+          "target": "pattern_inclined_plane_analysis",
+          "relation": "implements",
+          "weight": 0.8075,
+          "bridge_tier": "cross_pillar"
+        },
+        {
+          "source": "concept_sine_function",
+          "target": "concept_right_triangle",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_sine_function",
+          "target": "concept_angle_measurement_systems",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_sine_function",
+          "target": "concept_unit_circle",
+          "relation": "similar_to",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_triangle_angle_sum",
+          "target": "concept_angle_measurement_systems",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_triangle_angle_sum",
+          "target": "concept_right_triangle",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_three_dimensional_vector",
+          "target": "concept_two_dimensional_vector",
+          "relation": "similar_to",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_span",
+          "target": "concept_linear_combination",
+          "relation": "includes",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_span",
+          "target": "concept_basis_vectors",
+          "relation": "used_in",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_span",
+          "target": "concept_vector_addition",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_span",
+          "target": "concept_scalar_multiplication",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_cauchy_schwarz_inequality",
+          "target": "concept_dot_product",
+          "relation": "bounds",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_cauchy_schwarz_inequality",
+          "target": "concept_vector_magnitude",
+          "relation": "involves",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_cauchy_schwarz_inequality",
+          "target": "concept_dot_product",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_cauchy_schwarz_inequality",
+          "target": "concept_vector_magnitude",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_cauchy_schwarz_inequality",
+          "target": "concept_n_dimensional_angle",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        }
+      ],
+      "edges_used_count": 122,
+      "compute_time_seconds": 62.742,
+      "errors": [],
+      "extracted_value": null,
+      "passes_numeric_check": null,
+      "scoring_method": "none",
+      "extracted_unit": null,
+      "unit_match": null
+    },
+    {
+      "id": "MECH-Q4",
+      "category": "MECH",
+      "topic": "Causal chain reasoning",
+      "question_text": "What two physical quantities together determine the acceleration produced by a given net force, and what is the relationship between them?",
+      "is_numeric": false,
+      "answer_text": "The two physical quantities that determine the acceleration produced by a given net force are **Force** and **Mass**. According to Newton's Second Law of Motion, the relationship between them is defined as:\n\n\\[ \\text{Acceleration} = \\frac{\\text{Force}}{\\text{Mass}} \\]\n\nThis means that for a given net force, the acceleration will be directly proportional to the force applied and inversely proportional to the mass of the object.\n\n### Final Answer\n```yaml\nvalue: F/m\nunit: \"m/s²\"\n```\n\nIn this relationship, when Force (F) is constant, an increase in Mass (m) leads to a decrease in Acceleration (a), as shown by the equation \\( a = \\frac{F}{m} \\).",
+      "intent": "computation",
+      "entry_nodes": [
+        "concept_force",
+        "concept_linear_momentum",
+        "concept_mass",
+        "pattern_newtons_second_law"
+      ],
+      "trace_edges": [
+        {
+          "source": "concept_force",
+          "target": "concept_acceleration",
+          "relation": "causes",
+          "weight": 1.0,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_force",
+          "target": "pattern_newtons_second_law",
+          "relation": "part_of",
+          "weight": 0.99,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_momentum",
+          "target": "concept_conservation_of_momentum",
+          "relation": "is conserved by",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_momentum",
+          "target": "concept_scalar_multiplication",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "cross_pillar"
+        },
+        {
+          "source": "concept_linear_momentum",
+          "target": "concept_force",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_mass",
+          "target": "pattern_newtons_second_law",
+          "relation": "used_in",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_mass",
+          "target": "concept_acceleration",
+          "relation": "decreases",
+          "weight": 0.95,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_mass",
+          "target": "pattern_newtons_second_law",
+          "relation": "part_of",
+          "weight": 0.99,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_newtons_second_law",
+          "target": "concept_force",
+          "relation": "defines",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_newtons_second_law",
+          "target": "concept_momentum",
+          "relation": "involves",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_newtons_second_law",
+          "target": "concept_rate_of_change",
+          "relation": "involves",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_newtons_second_law",
+          "target": "pattern_free_body_diagram",
+          "relation": "enables",
+          "weight": 0.98,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_newtons_second_law",
+          "target": "concept_unit_consistency_failure",
+          "relation": "prevents",
+          "weight": 0.88,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_acceleration",
+          "target": "concept_force",
+          "relation": "depends_on",
+          "weight": 0.98,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_acceleration",
+          "target": "concept_mass",
+          "relation": "depends_on",
+          "weight": 0.98,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_scalar_multiplication",
+          "target": "concept_unit_vector",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_scalar_multiplication",
+          "target": "concept_linear_independence",
+          "relation": "used_in",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_free_body_diagram",
+          "target": "pattern_newtons_second_law",
+          "relation": "enables",
+          "weight": 0.95,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_unit_consistency_failure",
+          "target": "failure_unit_mismatch",
+          "relation": "causes",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_unit_vector",
+          "target": "concept_line_equation_3d",
+          "relation": "defines",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_unit_vector",
+          "target": "concept_vector_magnitude",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_unit_vector",
+          "target": "concept_basis_vectors",
+          "relation": "used_in",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_independence",
+          "target": "concept_linear_combination",
+          "relation": "prevents",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_independence",
+          "target": "concept_scalar_multiplication",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_independence",
+          "target": "concept_vector_addition",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_line_equation_3d",
+          "target": "concept_three_dimensional_vector",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_line_equation_3d",
+          "target": "concept_vector_addition",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_line_equation_3d",
+          "target": "concept_scalar_multiplication",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_line_equation_3d",
+          "target": "concept_plane_equation_3d",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_vector_magnitude",
+          "target": "concept_pythagorean_theorem",
+          "relation": "implements",
+          "weight": 0.85,
+          "bridge_tier": "cross_subdomain"
+        },
+        {
+          "source": "concept_vector_magnitude",
+          "target": "concept_dot_product",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_vector_magnitude",
+          "target": "concept_unit_vector",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_basis_vectors",
+          "target": "concept_linear_independence",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_basis_vectors",
+          "target": "concept_linear_span",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_basis_vectors",
+          "target": "concept_cartesian_coordinate_system",
+          "relation": "implements",
+          "weight": 0.8075,
+          "bridge_tier": "cross_subdomain"
+        },
+        {
+          "source": "concept_basis_vectors",
+          "target": "concept_standard_basis",
+          "relation": "example_of",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_combination",
+          "target": "concept_linear_span",
+          "relation": "constructs",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_vector_addition",
+          "target": "concept_two_dimensional_vector",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_vector_addition",
+          "target": "pattern_newtons_second_law",
+          "relation": "implements",
+          "weight": 0.8075,
+          "bridge_tier": "cross_pillar"
+        },
+        {
+          "source": "concept_three_dimensional_vector",
+          "target": "concept_two_dimensional_vector",
+          "relation": "similar_to",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_plane_equation_3d",
+          "target": "concept_dot_product",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_plane_equation_3d",
+          "target": "concept_line_equation_3d",
+          "relation": "similar_to",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_dot_product",
+          "target": "concept_vector_magnitude",
+          "relation": "geometrically_represents",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_dot_product",
+          "target": "concept_vector_magnitude",
+          "relation": "depends_on",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_span",
+          "target": "concept_linear_combination",
+          "relation": "includes",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_span",
+          "target": "concept_basis_vectors",
+          "relation": "used_in",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_span",
+          "target": "concept_vector_addition",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_span",
+          "target": "concept_scalar_multiplication",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_two_dimensional_vector",
+          "target": "concept_cartesian_coordinate_system",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "cross_subdomain"
+        },
+        {
+          "source": "concept_two_dimensional_vector",
+          "target": "concept_vector_magnitude",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        }
+      ],
+      "edges_used_count": 50,
+      "compute_time_seconds": 38.964,
+      "errors": [],
+      "extracted_value": null,
+      "passes_numeric_check": null,
+      "scoring_method": "none",
+      "extracted_unit": null,
+      "unit_match": null
+    },
+    {
+      "id": "MECH-Q5",
+      "category": "MECH",
+      "topic": "Dimensional reasoning / unit failure",
+      "question_text": "A student calculates F = 5 kg times 10 ft/s² and reports the answer as 50 N. Is this correct? If not, why not, and what is the correct value?",
+      "is_numeric": false,
+      "answer_text": "The student incorrectly used mixed units (kg and ft/s²) in their calculation. To compute force correctly, both mass and acceleration must be in consistent unit systems. Converting 10 ft/s² to m/s² gives approximately 3.048 m/s². Multiplying this by the mass of 5 kg yields a correct force of 15.24 N.\n\n### Final Answer\n```yaml\nvalue: 15.24\nunit: \"N\"\n```",
+      "intent": "mechanism",
+      "entry_nodes": [
+        "pattern_kinematic_equations",
+        "concept_acceleration",
+        "concept_force",
+        "concept_normal_force",
+        "concept_linear_momentum",
+        "concept_mass",
+        "pattern_newtons_second_law"
+      ],
+      "trace_edges": [
+        {
+          "source": "concept_force",
+          "target": "concept_acceleration",
+          "relation": "causes",
+          "weight": 1.0,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_mass",
+          "target": "concept_acceleration",
+          "relation": "decreases",
+          "weight": 0.95,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_kinetic_friction",
+          "target": "concept_acceleration",
+          "relation": "decreases",
+          "weight": 0.92,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_acceleration",
+          "target": "concept_force",
+          "relation": "depends_on",
+          "weight": 0.98,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_acceleration",
+          "target": "concept_mass",
+          "relation": "depends_on",
+          "weight": 0.98,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_newtons_second_law",
+          "target": "concept_force",
+          "relation": "defines",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_work",
+          "target": "concept_force",
+          "relation": "calculated_as_dot_product_with",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_work_energy_theorem",
+          "target": "concept_force",
+          "relation": "involves",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_inclined_plane_analysis",
+          "target": "concept_force",
+          "relation": "depends_on",
+          "weight": 0.97,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_force",
+          "target": "pattern_newtons_second_law",
+          "relation": "part_of",
+          "weight": 0.99,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_momentum",
+          "target": "concept_force",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_momentum",
+          "target": "concept_conservation_of_momentum",
+          "relation": "is conserved by",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_momentum",
+          "target": "concept_scalar_multiplication",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "cross_pillar"
+        },
+        {
+          "source": "concept_mass",
+          "target": "pattern_newtons_second_law",
+          "relation": "used_in",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_mass",
+          "target": "pattern_newtons_second_law",
+          "relation": "part_of",
+          "weight": 0.99,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_kinetic_friction",
+          "target": "concept_normal_force",
+          "relation": "opposes",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_normal_force",
+          "target": "pattern_newtons_second_law",
+          "relation": "example_of",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_static_friction",
+          "target": "concept_normal_force",
+          "relation": "depends_on",
+          "weight": 0.97,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_kinetic_friction",
+          "target": "concept_normal_force",
+          "relation": "depends_on",
+          "weight": 0.97,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_inclined_plane_analysis",
+          "target": "concept_normal_force",
+          "relation": "depends_on",
+          "weight": 0.97,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_normal_force",
+          "target": "concept_kinetic_friction",
+          "relation": "enables",
+          "weight": 0.97,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_normal_force",
+          "target": "concept_static_friction",
+          "relation": "enables",
+          "weight": 0.97,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_dot_product",
+          "target": "concept_normal_force",
+          "relation": "enables",
+          "weight": 0.765,
+          "bridge_tier": "cross_pillar"
+        },
+        {
+          "source": "pattern_kinematic_equations",
+          "target": "concept_constant_acceleration",
+          "relation": "requires",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_kinematic_equations",
+          "target": "concept_scalar_multiplication",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "cross_pillar"
+        },
+        {
+          "source": "pattern_kinematic_equations",
+          "target": "concept_vector_addition",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "cross_pillar"
+        },
+        {
+          "source": "pattern_kinematic_equations",
+          "target": "concept_projectile_motion",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_projectile_motion",
+          "target": "pattern_kinematic_equations",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_newtons_second_law",
+          "target": "concept_momentum",
+          "relation": "involves",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_newtons_second_law",
+          "target": "concept_rate_of_change",
+          "relation": "involves",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_static_friction",
+          "target": "pattern_newtons_second_law",
+          "relation": "example_of",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_projectile_motion",
+          "target": "pattern_newtons_second_law",
+          "relation": "analyzed_by",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_inclined_plane_analysis",
+          "target": "pattern_newtons_second_law",
+          "relation": "depends_on",
+          "weight": 0.97,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_work_energy_theorem",
+          "target": "pattern_newtons_second_law",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_newtons_second_law",
+          "target": "pattern_free_body_diagram",
+          "relation": "enables",
+          "weight": 0.98,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_newtons_second_law",
+          "target": "concept_unit_consistency_failure",
+          "relation": "prevents",
+          "weight": 0.88,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_free_body_diagram",
+          "target": "pattern_newtons_second_law",
+          "relation": "enables",
+          "weight": 0.95,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_vector_addition",
+          "target": "pattern_newtons_second_law",
+          "relation": "implements",
+          "weight": 0.8075,
+          "bridge_tier": "cross_pillar"
+        },
+        {
+          "source": "concept_kinetic_friction",
+          "target": "concept_friction_coefficient",
+          "relation": "calculated_by",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_static_friction",
+          "target": "concept_kinetic_friction",
+          "relation": "contradicts",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_work_energy_theorem",
+          "target": "concept_kinetic_energy",
+          "relation": "defines_change_in",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_work_energy_theorem",
+          "target": "concept_dot_product",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "cross_pillar"
+        },
+        {
+          "source": "pattern_inclined_plane_analysis",
+          "target": "concept_gravity_decomposition",
+          "relation": "utilizes",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_cosine_function",
+          "target": "pattern_inclined_plane_analysis",
+          "relation": "implements",
+          "weight": 0.8075,
+          "bridge_tier": "cross_pillar"
+        },
+        {
+          "source": "concept_sine_function",
+          "target": "pattern_inclined_plane_analysis",
+          "relation": "implements",
+          "weight": 0.8075,
+          "bridge_tier": "cross_pillar"
+        },
+        {
+          "source": "concept_vector_subspace",
+          "target": "concept_scalar_multiplication",
+          "relation": "closed_under",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_span",
+          "target": "concept_scalar_multiplication",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_independence",
+          "target": "concept_scalar_multiplication",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_eigenvalue",
+          "target": "concept_scalar_multiplication",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_scalar_multiplication",
+          "target": "concept_unit_vector",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_scalar_multiplication",
+          "target": "concept_linear_independence",
+          "relation": "used_in",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_line_equation_3d",
+          "target": "concept_scalar_multiplication",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_vector_subspace",
+          "target": "concept_scalar_multiplication",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_transformation",
+          "target": "concept_scalar_multiplication",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_vector_space",
+          "target": "concept_scalar_multiplication",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_cauchy_schwarz_inequality",
+          "target": "concept_dot_product",
+          "relation": "bounds",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_dot_product",
+          "target": "concept_vector_magnitude",
+          "relation": "geometrically_represents",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_dot_product",
+          "target": "concept_vector_magnitude",
+          "relation": "depends_on",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_cosine_function",
+          "target": "concept_dot_product",
+          "relation": "implements",
+          "weight": 0.8075,
+          "bridge_tier": "cross_subdomain"
+        },
+        {
+          "source": "concept_plane_equation_3d",
+          "target": "concept_dot_product",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_n_dimensional_angle",
+          "target": "concept_dot_product",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_matrix_transpose",
+          "target": "concept_dot_product",
+          "relation": "enables",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_vector_magnitude",
+          "target": "concept_dot_product",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_cauchy_schwarz_inequality",
+          "target": "concept_dot_product",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_dot_product",
+          "target": "pattern_vector_projection",
+          "relation": "enables",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_dot_product",
+          "target": "concept_cosine_function",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "cross_subdomain"
+        },
+        {
+          "source": "concept_scalar_projection",
+          "target": "concept_dot_product",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_vector_projection",
+          "target": "concept_dot_product",
+          "relation": "implements",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_n_dimensional_space",
+          "target": "concept_dot_product",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_matrix_multiplication",
+          "target": "concept_dot_product",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_orthogonal_vectors",
+          "target": "concept_dot_product",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_vector_space",
+          "target": "concept_vector_addition",
+          "relation": "supports",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_vector_subspace",
+          "target": "concept_vector_addition",
+          "relation": "closed_under",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_span",
+          "target": "concept_vector_addition",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_independence",
+          "target": "concept_vector_addition",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_vector_addition",
+          "target": "concept_two_dimensional_vector",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_line_equation_3d",
+          "target": "concept_vector_addition",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_vector_subspace",
+          "target": "concept_vector_addition",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_transformation",
+          "target": "concept_vector_addition",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_vector_space",
+          "target": "concept_vector_addition",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_projectile_motion",
+          "target": "concept_orthogonal_vectors",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "cross_pillar"
+        },
+        {
+          "source": "concept_unit_consistency_failure",
+          "target": "failure_unit_mismatch",
+          "relation": "causes",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_cosine_function",
+          "target": "concept_unit_circle",
+          "relation": "generalizes_to",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_angle_measurement_systems",
+          "target": "concept_cosine_function",
+          "relation": "used_in",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_unit_circle",
+          "target": "concept_cosine_function",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_cosine_function",
+          "target": "concept_right_triangle",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_cosine_function",
+          "target": "concept_angle_measurement_systems",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_tangent_function",
+          "target": "concept_cosine_function",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_law_of_cosines",
+          "target": "concept_cosine_function",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_polar_form_of_a_complex_number",
+          "target": "concept_cosine_function",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "cross_subdomain"
+        },
+        {
+          "source": "concept_eulers_formula",
+          "target": "concept_cosine_function",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "cross_subdomain"
+        },
+        {
+          "source": "concept_sine_function",
+          "target": "concept_tangent_function",
+          "relation": "ratio_of",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_similar_triangles",
+          "target": "concept_sine_function",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "cross_subdomain"
+        },
+        {
+          "source": "concept_area_of_triangle",
+          "target": "concept_sine_function",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "cross_subdomain"
+        },
+        {
+          "source": "concept_angle_measurement_systems",
+          "target": "concept_sine_function",
+          "relation": "used_in",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_unit_circle",
+          "target": "concept_sine_function",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_hypotenuse",
+          "target": "concept_sine_function",
+          "relation": "used_in",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_sine_function",
+          "target": "concept_right_triangle",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_sine_function",
+          "target": "concept_angle_measurement_systems",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_sine_function",
+          "target": "concept_unit_circle",
+          "relation": "similar_to",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_law_of_sines",
+          "target": "concept_sine_function",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_tangent_function",
+          "target": "concept_sine_function",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_cross_product",
+          "target": "concept_sine_function",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "cross_subdomain"
+        },
+        {
+          "source": "concept_polar_form_of_a_complex_number",
+          "target": "concept_sine_function",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "cross_subdomain"
+        },
+        {
+          "source": "concept_eulers_formula",
+          "target": "concept_sine_function",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "cross_subdomain"
+        },
+        {
+          "source": "concept_vector_subspace",
+          "target": "concept_vector_space",
+          "relation": "is_a_subset_of",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_vector_subspace",
+          "target": "concept_zero_vector",
+          "relation": "contains",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_span",
+          "target": "concept_vector_subspace",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_vector_subspace",
+          "target": "concept_vector_space",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_vector_subspace",
+          "target": "concept_linear_span",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_orthogonal_complement",
+          "target": "concept_vector_subspace",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_eigenvector",
+          "target": "concept_vector_subspace",
+          "relation": "depends_on",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_vector_space",
+          "target": "concept_vector_subspace",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_kernel_and_image",
+          "target": "concept_vector_subspace",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_combination",
+          "target": "concept_linear_span",
+          "relation": "constructs",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_span",
+          "target": "concept_linear_combination",
+          "relation": "includes",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_span",
+          "target": "concept_basis_vectors",
+          "relation": "used_in",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_span",
+          "target": "concept_vector_space",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_basis_vectors",
+          "target": "concept_linear_span",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_kernel_and_image",
+          "target": "concept_linear_span",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_independence",
+          "target": "concept_linear_combination",
+          "relation": "prevents",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_matrix_diagonalization",
+          "target": "concept_linear_independence",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_basis_vectors",
+          "target": "concept_linear_independence",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_2x2_determinant",
+          "target": "concept_linear_independence",
+          "relation": "used_in",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_characteristic_polynomial",
+          "target": "concept_eigenvalue",
+          "relation": "defines",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_eigenvalue",
+          "target": "concept_eigenvector",
+          "relation": "associated_with",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_eigenvalue",
+          "target": "concept_characteristic_polynomial",
+          "relation": "root_of",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_eigenvector",
+          "target": "concept_eigenvalue",
+          "relation": "preserved_by",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_eigenvalue",
+          "target": "concept_eigenvector",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_matrix_diagonalization",
+          "target": "concept_eigenvalue",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_characteristic_polynomial",
+          "target": "concept_eigenvalue",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_unit_vector",
+          "target": "concept_line_equation_3d",
+          "relation": "defines",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_vector",
+          "target": "concept_unit_vector",
+          "relation": "derives",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_vector_magnitude",
+          "target": "concept_unit_vector",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_orthonormality",
+          "target": "concept_unit_vector",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_vector_projection",
+          "target": "concept_unit_vector",
+          "relation": "depends_on",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_unit_vector",
+          "target": "concept_vector_magnitude",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_unit_vector",
+          "target": "concept_basis_vectors",
+          "relation": "used_in",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_anchor_point",
+          "target": "concept_line_equation_3d",
+          "relation": "defines",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_parametric_form",
+          "target": "concept_line_equation_3d",
+          "relation": "represents",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_vector_form",
+          "target": "concept_line_equation_3d",
+          "relation": "represents",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_plane_equation_3d",
+          "target": "concept_line_equation_3d",
+          "relation": "similar_to",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_line_equation_3d",
+          "target": "concept_three_dimensional_vector",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_line_equation_3d",
+          "target": "concept_plane_equation_3d",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_transformation",
+          "target": "concept_matrix",
+          "relation": "represents",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_determinant",
+          "target": "concept_linear_transformation",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_transformation",
+          "target": "concept_vector_space",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_eigenvector",
+          "target": "concept_linear_transformation",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_rank_nullity_theorem",
+          "target": "concept_linear_transformation",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_kernel_and_image",
+          "target": "concept_linear_transformation",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_algebra",
+          "target": "concept_vector_space",
+          "relation": "includes",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_vector_space",
+          "target": "concept_vector_magnitude",
+          "relation": "supports",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_vector_space",
+          "target": "pattern_vector_projection",
+          "relation": "supports",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_orthogonal_complement",
+          "target": "concept_vector_space",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_n_dimensional_space",
+          "target": "concept_vector_space",
+          "relation": "implements",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_cauchy_schwarz_inequality",
+          "target": "concept_vector_magnitude",
+          "relation": "involves",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_cauchy_schwarz_inequality",
+          "target": "concept_linear_dependency",
+          "relation": "equals_condition",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_n_dimensional_angle",
+          "target": "concept_cauchy_schwarz_inequality",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_cauchy_schwarz_inequality",
+          "target": "concept_vector_magnitude",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_cauchy_schwarz_inequality",
+          "target": "concept_n_dimensional_angle",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_vector_magnitude",
+          "target": "concept_pythagorean_theorem",
+          "relation": "implements",
+          "weight": 0.85,
+          "bridge_tier": "cross_subdomain"
+        },
+        {
+          "source": "concept_two_dimensional_vector",
+          "target": "concept_vector_magnitude",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_scalar_projection",
+          "target": "concept_vector_magnitude",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_normal_vector",
+          "target": "concept_plane_equation_3d",
+          "relation": "defines",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_point_on_plane",
+          "target": "concept_plane_equation_3d",
+          "relation": "defines",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_plane_equation_3d",
+          "target": "concept_orthogonal_vectors",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_orthogonal_vectors",
+          "target": "concept_plane_equation_3d",
+          "relation": "used_in",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_orthogonal_vectors",
+          "target": "concept_n_dimensional_angle",
+          "relation": "defines",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_n_dimensional_angle",
+          "target": "concept_orthogonal_vectors",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_n_dimensional_angle",
+          "target": "pattern_vector_projection",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_matrix_multiplication",
+          "target": "concept_matrix_transpose",
+          "relation": "non-commutative_property",
+          "weight": 0.7224999999999999,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_matrix_transpose",
+          "target": "concept_matrix",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_matrix_transpose",
+          "target": "concept_matrix_transpose",
+          "relation": "involutive_property",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_orthogonal_complement",
+          "target": "pattern_vector_projection",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_scalar_projection",
+          "target": "pattern_vector_projection",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_orthogonal_complement",
+          "target": "concept_n_dimensional_space",
+          "relation": "dimension_sum",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_characteristic_polynomial",
+          "target": "concept_n_dimensional_space",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_rank_nullity_theorem",
+          "target": "concept_n_dimensional_space",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_n_dimensional_space",
+          "target": "concept_three_dimensional_vector",
+          "relation": "similar_to",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_imaginary_unit",
+          "target": "pattern_matrix_multiplication",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_matrix",
+          "target": "pattern_matrix_multiplication",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_matrix_multiplication",
+          "target": "concept_matrix",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_orthonormality",
+          "target": "concept_orthogonal_vectors",
+          "relation": "includes",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_orthonormality",
+          "target": "concept_orthogonal_vectors",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_orthogonal_complement",
+          "target": "concept_orthogonal_vectors",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_two_dimensional_vector",
+          "target": "concept_cartesian_coordinate_system",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "cross_subdomain"
+        },
+        {
+          "source": "concept_three_dimensional_vector",
+          "target": "concept_two_dimensional_vector",
+          "relation": "similar_to",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_complex_number",
+          "target": "concept_two_dimensional_vector",
+          "relation": "similar_to",
+          "weight": 0.8075,
+          "bridge_tier": "cross_subdomain"
+        },
+        {
+          "source": "concept_unit_circle",
+          "target": "concept_trigonometric_functions_extension",
+          "relation": "supports",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_circle_equation",
+          "target": "concept_unit_circle",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "cross_subdomain"
+        },
+        {
+          "source": "concept_cartesian_coordinate_system",
+          "target": "concept_unit_circle",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "cross_subdomain"
+        },
+        {
+          "source": "concept_unit_circle",
+          "target": "concept_pythagorean_theorem",
+          "relation": "implements",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_angle_measurement_systems",
+          "target": "concept_radians",
+          "relation": "includes",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_triangle_angle_sum",
+          "target": "concept_angle_measurement_systems",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_tangent_function",
+          "target": "concept_angle_measurement_systems",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_angle_measurement_systems",
+          "target": "concept_degrees",
+          "relation": "includes",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_right_triangle",
+          "target": "concept_pythagorean_theorem",
+          "relation": "applies_to",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_hypotenuse",
+          "target": "concept_right_triangle",
+          "relation": "part_of",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_triangle_angle_sum",
+          "target": "concept_right_triangle",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_right_triangle",
+          "target": "concept_pythagorean_theorem",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_right_triangle",
+          "target": "concept_triangle_angle_sum",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_pythagorean_theorem",
+          "target": "concept_right_triangle",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_law_of_cosines",
+          "target": "concept_hypotenuse",
+          "relation": "special_case",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_law_of_cosines",
+          "target": "concept_law_of_sines",
+          "relation": "complementary",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_law_of_cosines",
+          "target": "concept_pythagorean_theorem",
+          "relation": "similar_to",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_modulus",
+          "target": "concept_polar_form_of_a_complex_number",
+          "relation": "used_in",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_polar_form_of_a_complex_number",
+          "target": "concept_modulus",
+          "relation": "uses",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_polar_form_of_a_complex_number",
+          "target": "concept_complex_number",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_polar_form_of_a_complex_number",
+          "target": "pattern_complex_multiplication",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_eulers_formula",
+          "target": "concept_polar_form_of_a_complex_number",
+          "relation": "similar_to",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_eulers_formula",
+          "target": "concept_complex_number",
+          "relation": "connects",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_eulers_identity",
+          "target": "concept_eulers_formula",
+          "relation": "special_case_of",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_roots_of_unity",
+          "target": "concept_eulers_formula",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_eulers_formula",
+          "target": "pattern_complex_multiplication",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_geometric_similarity",
+          "target": "concept_similar_triangles",
+          "relation": "involves",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_similar_triangles",
+          "target": "concept_triangle_angle_sum",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "cross_subdomain"
+        },
+        {
+          "source": "concept_base_height",
+          "target": "concept_area_of_triangle",
+          "relation": "calculates",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_cross_product_formula",
+          "target": "concept_area_of_triangle",
+          "relation": "calculates",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_herons_formula",
+          "target": "concept_area_of_triangle",
+          "relation": "calculates",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_area_of_triangle",
+          "target": "concept_cartesian_coordinate_system",
+          "relation": "depends_on",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_pythagorean_theorem_application",
+          "target": "concept_hypotenuse",
+          "relation": "depends_on",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_law_of_sines",
+          "target": "concept_triangle_angle_sum",
+          "relation": "depends_on",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_three_dimensional_vector",
+          "target": "concept_cross_product",
+          "relation": "used_in",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_2x2_determinant",
+          "target": "concept_cross_product",
+          "relation": "similar_to",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_cross_product",
+          "target": "concept_three_dimensional_vector",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_matrix_diagonalization",
+          "target": "concept_eigenvector",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_eigenvector",
+          "target": "concept_square_matrix",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_eigenvector",
+          "target": "concept_matrix_diagonalization",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_rank_nullity_theorem",
+          "target": "concept_kernel_and_image",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_basis",
+          "target": "concept_basis_vectors",
+          "relation": "composed_of",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_matrix_diagonalization",
+          "target": "concept_basis_vectors",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_orthonormality",
+          "target": "concept_basis_vectors",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_basis_vectors",
+          "target": "concept_cartesian_coordinate_system",
+          "relation": "implements",
+          "weight": 0.8075,
+          "bridge_tier": "cross_subdomain"
+        },
+        {
+          "source": "concept_rank_nullity_theorem",
+          "target": "concept_basis_vectors",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_basis_vectors",
+          "target": "concept_standard_basis",
+          "relation": "example_of",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_matrix_diagonalization",
+          "target": "concept_matrix_inverse",
+          "relation": "requires",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_square_matrix",
+          "target": "concept_2x2_determinant",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_determinant",
+          "target": "concept_2x2_determinant",
+          "relation": "similar_to",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_matrix_inverse",
+          "target": "concept_2x2_determinant",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_2x2_determinant",
+          "target": "concept_square_matrix",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_characteristic_polynomial",
+          "target": "concept_determinant",
+          "relation": "utilizes",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_characteristic_polynomial",
+          "target": "concept_identity_matrix",
+          "relation": "involves",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_determinant",
+          "target": "concept_characteristic_polynomial",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_characteristic_polynomial",
+          "target": "concept_determinant",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_system",
+          "target": "concept_matrix",
+          "relation": "represents",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_square_matrix",
+          "target": "concept_matrix",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_matrix",
+          "target": "concept_square_matrix",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_row_echelon_form",
+          "target": "concept_matrix",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_system",
+          "target": "concept_matrix",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_cramers_rule",
+          "target": "concept_determinant",
+          "relation": "requires",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_determinant",
+          "target": "failure_singular_matrix",
+          "relation": "causes",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_2x2_matrix_determinant",
+          "target": "concept_determinant",
+          "relation": "specific_case",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_laplace_expansion",
+          "target": "concept_determinant",
+          "relation": "method",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_gaussian_elimination",
+          "target": "concept_determinant",
+          "relation": "method",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_determinant",
+          "target": "concept_matrix_inverse",
+          "relation": "enables",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_determinant",
+          "target": "failure_non_invertible_matrix",
+          "relation": "causes",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_cramers_rule",
+          "target": "concept_determinant",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_determinant",
+          "target": "concept_square_matrix",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_determinant",
+          "target": "concept_determinant",
+          "relation": "indicates",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_algebra",
+          "target": "concept_linear_mapping",
+          "relation": "includes",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_pythagorean_theorem",
+          "target": "concept_non_euclidean_geometry",
+          "relation": "contradicts",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_distance_formula",
+          "target": "concept_pythagorean_theorem",
+          "relation": "implements",
+          "weight": 0.85,
+          "bridge_tier": "cross_subdomain"
+        },
+        {
+          "source": "pattern_pythagorean_theorem_application",
+          "target": "concept_pythagorean_theorem",
+          "relation": "implements",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_euclidean_geometry",
+          "target": "concept_pythagorean_theorem",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_pythagorean_theorem",
+          "target": "concept_distance_formula",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "cross_subdomain"
+        },
+        {
+          "source": "concept_pythagorean_theorem",
+          "target": "pattern_pythagorean_theorem_application",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_imaginary_unit",
+          "target": "concept_complex_number",
+          "relation": "component_of",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_complex_number",
+          "target": "concept_imaginary_unit",
+          "relation": "contains",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_imaginary_unit",
+          "target": "concept_square_matrix",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_imaginary_unit",
+          "target": "concept_matrix_inverse",
+          "relation": "used_in",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_complex_number",
+          "target": "concept_imaginary_unit",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_complex_multiplication",
+          "target": "concept_imaginary_unit",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_midpoint_formula",
+          "target": "concept_cartesian_coordinate_system",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_cartesian_coordinate_system",
+          "target": "concept_distance_formula",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_distance_formula",
+          "target": "concept_cartesian_coordinate_system",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_complex_plane",
+          "target": "concept_cartesian_coordinate_system",
+          "relation": "similar_to",
+          "weight": 0.8075,
+          "bridge_tier": "cross_subdomain"
+        },
+        {
+          "source": "concept_complex_analysis",
+          "target": "concept_complex_number",
+          "relation": "involves",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_complex_plane",
+          "target": "concept_complex_number",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_complex_conjugate",
+          "target": "concept_complex_number",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_identity_matrix",
+          "target": "concept_complex_number",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_complex_multiplication",
+          "target": "concept_complex_number",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_midpoint_formula",
+          "target": "concept_circle_equation",
+          "relation": "used_in",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_circle_equation",
+          "target": "concept_distance_formula",
+          "relation": "implements",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_triangle_angle_sum",
+          "target": "concept_euclidean_geometry",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_non_euclidean_geometry",
+          "target": "concept_triangle_angle_sum",
+          "relation": "contradicts",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_roots_of_unity",
+          "target": "pattern_complex_multiplication",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_complex_conjugate",
+          "target": "pattern_complex_multiplication",
+          "relation": "used_in",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_cramers_rule",
+          "target": "concept_square_matrix",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_square_matrix",
+          "target": "concept_matrix_inverse",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_matrix_inverse",
+          "target": "concept_square_matrix",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_matrix_inverse",
+          "target": "concept_identity_matrix",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_identity_matrix",
+          "target": "concept_complex_plane",
+          "relation": "used_in",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_cramers_rule",
+          "target": "concept_linear_system",
+          "relation": "solves",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_cramers_rule",
+          "target": "concept_linear_system",
+          "relation": "implements",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_system",
+          "target": "pattern_gaussian_elimination",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_gaussian_elimination",
+          "target": "concept_linear_system",
+          "relation": "implements",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_gaussian_elimination",
+          "target": "concept_row_echelon_form",
+          "relation": "transforms_into",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_gaussian_elimination",
+          "target": "concept_row_echelon_form",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_euclidean_geometry",
+          "target": "concept_non_euclidean_geometry",
+          "relation": "contradicts",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_non_euclidean_geometry",
+          "target": "concept_euclidean_geometry",
+          "relation": "contradicts",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_complex_conjugate",
+          "target": "concept_complex_plane",
+          "relation": "reflects_across",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        }
+      ],
+      "edges_used_count": 301,
+      "compute_time_seconds": 65.309,
+      "errors": [],
+      "extracted_value": null,
+      "passes_numeric_check": null,
+      "scoring_method": "none",
+      "extracted_unit": null,
+      "unit_match": null
+    }
+  ]
+}
