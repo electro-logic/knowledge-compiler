@@ -20,7 +20,9 @@ from __future__ import annotations
 import re
 from typing import Any, Dict, Optional, Tuple
 
+import sympy
 import yaml
+from sympy.parsing.sympy_parser import parse_expr
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -112,21 +114,83 @@ def _extract_after_marker(answer: str, pattern: Optional[str]) -> Tuple[Optional
 # Public scoring API
 # ──────────────────────────────────────────────────────────────────────────────
 
-def _compare_units(expected_unit: Optional[str], extracted_unit: Optional[str]) -> str:
+# v7.11: tiered unit comparison
+# Tier 1: Unicode/whitespace/case normalization + plain string equality
+# Tier 2: SymPy structural equivalence (handles "m**3" vs "m³", "units*units" vs "units²")
+# Tier 3 (NOT in v7.11): full dimensional analysis (e.g. "N" == "kg*m/s**2") — deferred.
+_UNIT_NORMALIZATIONS = {
+    "²": "**2",
+    "³": "**3",
+    "⁴": "**4",
+    "·": "*",
+    "×": "*",
+    "−": "-",
+    "ω": "omega",
+    "θ": "theta",
+    "π": "pi",
+    "Ω": "Ohm",
+}
+
+_DIMENSIONLESS_TOKENS = {"dimensionless", "scalar", "units", "ratio"}
+
+
+def _normalize_unit_notation(s: str) -> str:
+    """Tier 1: Unicode → ASCII normalization + whitespace + case."""
+    if s is None:
+        return ""
+    out = s.strip()
+    for k, v in _UNIT_NORMALIZATIONS.items():
+        out = out.replace(k, v)
+    return out
+
+
+def _sympy_equivalent(a: str, b: str) -> bool:
+    """Tier 2: structural equivalence via SymPy parse + simplify.
+    Returns False on parse errors (caller falls back to string equality).
+    """
+    if not a or not b:
+        return a == b
+    try:
+        ea = parse_expr(a, evaluate=False)
+        eb = parse_expr(b, evaluate=False)
+        return sympy.simplify(ea - eb) == 0
+    except (SyntaxError, TypeError, ValueError, sympy.SympifyError):
+        return False
+
+
+def compare_units(expected_unit: Optional[str], extracted_unit: Optional[str]) -> str:
     """Returns one of: match | mismatch | expected_missing | extracted_missing.
 
-    String equality after .strip().lower(). WARN-only; never blocks pass/fail.
-    Treats empty string as "missing" because the corpus convention for
-    dimensionless values is unit: "" — and the rubric should not be expected
-    to populate something specifically for the dimensionless case.
+    v7.11 tiered comparison:
+      Tier 1: Unicode normalization + case-insensitive string equality.
+      Tier 2: SymPy structural equivalence (e.g. "m**3" == "m³").
+    Dimensionless tokens ("dimensionless", "scalar", "units", "ratio") match
+    against empty extracted because the LLM emits unit: "" for scalars.
+    WARN-only; never blocks pass/fail.
     """
-    eu = (expected_unit or "").strip().lower()
-    xu = (extracted_unit or "").strip().lower()
-    if not eu:
+    if expected_unit is None or str(expected_unit).strip() == "":
         return "expected_missing"
-    if not xu:
+    if extracted_unit is None or str(extracted_unit).strip() == "":
+        # Dimensionless rubric matches empty extracted from the LLM.
+        if str(expected_unit).strip().lower() in _DIMENSIONLESS_TOKENS:
+            return "match"
         return "extracted_missing"
-    return "match" if eu == xu else "mismatch"
+
+    # Tier 1: notation-normalized case-insensitive string equality.
+    na = _normalize_unit_notation(expected_unit).lower()
+    nb = _normalize_unit_notation(extracted_unit).lower()
+    if na == nb:
+        return "match"
+
+    # Tier 2: SymPy structural equivalence.
+    if _sympy_equivalent(na, nb):
+        return "match"
+
+    return "mismatch"
+
+
+# Back-compat alias for v7.10 callers.
+_compare_units = compare_units
 
 
 def score_numeric(q: Dict[str, Any]) -> Tuple[Optional[float], bool, str, Optional[str], Optional[str]]:
