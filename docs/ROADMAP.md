@@ -132,53 +132,15 @@ Originally scheduled as v7.6.1 + v7.6.2; merged after both turned out to require
 4. `bridge_tier` field on every `RelationEdge`, populated at link time. SQLite `edges.bridge_tier` column added via idempotent `ALTER`. Schema accepts it as optional.
 5. Multi-glossary loader: walks every `glossary.md`, derives a directory-based scope prefix, ingests each as a separate artifact.
 6. Root glossary cleanup: 53 → 3 entries (cross-cutting only); subdomain glossaries own everything else; demoted acronyms preserved as parenthesised entries plus atomic-file aliases.
-7. `si_unit` metadata field on `ConceptNode`. Optional, SymPy-parseable string. Twelve atomic files backfilled (6 mechanics, 6 timing). SQLite `nodes.si_unit` column added via idempotent `ALTER`. v7.10 / v7.11 will consume it.
+7. `si_unit` metadata field on `ConceptNode`. Optional, SymPy-parseable string. Twelve atomic files backfilled (6 mechanics, 6 timing). SQLite `nodes.si_unit` column added via idempotent `ALTER`. v7.10 (carryover unit normalization) / v7.12 (numeric guardrails) / v7.13 (equation nodes) will consume it.
 
 Migration: `python tools/cache_admin.py --recompile dataset_v7 && python main.py --path ./dataset_v7 --densify`.
 
 ---
 
-## v7.7 — Bridge-Aware Traversal (Phase 4)
+## v7.8 — Corpus Expansion (Phase 5, scoped down into smaller releases) — **needs renumbering**
 
-Make bridge edges first-class in the reasoner. This was the original plan and remains the highest-priority feature: the mechanics benchmark already shows entry-node retrieval over-reaching into the formal pillar (Q3 surfaces `concept_cartesian_coordinate_system` and `concept_unit_circle` for a kinetic-friction question). Bridge-aware decay closes that gap.
-
-### Planned work
-
-- **Three-tier `is_bridge` tagging at compile time.** Detect bridge depth on every `RelationEdge` and persist it in SQLite + the `.kir.json` artifact:
-  - `same_subdomain`: source and target share full `node_id` prefix through subdomain (e.g., `01.01.02.*` ↔ `01.01.02.*`).
-  - `cross_subdomain`: same pillar, different subdomain (e.g., the `roots_of_unity → unit_circle` edge in the new complex-analysis batch).
-  - `cross_pillar`: different pillars (e.g., `concept_sine_function → pattern_inclined_plane_analysis`).
-
-  This refines the original v7.6 binary `is_bridge` plan based on the complex-analysis batch findings.
-
-- **Tiered BFS decay.** Replace the uniform `0.85^depth` decay with a compound decay that adds a per-tier penalty:
-  ```
-  tier_decay = {same_subdomain: 1.00, cross_subdomain: 0.85, cross_pillar: 0.70}
-  total_weight = base_weight × (0.85 ^ depth) × ∏ tier_decay
-  ```
-  A 3-cross-pillar chain at depth 4 yields weight ≈ 0.18 — visible as weak evidence rather than silently truncated.
-
-- **Bridge promotion rule.** A `cross_pillar` edge becomes traversable only when supported by:
-  - 2 secondary sources, OR
-  - 1 primary + 1 secondary source, OR
-  - 1 primary source with citation_count ≥ 3.
-
-  Single-source cross-pillar bridges are stored but not traversed. `cross_subdomain` edges are not gated.
-
-- **🌉 BRIDGE EVIDENCE section in the matrix.** New table between DOMAIN CONFLICTS and CAUSAL EVIDENCE. Rows tagged `[BRIDGE: pillar_A → pillar_B]` or `[CROSS-SUBDOMAIN: subdomain_A → subdomain_B]`.
-
-- **`tools/bridge_health.py`.** Diagnostic that reports per-tier bridge counts, traversable-under-promotion-rule counts, longest bridge chain, top 10 by composite weight, and isolated bridges (one node missing).
-
-### Acceptance
-
-- BRG-Q1 still resolves to 49.0 N (cross-pillar trig→mechanics chain still composes).
-- Mechanics Q3 (kinetic friction) **stops** surfacing `concept_cartesian_coordinate_system` and `concept_unit_circle` as top entry nodes — observable improvement in entry-node specificity.
-- A new BRG-Q2 covering complex-analysis composes `roots_of_unity → unit_circle → sine_function` through `cross_subdomain` edges and answers correctly.
-- FPGA 19/19, mechanics 5/5 remain green.
-
----
-
-## v7.8 — Corpus Expansion (Phase 5, scoped down into smaller releases)
+> The v7.8 slot was taken by the Structured Final Answer Block release (see shipped section above). The corpus-expansion releases below retain their `v7.8.x` labels for git/PR history continuity, but the actual version assignments are open. Likely renumbering: bump each by 2-3 versions so they slot after the carryover (v7.10), Epistemic Schema Split (v7.11), Numeric Guardrails (v7.12), and Equation Nodes (v7.13) — i.e. v7.14.0+. Left to the user.
 
 The v7.6 ROADMAP scheduled calculus + probability + electromagnetism in one release. That's three separate authoring batches and was unrealistic. Split into three point releases.
 
@@ -200,11 +162,11 @@ Each release reuses the playbook: atomic file authoring → `yaml_linter` → `-
 
 ---
 
-## v7.9 — Epistemic Schema Split (cherry-picked from v8.0) — **needs renumbering**
-
-> The v7.9 slot was taken by the Bridge-Aware Traversal release (see above). This planned-work section retains its v7.9 label below for git/PR history continuity, but the actual version assignment is open. Likely renumbering: v7.11 (after v7.10's prompt-follow + unit normalization).
+## v7.11 — Epistemic Schema Split (cherry-picked from v8.0)
 
 The one schema change from v8.0 that's worth pulling forward: split *literature consensus* (how many sources cite a claim) from *physical probability* (how often an event occurs). These are different things and the current single-`weight` field conflates them.
+
+> Originally numbered v7.9 in the pre-shipping ROADMAP; renumbered to v7.11 after the v7.9 tag was used for the Bridge-Aware Traversal release (which subsumed the v7.7 traversal plan above). The slot ordering became: v7.10 carryover cleanup → v7.11 Epistemic Schema Split → v7.12 Numeric Guardrails → v7.13 Equation Nodes → v7.14 Web UI Polish.
 
 ### Planned work
 
@@ -221,14 +183,39 @@ The one schema change from v8.0 that's worth pulling forward: split *literature 
 
 ---
 
-## v7.10 — Numeric Guardrails (Post-Synthesis Linter)
+## v7.10 — Carryover Cleanup Sprint
+
+A small focused sprint that addresses the residual items surfaced during the v7.7-baseline → v7.8 → v7.9 sequence. No new features; pure refinement of what shipped.
+
+### Planned work
+
+- **GEO-Q3 prompt anchor** (rule 6 of `domain_prompts.json`). The synthesis LLM intermittently drops the `### Final Answer` section header even when emitting the YAML block correctly — flipping GEO-Q3 PASS/FAIL non-deterministically across v7.9 sprint runs. Strengthen the few-shot example so the header is non-optional, OR relax `tools/_score_helpers.extract_from_yaml_block` to accept yaml blocks without the header anchor when the body parses cleanly. Pick one; document the trade-off.
+- **Mechanics rule 6 sharpening.** Rule 6 says "omit this section entirely for qualitative questions," but v7.9 measurement showed all 5 mechanics qualitative questions still emitted Final Answer blocks. Harmless (scoring_method stays `none` because `expected_value` is None) but a prompt-follow cosmetic miss. Strengthen the few-shot or add an explicit negative example.
+- **LIN-Q25 directionality (the v7.9 numeric regression).** phi4's intent classifier returns `root_cause` for "what is the dimension of the geometric shape cast by this eigenvector after the transformation," which triggers backward-BFS in `reasoner.ask()`. The question genuinely needs bidirectional sweep — it asks about an *image* (forward) given a *property* (backward). Either tighten the classifier prompt (distinguish "what is the shape of X" from "why does X happen") or add a third direction-class for `transformation` queries.
+- **SymPy unit normalization on `extracted_unit`.** v7.8 captures the unit string from the YAML block but compares it with string equality, so `49.0 N` doesn't match `49.0 newton`. Wrap `extracted_unit` and `expected_unit` through `sympy.physics.units` parsing for canonical comparison. The v7.8 plan flagged this as v7.10 territory.
+- **Narrower `compilation_version` cache key.** `graph/compilation_cache.py:_compute_compilation_version()` currently hashes the entire `domain_prompts.json` file plus `ir/schema.py`. v7.8's synthesis-only rule 6 edit invalidated every glossary scope (~52 min one-time recompile cost). Hash only the `extraction` section so reasoning-side edits stop invalidating extraction artifacts.
+- **Optional `gap_threshold` sweep.** v7.9's `gap_threshold=0.25` saturates `max_keep=15` for most math queries (tight score clusters). Try 0.15 — math entry pool likely drops to ~10 again, potentially narrowing math edges/query further toward the 150-220 target. Run only if v7.10's other fixes leave headroom for the perturbation.
+
+### Acceptance
+
+- GEO-Q3 passes stably across 3 consecutive identical-code runs (no header non-determinism).
+- LIN-Q25 recovers to PASS without breaking the other 31 numeric questions.
+- A question with `expected_unit: "newton"` and an LLM answer of `unit: "N"` matches.
+- Editing `synthesis_instructions` in `domain_prompts.json` does NOT trigger a glossary recompile.
+- v7.7_baseline / v7.8 / v7.9 evaluations re-pass with the new corpus state.
+
+---
+
+## v7.12 — Numeric Guardrails (Post-Synthesis Linter)
+
+> Originally numbered v7.10 in the pre-shipping ROADMAP; renumbered to v7.12 after v7.10 was repurposed for the carryover cleanup sprint and v7.11 was repurposed for the Epistemic Schema Split (originally v7.9). Equation Nodes (originally v7.11) cascades to v7.13 below.
 
 Promote the `must_compute` block from a benchmark-only check to a runtime guardrail. The numeric correctness of the mechanics benchmark answers (5/5 including the unit-conversion catch in Q5) is encouraging, but it's not protected by anything except the LLM's competence. Make it deterministic.
 
 ### Planned work
 
 - **`pipeline/synthesis_linter.py`.** New module. After `deepseek-r1:14b` produces the final answer, regex-extract numeric values from the output and cross-check against the question's `expected_compute` block (when present) or against any equation node referenced in the evidence matrix. The `si_unit` metadata field (shipped in v7.6.2) gives this module dimensional awareness from day one — every concept's unit travels with the graph, ready to participate in unit-mismatch detection without a separate authoring pass.
-- **Atomic-node `expected_compute` schema.** Optional block on equation-typed nodes (precursor to v7.11). When the synthesis layer references an equation node, the linter binds variables from the question and verifies the LLM's stated answer matches the SymPy evaluation within tolerance.
+- **Atomic-node `expected_compute` schema.** Optional block on equation-typed nodes (precursor to v7.13). When the synthesis layer references an equation node, the linter binds variables from the question and verifies the LLM's stated answer matches the SymPy evaluation within tolerance.
 - **Mismatch behavior.** When a numeric mismatch is detected, the linter strips the offending sentence, appends a warning to the response, and surfaces the raw evidence matrix. The user sees: "the system computed X but the LLM said Y; here is the evidence the LLM had."
 - **CLI flag.** `--strict-numeric` makes a mismatch a hard error (exit non-zero) for batch / CI use.
 
@@ -240,7 +227,9 @@ Promote the `must_compute` block from a benchmark-only check to a runtime guardr
 
 ---
 
-## v7.11 — Equation Nodes (narrow `SymbolicModule`)
+## v7.13 — Equation Nodes (narrow `SymbolicModule`)
+
+> Originally numbered v7.11 in the pre-shipping ROADMAP; renumbered to v7.13 after the cascade described under v7.11 and v7.12.
 
 This is the v8.0 `SymbolicModule` idea, *deliberately scoped down* to a tractable, low-risk implementation. Instead of a flattened-AST graph where variables, operators, and equations are all standard `ConceptNode`s, we add a single new `node_type: equation` carrying a `sympy_repr` string and a `variable_map`. The synthesis layer hands these to a sandboxed SymPy evaluator. No flattened AST. No graph-as-computational-graph. No symbolic inversion / dimensional traversal / autodiff. Just first-class equation nodes.
 
@@ -248,7 +237,7 @@ This is the v8.0 `SymbolicModule` idea, *deliberately scoped down* to a tractabl
 
 The full v8.0 spec proposes flattening every equation into individual `SymbolicVariable` and `SymbolicOperator` nodes connected by `is_symbolic` edges. That's elegant — and it's also a year of work for marginal benefit on the current benchmarks. The mechanics benchmark already produces correct numerics including unit conversions. The critical missing capability is *deterministic computation when the LLM gets the algebra right but the arithmetic wrong*. A SymPy-evaluated equation node solves that without graph-topology changes.
 
-If quantitative trade-off questions later demand the full flattened AST (for symbolic inversion, dimensional checking, etc.), v7.11 stays compatible — the equation node already carries `sympy_repr`, which is exactly what a flattened AST would compile down to anyway. The `si_unit` field shipped in v7.6.2 lets the equation node's `variable_map` resolve each variable to its physical unit at evaluation time without any additional schema work.
+If quantitative trade-off questions later demand the full flattened AST (for symbolic inversion, dimensional checking, etc.), v7.13 stays compatible — the equation node already carries `sympy_repr`, which is exactly what a flattened AST would compile down to anyway. The `si_unit` field shipped in v7.6.2 lets the equation node's `variable_map` resolve each variable to its physical unit at evaluation time without any additional schema work.
 
 ### Planned work
 
@@ -260,12 +249,14 @@ If quantitative trade-off questions later demand the full flattened AST (for sym
 ### Acceptance
 
 - "Estimate the dynamic power saved by clock gating an N-bit register at frequency f" returns a closed-form expression and a numeric estimate when N and f are bound.
-- A new equation node `02.01.0011_kinetic_energy` with `sympy_repr: "Eq(KE, m*v**2/2)"` answers "What is the kinetic energy of a 5 kg object at 10 m/s?" with 250 J — verified by the v7.10 numeric linter.
-- v7.10's numeric linter integrates: equation-node-derived answers automatically pass the linter.
+- A new equation node `02.01.0011_kinetic_energy` with `sympy_repr: "Eq(KE, m*v**2/2)"` answers "What is the kinetic energy of a 5 kg object at 10 m/s?" with 250 J — verified by the v7.12 numeric linter.
+- v7.12's numeric linter integrates: equation-node-derived answers automatically pass the linter.
 
 ---
 
-## v7.12 — Web UI Polish & Explorers
+## v7.14 — Web UI Polish & Explorers
+
+> Originally numbered v7.12 in the pre-shipping ROADMAP; renumbered to v7.14 after the v7.10-v7.13 cascade.
 
 The current Streamlit UI shows the graph and chat well; conflict and bridge surfaces are not exposed.
 
@@ -322,7 +313,7 @@ These ideas are well-articulated in the v8.0 / v9.0 strategic specs but were jud
 
 ### Full flattened-AST `SymbolicModule`
 
-Treating every variable and operator as a standard `ConceptNode` connected by `is_symbolic` edges. Real benefit (universal computational graph, symbolic inversion, autodiff, dimensional traversal, symbolic regression) but a year of work. **Unlock condition:** v7.11 equation nodes are in production and quantitative-trade-off queries explicitly demand symbolic inversion or dimensional checking that the narrower form cannot provide. Until then, equation nodes with `sympy_repr` cover 90% of the value at 10% of the cost.
+Treating every variable and operator as a standard `ConceptNode` connected by `is_symbolic` edges. Real benefit (universal computational graph, symbolic inversion, autodiff, dimensional traversal, symbolic regression) but a year of work. **Unlock condition:** v7.13 equation nodes are in production and quantitative-trade-off queries explicitly demand symbolic inversion or dimensional checking that the narrower form cannot provide. Until then, equation nodes with `sympy_repr` cover 90% of the value at 10% of the cost.
 
 ### Damped Exponential Consensus Formula `1 − exp(−λ·N·C)`
 
@@ -346,7 +337,7 @@ Source credibility multipliers that update based on historical alignment with th
 
 ### Code Property Graphs (Verilog / VHDL / Python)
 
-Tree-sitter-based parsers ripping HDL into the same node/edge schema as math equations. **Unlock condition:** v7.11 equation nodes prove the SymPy-based execution model works, and v8.0 backend pluggability provides the parser-extension hook. The architecture absolutely supports this — but the ROI on a non-HDL corpus is zero today.
+Tree-sitter-based parsers ripping HDL into the same node/edge schema as math equations. **Unlock condition:** v7.13 equation nodes prove the SymPy-based execution model works, and v8.0 backend pluggability provides the parser-extension hook. The architecture absolutely supports this — but the ROI on a non-HDL corpus is zero today.
 
 ### Temporal & Contextual Reasoning
 
@@ -385,10 +376,11 @@ Client-side Markov RWR with live recalculation as users tweak edge probabilities
 | Calculus subdomain | (renumber needed — was v7.8.1) | planned |
 | Probability subdomain | (renumber needed — was v7.8.2) | planned |
 | Electromagnetism subdomain | (renumber needed — was v7.8.3) | planned |
-| Epistemic schema split | (renumber needed — was v7.9.0) | planned |
-| Numeric guardrails / synthesis linter | v7.10.0 | planned |
-| Equation nodes (narrow `SymbolicModule`) | v7.11.0 | planned |
-| Web UI polish, conflict & bridge explorers | v7.12.0 | planned |
+| Carryover cleanup sprint (GEO-Q3 anchor, LIN-Q25 directionality, SymPy unit norm, narrower cache key, optional gap_threshold sweep) | v7.10 | planned |
+| Epistemic schema split (`transition_probability` + `epistemic_type` — was v7.9, renumbered) | v7.11 | planned |
+| Numeric guardrails / synthesis linter (was v7.10, renumbered) | v7.12 | planned |
+| Equation nodes (narrow `SymbolicModule` — was v7.11, renumbered) | v7.13 | planned |
+| Web UI polish, conflict & bridge explorers (was v7.12, renumbered) | v7.14 | planned |
 | Backend pluggability, optional cloud | v8.0.0 | planned |
 | v9.0+ R&D track (see Deferred Work) | — | research |
 
@@ -444,11 +436,11 @@ class GlossaryLoader:
 
 **Status:** deferred. Not on any sprint plan. Re-open when one of these becomes true:
 
-- v7.10 (numeric guardrails) starts and the linter design needs to know whether SymPy can handle our LaTeX corpus deterministically.
-- v7.11 (equation nodes) starts and we need to validate that `sympy_repr` execution + variable injection works before committing the schema.
+- v7.12 (numeric guardrails) starts and the linter design needs to know whether SymPy can handle our LaTeX corpus deterministically.
+- v7.13 (equation nodes) starts and we need to validate that `sympy_repr` execution + variable injection works before committing the schema.
 - A user query surfaces a concrete numeric-correctness failure that requires deterministic execution to fix.
 
-**Why deferred.** The PoC is genuinely useful but the project's recent risk has been "too many parallel threads." The current architecture is stable and the v7.7 → v7.8 → v7.9 → v7.10 sequence is well-defined. Inserting a spike now risks pulling focus from the fix-and-improve trajectory. When v7.10 or v7.11 actually starts, the spike becomes the natural first day of that sprint.
+**Why deferred.** The PoC is genuinely useful but the project's recent risk has been "too many parallel threads." The current architecture is stable and the v7.8 → v7.9 → v7.10 → v7.11 → v7.12 sequence is well-defined. Inserting a spike now risks pulling focus from the fix-and-improve trajectory. When v7.12 or v7.13 actually starts, the spike becomes the natural first day of that sprint.
 
 **Scope when revisited** (preserved here for handoff):
 
@@ -456,4 +448,4 @@ class GlossaryLoader:
 - Two test equations: Heron's formula (pure scalar, formula-selection test) and constant-acceleration displacement `s = ½at²` (with `si_unit` flow-through, dimensional bookkeeping).
 - Four test cases: happy-path numeric, happy-path with units, missing variable, wrong-unit input.
 - Output: working scripts plus a 1-page report on what surprised the implementer. The report is the deliverable; the scripts are a byproduct.
-- Strictly throwaway. v7.11 implementation, when it happens, uses lessons from the spike but is implemented fresh inside the main architecture.
+- Strictly throwaway. v7.13 implementation, when it happens, uses lessons from the spike but is implemented fresh inside the main architecture.
