@@ -135,7 +135,7 @@ def main() -> None:
                              "deleted source files will not be cleaned up.")
     parser.add_argument("--rebuild", action="store_true",
                         help="[DEPRECATED] Now the default behaviour. Pass --keep-graph to opt out of the "
-                             "SQLite/Qdrant wipe. Will be removed in v7.8.0.")
+                             "SQLite/Qdrant wipe. Slated for removal in v8.0.")
     parser.add_argument("--recompile", action="store_true", help="Force recompile all artifacts before re-linking")
     parser.add_argument("--clean", action="store_true", help="Delete compiled artifacts before rebuild, triggering full recompile")
     parser.add_argument("--densify", action="store_true", help="Run densification pass")
