@@ -73,9 +73,14 @@ log fires the first time a legacy key is converted.
 
 The compile phase is **idempotent and incremental**: a file is recompiled only
 when its MD5 hash changes or (for prose/PDF files) when the
-`compilation_version` changes.  `compilation_version = SHA-256(domain_prompts.json
-|| ir/schema.py)`.  Deterministic files (atomic `.md` with YAML frontmatter)
-are immune to `compilation_version` changes because they bypass the LLM.
+`compilation_version` changes. `compilation_version` (v7.10) hashes
+`domain_prompts.json` with the `reasoning` subtree removed, plus `ir/schema.py`.
+The `reasoning` block (`synthesis_instructions`, `intent_analysis_prompt`) runs
+at query time and never affects `.kir.json` artifacts; excluding it from the
+cache key means synthesis-prompt iterations no longer trigger the ~52-min
+full glossary recompile that v7.8 incurred. Deterministic files (atomic `.md`
+with YAML frontmatter) remain immune to `compilation_version` changes because
+they bypass the LLM.
 
 #### Link phase
 All `.kir.json` artifacts for the given dataset are loaded and committed to
@@ -140,7 +145,7 @@ Source type reflects the authority of the ingestion source (e.g., glossary = pri
 `reasoner.py` `ask()` method:
 1. `_analyze_query` — calls `phi4:14b` (fast model) for intent, entities, functional role. `_coerce_analysis` normalises intent to a string when phi4 returns it as a dict (v7.9 Phase 0a fix; the dict shape `{"root_cause": "<description>"}` was breaking the `intent == "root_cause"` comparison at line 110 and silently disabling the backward-BFS branch).
 2. `_get_consensus_boosted_nodes` — vector search + consensus logarithmic scoring + functional role penalties. Loads `get_all_edges()` once and reuses as `cached_edges` for all candidate scoring. Final cut uses `_select_entry_nodes` (v7.9 Phase 2): keep every candidate within `gap_threshold=0.25` of the top score, bounded by `min_keep=3` / `max_keep=15`. Math hub queries with tight clusters hit max_keep; FPGA queries with sharp drop-offs narrow to 3-7 anchors.
-3. `graph_store.get_decayed_subgraph` — BFS with per-`bridge_tier` decay (v7.9 Phase 3 — `TIER_DECAY = {same_subdomain: 0.95, cross_subdomain: 0.80, cross_pillar: 0.65}`), edge-ID deduplication, `_node_type` injection. `direction` is "backward" for `root_cause` intent, "both" otherwise. At depth 4 the cross_pillar weight drops from 0.66 (legacy uniform 0.9^4) to 0.18, while same_subdomain rises from 0.66 to 0.815 — semantic distance from the query is now respected in the BFS sweep. The BRG-Q1 sine→inclined-plane bridge survives because most cross-pillar firings happen at depth 1-2 where 0.65 is only slightly below the legacy 0.9.
+3. `graph_store.get_decayed_subgraph` — BFS with per-`bridge_tier` decay (v7.9 Phase 3 — `TIER_DECAY = {same_subdomain: 0.95, cross_subdomain: 0.80, cross_pillar: 0.65}`), edge-ID deduplication, `_node_type` injection. `direction` is "both" for `root_cause` intent (v7.10 — bidirectional union; backward for causes upstream, forward for related propagation like LIN-Q25's eigenvector → span edge), "forward" otherwise. At depth 4 the cross_pillar weight drops from 0.66 (legacy uniform 0.9^4) to 0.18, while same_subdomain rises from 0.66 to 0.815 — semantic distance from the query is now respected in the BFS sweep. The BRG-Q1 sine→inclined-plane bridge survives because most cross-pillar firings happen at depth 1-2 where 0.65 is only slightly below the legacy 0.9. Phase 0 of v7.10 confirmed phi4 classifies every corpus query as `root_cause`, so the entire eval currently runs through the bidirectional branch; this is a finding flagged for v7.11.
 4. `_enforce_ontology_laws` — structured law evaluation. `contradicts` edges always pass through.
 5. `_format_evidence_table` — emits DOMAIN CONFLICTS section first, then CAUSAL EVIDENCE table.
 6. `deepseek-r1:14b` synthesis with the six arbitration rules (rule 6 added in v7.8: Final Answer YAML block requirement).
@@ -304,7 +309,7 @@ python main.py --path ./dataset_v7 \
     --report-json logs/eval/geometry.json
 ```
 
-The JSON per question carries: `question_text`, `intent`, `entry_nodes`, `trace_edges` (with `bridge_tier`), `edges_used_count`, `compute_time_seconds`, `answer_text`, `extracted_value`, `extracted_unit` (set when the YAML-block path supplied one), `scoring_method`, `passes_numeric_check`, plus the run's `git_commit` and `model_config`.
+The JSON per question carries: `question_text`, `intent`, `entry_nodes`, `trace_edges` (with `bridge_tier`), `edges_used_count`, `compute_time_seconds`, `answer_text`, `extracted_value`, `extracted_unit` (set when the YAML-block path supplied one), `scoring_method`, `passes_numeric_check`, `unit_match` (v7.10: `match` | `mismatch` | `expected_missing` | `extracted_missing` — string equality, WARN-only), plus the run's `git_commit` and `model_config`.
 
 ### Per-folder analysis and checkpoint summaries
 
@@ -330,6 +335,8 @@ Both the live `--report-json` path (`cli/query_runner.py`) and the post-hoc resc
   - **`regex`** — whole-answer signed-number regex. Last resort, prone to coordinate-echo artifacts.
   - **`no_match`** — nothing extractable.
 - `expected_value` string → case-insensitive substring match against `answer_text` (`scoring_method: keyword`).
+
+**Unit comparison (v7.10, WARN-only).** When the numeric path returns, `unit_match` is also populated by comparing `expected_unit` (from the question rubric) against `extracted_unit` (from the YAML block). String equality after `.strip().lower()`; never blocks `passes_numeric_check`. Values: `match` | `mismatch` | `expected_missing` | `extracted_missing`. Analyzer + Web UI surface this; SymPy algebraic-equivalence comparison is deferred to v7.11.
 
 ```bash
 # v7.8+ JSONs are already correctly scored at write time; no rescore needed.

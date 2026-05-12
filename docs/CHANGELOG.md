@@ -5,6 +5,55 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [7.10] — 2026-05-12
+
+### Carryover Cleanup Sprint — closes v7.8 + v7.9 debts
+
+LIN-Q25 directionality fix is the architectural centerpiece. v7.9's intent-comparison fix made the comparison work as written but wrongly limited every root_cause-classified query (= the entire corpus, per phi4) to backward-only BFS, dropping forward edges some "shape-of-X" questions need. v7.10 replaces backward-only with bidirectional union; the v7.8 GEO-Q3 prompt-follow flake is also closed via header anchor sharpening; cache-key narrowing eliminates the 52-min glossary recompile cost from synthesis-prompt iterations. Headline against `logs/v7.9/BASELINE.md`: numeric 30/32 → 32/32 (GEO-Q3 + LIN-Q25 recover), keyword 5/6 → 4/6 (VEC-Q21 reverts to v7.8-era state as predicted in Phase 0).
+
+#### Added
+- **`tools/_score_helpers.py:_compare_units`** (Phase 4) — string-equality unit comparison after `.strip().lower()`. Returns one of `match | mismatch | expected_missing | extracted_missing`. WARN-only; never blocks pass/fail (value tolerance controls).
+- **`unit_match` field** in eval JSON records (numeric questions only). Threaded through `cli/query_runner.py`, `tools/rescore_evaluation.py`, `tools/analyze_evaluation.py` (per-question + folder-level summary), and `ui/review_view.py` (caption beneath auto-result).
+- **`logs/v7.10/phase0_direction_flips.md`** — Phase 0 regression-case identification. Documents the all-root_cause intent finding and the LIN-Q25 / VEC-Q21 risk pair.
+- **`logs/v7.10/BASELINE.md`** — TL;DR headline + three transition cases + per-folder pass + edges-per-query + unit-match distribution.
+- **`logs/v7.10/EVALUATION.md`** — per-folder analyzer output for the 6-folder re-baseline.
+
+#### Changed
+- **`reasoner.py:110`** (Phase 3) — `direction = "both" if intent == "root_cause" else "forward"`. Root_cause queries get bidirectional union; other intents default to forward-only. Replaces v7.9's `"backward" if intent == "root_cause" else "both"`. Restores forward-edge propagation (LIN-Q25's eigenvector → span edge) while keeping the structural distinction for future non-root_cause intents.
+- **`graph/compilation_cache.py:_compute_compilation_version`** (Phase 1) — narrowed to hash `domain_prompts.json` with the `reasoning` subtree removed, plus `ir/schema.py`. Synthesis edits no longer invalidate compiled artifacts. Verification: synthesis edit produces unchanged hash (`a54537...`); extraction edit changes it (`805fc4...`).
+- **`domain_prompts.json:reasoning.synthesis_instructions[5]`** (Phase 2) — rule 6 extended with: (e) header is mandatory and verbatim, must appear on its own line immediately before the fenced YAML block; a qualitative-question worked example (prose only, no block); an anti-pattern showing a bare YAML block without header.
+- **`tools/_score_helpers.py:score_numeric`** (Phase 4) — return signature widened from 4-tuple to 5-tuple to include `unit_match`. Callers in `cli/query_runner.py` and `tools/rescore_evaluation.py` updated.
+- **`tools/analyze_evaluation.py`** — per-question block now shows `Unit match: <verdict>` when present; folder summary gains `Unit match (numeric, WARN): N match, M mismatch, ...` line. Backward-compatible with legacy JSONs lacking the field.
+- **`ui/review_view.py`** — numeric detail block adds a `Unit match (WARN-only): <verdict>` caption beneath the auto-result metric.
+- **`dataset_v7/01_formal_sciences/01_mathematics/02_linear_algebra/_meta/questions.md`** — SUP-VEC7 backfilled with `> expected_unit: scalar`. All 32 numeric questions now have `expected_unit` populated.
+- **`main.py:138`** (Phase 5) — `--rebuild` deprecation help string updated from "Will be removed in v7.8.0." to "Slated for removal in v8.0." Matches docs/getting_started.md and docs/development.md, which were updated in the pre-v7.10 docs polish sprint.
+
+#### Fixed
+- **GEO-Q3 case-2 prompt-follow flake** (Phase 2a) — the synthesis LLM no longer drops the `### Final Answer` header. v7.10 baseline extracts 5.0 via yaml_block; v7.9 was extracting 30.0 from "30°" via regex fallback.
+- **LIN-Q25 backward-only regression** (Phase 3) — bidirectional union for root_cause queries restores the eigenvector → span forward edge. v7.10 baseline extracts 0.0; v7.9 was extracting 1.0 from a conflation of "eigenvector span" (1D) with "eigenvector image" (0D for an eigenvalue-0 eigenvector).
+- **52-minute glossary recompile on synthesis edits** (Phase 1) — synthesis-prompt iterations no longer trigger non-deterministic artifact invalidation. One-time cost: the v7.10 first build (~52 min) absorbs the hash-algorithm change.
+
+#### Measurement
+- **`logs/v7.10/canary/`** — Phase 2c two-folder canary (mechanics + geometry_and_topology). GEO-Q3 header present and passing; mechanics MECH-Q4 still emits a cosmetic junk block (no scoring impact).
+- **`logs/v7.10/eval/`** — Phase 6 6-folder re-baseline. 32/32 numeric + 4/6 keyword. Three pass/fail transitions documented.
+
+#### Known follow-ups (v7.11 territory, not in this commit)
+- **MECH-Q4 cosmetic block** — Phase 2b sharpening was partial; pure-qualitative MECH-Q4 still emits `value: 1.0`. One more prompt iteration should close it.
+- **SymPy unit algebra** — the two v7.10 unit-mismatches ("units²" vs "units"; "m³" vs "m\*\*3") would resolve under dimensional-equivalence comparison. v7.10 ships with string-equality only by design.
+- **Intent classifier always returns root_cause** — the four-way taxonomy is doing no traversal work on this corpus. v7.11 will look at this alongside the Epistemic Schema Split.
+
+#### Anti-goals (held)
+- No corpus content changes (atomic files untouched, 314 nodes / 457 edges unchanged).
+- No traversal-knob retuning (`TIER_DECAY` and `gap_threshold` from v7.9 unchanged).
+- No SymPy unit algebra in v7.10.
+- No CHANGELOG historical corrections (committed v7.8.0 references stay as historical record).
+
+#### Files touched
+MODIFIED: `reasoner.py`, `graph/compilation_cache.py`, `domain_prompts.json`, `tools/_score_helpers.py`, `cli/query_runner.py`, `tools/rescore_evaluation.py`, `tools/analyze_evaluation.py`, `ui/review_view.py`, `main.py`, `dataset_v7/01_formal_sciences/01_mathematics/02_linear_algebra/_meta/questions.md`, `docs/CHANGELOG.md`, `docs/release notes.md`, `docs/ROADMAP.md`, `docs/development.md`, `docs/architecture_glossary.md`.
+NEW (artifacts): `logs/v7.10/{phase0_direction_flips.md, canary/, eval/, EVALUATION.md, BASELINE.md}`.
+
+---
+
 ## [7.9] — 2026-05-12
 
 ### Bridge-aware traversal — adaptive entry-node selection + per-tier BFS decay

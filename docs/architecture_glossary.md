@@ -110,10 +110,11 @@ In FPGA-context queries, ASIC curative edges (`fixes`, `prevents`, `mitigates`) 
 ## 5. Query Pipeline Concepts
 
 **Intent-Aware Traversal**
-Before the graph walk, `phi4:14b` classifies the query intent and extracts entities and functional role:
-- `root_cause` → backward BFS (what caused this?)
-- `fix` / `alternative` → forward BFS (what does this enable?)
-- `explanation` → bidirectional BFS
+Before the graph walk, `phi4:14b` classifies the query intent and extracts entities and functional role. v7.10 directionality:
+- `root_cause` → bidirectional union (backward picks up causes upstream, forward picks up related propagation — e.g. LIN-Q25's eigenvector → span edge)
+- other intents (`fix` / `alternative` / `explanation`) → forward BFS
+
+v7.9 used backward-only for `root_cause`, but on this corpus phi4 classifies every query as `root_cause`, so the v7.9 behaviour dropped forward edges across the entire eval. v7.10's bidirectional union restores them. The Phase 0 finding (all-`root_cause` intent classification) is flagged for v7.11.
 
 **Functional Role Filtering**
 Nodes are tagged with a `functional_role` (e.g., `power`, `reset`, `timing`). During candidate scoring, nodes from mismatched roles are penalized: a `reset`-tagged node gets a 0.1× score multiplier when the query targets `power` context. Prevents "Consensus Gravity" — high-citation unrelated nodes pulling the traversal off-topic.
@@ -184,7 +185,10 @@ Nodes extracted from any `glossary.md` are tagged as canonical and take preceden
 Optional field on `RelationEdge`. `Optional[Literal["hard", "correlative"]]`. `hard` = logical/physical necessity; `correlative` = observed association including best-practice and often-required patterns; absent = relation type without causality semantics (`similar_to`, `trades_off`). The previously-permitted `soft` value was retired; corpus migrated `soft → correlative` in v7.6.4. Validated at three layers: JSON schema (`atomic_node.schema.json`), Pydantic (`ir/schema.py`), and the linter's `VALID_CAUSALITY_TYPES` constant — all four sources (including `dataset.md`) now agree.
 
 **`si_unit` (v7.6.2+, moved to `BaseNode` in v7.6.3)**
-Optional field on `BaseNode` (and therefore on every node type — concept, pattern, failure). SymPy-parseable string describing the SI unit of the physical quantity the node represents. Absent for non-quantity nodes. Format: `"kg"`, `"m/s**2"`, `"N"`, `"s"`, etc. Orthogonal to `node_type`: a `FailureNode` like `negative_slack` legitimately carries `si_unit: "s"` because it represents a measurable quantity (timing margin shortage in seconds), even though it's classified as a failure mode for arbitration purposes. Stored in the SQLite `nodes.si_unit` column for queryability. v7.8 captures the value into the `extracted_unit` field of `--report-json` outputs (string-equality compared against `expected_unit`). v7.10 carryover sprint introduces SymPy normalisation (`"N"` vs `"newton"` match); v7.13 equation nodes introduce dimensional checking on inputs and outputs.
+Optional field on `BaseNode` (and therefore on every node type — concept, pattern, failure). SymPy-parseable string describing the SI unit of the physical quantity the node represents. Absent for non-quantity nodes. Format: `"kg"`, `"m/s**2"`, `"N"`, `"s"`, etc. Orthogonal to `node_type`: a `FailureNode` like `negative_slack` legitimately carries `si_unit: "s"` because it represents a measurable quantity (timing margin shortage in seconds), even though it's classified as a failure mode for arbitration purposes. Stored in the SQLite `nodes.si_unit` column for queryability. v7.8 captures the value into the `extracted_unit` field of `--report-json` outputs. v7.10 adds `unit_match` (string-equality, WARN-only) between `expected_unit` and `extracted_unit`. v7.11 will introduce SymPy algebraic normalisation (so `"N"` vs `"newton"` match); v7.13 equation nodes introduce dimensional checking on inputs and outputs.
+
+**`expected_unit` / `unit_match` (v7.10+)**
+`expected_unit` lives on each numeric question in `_meta/questions*.md` (as `> expected_unit: <string>`) and `_meta/test_matrix*.json` (inside `must_compute`). All 32 numeric questions in `dataset_v7` have it populated as of v7.10. The scorer (`tools/_score_helpers.score_numeric`) compares it against the YAML block's `extracted_unit` via `.strip().lower()` string equality and returns a `unit_match` verdict ∈ `{match, mismatch, expected_missing, extracted_missing}`. The verdict is WARN-level — it surfaces in eval JSON, the analyzer, and the Web UI, but never blocks `passes_numeric_check`; value tolerance alone controls pass/fail. Notation-only differences (e.g. `"units²"` vs `"units"`, `"m³"` vs `"m**3"`) currently land as `mismatch`; resolving them is v7.11 SymPy-algebra territory.
 
 **Scoped Glossary Protection (v7.6.2+)**
 A glossary at directory `D` protects nodes whose `node_id` hierarchical prefix matches `D`'s position in the dataset tree. The most-specific glossary wins for any node within its scope. Worked example: `01_formal_sciences/01_mathematics/02_linear_algebra/glossary.md` protects nodes starting with `01.01.02.`; `dataset_v7/glossary.md` is the fallback for cross-cutting concepts not covered by any subdomain glossary. The directory hierarchy itself is the source of truth for scope assignment — the helper `_glossary_scope_prefix` derives the prefix from each component's leading `NN_` digits.
@@ -206,7 +210,7 @@ A JSON file storing one serialized `IRBatch` per source file. As of v7.6.2 the f
 The manifest dict key is the resolved-relative path string — portable across cwds and across relative-vs-absolute `--path` invocations. Pre-v7.6.2 manifests keyed by raw `str(source_path)` are migrated lazily on next save; the first conversion logs a one-line `INFO`.
 
 **Compilation Version**
-`SHA-256(domain_prompts.json || ir/schema.py)` — a hash of the prompt config and schema. When this changes, all non-deterministic (prose/PDF/JSON) artifacts are considered stale and will be recompiled on next build. Atomic `.md` artifacts are immune.
+SHA-256 of extraction-side inputs only (v7.10): `domain_prompts.json` with the `reasoning` subtree removed, plus `ir/schema.py`. The `reasoning` block (`synthesis_instructions`, `intent_analysis_prompt`) runs at query time and never affects `.kir.json` artifacts, so excluding it from the cache key means synthesis-prompt iterations no longer trigger non-deterministic-artifact invalidation. When the hash changes, all non-deterministic (prose/PDF/JSON) artifacts are stale and will be recompiled on next build. Atomic `.md` artifacts are immune.
 
 **Staleness Check**
 An artifact is stale if: (1) the source file's MD5 hash changed, OR (2) the file is non-deterministic AND the `compilation_version` changed. Stale artifacts are recompiled; fresh artifacts are loaded directly in the link phase.

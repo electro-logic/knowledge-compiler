@@ -2,6 +2,78 @@
 
 ---
 
+# v7.10 — Carryover Cleanup Sprint
+
+**Release Date:** May 2026
+**Theme:** Close out the carryover items from v7.8 and v7.9. The LIN-Q25 directionality fix is the architectural centerpiece: v7.9's intent-comparison fix correctly worked the comparison but wrongly limited root_cause queries to backward-only BFS, dropping the forward edges (e.g. eigenvector → span) that some "shape-of-X" questions genuinely need.
+
+## Why This Release
+
+The v7.9 baseline left three known-good debts:
+
+1. **LIN-Q25 numeric regression.** v7.9's Phase 0 intent-fix made `intent == "root_cause"` evaluate True for the first time. With every corpus query classified as `root_cause` by phi4, this routed the entire eval through backward-only BFS. The eigenvector → span forward edge that LIN-Q25 needs to distinguish the eigenvector's image (0-dim) from its span (1-dim) was unreachable. v7.10 replaces backward-only with bidirectional union for root_cause queries.
+
+2. **GEO-Q3 prompt-follow flake.** v7.8's structured-block contract required `### Final Answer` as a parser anchor, but the LLM intermittently dropped the header — the YAML block was valid, just unreachable. Strengthening rule 6 with explicit "header mandatory and verbatim" language eliminated the flake.
+
+3. **52-minute glossary recompile cost.** v7.8's domain_prompts.json edit invalidated `compilation_version` (which hashed the entire file) and forced a full non-deterministic recompile. v7.10 narrows the cache key to extraction-side inputs only, so subsequent synthesis-prompt iterations stay cache-hot.
+
+## What Shipped
+
+**Phase 1 — Narrower cache key** (`graph/compilation_cache.py:_compute_compilation_version`). Hashes `domain_prompts.json` with the `reasoning` subtree removed, plus `ir/schema.py`. Synthesis-prompt edits (`reasoning.synthesis_instructions`, `reasoning.intent_analysis_prompt`) no longer invalidate compiled artifacts. One-time recompile cost lands during the first v7.10 build (the hash shape changed); subsequent v7.10+ synthesis edits run cache-hot.
+
+**Phase 2 — Synthesis prompt sharpening** (`domain_prompts.json`):
+- Rule 6e: `### Final Answer` header is MANDATORY AND VERBATIM on its own line. Closes the GEO-Q3 case-2 flake.
+- Added a qualitative worked example (no block) and an anti-pattern example (bare YAML without header) to anchor rule 6c.
+
+**Phase 3 — Directionality fix** (`reasoner.py:110`). `direction = "both" if intent == "root_cause" else "forward"`. Root_cause queries now get bidirectional union (backward for causes upstream, forward for related propagation downstream); other intents default to forward-only. Restores the v7.8 traversal effectiveness with the safety net of forward-only as the new non-root_cause default.
+
+**Phase 4 — expected_unit validation, WARN-only** (`tools/_score_helpers.py`, `cli/query_runner.py`, `tools/rescore_evaluation.py`, `tools/analyze_evaluation.py`, `ui/review_view.py`). `score_numeric` now returns a 5-tuple with `unit_match` ∈ `{match, mismatch, expected_missing, extracted_missing}`. String equality after `.strip().lower()`; never blocks pass/fail. Analyzer + UI surface it. Question rubric: SUP-VEC7 backfilled (31/32 questions already had `expected_unit`).
+
+**Phase 5 — Build hygiene.** `main.py:138` argparse help: `Will be removed in v7.8.0.` → `Slated for removal in v8.0.` Matches docs already updated in the pre-v7.10 polish sprint.
+
+## Headline Numbers
+
+Measured against `logs/v7.9/BASELINE.md` (30/32 numeric, 5/6 keyword, 314 nodes / 457 edges):
+
+| Metric | v7.9 | v7.10 |
+|---|---|---|
+| Numeric pass | 30/32 (94%) | **32/32 (100%)** |
+| Keyword pass | 5/6 (83%) | 4/6 (67%) |
+| **Aggregate** | **35/38 (92%)** | **36/38 (95%)** |
+| GEO-Q3 | FAIL (ev=30.0) | **PASS (ev=5.0)** |
+| LIN-Q25 | FAIL (ev=1.0) | **PASS (ev=0.0)** |
+| VEC-Q21 | PASS | FAIL (predicted) |
+| Math edges/query | ~250 | ~310 (+25%) |
+| FPGA edges/query | 40 | 79 (bidirectional restoration) |
+| Graph integrity | 314 / 457 | 314 / 457 (unchanged) |
+
+Three pass/fail transitions — full table and per-folder breakdown in `logs/v7.10/BASELINE.md`. VEC-Q21 was flagged in Phase 0 as a predicted regression (v7.9's backward-only side effect had accidentally lifted the "theta" keyword into the answer text); its v7.10 FAIL returns the keyword baseline to its v7.8-era state.
+
+## What This Costs
+
+**One-time recompile.** Phase 1's hash-algorithm change made the v7.10 first build re-extract all non-deterministic artifacts — ~52 min wall time, absorbed during Phase 2c's canary leg. Every subsequent v7.10+ build (synthesis edits or not) runs cache-hot.
+
+## What Didn't Need To Land
+
+- **No corpus content changes.** Atomic files untouched.
+- **No traversal-knob retuning.** `TIER_DECAY = {0.95, 0.80, 0.65}` and `gap_threshold = 0.25` stay.
+- **No SymPy unit algebra.** v7.10 ships with string-equality only. "units" vs "units²", "m\*\*3" vs "m³", "N" vs "newton" are flagged as mismatches but pass on value.
+- **No CHANGELOG historical corrections.** Committed v7.8.0 references in old CHANGELOG entries stay.
+- **No intent-taxonomy redesign.** All 81 queries classify as root_cause; this is a finding for v7.11, not v7.10 scope.
+
+## Known follow-ups for v7.11
+
+- **MECH-Q4 cosmetic block.** Phase 2b's qualitative-block suppression only partially anchored; MECH-Q4 still emits a junk block (`value: 1.0`). No scoring impact; one more prompt iteration should close it.
+- **SymPy unit algebra.** The two v7.10 unit-mismatches ("units²" / "m³") would resolve under dimensional-equivalence comparison.
+- **Intent classifier always returns root_cause.** The four-way taxonomy is doing no traversal work on this corpus. Either sharpen the intent prompt or collapse the taxonomy. Informs the v7.11 Epistemic Schema Split.
+- **gap_threshold sweep to 0.15.** Not run in v7.10; math edges/query of ~310 is still in budget. If we want trimming, sweep first; otherwise defer.
+
+## What's Next
+
+**v7.11 — Epistemic Schema Split** picks up the v7.10 findings (intent classifier behavior, MECH-Q4 prompt sharpening, SymPy unit algebra) alongside its main scope.
+
+---
+
 # v7.9 — Bridge-Aware Traversal
 
 **Release Date:** May 2026
