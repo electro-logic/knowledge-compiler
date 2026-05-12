@@ -18,3 +18,5 @@ logs/v7.7_baseline/manual_reviews.json.tmp
 /logs/*
 !/logs/README.md
 !/logs/v*/
+
+claude/*.lock
