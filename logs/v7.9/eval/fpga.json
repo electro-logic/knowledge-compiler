@@ -1,0 +1,4672 @@
+{
+  "question_file": "dataset_v7/_meta/questions_fpga.md",
+  "run_timestamp": "2026-05-12T00:20:47Z",
+  "git_commit": "49928a5",
+  "model_config": {
+    "extraction_model": "phi4:14b",
+    "reasoner_model": "deepseek-r1:14b",
+    "embedding_model": "mxbai-embed-large"
+  },
+  "questions": [
+    {
+      "id": "TOPIC1-Q1",
+      "category": "TOPIC1",
+      "topic": "Physical Layer & Timing",
+      "question_text": "What is the primary root cause of metastability, and what specific timing parameters are violated?",
+      "is_numeric": false,
+      "answer_text": "The primary root cause of metastability stems from the limitations of Static Timing Analysis (STA), which fails to account for certain dynamic effects that can lead to timing violations. Specifically, STA cannot detect metastability because it does not consider the full temporal behavior of signals, particularly in asynchronous reset scenarios. This limitation leads to violations of critical timing parameters such as setup time and hold time, which are essential for proper flip-flop operation.\n\nThe knowledge graph indicates that Static Timing Analysis (STA) is directly involved in causing issues related to metastability detection. Additionally, the Reset Synchronizer Chain and Reset Synchronizer implement an Asynchronous Asserted-Soon-After-Reset (AASD) pattern, which is crucial for ensuring proper reset sequences and timing. When these resets are not properly synchronized, it can lead to violations of setup time requirements, as noted in the evidence.\n\n### Final Answer\n```yaml\nvalue: 0.77\nunit: \"\"\n```",
+      "intent": "root_cause",
+      "entry_nodes": [
+        "concept_clock_skew",
+        "concept_setup_time",
+        "concept_static_timing_analysis",
+        "failure_fsm_asynch_inputs",
+        "failure_negative_slack",
+        "concept_hold_time"
+      ],
+      "trace_edges": [
+        {
+          "source": "concept_clock_enable_ce",
+          "target": "concept_clock_skew",
+          "relation": "prevents",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_phase_locked_loop",
+          "target": "concept_clock_skew",
+          "relation": "reduces",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_phase_locked_loop",
+          "target": "concept_clock_skew",
+          "relation": "decreases",
+          "weight": 0.96,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_recovery_time",
+          "target": "concept_setup_time",
+          "relation": "analogous_to",
+          "weight": 0.7224999999999999,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_removal_time",
+          "target": "concept_setup_time",
+          "relation": "analogous_to",
+          "weight": 0.7224999999999999,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "failure_sta_cannot_detect_metastability",
+          "target": "concept_static_timing_analysis",
+          "relation": "caused_by",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_register_retiming",
+          "target": "failure_negative_slack",
+          "relation": "fixes",
+          "weight": 0.748,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_static_timing_analysis",
+          "target": "failure_negative_slack",
+          "relation": "mitigates",
+          "weight": 0.92,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_pipelining",
+          "target": "failure_negative_slack",
+          "relation": "fixes",
+          "weight": 0.93,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_clock_enable",
+          "target": "concept_clock_gating",
+          "relation": "similar_to",
+          "weight": 0.78,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_aasd_reset_pattern",
+          "target": "concept_recovery_time",
+          "relation": "depends_on",
+          "weight": 0.9,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_removal_time",
+          "target": "concept_recovery_time",
+          "relation": "similar_to",
+          "weight": 0.92,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_fsm",
+          "target": "concept_synchronized_async_inputs",
+          "relation": "requires",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_register_retiming",
+          "target": "pattern_pipelining",
+          "relation": "similar_to",
+          "weight": 0.663,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_clock_gating",
+          "target": "concept_clock_enable",
+          "relation": "contradicts",
+          "weight": 0.95,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_reset_synchronizer_chain",
+          "target": "pattern_aasd_reset_pattern",
+          "relation": "implements",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_reset_synchronizer",
+          "target": "pattern_aasd_reset_pattern",
+          "relation": "implements",
+          "weight": 0.95,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_finite_state_machine",
+          "target": "pattern_aasd_reset_pattern",
+          "relation": "depends_on",
+          "weight": 0.748,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_asynchronous_reset",
+          "target": "pattern_reset_synchronizer",
+          "relation": "requires",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_asynchronous_reset",
+          "target": "pattern_reset_synchronizer",
+          "relation": "depends_on",
+          "weight": 0.92,
+          "bridge_tier": "same_subdomain"
+        }
+      ],
+      "edges_used_count": 20,
+      "compute_time_seconds": 18.208,
+      "errors": [],
+      "extracted_value": null,
+      "passes_numeric_check": null,
+      "scoring_method": "none",
+      "extracted_unit": null
+    },
+    {
+      "id": "TOPIC1-Q2",
+      "category": "TOPIC1",
+      "topic": "Physical Layer & Timing",
+      "question_text": "Explain the chain of events that happens during a Clock Domain Crossing (CDC). How does it eventually lead to unpredictable logic values?",
+      "is_numeric": false,
+      "answer_text": "When data crosses between two clock domains (CDC), the primary challenge is ensuring that the transition of data from one domain to another is captured correctly. If the input signal transitions too quickly relative to the target clock, the receiving flip-flop may sample an invalid state, leading to metastability—a condition where the output becomes unpredictable for a certain period after the transition.\n\nThe chain begins with the input signal crossing into a new clock domain. Without proper synchronization, the timing mismatch between the source and target clocks can cause the flip-flops in the synchronizer circuit to enter a metastable state. This happens because the flip-flop's outputs become undefined or oscillate for an unpredictable duration after the transition. The severity of this issue depends on factors like clock skew, signal propagation delays, and the design of the synchronizer itself.\n\nTo mitigate these risks, robust synchronization mechanisms such as the Two-Flip-Flop Synchronizer are employed. This circuit is specifically designed to handle CDCs by ensuring that data transitions are properly captured and stabilized before being passed into the target domain. The consensus weight of 0.95 for this relationship underscores its reliability in preventing metastability.\n\nIn cases where the synchronizer fails or is improperly implemented, the resulting metastable states can propagate through the system, leading to unpredictable logic behavior. This is particularly dangerous in critical applications where timing and data integrity are paramount.\n\n### Final Answer\n```yaml\nvalue: 0.95\nunit: \"\"\n```",
+      "intent": "root_cause",
+      "entry_nodes": [
+        "concept_metastability",
+        "pattern_input_synchronizer",
+        "pattern_two_flip_flop_synchronizer",
+        "concept_multi_bit_data_crossing",
+        "pattern_two_ff_synchronizer",
+        "concept_clock_domain_crossing"
+      ],
+      "trace_edges": [
+        {
+          "source": "concept_static_timing_analysis",
+          "target": "concept_clock_domain_crossing",
+          "relation": "excludes",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_two_flip_flop_synchronizer",
+          "target": "concept_clock_domain_crossing",
+          "relation": "depends_on",
+          "weight": 0.95,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_axi_bus",
+          "target": "concept_clock_domain_crossing",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_conway_law_team_fragmentation",
+          "target": "concept_clock_domain_crossing",
+          "relation": "increases",
+          "weight": 0.663,
+          "bridge_tier": "cross_pillar"
+        },
+        {
+          "source": "pattern_two_flip_flop_synchronizer",
+          "target": "concept_metastability",
+          "relation": "fixes",
+          "weight": 0.8150000000000001,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_two_flip_flop_synchronizer",
+          "target": "concept_metastability",
+          "relation": "prevents",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_reset_synchronizer",
+          "target": "concept_metastability",
+          "relation": "fixes",
+          "weight": 0.93,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_phase_locked_loop",
+          "target": "concept_metastability",
+          "relation": "mitigates",
+          "weight": 0.88,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_synchronous_reset",
+          "target": "concept_metastability",
+          "relation": "prevents",
+          "weight": 0.9,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_aasd_reset_pattern",
+          "target": "concept_metastability",
+          "relation": "prevents",
+          "weight": 0.95,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_input_synchronizer",
+          "target": "concept_metastability",
+          "relation": "fixes",
+          "weight": 0.92,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_clock_skew",
+          "target": "concept_metastability",
+          "relation": "increases",
+          "weight": 0.9,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_two_flip_flop_synchronizer",
+          "target": "concept_metastability",
+          "relation": "fixes",
+          "weight": 0.97,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_handshake_protocol",
+          "target": "concept_multi_bit_data_crossing",
+          "relation": "prevents",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_debouncing_logic",
+          "target": "pattern_input_synchronizer",
+          "relation": "used_in",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_four_ff_synchronizer",
+          "target": "pattern_two_ff_synchronizer",
+          "relation": "extends",
+          "weight": 0.51,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_input_synchronizer",
+          "target": "pattern_two_flip_flop_synchronizer",
+          "relation": "implements",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_finite_state_machine",
+          "target": "pattern_two_flip_flop_synchronizer",
+          "relation": "depends_on",
+          "weight": 0.782,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_handshake_protocol",
+          "target": "pattern_two_flip_flop_synchronizer",
+          "relation": "depends_on",
+          "weight": 0.92,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_input_synchronizer",
+          "target": "pattern_two_flip_flop_synchronizer",
+          "relation": "depends_on",
+          "weight": 0.96,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_four_flip_flop_synchronizer_unverified",
+          "target": "pattern_two_flip_flop_synchronizer",
+          "relation": "similar_to",
+          "weight": 0.385,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "failure_sta_cannot_detect_metastability",
+          "target": "concept_static_timing_analysis",
+          "relation": "caused_by",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_estimation_bias_in_verification",
+          "target": "concept_conway_law_team_fragmentation",
+          "relation": "similar_to",
+          "weight": 0.595,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_register_retiming",
+          "target": "failure_negative_slack",
+          "relation": "fixes",
+          "weight": 0.748,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_static_timing_analysis",
+          "target": "failure_negative_slack",
+          "relation": "mitigates",
+          "weight": 0.92,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_pipelining",
+          "target": "failure_negative_slack",
+          "relation": "fixes",
+          "weight": 0.93,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_asynchronous_reset",
+          "target": "pattern_reset_synchronizer",
+          "relation": "requires",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_asynchronous_reset",
+          "target": "pattern_reset_synchronizer",
+          "relation": "depends_on",
+          "weight": 0.92,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_clock_enable",
+          "target": "concept_clock_gating",
+          "relation": "similar_to",
+          "weight": 0.78,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_synchronous_reset",
+          "target": "concept_asynchronous_reset",
+          "relation": "contradicts",
+          "weight": 0.88,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_recovery_time",
+          "target": "concept_setup_time",
+          "relation": "analogous_to",
+          "weight": 0.7224999999999999,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_removal_time",
+          "target": "concept_setup_time",
+          "relation": "analogous_to",
+          "weight": 0.7224999999999999,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_reset_synchronizer_chain",
+          "target": "pattern_aasd_reset_pattern",
+          "relation": "implements",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_reset_synchronizer",
+          "target": "pattern_aasd_reset_pattern",
+          "relation": "implements",
+          "weight": 0.95,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_finite_state_machine",
+          "target": "pattern_aasd_reset_pattern",
+          "relation": "depends_on",
+          "weight": 0.748,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_clock_enable_ce",
+          "target": "concept_clock_skew",
+          "relation": "prevents",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_phase_locked_loop",
+          "target": "concept_clock_skew",
+          "relation": "reduces",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_phase_locked_loop",
+          "target": "concept_clock_skew",
+          "relation": "decreases",
+          "weight": 0.96,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_aasd_reset_pattern",
+          "target": "concept_recovery_time",
+          "relation": "depends_on",
+          "weight": 0.9,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_removal_time",
+          "target": "concept_recovery_time",
+          "relation": "similar_to",
+          "weight": 0.92,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_mechanical_switch_bounce",
+          "target": "concept_debouncing_logic",
+          "relation": "causes",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_stable_sample_counter",
+          "target": "concept_debouncing_logic",
+          "relation": "filters",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_synchronizer",
+          "target": "concept_debouncing_logic",
+          "relation": "aligns",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_register_retiming",
+          "target": "pattern_pipelining",
+          "relation": "similar_to",
+          "weight": 0.663,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_clock_gating",
+          "target": "concept_clock_enable",
+          "relation": "contradicts",
+          "weight": 0.95,
+          "bridge_tier": "same_subdomain"
+        }
+      ],
+      "edges_used_count": 45,
+      "compute_time_seconds": 29.48,
+      "errors": [],
+      "extracted_value": null,
+      "passes_numeric_check": null,
+      "scoring_method": "none",
+      "extracted_unit": null
+    },
+    {
+      "id": "TOPIC2-Q1",
+      "category": "TOPIC2",
+      "topic": "Design Patterns & Single-Bit CDC",
+      "question_text": "If a single-bit signal is crossing between asynchronous clock domains, what specific design pattern fixes the resulting metastability, and how does it work?",
+      "is_numeric": false,
+      "answer_text": "When a single-bit signal crosses between asynchronous clock domains, the **Two-Flip-Flop Synchronizer** is the validated design pattern that fixes the resulting metastability. This synchronizer works by capturing the input signal's state at both the rising and falling edges of the destination clock, effectively aligning the data with the target domain while preventing metastable states.\n\nThe Two-Flip-Flop Synchronizer is highly recommended due to its strong consensus weight (0.97) in the context of single-bit CDC (Cross-Clock Domain) scenarios. It prevents metastability by ensuring that the output only transitions when both flip-flops are stable, thus eliminating the possibility of an undefined state during clock domain crossings.\n\n### Final Answer\n```yaml\nvalue: 0.97\nunit: \"\"\n```",
+      "intent": "root_cause",
+      "entry_nodes": [
+        "concept_metastability",
+        "concept_gray_code",
+        "pattern_asynchronous_fifo",
+        "pattern_input_synchronizer",
+        "pattern_four_flip_flop_synchronizer_unverified",
+        "pattern_two_flip_flop_synchronizer",
+        "concept_four_ff_synchronizer",
+        "concept_multi_bit_data_crossing",
+        "pattern_two_ff_synchronizer",
+        "concept_clock_domain_crossing"
+      ],
+      "trace_edges": [
+        {
+          "source": "concept_static_timing_analysis",
+          "target": "concept_clock_domain_crossing",
+          "relation": "excludes",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_two_flip_flop_synchronizer",
+          "target": "concept_clock_domain_crossing",
+          "relation": "depends_on",
+          "weight": 0.95,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_axi_bus",
+          "target": "concept_clock_domain_crossing",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_conway_law_team_fragmentation",
+          "target": "concept_clock_domain_crossing",
+          "relation": "increases",
+          "weight": 0.663,
+          "bridge_tier": "cross_pillar"
+        },
+        {
+          "source": "pattern_asynchronous_fifo",
+          "target": "concept_gray_code",
+          "relation": "depends_on",
+          "weight": 0.97,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_two_flip_flop_synchronizer",
+          "target": "concept_metastability",
+          "relation": "fixes",
+          "weight": 0.8150000000000001,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_two_flip_flop_synchronizer",
+          "target": "concept_metastability",
+          "relation": "prevents",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_reset_synchronizer",
+          "target": "concept_metastability",
+          "relation": "fixes",
+          "weight": 0.93,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_phase_locked_loop",
+          "target": "concept_metastability",
+          "relation": "mitigates",
+          "weight": 0.88,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_synchronous_reset",
+          "target": "concept_metastability",
+          "relation": "prevents",
+          "weight": 0.9,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_aasd_reset_pattern",
+          "target": "concept_metastability",
+          "relation": "prevents",
+          "weight": 0.95,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_input_synchronizer",
+          "target": "concept_metastability",
+          "relation": "fixes",
+          "weight": 0.92,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_clock_skew",
+          "target": "concept_metastability",
+          "relation": "increases",
+          "weight": 0.9,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_two_flip_flop_synchronizer",
+          "target": "concept_metastability",
+          "relation": "fixes",
+          "weight": 0.97,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_handshake_protocol",
+          "target": "concept_multi_bit_data_crossing",
+          "relation": "prevents",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_block_ram",
+          "target": "pattern_asynchronous_fifo",
+          "relation": "used_in",
+          "weight": 0.88,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_gray_code",
+          "target": "pattern_asynchronous_fifo",
+          "relation": "enables",
+          "weight": 0.98,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_axi_bus",
+          "target": "pattern_asynchronous_fifo",
+          "relation": "depends_on",
+          "weight": 0.82,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_debouncing_logic",
+          "target": "pattern_input_synchronizer",
+          "relation": "used_in",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_four_ff_synchronizer",
+          "target": "pattern_two_ff_synchronizer",
+          "relation": "extends",
+          "weight": 0.51,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_input_synchronizer",
+          "target": "pattern_two_flip_flop_synchronizer",
+          "relation": "implements",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_finite_state_machine",
+          "target": "pattern_two_flip_flop_synchronizer",
+          "relation": "depends_on",
+          "weight": 0.782,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_handshake_protocol",
+          "target": "pattern_two_flip_flop_synchronizer",
+          "relation": "depends_on",
+          "weight": 0.92,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_input_synchronizer",
+          "target": "pattern_two_flip_flop_synchronizer",
+          "relation": "depends_on",
+          "weight": 0.96,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_four_flip_flop_synchronizer_unverified",
+          "target": "pattern_two_flip_flop_synchronizer",
+          "relation": "similar_to",
+          "weight": 0.385,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "failure_sta_cannot_detect_metastability",
+          "target": "concept_static_timing_analysis",
+          "relation": "caused_by",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_estimation_bias_in_verification",
+          "target": "concept_conway_law_team_fragmentation",
+          "relation": "similar_to",
+          "weight": 0.595,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_register_retiming",
+          "target": "failure_negative_slack",
+          "relation": "fixes",
+          "weight": 0.748,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_static_timing_analysis",
+          "target": "failure_negative_slack",
+          "relation": "mitigates",
+          "weight": 0.92,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_pipelining",
+          "target": "failure_negative_slack",
+          "relation": "fixes",
+          "weight": 0.93,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_asynchronous_reset",
+          "target": "pattern_reset_synchronizer",
+          "relation": "requires",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_asynchronous_reset",
+          "target": "pattern_reset_synchronizer",
+          "relation": "depends_on",
+          "weight": 0.92,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_clock_enable",
+          "target": "concept_clock_gating",
+          "relation": "similar_to",
+          "weight": 0.78,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_synchronous_reset",
+          "target": "concept_asynchronous_reset",
+          "relation": "contradicts",
+          "weight": 0.88,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_recovery_time",
+          "target": "concept_setup_time",
+          "relation": "analogous_to",
+          "weight": 0.7224999999999999,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_removal_time",
+          "target": "concept_setup_time",
+          "relation": "analogous_to",
+          "weight": 0.7224999999999999,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_reset_synchronizer_chain",
+          "target": "pattern_aasd_reset_pattern",
+          "relation": "implements",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_reset_synchronizer",
+          "target": "pattern_aasd_reset_pattern",
+          "relation": "implements",
+          "weight": 0.95,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_finite_state_machine",
+          "target": "pattern_aasd_reset_pattern",
+          "relation": "depends_on",
+          "weight": 0.748,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_clock_enable_ce",
+          "target": "concept_clock_skew",
+          "relation": "prevents",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_phase_locked_loop",
+          "target": "concept_clock_skew",
+          "relation": "reduces",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_phase_locked_loop",
+          "target": "concept_clock_skew",
+          "relation": "decreases",
+          "weight": 0.96,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_aasd_reset_pattern",
+          "target": "concept_recovery_time",
+          "relation": "depends_on",
+          "weight": 0.9,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_removal_time",
+          "target": "concept_recovery_time",
+          "relation": "similar_to",
+          "weight": 0.92,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_distributed_ram",
+          "target": "concept_block_ram",
+          "relation": "similar_to",
+          "weight": 0.72,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_distributed_ram",
+          "target": "concept_block_ram",
+          "relation": "trades_off",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_mechanical_switch_bounce",
+          "target": "concept_debouncing_logic",
+          "relation": "causes",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_stable_sample_counter",
+          "target": "concept_debouncing_logic",
+          "relation": "filters",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_synchronizer",
+          "target": "concept_debouncing_logic",
+          "relation": "aligns",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_register_retiming",
+          "target": "pattern_pipelining",
+          "relation": "similar_to",
+          "weight": 0.663,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_clock_gating",
+          "target": "concept_clock_enable",
+          "relation": "contradicts",
+          "weight": 0.95,
+          "bridge_tier": "same_subdomain"
+        }
+      ],
+      "edges_used_count": 51,
+      "compute_time_seconds": 19.087,
+      "errors": [],
+      "extracted_value": null,
+      "passes_numeric_check": null,
+      "scoring_method": "none",
+      "extracted_unit": null
+    },
+    {
+      "id": "TOPIC2-Q2",
+      "category": "TOPIC2",
+      "topic": "Design Patterns & Single-Bit CDC",
+      "question_text": "How do Phase-Locked Loops (PLLs) mitigate the risk of setup and hold time violations across an FPGA design?",
+      "is_numeric": false,
+      "answer_text": "Phase-Locked Loops (PLLs) play a critical role in mitigating setup and hold time violations within an FPGA design by addressing clock skew, a primary source of timing issues. Clock skew refers to the variation in clock signal arrival times across different parts of the chip, which can lead to inconsistent timing margins for flip-flops and other synchronous elements. PLLs generate high-quality clock signals with minimal jitter and phase noise, ensuring that these signals are distributed uniformly across the FPGA fabric.\n\nThe knowledge graph indicates that PLLs effectively decrease (consensus weight 0.96) or reduce (consensus weight 0.77) clock skew within the FPGA Fabric context. By minimizing clock skew, PLLs ensure that all flip-flops receive their clock signals with consistent timing relative to each other. This uniformity is crucial for maintaining proper setup and hold times, as it prevents signal changes from occurring too close to the clock edge, which could lead to metastability or incorrect state transitions.\n\nIn summary, PLLs mitigate setup and hold time violations by ensuring a more uniform distribution of clock signals across the FPGA fabric, thereby reducing timing uncertainties and enhancing design reliability.\n\n### Final Answer\n```yaml\nvalue: 0.96\nunit: \"\"\n```",
+      "intent": "root_cause",
+      "entry_nodes": [
+        "concept_clock_skew",
+        "concept_phase_locked_loop",
+        "concept_setup_time",
+        "concept_static_timing_analysis",
+        "failure_negative_slack",
+        "concept_hold_time"
+      ],
+      "trace_edges": [
+        {
+          "source": "concept_clock_enable_ce",
+          "target": "concept_clock_skew",
+          "relation": "prevents",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_phase_locked_loop",
+          "target": "concept_clock_skew",
+          "relation": "reduces",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_phase_locked_loop",
+          "target": "concept_clock_skew",
+          "relation": "decreases",
+          "weight": 0.96,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_recovery_time",
+          "target": "concept_setup_time",
+          "relation": "analogous_to",
+          "weight": 0.7224999999999999,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_removal_time",
+          "target": "concept_setup_time",
+          "relation": "analogous_to",
+          "weight": 0.7224999999999999,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "failure_sta_cannot_detect_metastability",
+          "target": "concept_static_timing_analysis",
+          "relation": "caused_by",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_register_retiming",
+          "target": "failure_negative_slack",
+          "relation": "fixes",
+          "weight": 0.748,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_static_timing_analysis",
+          "target": "failure_negative_slack",
+          "relation": "mitigates",
+          "weight": 0.92,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_pipelining",
+          "target": "failure_negative_slack",
+          "relation": "fixes",
+          "weight": 0.93,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_clock_enable",
+          "target": "concept_clock_gating",
+          "relation": "similar_to",
+          "weight": 0.78,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_aasd_reset_pattern",
+          "target": "concept_recovery_time",
+          "relation": "depends_on",
+          "weight": 0.9,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_removal_time",
+          "target": "concept_recovery_time",
+          "relation": "similar_to",
+          "weight": 0.92,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_register_retiming",
+          "target": "pattern_pipelining",
+          "relation": "similar_to",
+          "weight": 0.663,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_clock_gating",
+          "target": "concept_clock_enable",
+          "relation": "contradicts",
+          "weight": 0.95,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_reset_synchronizer_chain",
+          "target": "pattern_aasd_reset_pattern",
+          "relation": "implements",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_reset_synchronizer",
+          "target": "pattern_aasd_reset_pattern",
+          "relation": "implements",
+          "weight": 0.95,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_finite_state_machine",
+          "target": "pattern_aasd_reset_pattern",
+          "relation": "depends_on",
+          "weight": 0.748,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_asynchronous_reset",
+          "target": "pattern_reset_synchronizer",
+          "relation": "requires",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_asynchronous_reset",
+          "target": "pattern_reset_synchronizer",
+          "relation": "depends_on",
+          "weight": 0.92,
+          "bridge_tier": "same_subdomain"
+        }
+      ],
+      "edges_used_count": 19,
+      "compute_time_seconds": 25.661,
+      "errors": [],
+      "extracted_value": null,
+      "passes_numeric_check": null,
+      "scoring_method": "none",
+      "extracted_unit": null
+    },
+    {
+      "id": "TOPIC3-Q1",
+      "category": "TOPIC3",
+      "topic": "Multi-Bit CDC",
+      "question_text": "Why is the Two-Flip-Flop Synchronizer insufficient for crossing a multi-bit bus between asynchronous clock domains, and what patterns should be used instead?",
+      "is_numeric": false,
+      "answer_text": "The Two-Flip-Flop Synchronizer is insufficient for crossing a multi-bit bus between asynchronous clock domains due to its inherent limitations in handling multiple bits simultaneously. While it effectively addresses metastability in single-bit CDC scenarios, it does not account for the complexities introduced by multi-bit buses, where each bit could potentially experience metastability independently, leading to significant issues.\n\nInstead, patterns such as the Asynchronous FIFO with Gray Code encoding are recommended. The Asynchronous FIFO manages data flow between domains, while Gray Code ensures that only one bit changes at a time, mitigating metastability risks across multiple bits. This approach is validated by high consensus weights in the knowledge graph, making it a reliable solution for multi-bit CDC.\n\n### Final Answer\n```yaml\nvalue: 0.98\nunit: \"\"\n```",
+      "intent": "root_cause",
+      "entry_nodes": [
+        "concept_metastability",
+        "concept_gray_code",
+        "pattern_asynchronous_fifo",
+        "pattern_input_synchronizer",
+        "pattern_four_flip_flop_synchronizer_unverified",
+        "pattern_two_flip_flop_synchronizer",
+        "pattern_handshake_protocol",
+        "concept_four_ff_synchronizer",
+        "concept_multi_bit_data_crossing",
+        "pattern_two_ff_synchronizer",
+        "failure_multi_bit_cdc_corruption"
+      ],
+      "trace_edges": [
+        {
+          "source": "pattern_asynchronous_fifo",
+          "target": "concept_gray_code",
+          "relation": "depends_on",
+          "weight": 0.97,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_two_flip_flop_synchronizer",
+          "target": "concept_metastability",
+          "relation": "fixes",
+          "weight": 0.8150000000000001,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_two_flip_flop_synchronizer",
+          "target": "concept_metastability",
+          "relation": "prevents",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_reset_synchronizer",
+          "target": "concept_metastability",
+          "relation": "fixes",
+          "weight": 0.93,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_phase_locked_loop",
+          "target": "concept_metastability",
+          "relation": "mitigates",
+          "weight": 0.88,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_synchronous_reset",
+          "target": "concept_metastability",
+          "relation": "prevents",
+          "weight": 0.9,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_aasd_reset_pattern",
+          "target": "concept_metastability",
+          "relation": "prevents",
+          "weight": 0.95,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_input_synchronizer",
+          "target": "concept_metastability",
+          "relation": "fixes",
+          "weight": 0.92,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_clock_skew",
+          "target": "concept_metastability",
+          "relation": "increases",
+          "weight": 0.9,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_two_flip_flop_synchronizer",
+          "target": "concept_metastability",
+          "relation": "fixes",
+          "weight": 0.97,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_handshake_protocol",
+          "target": "concept_multi_bit_data_crossing",
+          "relation": "prevents",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_asynchronous_fifo",
+          "target": "failure_multi_bit_cdc_corruption",
+          "relation": "fixes",
+          "weight": 0.98,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_handshake_protocol",
+          "target": "failure_multi_bit_cdc_corruption",
+          "relation": "fixes",
+          "weight": 0.88,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_conway_law_team_fragmentation",
+          "target": "failure_multi_bit_cdc_corruption",
+          "relation": "increases",
+          "weight": 0.697,
+          "bridge_tier": "cross_pillar"
+        },
+        {
+          "source": "concept_estimation_bias_in_verification",
+          "target": "failure_multi_bit_cdc_corruption",
+          "relation": "increases",
+          "weight": 0.6375,
+          "bridge_tier": "cross_pillar"
+        },
+        {
+          "source": "concept_block_ram",
+          "target": "pattern_asynchronous_fifo",
+          "relation": "used_in",
+          "weight": 0.88,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_gray_code",
+          "target": "pattern_asynchronous_fifo",
+          "relation": "enables",
+          "weight": 0.98,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_axi_bus",
+          "target": "pattern_asynchronous_fifo",
+          "relation": "depends_on",
+          "weight": 0.82,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_debouncing_logic",
+          "target": "pattern_input_synchronizer",
+          "relation": "used_in",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_four_ff_synchronizer",
+          "target": "pattern_two_ff_synchronizer",
+          "relation": "extends",
+          "weight": 0.51,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_input_synchronizer",
+          "target": "pattern_two_flip_flop_synchronizer",
+          "relation": "implements",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_finite_state_machine",
+          "target": "pattern_two_flip_flop_synchronizer",
+          "relation": "depends_on",
+          "weight": 0.782,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_handshake_protocol",
+          "target": "pattern_two_flip_flop_synchronizer",
+          "relation": "depends_on",
+          "weight": 0.92,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_input_synchronizer",
+          "target": "pattern_two_flip_flop_synchronizer",
+          "relation": "depends_on",
+          "weight": 0.96,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_four_flip_flop_synchronizer_unverified",
+          "target": "pattern_two_flip_flop_synchronizer",
+          "relation": "similar_to",
+          "weight": 0.385,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_register_retiming",
+          "target": "failure_negative_slack",
+          "relation": "fixes",
+          "weight": 0.748,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_static_timing_analysis",
+          "target": "failure_negative_slack",
+          "relation": "mitigates",
+          "weight": 0.92,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_pipelining",
+          "target": "failure_negative_slack",
+          "relation": "fixes",
+          "weight": 0.93,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_static_timing_analysis",
+          "target": "concept_clock_domain_crossing",
+          "relation": "excludes",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_two_flip_flop_synchronizer",
+          "target": "concept_clock_domain_crossing",
+          "relation": "depends_on",
+          "weight": 0.95,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_axi_bus",
+          "target": "concept_clock_domain_crossing",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_conway_law_team_fragmentation",
+          "target": "concept_clock_domain_crossing",
+          "relation": "increases",
+          "weight": 0.663,
+          "bridge_tier": "cross_pillar"
+        },
+        {
+          "source": "concept_asynchronous_reset",
+          "target": "pattern_reset_synchronizer",
+          "relation": "requires",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_asynchronous_reset",
+          "target": "pattern_reset_synchronizer",
+          "relation": "depends_on",
+          "weight": 0.92,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_clock_enable",
+          "target": "concept_clock_gating",
+          "relation": "similar_to",
+          "weight": 0.78,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_synchronous_reset",
+          "target": "concept_asynchronous_reset",
+          "relation": "contradicts",
+          "weight": 0.88,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_recovery_time",
+          "target": "concept_setup_time",
+          "relation": "analogous_to",
+          "weight": 0.7224999999999999,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_removal_time",
+          "target": "concept_setup_time",
+          "relation": "analogous_to",
+          "weight": 0.7224999999999999,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_reset_synchronizer_chain",
+          "target": "pattern_aasd_reset_pattern",
+          "relation": "implements",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_reset_synchronizer",
+          "target": "pattern_aasd_reset_pattern",
+          "relation": "implements",
+          "weight": 0.95,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_finite_state_machine",
+          "target": "pattern_aasd_reset_pattern",
+          "relation": "depends_on",
+          "weight": 0.748,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_clock_enable_ce",
+          "target": "concept_clock_skew",
+          "relation": "prevents",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_phase_locked_loop",
+          "target": "concept_clock_skew",
+          "relation": "reduces",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_phase_locked_loop",
+          "target": "concept_clock_skew",
+          "relation": "decreases",
+          "weight": 0.96,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_aasd_reset_pattern",
+          "target": "concept_recovery_time",
+          "relation": "depends_on",
+          "weight": 0.9,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_removal_time",
+          "target": "concept_recovery_time",
+          "relation": "similar_to",
+          "weight": 0.92,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_estimation_bias_in_verification",
+          "target": "concept_conway_law_team_fragmentation",
+          "relation": "similar_to",
+          "weight": 0.595,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_distributed_ram",
+          "target": "concept_block_ram",
+          "relation": "similar_to",
+          "weight": 0.72,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_distributed_ram",
+          "target": "concept_block_ram",
+          "relation": "trades_off",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_mechanical_switch_bounce",
+          "target": "concept_debouncing_logic",
+          "relation": "causes",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_stable_sample_counter",
+          "target": "concept_debouncing_logic",
+          "relation": "filters",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_synchronizer",
+          "target": "concept_debouncing_logic",
+          "relation": "aligns",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "failure_sta_cannot_detect_metastability",
+          "target": "concept_static_timing_analysis",
+          "relation": "caused_by",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_register_retiming",
+          "target": "pattern_pipelining",
+          "relation": "similar_to",
+          "weight": 0.663,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_clock_gating",
+          "target": "concept_clock_enable",
+          "relation": "contradicts",
+          "weight": 0.95,
+          "bridge_tier": "same_subdomain"
+        }
+      ],
+      "edges_used_count": 55,
+      "compute_time_seconds": 19.951,
+      "errors": [],
+      "extracted_value": null,
+      "passes_numeric_check": null,
+      "scoring_method": "none",
+      "extracted_unit": null
+    },
+    {
+      "id": "TOPIC3-Q2",
+      "category": "TOPIC3",
+      "topic": "Multi-Bit CDC",
+      "question_text": "A designer needs to safely transfer a 32-bit counter value from a 100MHz write clock domain to a 75MHz read clock domain. What is the correct implementation approach, and what encoding technique makes it safe?",
+      "is_numeric": false,
+      "answer_text": "To safely transfer a 32-bit counter value from a 100MHz write clock domain to a 75MHz read clock domain, the implementation must address metastability risks inherent in cross-clock domain operations. The primary solution is to use a **Two-Flip-Flop Synchronizer**, which has been validated across multiple contexts with high consensus weights (e.g., 0.97 for single-bit CDC). This synchronizer effectively prevents metastability by aligning signals between asynchronous domains.\n\nFor encoding, the design should employ **Gray Code**. Gray code ensures that only one bit changes at a time during transitions, significantly reducing the risk of metastability when crossing clock domains. The Asynchronous FIFO, which depends on Gray Code (consensus weight 0.97), is particularly well-suited for this application due to its robust handling of pointer crossings.\n\n### Final Answer\n```yaml\nvalue: 32\nunit: \"bits\"\n```",
+      "intent": "root_cause",
+      "entry_nodes": [
+        "concept_metastability",
+        "concept_gray_code",
+        "pattern_asynchronous_fifo",
+        "pattern_input_synchronizer",
+        "pattern_two_flip_flop_synchronizer",
+        "concept_four_ff_synchronizer",
+        "pattern_two_ff_synchronizer"
+      ],
+      "trace_edges": [
+        {
+          "source": "pattern_asynchronous_fifo",
+          "target": "concept_gray_code",
+          "relation": "depends_on",
+          "weight": 0.97,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_two_flip_flop_synchronizer",
+          "target": "concept_metastability",
+          "relation": "fixes",
+          "weight": 0.8150000000000001,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_two_flip_flop_synchronizer",
+          "target": "concept_metastability",
+          "relation": "prevents",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_reset_synchronizer",
+          "target": "concept_metastability",
+          "relation": "fixes",
+          "weight": 0.93,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_phase_locked_loop",
+          "target": "concept_metastability",
+          "relation": "mitigates",
+          "weight": 0.88,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_synchronous_reset",
+          "target": "concept_metastability",
+          "relation": "prevents",
+          "weight": 0.9,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_aasd_reset_pattern",
+          "target": "concept_metastability",
+          "relation": "prevents",
+          "weight": 0.95,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_input_synchronizer",
+          "target": "concept_metastability",
+          "relation": "fixes",
+          "weight": 0.92,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_clock_skew",
+          "target": "concept_metastability",
+          "relation": "increases",
+          "weight": 0.9,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_two_flip_flop_synchronizer",
+          "target": "concept_metastability",
+          "relation": "fixes",
+          "weight": 0.97,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_block_ram",
+          "target": "pattern_asynchronous_fifo",
+          "relation": "used_in",
+          "weight": 0.88,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_gray_code",
+          "target": "pattern_asynchronous_fifo",
+          "relation": "enables",
+          "weight": 0.98,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_axi_bus",
+          "target": "pattern_asynchronous_fifo",
+          "relation": "depends_on",
+          "weight": 0.82,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_debouncing_logic",
+          "target": "pattern_input_synchronizer",
+          "relation": "used_in",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_four_ff_synchronizer",
+          "target": "pattern_two_ff_synchronizer",
+          "relation": "extends",
+          "weight": 0.51,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_input_synchronizer",
+          "target": "pattern_two_flip_flop_synchronizer",
+          "relation": "implements",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_finite_state_machine",
+          "target": "pattern_two_flip_flop_synchronizer",
+          "relation": "depends_on",
+          "weight": 0.782,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_handshake_protocol",
+          "target": "pattern_two_flip_flop_synchronizer",
+          "relation": "depends_on",
+          "weight": 0.92,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_input_synchronizer",
+          "target": "pattern_two_flip_flop_synchronizer",
+          "relation": "depends_on",
+          "weight": 0.96,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_four_flip_flop_synchronizer_unverified",
+          "target": "pattern_two_flip_flop_synchronizer",
+          "relation": "similar_to",
+          "weight": 0.385,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_register_retiming",
+          "target": "failure_negative_slack",
+          "relation": "fixes",
+          "weight": 0.748,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_static_timing_analysis",
+          "target": "failure_negative_slack",
+          "relation": "mitigates",
+          "weight": 0.92,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_pipelining",
+          "target": "failure_negative_slack",
+          "relation": "fixes",
+          "weight": 0.93,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_static_timing_analysis",
+          "target": "concept_clock_domain_crossing",
+          "relation": "excludes",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_two_flip_flop_synchronizer",
+          "target": "concept_clock_domain_crossing",
+          "relation": "depends_on",
+          "weight": 0.95,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_axi_bus",
+          "target": "concept_clock_domain_crossing",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_conway_law_team_fragmentation",
+          "target": "concept_clock_domain_crossing",
+          "relation": "increases",
+          "weight": 0.663,
+          "bridge_tier": "cross_pillar"
+        },
+        {
+          "source": "concept_asynchronous_reset",
+          "target": "pattern_reset_synchronizer",
+          "relation": "requires",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_asynchronous_reset",
+          "target": "pattern_reset_synchronizer",
+          "relation": "depends_on",
+          "weight": 0.92,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_clock_enable",
+          "target": "concept_clock_gating",
+          "relation": "similar_to",
+          "weight": 0.78,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_synchronous_reset",
+          "target": "concept_asynchronous_reset",
+          "relation": "contradicts",
+          "weight": 0.88,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_recovery_time",
+          "target": "concept_setup_time",
+          "relation": "analogous_to",
+          "weight": 0.7224999999999999,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_removal_time",
+          "target": "concept_setup_time",
+          "relation": "analogous_to",
+          "weight": 0.7224999999999999,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_reset_synchronizer_chain",
+          "target": "pattern_aasd_reset_pattern",
+          "relation": "implements",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_reset_synchronizer",
+          "target": "pattern_aasd_reset_pattern",
+          "relation": "implements",
+          "weight": 0.95,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_finite_state_machine",
+          "target": "pattern_aasd_reset_pattern",
+          "relation": "depends_on",
+          "weight": 0.748,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_clock_enable_ce",
+          "target": "concept_clock_skew",
+          "relation": "prevents",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_phase_locked_loop",
+          "target": "concept_clock_skew",
+          "relation": "reduces",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_phase_locked_loop",
+          "target": "concept_clock_skew",
+          "relation": "decreases",
+          "weight": 0.96,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_aasd_reset_pattern",
+          "target": "concept_recovery_time",
+          "relation": "depends_on",
+          "weight": 0.9,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_removal_time",
+          "target": "concept_recovery_time",
+          "relation": "similar_to",
+          "weight": 0.92,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_distributed_ram",
+          "target": "concept_block_ram",
+          "relation": "similar_to",
+          "weight": 0.72,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_distributed_ram",
+          "target": "concept_block_ram",
+          "relation": "trades_off",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_mechanical_switch_bounce",
+          "target": "concept_debouncing_logic",
+          "relation": "causes",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_stable_sample_counter",
+          "target": "concept_debouncing_logic",
+          "relation": "filters",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_synchronizer",
+          "target": "concept_debouncing_logic",
+          "relation": "aligns",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "failure_sta_cannot_detect_metastability",
+          "target": "concept_static_timing_analysis",
+          "relation": "caused_by",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_register_retiming",
+          "target": "pattern_pipelining",
+          "relation": "similar_to",
+          "weight": 0.663,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_estimation_bias_in_verification",
+          "target": "concept_conway_law_team_fragmentation",
+          "relation": "similar_to",
+          "weight": 0.595,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_clock_gating",
+          "target": "concept_clock_enable",
+          "relation": "contradicts",
+          "weight": 0.95,
+          "bridge_tier": "same_subdomain"
+        }
+      ],
+      "edges_used_count": 50,
+      "compute_time_seconds": 23.705,
+      "errors": [],
+      "extracted_value": null,
+      "passes_numeric_check": null,
+      "scoring_method": "none",
+      "extracted_unit": null
+    },
+    {
+      "id": "TOPIC4-Q1",
+      "category": "TOPIC4",
+      "topic": "ASIC vs FPGA Contradictions",
+      "question_text": "Compare ASIC and FPGA approaches to implementing Clock Domain Crossing synchronizers. What is the key risk of the ASIC approach that does not exist on FPGAs?",
+      "is_numeric": false,
+      "answer_text": "When comparing ASIC and FPGA approaches to implementing Clock Domain Crossing (CDC) synchronizers, a critical distinction lies in their inherent design philosophies and capabilities. ASICs are optimized for high performance and power efficiency but lack the flexibility of FPGAs. A key risk with ASIC implementations is that any flaws or issues in the CDC synchronizer design become permanently embedded in the hardware once manufactured. This rigidity means that post-deployment, there's no straightforward way to correct or adapt the design, making it more vulnerable to unforeseen issues.\n\nIn contrast, FPGAs offer a significant advantage through their reconfigurability. They allow for updates and modifications to the CDC logic after deployment, which can mitigate risks associated with inflexible designs. This flexibility is absent in ASICs, where any post-manufacturing changes would require an entirely new chip design cycle.\n\n### Final Answer\n```yaml\nvalue: 0.96\nunit: \"consensus weight\"\n```",
+      "intent": "root_cause",
+      "entry_nodes": [
+        "pattern_asynchronous_fifo",
+        "pattern_input_synchronizer",
+        "concept_four_ff_synchronizer",
+        "pattern_two_ff_synchronizer",
+        "concept_clock_domain_crossing"
+      ],
+      "trace_edges": [
+        {
+          "source": "concept_static_timing_analysis",
+          "target": "concept_clock_domain_crossing",
+          "relation": "excludes",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_two_flip_flop_synchronizer",
+          "target": "concept_clock_domain_crossing",
+          "relation": "depends_on",
+          "weight": 0.95,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_axi_bus",
+          "target": "concept_clock_domain_crossing",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_conway_law_team_fragmentation",
+          "target": "concept_clock_domain_crossing",
+          "relation": "increases",
+          "weight": 0.663,
+          "bridge_tier": "cross_pillar"
+        },
+        {
+          "source": "concept_block_ram",
+          "target": "pattern_asynchronous_fifo",
+          "relation": "used_in",
+          "weight": 0.88,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_gray_code",
+          "target": "pattern_asynchronous_fifo",
+          "relation": "enables",
+          "weight": 0.98,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_axi_bus",
+          "target": "pattern_asynchronous_fifo",
+          "relation": "depends_on",
+          "weight": 0.82,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_debouncing_logic",
+          "target": "pattern_input_synchronizer",
+          "relation": "used_in",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_four_ff_synchronizer",
+          "target": "pattern_two_ff_synchronizer",
+          "relation": "extends",
+          "weight": 0.51,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "failure_sta_cannot_detect_metastability",
+          "target": "concept_static_timing_analysis",
+          "relation": "caused_by",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_input_synchronizer",
+          "target": "pattern_two_flip_flop_synchronizer",
+          "relation": "implements",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_finite_state_machine",
+          "target": "pattern_two_flip_flop_synchronizer",
+          "relation": "depends_on",
+          "weight": 0.782,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_handshake_protocol",
+          "target": "pattern_two_flip_flop_synchronizer",
+          "relation": "depends_on",
+          "weight": 0.92,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_input_synchronizer",
+          "target": "pattern_two_flip_flop_synchronizer",
+          "relation": "depends_on",
+          "weight": 0.96,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_four_flip_flop_synchronizer_unverified",
+          "target": "pattern_two_flip_flop_synchronizer",
+          "relation": "similar_to",
+          "weight": 0.385,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_estimation_bias_in_verification",
+          "target": "concept_conway_law_team_fragmentation",
+          "relation": "similar_to",
+          "weight": 0.595,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_distributed_ram",
+          "target": "concept_block_ram",
+          "relation": "similar_to",
+          "weight": 0.72,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_distributed_ram",
+          "target": "concept_block_ram",
+          "relation": "trades_off",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_asynchronous_fifo",
+          "target": "concept_gray_code",
+          "relation": "depends_on",
+          "weight": 0.97,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_mechanical_switch_bounce",
+          "target": "concept_debouncing_logic",
+          "relation": "causes",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_stable_sample_counter",
+          "target": "concept_debouncing_logic",
+          "relation": "filters",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_synchronizer",
+          "target": "concept_debouncing_logic",
+          "relation": "aligns",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        }
+      ],
+      "edges_used_count": 22,
+      "compute_time_seconds": 20.886,
+      "errors": [],
+      "extracted_value": null,
+      "passes_numeric_check": null,
+      "scoring_method": "none",
+      "extracted_unit": null
+    },
+    {
+      "id": "TOPIC5-Q1",
+      "category": "TOPIC5",
+      "topic": "Cloud & Radiation Testing",
+      "question_text": "If a satellite experiences an ionizing radiation strike, what phenomenon is triggered in the silicon, and what design pattern can mask the resulting soft errors?",
+      "is_numeric": false,
+      "answer_text": "When a satellite is struck by ionizing radiation, it triggers Single Event Upsets (SEUs) in the silicon components. These SEUs occur because ionizing radiation can cause transient charge disruptions in the semiconductor material, leading to temporary malfunctions in the electronic circuits.\n\nTo mitigate these soft errors, the design pattern known as Triple Modular Redundancy (TMR) is highly effective. TMR involves using three redundant modules and a majority voter circuit. The majority voter ensures that even if one or two of the modules are affected by an SEU, the correct output from the remaining module(s) will be selected. This approach is well-supported in the evidence with high consensus weights (0.81 to 0.99), making it a robust solution for masking soft errors in satellite electronics.\n\nWhile Configuration Scrubbing also mitigates SEUs, particularly in FPGA fabrics, its lower consensus weight (0.77) suggests it may be less universally recommended compared to TMR. Therefore, TMR with Majority Voter is the preferred design pattern for addressing soft errors caused by ionizing radiation in satellites.\n\n### Final Answer\n```yaml\nvalue: 1.0\nunit: \"\"\n```",
+      "intent": "root_cause",
+      "entry_nodes": [
+        "failure_soft_error",
+        "concept_seu",
+        "concept_single_event_upset",
+        "pattern_configuration_scrubbing",
+        "concept_ionizing_radiation",
+        "concept_majority_voter",
+        "pattern_triple_modular_redundancy"
+      ],
+      "trace_edges": [
+        {
+          "source": "pattern_triple_modular_redundancy",
+          "target": "concept_majority_voter",
+          "relation": "requires",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_triple_module_redundancy",
+          "target": "concept_majority_voter",
+          "relation": "utilizes",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_triple_modular_redundancy",
+          "target": "concept_majority_voter",
+          "relation": "utilizes",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_triple_modular_redundancy",
+          "target": "concept_majority_voter",
+          "relation": "depends_on",
+          "weight": 0.98,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_configuration_scrubbing",
+          "target": "concept_single_event_upset",
+          "relation": "prevents",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_ionizing_radiation",
+          "target": "concept_single_event_upset",
+          "relation": "causes",
+          "weight": 1.0,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_triple_modular_redundancy",
+          "target": "concept_single_event_upset",
+          "relation": "mitigates",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_configuration_scrubbing",
+          "target": "concept_single_event_upset",
+          "relation": "mitigates",
+          "weight": 0.88,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_seu",
+          "target": "failure_soft_error",
+          "relation": "causes",
+          "weight": 0.98,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_majority_voter",
+          "target": "pattern_triple_modular_redundancy",
+          "relation": "part_of",
+          "weight": 0.99,
+          "bridge_tier": "same_subdomain"
+        }
+      ],
+      "edges_used_count": 10,
+      "compute_time_seconds": 20.872,
+      "errors": [],
+      "extracted_value": null,
+      "passes_numeric_check": null,
+      "scoring_method": "none",
+      "extracted_unit": null
+    },
+    {
+      "id": "TOPIC5-Q2",
+      "category": "TOPIC5",
+      "topic": "Cloud & Radiation Testing",
+      "question_text": "Explain the relationship between the Majority Voter and Triple Modular Redundancy (TMR).",
+      "is_numeric": false,
+      "answer_text": "The Majority Voter is an integral part of Triple Modular Redundancy (TMR) systems. TMR relies on the Majority Voter to ensure reliable operation by aggregating outputs from multiple redundant modules and selecting the majority result, effectively mitigating soft errors caused by Single Event Upsets.\n\n### Final Answer\n```yaml\nvalue: 0.98\nunit: \"\"\n```",
+      "intent": "root_cause",
+      "entry_nodes": [
+        "concept_linear_combination",
+        "concept_inconsistent_system",
+        "concept_soft_error",
+        "pattern_triple_module_redundancy",
+        "concept_block_ram_bram",
+        "failure_reset_metastability",
+        "pattern_tmr_runtime_mitigation",
+        "concept_finite_state_machine",
+        "concept_four_ff_synchronizer",
+        "concept_fsm",
+        "concept_majority_voter",
+        "concept_consistent_system",
+        "concept_dual_port_capability",
+        "concept_unit_consistency_failure",
+        "pattern_triple_modular_redundancy"
+      ],
+      "trace_edges": [
+        {
+          "source": "pattern_asynchronous_fifo",
+          "target": "concept_block_ram_bram",
+          "relation": "uses",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_distributed_ram",
+          "target": "concept_dual_port_capability",
+          "relation": "lacks",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "failure_lutram_fifo_unsuitability",
+          "target": "concept_dual_port_capability",
+          "relation": "caused_by",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_consistent_system",
+          "target": "concept_inconsistent_system",
+          "relation": "contrasts_with",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_independence",
+          "target": "concept_linear_combination",
+          "relation": "prevents",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_span",
+          "target": "concept_linear_combination",
+          "relation": "includes",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_triple_modular_redundancy",
+          "target": "concept_majority_voter",
+          "relation": "requires",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_triple_module_redundancy",
+          "target": "concept_majority_voter",
+          "relation": "utilizes",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_triple_modular_redundancy",
+          "target": "concept_majority_voter",
+          "relation": "utilizes",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_triple_modular_redundancy",
+          "target": "concept_majority_voter",
+          "relation": "depends_on",
+          "weight": 0.98,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_seu",
+          "target": "concept_soft_error",
+          "relation": "causes",
+          "weight": 0.8575,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_tmr_runtime_mitigation",
+          "target": "concept_soft_error",
+          "relation": "mitigates",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_configuration_scrubbing_mitigation",
+          "target": "concept_soft_error",
+          "relation": "mitigates",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_triple_modular_redundancy",
+          "target": "concept_soft_error",
+          "relation": "prevents",
+          "weight": 0.97,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_configuration_scrubbing",
+          "target": "concept_soft_error",
+          "relation": "fixes",
+          "weight": 0.93,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_newtons_second_law",
+          "target": "concept_unit_consistency_failure",
+          "relation": "prevents",
+          "weight": 0.88,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_reset_synchronizer",
+          "target": "failure_reset_metastability",
+          "relation": "fixes",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_majority_voter",
+          "target": "pattern_triple_modular_redundancy",
+          "relation": "part_of",
+          "weight": 0.99,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_block_ram",
+          "target": "pattern_asynchronous_fifo",
+          "relation": "used_in",
+          "weight": 0.88,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_gray_code",
+          "target": "pattern_asynchronous_fifo",
+          "relation": "enables",
+          "weight": 0.98,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_axi_bus",
+          "target": "pattern_asynchronous_fifo",
+          "relation": "depends_on",
+          "weight": 0.82,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_scalar_multiplication",
+          "target": "concept_linear_independence",
+          "relation": "used_in",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_matrix_diagonalization",
+          "target": "concept_linear_independence",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_basis_vectors",
+          "target": "concept_linear_independence",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_2x2_determinant",
+          "target": "concept_linear_independence",
+          "relation": "used_in",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_combination",
+          "target": "concept_linear_span",
+          "relation": "constructs",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_vector_subspace",
+          "target": "concept_linear_span",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_basis_vectors",
+          "target": "concept_linear_span",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_kernel_and_image",
+          "target": "concept_linear_span",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_mass",
+          "target": "pattern_newtons_second_law",
+          "relation": "used_in",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_normal_force",
+          "target": "pattern_newtons_second_law",
+          "relation": "example_of",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_static_friction",
+          "target": "pattern_newtons_second_law",
+          "relation": "example_of",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_projectile_motion",
+          "target": "pattern_newtons_second_law",
+          "relation": "analyzed_by",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_mass",
+          "target": "pattern_newtons_second_law",
+          "relation": "part_of",
+          "weight": 0.99,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_inclined_plane_analysis",
+          "target": "pattern_newtons_second_law",
+          "relation": "depends_on",
+          "weight": 0.97,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_work_energy_theorem",
+          "target": "pattern_newtons_second_law",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_force",
+          "target": "pattern_newtons_second_law",
+          "relation": "part_of",
+          "weight": 0.99,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_free_body_diagram",
+          "target": "pattern_newtons_second_law",
+          "relation": "enables",
+          "weight": 0.95,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_vector_addition",
+          "target": "pattern_newtons_second_law",
+          "relation": "implements",
+          "weight": 0.8075,
+          "bridge_tier": "cross_pillar"
+        },
+        {
+          "source": "concept_asynchronous_reset",
+          "target": "pattern_reset_synchronizer",
+          "relation": "requires",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_asynchronous_reset",
+          "target": "pattern_reset_synchronizer",
+          "relation": "depends_on",
+          "weight": 0.92,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_distributed_ram",
+          "target": "concept_block_ram",
+          "relation": "similar_to",
+          "weight": 0.72,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_distributed_ram",
+          "target": "concept_block_ram",
+          "relation": "trades_off",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_asynchronous_fifo",
+          "target": "concept_gray_code",
+          "relation": "depends_on",
+          "weight": 0.97,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_vector_subspace",
+          "target": "concept_scalar_multiplication",
+          "relation": "closed_under",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_kinematic_equations",
+          "target": "concept_scalar_multiplication",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "cross_pillar"
+        },
+        {
+          "source": "concept_linear_momentum",
+          "target": "concept_scalar_multiplication",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "cross_pillar"
+        },
+        {
+          "source": "concept_linear_span",
+          "target": "concept_scalar_multiplication",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_independence",
+          "target": "concept_scalar_multiplication",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_eigenvalue",
+          "target": "concept_scalar_multiplication",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_line_equation_3d",
+          "target": "concept_scalar_multiplication",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_vector_subspace",
+          "target": "concept_scalar_multiplication",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_transformation",
+          "target": "concept_scalar_multiplication",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_vector_space",
+          "target": "concept_scalar_multiplication",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_eigenvector",
+          "target": "concept_matrix_diagonalization",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_basis",
+          "target": "concept_basis_vectors",
+          "relation": "composed_of",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_span",
+          "target": "concept_basis_vectors",
+          "relation": "used_in",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_matrix_diagonalization",
+          "target": "concept_basis_vectors",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_orthonormality",
+          "target": "concept_basis_vectors",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_rank_nullity_theorem",
+          "target": "concept_basis_vectors",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_unit_vector",
+          "target": "concept_basis_vectors",
+          "relation": "used_in",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_square_matrix",
+          "target": "concept_2x2_determinant",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_determinant",
+          "target": "concept_2x2_determinant",
+          "relation": "similar_to",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_matrix_inverse",
+          "target": "concept_2x2_determinant",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_span",
+          "target": "concept_vector_subspace",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_orthogonal_complement",
+          "target": "concept_vector_subspace",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_eigenvector",
+          "target": "concept_vector_subspace",
+          "relation": "depends_on",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_vector_space",
+          "target": "concept_vector_subspace",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_kernel_and_image",
+          "target": "concept_vector_subspace",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_rank_nullity_theorem",
+          "target": "concept_kernel_and_image",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_acceleration",
+          "target": "concept_mass",
+          "relation": "depends_on",
+          "weight": 0.98,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_kinetic_friction",
+          "target": "concept_normal_force",
+          "relation": "opposes",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_static_friction",
+          "target": "concept_normal_force",
+          "relation": "depends_on",
+          "weight": 0.97,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_kinetic_friction",
+          "target": "concept_normal_force",
+          "relation": "depends_on",
+          "weight": 0.97,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_inclined_plane_analysis",
+          "target": "concept_normal_force",
+          "relation": "depends_on",
+          "weight": 0.97,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_dot_product",
+          "target": "concept_normal_force",
+          "relation": "enables",
+          "weight": 0.765,
+          "bridge_tier": "cross_pillar"
+        },
+        {
+          "source": "concept_normal_force",
+          "target": "concept_static_friction",
+          "relation": "enables",
+          "weight": 0.97,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_kinematic_equations",
+          "target": "concept_projectile_motion",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_cosine_function",
+          "target": "pattern_inclined_plane_analysis",
+          "relation": "implements",
+          "weight": 0.8075,
+          "bridge_tier": "cross_pillar"
+        },
+        {
+          "source": "concept_sine_function",
+          "target": "pattern_inclined_plane_analysis",
+          "relation": "implements",
+          "weight": 0.8075,
+          "bridge_tier": "cross_pillar"
+        },
+        {
+          "source": "pattern_newtons_second_law",
+          "target": "concept_force",
+          "relation": "defines",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_work",
+          "target": "concept_force",
+          "relation": "calculated_as_dot_product_with",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_work_energy_theorem",
+          "target": "concept_force",
+          "relation": "involves",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_inclined_plane_analysis",
+          "target": "concept_force",
+          "relation": "depends_on",
+          "weight": 0.97,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_momentum",
+          "target": "concept_force",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_acceleration",
+          "target": "concept_force",
+          "relation": "depends_on",
+          "weight": 0.98,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_newtons_second_law",
+          "target": "pattern_free_body_diagram",
+          "relation": "enables",
+          "weight": 0.98,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_vector_space",
+          "target": "concept_vector_addition",
+          "relation": "supports",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_vector_subspace",
+          "target": "concept_vector_addition",
+          "relation": "closed_under",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_kinematic_equations",
+          "target": "concept_vector_addition",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "cross_pillar"
+        },
+        {
+          "source": "concept_linear_span",
+          "target": "concept_vector_addition",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_independence",
+          "target": "concept_vector_addition",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_line_equation_3d",
+          "target": "concept_vector_addition",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_vector_subspace",
+          "target": "concept_vector_addition",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_transformation",
+          "target": "concept_vector_addition",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_vector_space",
+          "target": "concept_vector_addition",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_synchronous_reset",
+          "target": "concept_asynchronous_reset",
+          "relation": "contradicts",
+          "weight": 0.88,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_projectile_motion",
+          "target": "pattern_kinematic_equations",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_characteristic_polynomial",
+          "target": "concept_eigenvalue",
+          "relation": "defines",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_eigenvector",
+          "target": "concept_eigenvalue",
+          "relation": "preserved_by",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_matrix_diagonalization",
+          "target": "concept_eigenvalue",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_characteristic_polynomial",
+          "target": "concept_eigenvalue",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_anchor_point",
+          "target": "concept_line_equation_3d",
+          "relation": "defines",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_unit_vector",
+          "target": "concept_line_equation_3d",
+          "relation": "defines",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_parametric_form",
+          "target": "concept_line_equation_3d",
+          "relation": "represents",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_vector_form",
+          "target": "concept_line_equation_3d",
+          "relation": "represents",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_plane_equation_3d",
+          "target": "concept_line_equation_3d",
+          "relation": "similar_to",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_determinant",
+          "target": "concept_linear_transformation",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_eigenvector",
+          "target": "concept_linear_transformation",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_rank_nullity_theorem",
+          "target": "concept_linear_transformation",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_kernel_and_image",
+          "target": "concept_linear_transformation",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_algebra",
+          "target": "concept_vector_space",
+          "relation": "includes",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_vector_subspace",
+          "target": "concept_vector_space",
+          "relation": "is_a_subset_of",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_span",
+          "target": "concept_vector_space",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_vector_subspace",
+          "target": "concept_vector_space",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_orthogonal_complement",
+          "target": "concept_vector_space",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_transformation",
+          "target": "concept_vector_space",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_n_dimensional_space",
+          "target": "concept_vector_space",
+          "relation": "implements",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_eigenvalue",
+          "target": "concept_eigenvector",
+          "relation": "associated_with",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_eigenvalue",
+          "target": "concept_eigenvector",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_matrix_diagonalization",
+          "target": "concept_eigenvector",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_vector",
+          "target": "concept_unit_vector",
+          "relation": "derives",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_scalar_multiplication",
+          "target": "concept_unit_vector",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_vector_magnitude",
+          "target": "concept_unit_vector",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_orthonormality",
+          "target": "concept_unit_vector",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_vector_projection",
+          "target": "concept_unit_vector",
+          "relation": "depends_on",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_cramers_rule",
+          "target": "concept_square_matrix",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_imaginary_unit",
+          "target": "concept_square_matrix",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_determinant",
+          "target": "concept_square_matrix",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_matrix",
+          "target": "concept_square_matrix",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_eigenvector",
+          "target": "concept_square_matrix",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_matrix_inverse",
+          "target": "concept_square_matrix",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_2x2_determinant",
+          "target": "concept_square_matrix",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_characteristic_polynomial",
+          "target": "concept_determinant",
+          "relation": "utilizes",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_cramers_rule",
+          "target": "concept_determinant",
+          "relation": "requires",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_2x2_matrix_determinant",
+          "target": "concept_determinant",
+          "relation": "specific_case",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_laplace_expansion",
+          "target": "concept_determinant",
+          "relation": "method",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_gaussian_elimination",
+          "target": "concept_determinant",
+          "relation": "method",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_cramers_rule",
+          "target": "concept_determinant",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_characteristic_polynomial",
+          "target": "concept_determinant",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_determinant",
+          "target": "concept_determinant",
+          "relation": "indicates",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_determinant",
+          "target": "concept_matrix_inverse",
+          "relation": "enables",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_matrix_diagonalization",
+          "target": "concept_matrix_inverse",
+          "relation": "requires",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_square_matrix",
+          "target": "concept_matrix_inverse",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_imaginary_unit",
+          "target": "concept_matrix_inverse",
+          "relation": "used_in",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_force",
+          "target": "concept_acceleration",
+          "relation": "causes",
+          "weight": 1.0,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_mass",
+          "target": "concept_acceleration",
+          "relation": "decreases",
+          "weight": 0.95,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_kinetic_friction",
+          "target": "concept_acceleration",
+          "relation": "decreases",
+          "weight": 0.92,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_static_friction",
+          "target": "concept_kinetic_friction",
+          "relation": "contradicts",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_normal_force",
+          "target": "concept_kinetic_friction",
+          "relation": "enables",
+          "weight": 0.97,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_cauchy_schwarz_inequality",
+          "target": "concept_dot_product",
+          "relation": "bounds",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_work_energy_theorem",
+          "target": "concept_dot_product",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "cross_pillar"
+        },
+        {
+          "source": "concept_cosine_function",
+          "target": "concept_dot_product",
+          "relation": "implements",
+          "weight": 0.8075,
+          "bridge_tier": "cross_subdomain"
+        },
+        {
+          "source": "concept_plane_equation_3d",
+          "target": "concept_dot_product",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_n_dimensional_angle",
+          "target": "concept_dot_product",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_matrix_transpose",
+          "target": "concept_dot_product",
+          "relation": "enables",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_vector_magnitude",
+          "target": "concept_dot_product",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_cauchy_schwarz_inequality",
+          "target": "concept_dot_product",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_scalar_projection",
+          "target": "concept_dot_product",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_vector_projection",
+          "target": "concept_dot_product",
+          "relation": "implements",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_n_dimensional_space",
+          "target": "concept_dot_product",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_matrix_multiplication",
+          "target": "concept_dot_product",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_orthogonal_vectors",
+          "target": "concept_dot_product",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_angle_measurement_systems",
+          "target": "concept_cosine_function",
+          "relation": "used_in",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_unit_circle",
+          "target": "concept_cosine_function",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_tangent_function",
+          "target": "concept_cosine_function",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_law_of_cosines",
+          "target": "concept_cosine_function",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_dot_product",
+          "target": "concept_cosine_function",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "cross_subdomain"
+        },
+        {
+          "source": "concept_polar_form_of_a_complex_number",
+          "target": "concept_cosine_function",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "cross_subdomain"
+        },
+        {
+          "source": "concept_eulers_formula",
+          "target": "concept_cosine_function",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "cross_subdomain"
+        },
+        {
+          "source": "concept_similar_triangles",
+          "target": "concept_sine_function",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "cross_subdomain"
+        },
+        {
+          "source": "concept_area_of_triangle",
+          "target": "concept_sine_function",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "cross_subdomain"
+        },
+        {
+          "source": "concept_angle_measurement_systems",
+          "target": "concept_sine_function",
+          "relation": "used_in",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_unit_circle",
+          "target": "concept_sine_function",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_hypotenuse",
+          "target": "concept_sine_function",
+          "relation": "used_in",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_law_of_sines",
+          "target": "concept_sine_function",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_tangent_function",
+          "target": "concept_sine_function",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_cross_product",
+          "target": "concept_sine_function",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "cross_subdomain"
+        },
+        {
+          "source": "concept_polar_form_of_a_complex_number",
+          "target": "concept_sine_function",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "cross_subdomain"
+        },
+        {
+          "source": "concept_eulers_formula",
+          "target": "concept_sine_function",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "cross_subdomain"
+        },
+        {
+          "source": "concept_eigenvalue",
+          "target": "concept_characteristic_polynomial",
+          "relation": "root_of",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_determinant",
+          "target": "concept_characteristic_polynomial",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_line_equation_3d",
+          "target": "concept_plane_equation_3d",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_orthogonal_vectors",
+          "target": "concept_plane_equation_3d",
+          "relation": "used_in",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_orthogonal_complement",
+          "target": "concept_n_dimensional_space",
+          "relation": "dimension_sum",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_characteristic_polynomial",
+          "target": "concept_n_dimensional_space",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_rank_nullity_theorem",
+          "target": "concept_n_dimensional_space",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_cauchy_schwarz_inequality",
+          "target": "concept_vector_magnitude",
+          "relation": "involves",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_dot_product",
+          "target": "concept_vector_magnitude",
+          "relation": "geometrically_represents",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_dot_product",
+          "target": "concept_vector_magnitude",
+          "relation": "depends_on",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_vector_space",
+          "target": "concept_vector_magnitude",
+          "relation": "supports",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_cauchy_schwarz_inequality",
+          "target": "concept_vector_magnitude",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_scalar_projection",
+          "target": "concept_vector_magnitude",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_unit_vector",
+          "target": "concept_vector_magnitude",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_vector_space",
+          "target": "pattern_vector_projection",
+          "relation": "supports",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_n_dimensional_angle",
+          "target": "pattern_vector_projection",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_orthogonal_complement",
+          "target": "pattern_vector_projection",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_dot_product",
+          "target": "pattern_vector_projection",
+          "relation": "enables",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_scalar_projection",
+          "target": "pattern_vector_projection",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_linear_transformation",
+          "target": "concept_matrix",
+          "relation": "represents",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_matrix_transpose",
+          "target": "concept_matrix",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_square_matrix",
+          "target": "concept_matrix",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_matrix_multiplication",
+          "target": "concept_matrix",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_n_dimensional_angle",
+          "target": "concept_cauchy_schwarz_inequality",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_orthogonal_vectors",
+          "target": "concept_n_dimensional_angle",
+          "relation": "defines",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_cauchy_schwarz_inequality",
+          "target": "concept_n_dimensional_angle",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_matrix_multiplication",
+          "target": "concept_matrix_transpose",
+          "relation": "non-commutative_property",
+          "weight": 0.7224999999999999,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_matrix_transpose",
+          "target": "concept_matrix_transpose",
+          "relation": "involutive_property",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_imaginary_unit",
+          "target": "pattern_matrix_multiplication",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_matrix",
+          "target": "pattern_matrix_multiplication",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_orthonormality",
+          "target": "concept_orthogonal_vectors",
+          "relation": "includes",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_projectile_motion",
+          "target": "concept_orthogonal_vectors",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "cross_pillar"
+        },
+        {
+          "source": "concept_plane_equation_3d",
+          "target": "concept_orthogonal_vectors",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_n_dimensional_angle",
+          "target": "concept_orthogonal_vectors",
+          "relation": "enables",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_orthonormality",
+          "target": "concept_orthogonal_vectors",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_orthogonal_complement",
+          "target": "concept_orthogonal_vectors",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_cosine_function",
+          "target": "concept_angle_measurement_systems",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_sine_function",
+          "target": "concept_angle_measurement_systems",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_tangent_function",
+          "target": "concept_angle_measurement_systems",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_cosine_function",
+          "target": "concept_unit_circle",
+          "relation": "generalizes_to",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_sine_function",
+          "target": "concept_unit_circle",
+          "relation": "similar_to",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_sine_function",
+          "target": "concept_tangent_function",
+          "relation": "ratio_of",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_eulers_formula",
+          "target": "concept_polar_form_of_a_complex_number",
+          "relation": "similar_to",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_law_of_cosines",
+          "target": "concept_hypotenuse",
+          "relation": "special_case",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_law_of_cosines",
+          "target": "concept_law_of_sines",
+          "relation": "complementary",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_2x2_determinant",
+          "target": "concept_cross_product",
+          "relation": "similar_to",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        }
+      ],
+      "edges_used_count": 226,
+      "compute_time_seconds": 10.335,
+      "errors": [],
+      "extracted_value": null,
+      "passes_numeric_check": null,
+      "scoring_method": "none",
+      "extracted_unit": null
+    },
+    {
+      "id": "TOPIC6-Q1",
+      "category": "TOPIC6",
+      "topic": "Power Domain Failures",
+      "question_text": "What failures occur when isolation cells are missing from a power-gated design, and what is the root cause of X-propagation?",
+      "is_numeric": false,
+      "answer_text": "When isolation cells are absent from a power-gated design, several critical failures occur. Primarily, power gating cannot function correctly because isolation cells are essential for preventing signal leakage between different power domains. Without these cells, cross-talk and noise coupling become significant issues, leading to X-propagation.\n\nX-propagation arises when signals from inactive (powered-down) regions inadvertently influence active regions due to the absence of isolation. This interference can cause unpredictable behavior in the circuit, as powered-down areas may leak signals into active ones, disrupting normal operation.\n\nThe root cause of X-propagation is the lack of isolation cells, which are designed to block any signal crossing between power domains. Their absence allows parasitic effects and leakage currents to propagate unintended signals, particularly problematic in high-density designs where physical proximity exacerbates these issues.\n\n### Final Answer\n```yaml\nvalue: 0.95\nunit: \"\"\n```",
+      "intent": "root_cause",
+      "entry_nodes": [
+        "concept_retention_registers",
+        "failure_x_propagation",
+        "concept_power_gating",
+        "concept_clock_gating",
+        "concept_isolation_cell",
+        "failure_power_gating_risks",
+        "concept_isolation_cells",
+        "concept_clock_enable_ce",
+        "concept_retention_register"
+      ],
+      "trace_edges": [
+        {
+          "source": "concept_clock_enable",
+          "target": "concept_clock_gating",
+          "relation": "similar_to",
+          "weight": 0.78,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_power_gating",
+          "target": "concept_isolation_cell",
+          "relation": "depends_on",
+          "weight": 0.96,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_power_gating",
+          "target": "concept_isolation_cells",
+          "relation": "requires",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_retention_register",
+          "target": "concept_power_gating",
+          "relation": "enables",
+          "weight": 0.94,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_power_gating",
+          "target": "concept_retention_register",
+          "relation": "depends_on",
+          "weight": 0.88,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_power_gating",
+          "target": "concept_retention_registers",
+          "relation": "requires",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_isolation_cells",
+          "target": "failure_power_gating_risks",
+          "relation": "prevents",
+          "weight": 0.7224999999999999,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_retention_registers",
+          "target": "failure_power_gating_risks",
+          "relation": "prevents",
+          "weight": 0.7224999999999999,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_isolation_cell",
+          "target": "failure_x_propagation",
+          "relation": "prevents",
+          "weight": 1.0,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_x_propagation",
+          "target": "failure_x_propagation",
+          "relation": "causes",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_clock_gating",
+          "target": "concept_clock_enable",
+          "relation": "contradicts",
+          "weight": 0.95,
+          "bridge_tier": "same_subdomain"
+        }
+      ],
+      "edges_used_count": 11,
+      "compute_time_seconds": 19.674,
+      "errors": [],
+      "extracted_value": null,
+      "passes_numeric_check": null,
+      "scoring_method": "none",
+      "extracted_unit": null
+    },
+    {
+      "id": "TOPIC6-Q2",
+      "category": "TOPIC6",
+      "topic": "Power Domain Failures",
+      "question_text": "A design team power-gates a DSP block but after resuming from power-off the DSP produces incorrect results. What is the most likely root cause, and what hardware component would prevent it?",
+      "is_numeric": false,
+      "answer_text": "The most likely root cause of the DSP producing incorrect results after resuming from power-off is a failure in properly preserving its operational state during the power-gating process. Power gating involves temporarily disabling the clock and power supply to reduce energy consumption, but upon reactivation, the circuit must resume its previous state correctly. This requires the use of **retention registers**, which maintain critical data even when the main power supply is off.\n\nThe knowledge graph indicates that **retention registers enable power gating** with a high consensus weight (0.94), meaning they are essential for ensuring the DSP's state is preserved during power-off and restored upon resume. Without functional retention registers, the DSP loses its context, leading to incorrect results when it restarts.\n\nAdditionally, **isolation cells** play a crucial role in safely isolating the powered-down circuit from the rest of the system, preventing leakage currents or signal corruption that could affect the DSP's state during power gating. If these isolation mechanisms are not properly implemented, residual signals or power leakage might further contribute to the issue.\n\n### Final Answer\n```yaml\nvalue: 0.94\nunit: \"\"\n```",
+      "intent": "root_cause",
+      "entry_nodes": [
+        "concept_retention_registers",
+        "concept_power_gating",
+        "concept_clock_gating",
+        "concept_isolation_cell",
+        "failure_power_gating_risks",
+        "concept_isolation_cells",
+        "concept_clock_enable_ce",
+        "concept_retention_register"
+      ],
+      "trace_edges": [
+        {
+          "source": "concept_clock_enable",
+          "target": "concept_clock_gating",
+          "relation": "similar_to",
+          "weight": 0.78,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_power_gating",
+          "target": "concept_isolation_cell",
+          "relation": "depends_on",
+          "weight": 0.96,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_power_gating",
+          "target": "concept_isolation_cells",
+          "relation": "requires",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_retention_register",
+          "target": "concept_power_gating",
+          "relation": "enables",
+          "weight": 0.94,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_power_gating",
+          "target": "concept_retention_register",
+          "relation": "depends_on",
+          "weight": 0.88,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_power_gating",
+          "target": "concept_retention_registers",
+          "relation": "requires",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_isolation_cells",
+          "target": "failure_power_gating_risks",
+          "relation": "prevents",
+          "weight": 0.7224999999999999,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_retention_registers",
+          "target": "failure_power_gating_risks",
+          "relation": "prevents",
+          "weight": 0.7224999999999999,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_clock_gating",
+          "target": "concept_clock_enable",
+          "relation": "contradicts",
+          "weight": 0.95,
+          "bridge_tier": "same_subdomain"
+        }
+      ],
+      "edges_used_count": 9,
+      "compute_time_seconds": 21.031,
+      "errors": [],
+      "extracted_value": null,
+      "passes_numeric_check": null,
+      "scoring_method": "none",
+      "extracted_unit": null
+    },
+    {
+      "id": "TOPIC7-Q1",
+      "category": "TOPIC7",
+      "topic": "Cross-Domain Interaction",
+      "question_text": "How does applying clock gating to a CDC source clock introduce a risk that static timing analysis alone cannot detect?",
+      "is_numeric": false,
+      "answer_text": "Applying clock gating to a CDC (Clock Domain Crossing) source clock introduces a risk that static timing analysis alone cannot detect due to its inability to capture dynamic timing variations and their impact on metastability.\n\nWhen clock gating is applied, the source clock's behavior changes dynamically—introducing variations in clock skew and potential transitions not accounted for by static conditions. These dynamics can lead to metastability issues because they affect the consistency of timing relationships across different scenarios. Static Timing Analysis (STA) excludes Clock Domain Crossing considerations and doesn't model such dynamic effects, making it ineffective at identifying these risks.\n\n### Final Answer\n```yaml\nvalue: 0.90\nunit: \"\"\n```",
+      "intent": "root_cause",
+      "entry_nodes": [
+        "concept_metastability",
+        "pattern_two_flip_flop_synchronizer",
+        "concept_multi_bit_data_crossing",
+        "pattern_two_ff_synchronizer",
+        "concept_clock_domain_crossing"
+      ],
+      "trace_edges": [
+        {
+          "source": "concept_static_timing_analysis",
+          "target": "concept_clock_domain_crossing",
+          "relation": "excludes",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_two_flip_flop_synchronizer",
+          "target": "concept_clock_domain_crossing",
+          "relation": "depends_on",
+          "weight": 0.95,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_axi_bus",
+          "target": "concept_clock_domain_crossing",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_conway_law_team_fragmentation",
+          "target": "concept_clock_domain_crossing",
+          "relation": "increases",
+          "weight": 0.663,
+          "bridge_tier": "cross_pillar"
+        },
+        {
+          "source": "pattern_two_flip_flop_synchronizer",
+          "target": "concept_metastability",
+          "relation": "fixes",
+          "weight": 0.8150000000000001,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_two_flip_flop_synchronizer",
+          "target": "concept_metastability",
+          "relation": "prevents",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_reset_synchronizer",
+          "target": "concept_metastability",
+          "relation": "fixes",
+          "weight": 0.93,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_phase_locked_loop",
+          "target": "concept_metastability",
+          "relation": "mitigates",
+          "weight": 0.88,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_synchronous_reset",
+          "target": "concept_metastability",
+          "relation": "prevents",
+          "weight": 0.9,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_aasd_reset_pattern",
+          "target": "concept_metastability",
+          "relation": "prevents",
+          "weight": 0.95,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_input_synchronizer",
+          "target": "concept_metastability",
+          "relation": "fixes",
+          "weight": 0.92,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_clock_skew",
+          "target": "concept_metastability",
+          "relation": "increases",
+          "weight": 0.9,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_two_flip_flop_synchronizer",
+          "target": "concept_metastability",
+          "relation": "fixes",
+          "weight": 0.97,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_handshake_protocol",
+          "target": "concept_multi_bit_data_crossing",
+          "relation": "prevents",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_four_ff_synchronizer",
+          "target": "pattern_two_ff_synchronizer",
+          "relation": "extends",
+          "weight": 0.51,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_input_synchronizer",
+          "target": "pattern_two_flip_flop_synchronizer",
+          "relation": "implements",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_finite_state_machine",
+          "target": "pattern_two_flip_flop_synchronizer",
+          "relation": "depends_on",
+          "weight": 0.782,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_handshake_protocol",
+          "target": "pattern_two_flip_flop_synchronizer",
+          "relation": "depends_on",
+          "weight": 0.92,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_input_synchronizer",
+          "target": "pattern_two_flip_flop_synchronizer",
+          "relation": "depends_on",
+          "weight": 0.96,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_four_flip_flop_synchronizer_unverified",
+          "target": "pattern_two_flip_flop_synchronizer",
+          "relation": "similar_to",
+          "weight": 0.385,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "failure_sta_cannot_detect_metastability",
+          "target": "concept_static_timing_analysis",
+          "relation": "caused_by",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_estimation_bias_in_verification",
+          "target": "concept_conway_law_team_fragmentation",
+          "relation": "similar_to",
+          "weight": 0.595,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_register_retiming",
+          "target": "failure_negative_slack",
+          "relation": "fixes",
+          "weight": 0.748,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_static_timing_analysis",
+          "target": "failure_negative_slack",
+          "relation": "mitigates",
+          "weight": 0.92,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_pipelining",
+          "target": "failure_negative_slack",
+          "relation": "fixes",
+          "weight": 0.93,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_asynchronous_reset",
+          "target": "pattern_reset_synchronizer",
+          "relation": "requires",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_asynchronous_reset",
+          "target": "pattern_reset_synchronizer",
+          "relation": "depends_on",
+          "weight": 0.92,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_clock_enable",
+          "target": "concept_clock_gating",
+          "relation": "similar_to",
+          "weight": 0.78,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_synchronous_reset",
+          "target": "concept_asynchronous_reset",
+          "relation": "contradicts",
+          "weight": 0.88,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_recovery_time",
+          "target": "concept_setup_time",
+          "relation": "analogous_to",
+          "weight": 0.7224999999999999,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_removal_time",
+          "target": "concept_setup_time",
+          "relation": "analogous_to",
+          "weight": 0.7224999999999999,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_reset_synchronizer_chain",
+          "target": "pattern_aasd_reset_pattern",
+          "relation": "implements",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_reset_synchronizer",
+          "target": "pattern_aasd_reset_pattern",
+          "relation": "implements",
+          "weight": 0.95,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_finite_state_machine",
+          "target": "pattern_aasd_reset_pattern",
+          "relation": "depends_on",
+          "weight": 0.748,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_debouncing_logic",
+          "target": "pattern_input_synchronizer",
+          "relation": "used_in",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_clock_enable_ce",
+          "target": "concept_clock_skew",
+          "relation": "prevents",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_phase_locked_loop",
+          "target": "concept_clock_skew",
+          "relation": "reduces",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_phase_locked_loop",
+          "target": "concept_clock_skew",
+          "relation": "decreases",
+          "weight": 0.96,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_aasd_reset_pattern",
+          "target": "concept_recovery_time",
+          "relation": "depends_on",
+          "weight": 0.9,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_removal_time",
+          "target": "concept_recovery_time",
+          "relation": "similar_to",
+          "weight": 0.92,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_register_retiming",
+          "target": "pattern_pipelining",
+          "relation": "similar_to",
+          "weight": 0.663,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_clock_gating",
+          "target": "concept_clock_enable",
+          "relation": "contradicts",
+          "weight": 0.95,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_mechanical_switch_bounce",
+          "target": "concept_debouncing_logic",
+          "relation": "causes",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_stable_sample_counter",
+          "target": "concept_debouncing_logic",
+          "relation": "filters",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_synchronizer",
+          "target": "concept_debouncing_logic",
+          "relation": "aligns",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        }
+      ],
+      "edges_used_count": 45,
+      "compute_time_seconds": 28.01,
+      "errors": [],
+      "extracted_value": null,
+      "passes_numeric_check": null,
+      "scoring_method": "none",
+      "extracted_unit": null
+    },
+    {
+      "id": "TOPIC8-Q1",
+      "category": "TOPIC8",
+      "topic": "Cross-Pillar (v7 architecture validation)",
+      "question_text": "How might team organizational boundaries affect the rate of missed CDC constraints in an ASIC design, and what is the underlying mechanism?",
+      "is_numeric": false,
+      "answer_text": "In an ASIC design context, team organizational boundaries can significantly impact the rate of missed Clock Domain Crossing (CDC) constraints. The primary mechanism driving this is Conway Law Team Fragmentation, which increases both Multi-Bit CDC Corruption and Clock Domain Crossing issues. When teams are fragmented, communication breaks down, leading to misalignment in responsibilities and a lack of consideration for cross-domain interactions. This results in overlooked CDC constraints during design and verification phases.\n\nFor instance, if front-end and back-end teams operate in silos, they may not adequately synchronize their clock domains, causing metastability issues. Additionally, fragmented teams might exhibit Estimation Bias in Verification, underestimating the severity of CDC problems, which further contributes to missed constraints.\n\nTo mitigate this, it's crucial to ensure seamless communication and integration across design teams to prevent such fragmentation and its adverse effects on CDC compliance.\n\n### Final Answer\n```yaml\nvalue: 0.70\nunit: \"\"\n```",
+      "intent": "root_cause",
+      "entry_nodes": [
+        "pattern_asynchronous_fifo",
+        "concept_multi_bit_data_crossing",
+        "pattern_two_ff_synchronizer",
+        "concept_clock_domain_crossing",
+        "failure_multi_bit_cdc_corruption"
+      ],
+      "trace_edges": [
+        {
+          "source": "concept_static_timing_analysis",
+          "target": "concept_clock_domain_crossing",
+          "relation": "excludes",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_two_flip_flop_synchronizer",
+          "target": "concept_clock_domain_crossing",
+          "relation": "depends_on",
+          "weight": 0.95,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_axi_bus",
+          "target": "concept_clock_domain_crossing",
+          "relation": "depends_on",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_conway_law_team_fragmentation",
+          "target": "concept_clock_domain_crossing",
+          "relation": "increases",
+          "weight": 0.663,
+          "bridge_tier": "cross_pillar"
+        },
+        {
+          "source": "pattern_handshake_protocol",
+          "target": "concept_multi_bit_data_crossing",
+          "relation": "prevents",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_asynchronous_fifo",
+          "target": "failure_multi_bit_cdc_corruption",
+          "relation": "fixes",
+          "weight": 0.98,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_handshake_protocol",
+          "target": "failure_multi_bit_cdc_corruption",
+          "relation": "fixes",
+          "weight": 0.88,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_conway_law_team_fragmentation",
+          "target": "failure_multi_bit_cdc_corruption",
+          "relation": "increases",
+          "weight": 0.697,
+          "bridge_tier": "cross_pillar"
+        },
+        {
+          "source": "concept_estimation_bias_in_verification",
+          "target": "failure_multi_bit_cdc_corruption",
+          "relation": "increases",
+          "weight": 0.6375,
+          "bridge_tier": "cross_pillar"
+        },
+        {
+          "source": "concept_block_ram",
+          "target": "pattern_asynchronous_fifo",
+          "relation": "used_in",
+          "weight": 0.88,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_gray_code",
+          "target": "pattern_asynchronous_fifo",
+          "relation": "enables",
+          "weight": 0.98,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_axi_bus",
+          "target": "pattern_asynchronous_fifo",
+          "relation": "depends_on",
+          "weight": 0.82,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_four_ff_synchronizer",
+          "target": "pattern_two_ff_synchronizer",
+          "relation": "extends",
+          "weight": 0.51,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "failure_sta_cannot_detect_metastability",
+          "target": "concept_static_timing_analysis",
+          "relation": "caused_by",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_input_synchronizer",
+          "target": "pattern_two_flip_flop_synchronizer",
+          "relation": "implements",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_finite_state_machine",
+          "target": "pattern_two_flip_flop_synchronizer",
+          "relation": "depends_on",
+          "weight": 0.782,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_handshake_protocol",
+          "target": "pattern_two_flip_flop_synchronizer",
+          "relation": "depends_on",
+          "weight": 0.92,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_input_synchronizer",
+          "target": "pattern_two_flip_flop_synchronizer",
+          "relation": "depends_on",
+          "weight": 0.96,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_four_flip_flop_synchronizer_unverified",
+          "target": "pattern_two_flip_flop_synchronizer",
+          "relation": "similar_to",
+          "weight": 0.385,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_estimation_bias_in_verification",
+          "target": "concept_conway_law_team_fragmentation",
+          "relation": "similar_to",
+          "weight": 0.595,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_distributed_ram",
+          "target": "concept_block_ram",
+          "relation": "similar_to",
+          "weight": 0.72,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_distributed_ram",
+          "target": "concept_block_ram",
+          "relation": "trades_off",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_asynchronous_fifo",
+          "target": "concept_gray_code",
+          "relation": "depends_on",
+          "weight": 0.97,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_debouncing_logic",
+          "target": "pattern_input_synchronizer",
+          "relation": "used_in",
+          "weight": 0.85,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_mechanical_switch_bounce",
+          "target": "concept_debouncing_logic",
+          "relation": "causes",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_stable_sample_counter",
+          "target": "concept_debouncing_logic",
+          "relation": "filters",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_synchronizer",
+          "target": "concept_debouncing_logic",
+          "relation": "aligns",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        }
+      ],
+      "edges_used_count": 27,
+      "compute_time_seconds": 20.663,
+      "errors": [],
+      "extracted_value": null,
+      "passes_numeric_check": null,
+      "scoring_method": "none",
+      "extracted_unit": null
+    },
+    {
+      "id": "TOPIC9-Q1",
+      "category": "TOPIC9",
+      "topic": "Uncertainty Handling",
+      "question_text": "Is a four-flip-flop reset synchronizer measurably better than a two-flip-flop synchronizer in modern FPGA designs?",
+      "is_numeric": false,
+      "answer_text": "In modern FPGA designs, the choice between a two-flip-flop and four-flip-flop reset synchronizer hinges on balancing reliability against resource usage. The Reset Synchronizer implements the AASD pattern with high consensus, crucial for preventing recovery time violations and fixing metastability issues. While a four-flip-flop chain offers enhanced reliability by reducing noise-induced errors, it consumes more FPGA resources and introduces latency. Conversely, a two-flip-flop chain is more efficient but carries a higher risk of metastability in critical applications. Thus, the optimal choice depends on design constraints and reliability needs.\n\n### Final Answer\n```yaml\nvalue: 0.81\nunit: \"\"\n```",
+      "intent": "root_cause",
+      "entry_nodes": [
+        "concept_asynchronous_reset",
+        "pattern_reset_synchronizer",
+        "concept_recovery_removal_hazards",
+        "failure_recovery_metastability",
+        "concept_recovery_time_violations",
+        "failure_reset_metastability",
+        "concept_synchronous_reset",
+        "pattern_synchronous_reset"
+      ],
+      "trace_edges": [
+        {
+          "source": "concept_synchronous_reset",
+          "target": "concept_asynchronous_reset",
+          "relation": "contradicts",
+          "weight": 0.88,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_synchronous_reset",
+          "target": "concept_recovery_removal_hazards",
+          "relation": "eliminates",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_aasd_reset_pattern",
+          "target": "concept_recovery_time_violations",
+          "relation": "prevents",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_reset_synchronizer",
+          "target": "failure_reset_metastability",
+          "relation": "fixes",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_asynchronous_reset",
+          "target": "pattern_reset_synchronizer",
+          "relation": "requires",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_asynchronous_reset",
+          "target": "pattern_reset_synchronizer",
+          "relation": "depends_on",
+          "weight": 0.92,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_reset_synchronizer_chain",
+          "target": "pattern_aasd_reset_pattern",
+          "relation": "implements",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_reset_synchronizer",
+          "target": "pattern_aasd_reset_pattern",
+          "relation": "implements",
+          "weight": 0.95,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_finite_state_machine",
+          "target": "pattern_aasd_reset_pattern",
+          "relation": "depends_on",
+          "weight": 0.748,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_aasd_reset_pattern",
+          "target": "concept_recovery_time",
+          "relation": "depends_on",
+          "weight": 0.9,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_removal_time",
+          "target": "concept_recovery_time",
+          "relation": "similar_to",
+          "weight": 0.92,
+          "bridge_tier": "same_subdomain"
+        }
+      ],
+      "edges_used_count": 11,
+      "compute_time_seconds": 19.609,
+      "errors": [],
+      "extracted_value": null,
+      "passes_numeric_check": null,
+      "scoring_method": "none",
+      "extracted_unit": null
+    },
+    {
+      "id": "TOPIC10-Q1",
+      "category": "TOPIC10",
+      "topic": "Provenance Distinction",
+      "question_text": "What evidence does the system have that Triple Modular Redundancy mitigates soft errors, and how strong is that evidence compared to the recommendation of Two-Flip-Flop Synchronizers for CDC?",
+      "is_numeric": false,
+      "answer_text": "Triple Modular Redundancy (TMR) mitigates soft errors through its reliance on the Majority Voter mechanism, which is strongly supported by evidence from the knowledge graph. The system demonstrates that TMR utilizes or depends on the Majority Voter with high consensus weights (0.77 to 0.98), indicating a robust relationship. This suggests that TMR effectively combats Single Event Upsets (SEUs) causing soft errors, as SEU is shown to cause soft errors with a consensus weight of 0.98.\n\nIn contrast, the knowledge graph does not provide evidence supporting Two-Flip-Flop Synchronizers for Clock Domain Crossing (CDC) in mitigating soft errors. Without comparable data on their effectiveness, TMR emerges as the validated solution due to its strong evidence base.\n\n### Final Answer\n```yaml\nvalue: 0.98\nunit: \"\"\n```",
+      "intent": "root_cause",
+      "entry_nodes": [
+        "failure_soft_error",
+        "concept_majority_voter",
+        "pattern_triple_modular_redundancy"
+      ],
+      "trace_edges": [
+        {
+          "source": "pattern_triple_modular_redundancy",
+          "target": "concept_majority_voter",
+          "relation": "requires",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_triple_module_redundancy",
+          "target": "concept_majority_voter",
+          "relation": "utilizes",
+          "weight": 0.8075,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_triple_modular_redundancy",
+          "target": "concept_majority_voter",
+          "relation": "utilizes",
+          "weight": 0.765,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "pattern_triple_modular_redundancy",
+          "target": "concept_majority_voter",
+          "relation": "depends_on",
+          "weight": 0.98,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_seu",
+          "target": "failure_soft_error",
+          "relation": "causes",
+          "weight": 0.98,
+          "bridge_tier": "same_subdomain"
+        },
+        {
+          "source": "concept_majority_voter",
+          "target": "pattern_triple_modular_redundancy",
+          "relation": "part_of",
+          "weight": 0.99,
+          "bridge_tier": "same_subdomain"
+        }
+      ],
+      "edges_used_count": 6,
+      "compute_time_seconds": 19.422,
+      "errors": [],
+      "extracted_value": null,
+      "passes_numeric_check": null,
+      "scoring_method": "none",
+      "extracted_unit": null
+    }
+  ]
+}
