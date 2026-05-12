@@ -1,8 +1,12 @@
-# 🧠 Knowledge Compiler (v7.9)
+# 🧠 Knowledge Compiler (v7.12)
 
 A modular, autonomous, local-first system that transforms raw engineering documents into a structured, queryable knowledge graph. It moves beyond traditional Vector RAG by acting as a **Probabilistic Neuro-Symbolic Consensus Engine** — compiling text into a Knowledge Intermediate Representation (KIR) that enforces strict domain physics, tracks weighted causal relationships, and mathematically arbitrates industry consensus across conflicting sources.
 
 The corpus now spans four academic pillars (formal, natural, applied, and social sciences) with cross-pillar bridge edges that let the engine traverse mathematical theorems into physical laws into engineering applications inside a single query.
+
+## Project status
+
+The Knowledge Compiler is feature-complete at v7.12. See [`docs/case_study.md`](docs/case_study.md) for a retrospective on the project's AI-directed development arc and findings, and [`logs/v7.13_validation/COMPARISON.md`](logs/v7.13_validation/COMPARISON.md) for the baseline RAG comparison that closes the architectural value question. The project remains available for personal use; no further sprint work is planned.
 
 ---
 
@@ -14,13 +18,13 @@ Imagine you feed your AI an ASIC manual from 2004 and a modern Xilinx FPGA manua
 > *"Clock gating is an effective way to reduce dynamic power consumption. However, it can also introduce clock skew. You should use it carefully."*
 > *(Result: Conflicting, non-committal text snippets that mix architectural domains.)*
 
-✅ **The Knowledge Compiler (v7.9):**
+✅ **The Knowledge Compiler (v7.12):**
 > *"DOMAIN CONFLICT: Clock Gating is standard practice in ASIC design [asic_design] but **CONTRADICTS** Clock Enable (CE) in FPGA fabric [fpga_fabric]. **DO NOT** use Clock Gating in an FPGA. The FPGA routing interconnect cannot guarantee balanced timing for gated clock signals, causing clock skew and metastability (confidence: 0.90, FPGA Fabric context). Use the dedicated Clock Enable (CE) pin instead, which suppresses register updates without altering the clock network."*
 > *(Result: Context-aware arbitration with explicit conflict detection, backed by a weighted causal path and enforceable domain laws.)*
 
 ---
 
-## 🚀 Core Architecture (The v7.9 Pillars)
+## 🚀 Core Architecture (The v7.12 Pillars)
 
 ### 1. Seven-Layer Scientific Hierarchy
 The engine enforces "Laws of the Land" via per-pillar `_schema/domain_schema.json` files that inherit from a global root via the `extends` field.
@@ -59,10 +63,11 @@ YAML-frontmatter `.md` files bypass the LLM entirely for deterministic, curated 
 ### 7. Cross-Pillar Bridge Edges (v7.6)
 Bridge edges connect nodes across the formal/natural/applied/social pillars and let the reasoner walk a multi-discipline causal chain in one traversal. Example: `concept_sine_function` (axiomatic, math) → `pattern_inclined_plane_analysis` (mechanistic, physics) lets the engine answer numeric questions like "What is the parallel gravity component on a 30° incline?" by composing the trigonometric identity with Newton's second law.
 
-### 8. Intent-Aware Functional Filtering
-- A fast, lightweight model (`phi4:14b`) classifies query intent and extracts entities.
+### 8. Functional-Role Filtering (v7.12)
+- A fast, lightweight model (`phi4:14b`) extracts entities and a functional-role tag from each query.
 - The deep reasoning model (`deepseek-r1:14b`) is reserved only for final synthesis.
 - Functional roles (`power`, `reset`, `cdc`, etc.) bias retrieval to prevent semantic cross-contamination.
+- v7.12 note: an earlier intent-classification step (root_cause / fix / alternative / explanation) drove per-query traversal direction. Phase 0c diagnostics ([`logs/v7.12/phase0c_direction_value.md`](logs/v7.12/phase0c_direction_value.md)) showed `forward ⊂ both` for every query's trace and no correctness benefit from forward-only — the intent machinery was removed. Direction is now hardcoded `both`; the functional-role bias is retained.
 
 ### 9. White-Box Traceability (The Provenance Matrix)
 Every answer is fully auditable.
@@ -77,7 +82,7 @@ Numeric answers ride on a deterministic contract instead of regex-parsing prose.
 Entry-node selection and BFS decay both honour the graph's tier structure.
 - **Adaptive entry-node selection** (`reasoning/traversal.py:_select_entry_nodes`): keep every candidate whose score is within `gap_threshold=0.25` of the top score, bounded by `min_keep=3` / `max_keep=15`. Replaces the legacy fixed `[:10]` cap. Math hub queries with tight score clusters keep up to 15 anchors; FPGA queries with sharp drop-offs narrow to 3-7.
 - **Per-tier BFS decay** (`TIER_DECAY = {same_subdomain: 0.95, cross_subdomain: 0.80, cross_pillar: 0.65}`): a deeper-into-same-domain hop is semantically close to the query and propagates well; a math→physics cross-pillar hop is a large semantic jump and attenuates fast. At depth 4 the cross-pillar weight drops from 0.66 (legacy uniform 0.9) to 0.18 — strong suppression of contamination without killing legitimate bridges (BRG-Q1's sine→inclined-plane composition survives at depth 1-2).
-- **Intent-aware directionality** (`reasoner._coerce_analysis`): phi4 returns intent as a single-key dict whose key is the label; coerce to its first-key string so the `intent == "root_cause"` check correctly triggers backward-BFS for "why does X happen" queries.
+- **Bidirectional traversal** (v7.12): the BFS walk runs `direction="both"` for every query. The v7.10 per-intent direction selector (`"both" if intent == "root_cause" else "forward"`) was removed after Phase 0c showed `forward ⊂ both` for every query's trace edge set, with no correctness benefit from forward-only walks.
 - **Measured effect:** math edges/query down 17-28%, FPGA edges/query down 74%, cross-pillar fire rate down 0.6-0.9 pp in 5 of 6 folders (mechanics rises +0.56 pp — legitimately needs trig→physics composition, exactly the design target).
 
 ---
@@ -91,7 +96,7 @@ Entry-node selection and BFS decay both honour the graph's tier structure.
 5. **Link Phase:** All `.kir.json` artifacts are loaded and bulk-committed to SQLite + Qdrant from a cleared graph. Consensus weights and citation counts are always reproducible from artifacts.
 6. **Ontology Gatekeeper:** Relations are validated against `domain_schema.json` structured laws before storage.
 7. **Densification:** A pruner pass removes low-consensus, single-source noise from the graph.
-8. **Reasoning:** An intent-aware directional walk synthesizes a physics-compliant, arbitrated response using a split fast/deep model architecture.
+8. **Reasoning:** A bidirectional graph walk under per-tier weight decay synthesizes a physics-compliant, arbitrated response using a split fast/deep model architecture.
 
 ---
 
@@ -101,7 +106,7 @@ Entry-node selection and BFS decay both honour the graph's tier structure.
 |---|---|
 | Extraction LLM | Ollama `phi4:14b` |
 | Reasoning LLM | Ollama `deepseek-r1:14b` |
-| Analysis LLM | Ollama `phi4:14b` (reused, avoids reasoning-model overhead for intent classification) |
+| Analysis LLM | Ollama `phi4:14b` (reused, avoids reasoning-model overhead for entity / functional-role extraction) |
 | Embeddings | `mxbai-embed-large` via Ollama `/api/embed` (native GPU batch) |
 | Vector Store | Qdrant (local persistent, `data/qdrant_data/`) |
 | Graph Store | SQLite 3 with WAL journal mode (`data/knowledge_compiler.db`) |
@@ -166,7 +171,7 @@ Build options:
   --resolve-synonyms   Merge near-duplicate nodes via vector similarity
   --workers N          Parallel ingestion workers (default: 1)
   --ctx N              LLM context window for extraction/synthesis (default: 6144)
-  --analysis-ctx N     LLM context window for intent/entity analysis only (default: 512)
+  --analysis-ctx N     LLM context window for entity / functional-role analysis only (default: 512)
 
 Model options:
   --model MODEL        Extraction + analysis model (default: phi4:14b)
@@ -179,8 +184,8 @@ Query options:
                        optional `> expected_value:` annotation blocks. Multi-line
                        question text is joined; `> ...` lines attach to the
                        preceding question.
-  --report-json PATH   With --batch: write a structured JSON report (intent, entry
-                       nodes, traversed edges with bridge_tier, numeric pass/fail).
+  --report-json PATH   With --batch: write a structured JSON report (entry nodes,
+                       traversed edges with bridge_tier, numeric pass/fail).
                        See docs/development.md §9 for analyzer/rescore tooling.
   --diagnose           Run calibration and structural diagnostic after build
 ```

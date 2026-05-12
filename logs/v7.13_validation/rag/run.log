@@ -1,0 +1,201 @@
+=== RAG analytic_geometry start: 2026-05-12T22:43:47+02:00 ===
+22:43:49 INFO RAGAblation: Loading questions from dataset_v7/01_formal_sciences/01_mathematics/03_analytic_geometry/_meta/questions.md
+22:43:49 INFO RAGAblation: Running 6 questions (top_k=10)
+22:43:49 INFO RAGAblation.index: RAG-baseline index ready: 127 points for 127 atomic files.
+22:43:49 INFO RAGAblation: [1/6] ANA-Q1: Two points on a Cartesian coordinate plane are located at (1, 2) and (4, 6). Wha
+22:44:19 INFO RAGAblation:   → 30.5s (retrieval 0.0s, gen 30.5s)  scoring_method=yaml_block  pass=True
+22:44:19 INFO RAGAblation: [2/6] ANA-Q2: A line segment connects the coordinates (2, 4) and (8, 12). What is the y-coordi
+22:44:46 INFO RAGAblation:   → 27.4s (retrieval 0.0s, gen 27.4s)  scoring_method=yaml_block  pass=True
+22:44:46 INFO RAGAblation: [3/6] ANA-Q3: Which two defining geometric parameters are directly represented in the standard
+22:45:43 INFO RAGAblation:   → 56.4s (retrieval 0.0s, gen 56.4s)  scoring_method=none  pass=None
+22:45:43 INFO RAGAblation: [4/6] ANA-Q4: A right triangle mapped to a Cartesian grid has a base of 6 units and a perpendi
+22:46:05 INFO RAGAblation:   → 22.5s (retrieval 0.0s, gen 22.4s)  scoring_method=yaml_block  pass=True
+22:46:05 INFO RAGAblation: [5/6] ANA-Q5: If two triangles are geometrically similar, what does this mathematically imply 
+22:46:25 INFO RAGAblation:   → 19.3s (retrieval 0.0s, gen 19.3s)  scoring_method=none  pass=None
+22:46:25 INFO RAGAblation: [6/6] Q6: Trace the mathematical relationship starting from the Cartesian Coordinate Syste
+22:46:56 INFO RAGAblation:   → 31.6s (retrieval 0.0s, gen 31.5s)  scoring_method=none  pass=None
+22:46:56 INFO RAGAblation: Wrote logs/v7.13_validation/rag/analytic_geometry.json (6 questions).
+=== RAG analytic_geometry end: 2026-05-12T22:46:56+02:00 ===
+=== RAG complex_analysis start: 2026-05-12T22:46:56+02:00 ===
+22:46:58 INFO RAGAblation: Loading questions from dataset_v7/01_formal_sciences/01_mathematics/04_complex_analysis/_meta/questions.md
+22:46:58 INFO RAGAblation: Running 9 questions (top_k=10)
+22:46:58 INFO RAGAblation.index: RAG-baseline index ready: 127 points for 127 atomic files.
+22:46:58 INFO RAGAblation: [1/9] CPLX-Q1: What specific algebraic outcome results from raising the imaginary unit 'i' to t
+22:47:16 INFO RAGAblation:   → 18.3s (retrieval 0.0s, gen 18.3s)  scoring_method=yaml_block  pass=True
+22:47:16 INFO RAGAblation: [2/9] CPLX-Q2: A complex number is defined as 3 + 4i. What is the scalar result of multiplying 
+22:47:43 INFO RAGAblation:   → 26.7s (retrieval 0.0s, gen 26.6s)  scoring_method=yaml_block  pass=True
+22:47:43 INFO RAGAblation: [3/9] CPLX-Q3: If a complex number is plotted on an Argand diagram, what specific geometric tra
+22:48:05 INFO RAGAblation:   → 22.1s (retrieval 0.0s, gen 22.1s)  scoring_method=none  pass=None
+22:48:05 INFO RAGAblation: [4/9] CPLX-Q4: What is the scalar modulus (r) of the complex number represented in rectangular 
+22:48:26 INFO RAGAblation:   → 20.9s (retrieval 0.0s, gen 20.9s)  scoring_method=yaml_block  pass=True
+22:48:26 INFO RAGAblation: [5/9] CPLX-Q5: According to Euler's Identity, what is the exact scalar evaluation of the expres
+22:48:44 INFO RAGAblation:   → 18.2s (retrieval 0.0s, gen 18.2s)  scoring_method=yaml_block  pass=True
+22:48:44 INFO RAGAblation: [6/9] CPLX-Q6: When multiplying two complex numbers with polar arguments of 30 degrees and 45 d
+22:49:09 INFO RAGAblation:   → 24.6s (retrieval 0.0s, gen 24.6s)  scoring_method=yaml_block  pass=True
+22:49:09 INFO RAGAblation: [7/9] CPLX-Q7: How many distinct fifth roots of unity exist on the complex plane, and what spec
+22:49:25 INFO RAGAblation:   → 16.4s (retrieval 0.0s, gen 16.4s)  scoring_method=yaml_block  pass=True
+22:49:25 INFO RAGAblation: [8/9] Q8: Trace the relationship between the complex conjugate operation and the standard 
+22:49:53 INFO RAGAblation:   → 28.3s (retrieval 0.0s, gen 28.3s)  scoring_method=none  pass=None
+22:49:53 INFO RAGAblation: [9/9] Q9: Trace the mathematical relationship starting from the Cartesian rectangular form
+22:50:38 INFO RAGAblation:   → 44.3s (retrieval 0.0s, gen 44.3s)  scoring_method=none  pass=None
+22:50:38 INFO RAGAblation: Wrote logs/v7.13_validation/rag/complex_analysis.json (9 questions).
+=== RAG complex_analysis end: 2026-05-12T22:50:38+02:00 ===
+=== RAG fpga start: 2026-05-12T22:50:38+02:00 ===
+22:50:39 INFO RAGAblation: Loading questions from dataset_v7/_meta/questions_fpga.md
+22:50:39 INFO RAGAblation: Running 15 questions (top_k=10)
+22:50:39 INFO RAGAblation.index: RAG-baseline index ready: 127 points for 127 atomic files.
+22:50:39 INFO RAGAblation: [1/15] TOPIC1-Q1: What is the primary root cause of metastability, and what specific timing parame
+22:50:57 INFO RAGAblation:   → 18.0s (retrieval 0.0s, gen 18.0s)  scoring_method=none  pass=None
+22:50:57 INFO RAGAblation: [2/15] TOPIC1-Q2: Explain the chain of events that happens during a Clock Domain Crossing (CDC). H
+22:51:24 INFO RAGAblation:   → 27.2s (retrieval 0.0s, gen 27.1s)  scoring_method=none  pass=None
+22:51:24 INFO RAGAblation: [3/15] TOPIC2-Q1: If a single-bit signal is crossing between asynchronous clock domains, what spec
+22:51:43 INFO RAGAblation:   → 18.9s (retrieval 0.0s, gen 18.9s)  scoring_method=none  pass=None
+22:51:43 INFO RAGAblation: [4/15] TOPIC2-Q2: How do Phase-Locked Loops (PLLs) mitigate the risk of setup and hold time violat
+22:52:06 INFO RAGAblation:   → 23.1s (retrieval 0.0s, gen 23.0s)  scoring_method=none  pass=None
+22:52:06 INFO RAGAblation: [5/15] TOPIC3-Q1: Why is the Two-Flip-Flop Synchronizer insufficient for crossing a multi-bit bus 
+22:52:37 INFO RAGAblation:   → 30.7s (retrieval 0.0s, gen 30.7s)  scoring_method=none  pass=None
+22:52:37 INFO RAGAblation: [6/15] TOPIC3-Q2: A designer needs to safely transfer a 32-bit counter value from a 100MHz write c
+22:53:02 INFO RAGAblation:   → 25.4s (retrieval 0.0s, gen 25.4s)  scoring_method=none  pass=None
+22:53:02 INFO RAGAblation: [7/15] TOPIC4-Q1: Compare ASIC and FPGA approaches to implementing Clock Domain Crossing synchroni
+22:53:19 INFO RAGAblation:   → 16.2s (retrieval 0.0s, gen 16.2s)  scoring_method=none  pass=None
+22:53:19 INFO RAGAblation: [8/15] TOPIC5-Q1: If a satellite experiences an ionizing radiation strike, what phenomenon is trig
+22:53:47 INFO RAGAblation:   → 28.6s (retrieval 0.0s, gen 28.6s)  scoring_method=none  pass=None
+22:53:47 INFO RAGAblation: [9/15] TOPIC5-Q2: Explain the relationship between the Majority Voter and Triple Modular Redundanc
+22:54:17 INFO RAGAblation:   → 29.7s (retrieval 0.0s, gen 29.6s)  scoring_method=none  pass=None
+22:54:17 INFO RAGAblation: [10/15] TOPIC6-Q1: What failures occur when isolation cells are missing from a power-gated design, 
+22:54:38 INFO RAGAblation:   → 21.0s (retrieval 0.0s, gen 21.0s)  scoring_method=none  pass=None
+22:54:38 INFO RAGAblation: [11/15] TOPIC6-Q2: A design team power-gates a DSP block but after resuming from power-off the DSP 
+22:55:03 INFO RAGAblation:   → 25.4s (retrieval 0.0s, gen 25.4s)  scoring_method=none  pass=None
+22:55:03 INFO RAGAblation: [12/15] TOPIC7-Q1: How does applying clock gating to a CDC source clock introduce a risk that stati
+22:55:29 INFO RAGAblation:   → 25.3s (retrieval 0.0s, gen 25.3s)  scoring_method=none  pass=None
+22:55:29 INFO RAGAblation: [13/15] TOPIC8-Q1: How might team organizational boundaries affect the rate of missed CDC constrain
+22:56:05 INFO RAGAblation:   → 36.3s (retrieval 0.0s, gen 36.3s)  scoring_method=none  pass=None
+22:56:05 INFO RAGAblation: [14/15] TOPIC9-Q1: Is a four-flip-flop reset synchronizer measurably better than a two-flip-flop sy
+22:56:29 INFO RAGAblation:   → 24.3s (retrieval 0.0s, gen 24.3s)  scoring_method=none  pass=None
+22:56:29 INFO RAGAblation: [15/15] TOPIC10-Q1: What evidence does the system have that Triple Modular Redundancy mitigates soft
+22:57:01 INFO RAGAblation:   → 31.9s (retrieval 0.0s, gen 31.9s)  scoring_method=none  pass=None
+22:57:01 INFO RAGAblation: Wrote logs/v7.13_validation/rag/fpga.json (15 questions).
+=== RAG fpga end: 2026-05-12T22:57:01+02:00 ===
+=== RAG geometry_and_topology start: 2026-05-12T22:57:01+02:00 ===
+22:57:02 INFO RAGAblation: Loading questions from dataset_v7/01_formal_sciences/01_mathematics/01_geometry_and_topology/_meta/questions.md
+22:57:02 INFO RAGAblation: Running 13 questions (top_k=10)
+22:57:02 INFO RAGAblation.index: RAG-baseline index ready: 127 points for 127 atomic files.
+22:57:02 INFO RAGAblation: [1/13] GEO-Q1: What defines a right triangle and its longest side?
+22:57:22 INFO RAGAblation:   → 19.6s (retrieval 0.0s, gen 19.6s)  scoring_method=none  pass=None
+22:57:22 INFO RAGAblation: [2/13] GEO-Q2: How are the sine, cosine, and tangent functions geometrically defined in relatio
+22:57:48 INFO RAGAblation:   → 25.9s (retrieval 0.0s, gen 25.9s)  scoring_method=none  pass=None
+22:57:48 INFO RAGAblation: [3/13] GEO-Q3: A right triangle has an angle of 30° and a hypotenuse of 10. What is the length 
+22:58:14 INFO RAGAblation:   → 25.9s (retrieval 0.0s, gen 25.9s)  scoring_method=yaml_block  pass=True
+22:58:14 INFO RAGAblation: [4/13] GEO-Q4: A right triangle has legs of length 3 and 4. What is the length of the hypotenus
+22:58:42 INFO RAGAblation:   → 28.0s (retrieval 0.0s, gen 28.0s)  scoring_method=yaml_block  pass=True
+22:58:42 INFO RAGAblation: [5/13] BRG-Q1: A 10 kg block sits on a 30-degree incline. What is the component of gravity acti
+22:59:08 INFO RAGAblation:   → 26.4s (retrieval 0.0s, gen 26.4s)  scoring_method=yaml_block  pass=True
+22:59:08 INFO RAGAblation: [6/13] GEO-Q5: How does the unit circle extend the mathematical domain of trigonometric functio
+22:59:39 INFO RAGAblation:   → 30.8s (retrieval 0.0s, gen 30.7s)  scoring_method=none  pass=None
+22:59:39 INFO RAGAblation: [7/13] GEO-Q6: A triangle has sides of length 5 and 7, with an included angle of 60°. What is t
+23:00:14 INFO RAGAblation:   → 34.9s (retrieval 0.0s, gen 34.9s)  scoring_method=yaml_block  pass=True
+23:00:14 INFO RAGAblation: [8/13] GEO-Q7: A planar triangle has two interior angles measuring 45° and 60°. What is the mea
+23:00:37 INFO RAGAblation:   → 22.7s (retrieval 0.0s, gen 22.7s)  scoring_method=yaml_block  pass=True
+23:00:37 INFO RAGAblation: [9/13] CON-Q1: Do the interior angles of a triangle always sum to exactly 180 degrees, or are t
+23:01:02 INFO RAGAblation:   → 25.0s (retrieval 0.0s, gen 25.0s)  scoring_method=none  pass=None
+23:01:02 INFO RAGAblation: [10/13] CON-Q2: Which specific postulate distinguishes Euclidean geometry from non-Euclidean geo
+23:01:20 INFO RAGAblation:   → 18.4s (retrieval 0.0s, gen 18.4s)  scoring_method=none  pass=None
+23:01:20 INFO RAGAblation: [11/13] CON-Q3: In a space with positive curvature, such as a spherical manifold, how does the s
+23:01:38 INFO RAGAblation:   → 17.9s (retrieval 0.0s, gen 17.8s)  scoring_method=none  pass=None
+23:01:38 INFO RAGAblation: [12/13] GEO-Q8: On a flat Euclidean plane, a triangle has two known interior angles of 40.5° and
+23:02:00 INFO RAGAblation:   → 22.5s (retrieval 0.0s, gen 22.4s)  scoring_method=yaml_block  pass=True
+23:02:00 INFO RAGAblation: [13/13] SUP-Q1: Trace the mathematical dependency chain from the Euclidean parallel postulate to
+23:02:34 INFO RAGAblation:   → 33.8s (retrieval 0.0s, gen 33.7s)  scoring_method=none  pass=None
+23:02:34 INFO RAGAblation: Wrote logs/v7.13_validation/rag/geometry_and_topology.json (13 questions).
+=== RAG geometry_and_topology end: 2026-05-12T23:02:34+02:00 ===
+=== RAG linear_algebra start: 2026-05-12T23:02:34+02:00 ===
+23:02:35 INFO RAGAblation: Loading questions from dataset_v7/01_formal_sciences/01_mathematics/02_linear_algebra/_meta/questions.md
+23:02:35 INFO RAGAblation: Running 34 questions (top_k=10)
+23:02:35 INFO RAGAblation.index: RAG-baseline index ready: 127 points for 127 atomic files.
+23:02:35 INFO RAGAblation: [1/34] VEC-Q1: Two planar vectors [3, 0] and [0, 4] are added together. What is the scalar magn
+23:02:59 INFO RAGAblation:   → 23.2s (retrieval 0.0s, gen 23.2s)  scoring_method=yaml_block  pass=True
+23:02:59 INFO RAGAblation: [2/34] VEC-Q2: What is the dot product of two-dimensional vectors [2, 3] and [4, 1]?
+23:03:16 INFO RAGAblation:   → 17.6s (retrieval 0.0s, gen 17.6s)  scoring_method=yaml_block  pass=True
+23:03:16 INFO RAGAblation: [3/34] VEC-Q3: Unlike the scalar result of a dot product, what specific mathematical construct 
+23:03:32 INFO RAGAblation:   → 15.5s (retrieval 0.0s, gen 15.5s)  scoring_method=none  pass=None
+23:03:32 INFO RAGAblation: [4/34] VEC-Q4: What precise algebraic operation is performed on a standard non-zero vector to c
+23:03:48 INFO RAGAblation:   → 16.3s (retrieval 0.0s, gen 16.2s)  scoring_method=none  pass=None
+23:03:48 INFO RAGAblation: [5/34] VEC-Q5: If the 2x2 determinant formed by two planar vectors evaluates to exactly zero, w
+23:04:06 INFO RAGAblation:   → 18.2s (retrieval 0.0s, gen 18.2s)  scoring_method=none  pass=None
+23:04:06 INFO RAGAblation: [6/34] VEC-Q6: What specific scalar metric represents the continuous length of the geometric sh
+23:04:47 INFO RAGAblation:   → 41.4s (retrieval 0.0s, gen 41.4s)  scoring_method=none  pass=None
+23:04:47 INFO RAGAblation: [7/34] VEC-Q7: If a spatial vector is multiplied by a positive scalar value that falls strictly
+23:05:05 INFO RAGAblation:   → 17.1s (retrieval 0.0s, gen 17.1s)  scoring_method=none  pass=None
+23:05:05 INFO RAGAblation: [8/34] VEC-Q8: What is the primary mathematical condition required for a minimal set of vectors
+23:05:26 INFO RAGAblation:   → 21.5s (retrieval 0.0s, gen 21.5s)  scoring_method=none  pass=None
+23:05:26 INFO RAGAblation: [9/34] Q9: Trace the mathematical relationship starting from the calculation of a 2x2 deter
+23:05:52 INFO RAGAblation:   → 25.8s (retrieval 0.0s, gen 25.7s)  scoring_method=none  pass=None
+23:05:52 INFO RAGAblation: [10/34] VEC-Q9: Multiply matrix A = [[1, 2], [3, 4]] by matrix B = [[5, 6], [7, 8]]. What is the
+23:06:51 INFO RAGAblation:   → 59.6s (retrieval 0.0s, gen 59.6s)  scoring_method=yaml_block  pass=True
+23:06:51 INFO RAGAblation: [11/34] VEC-Q10: Calculate the determinant of the 3x3 matrix [[1, 2, 3], [0, 1, 4], [5, 6, 0]].
+23:07:34 INFO RAGAblation:   → 42.5s (retrieval 0.0s, gen 42.4s)  scoring_method=yaml_block  pass=True
+23:07:34 INFO RAGAblation: [12/34] VEC-Q11: Find the inverse of the matrix [[4, 7], [2, 6]]. What is the entry in the first 
+23:08:13 INFO RAGAblation:   → 38.6s (retrieval 0.0s, gen 38.6s)  scoring_method=yaml_block  pass=True
+23:08:13 INFO RAGAblation: [13/34] VEC-Q12: Solve the system: 2x + y = 5 and x + 3y = 10. What is the value of x?
+23:08:41 INFO RAGAblation:   → 28.7s (retrieval 0.0s, gen 28.6s)  scoring_method=yaml_block  pass=True
+23:08:41 INFO RAGAblation: [14/34] VEC-Q13: Use Cramer's Rule to find the value of y in the system: 3x - 2y = 4 and x + y = 
+23:09:11 INFO RAGAblation:   → 30.1s (retrieval 0.0s, gen 30.1s)  scoring_method=yaml_block  pass=True
+23:09:11 INFO RAGAblation: [15/34] VEC-Q14: If a linear system in row-echelon form has 3 variables but only 2 pivots, what d
+23:09:36 INFO RAGAblation:   → 24.9s (retrieval 0.0s, gen 24.9s)  scoring_method=none  pass=None
+23:09:36 INFO RAGAblation: [16/34] Q16: Trace the path from a raw System of Linear Equations to its general Solution Set
+23:10:02 INFO RAGAblation:   → 26.0s (retrieval 0.0s, gen 25.9s)  scoring_method=none  pass=None
+23:10:02 INFO RAGAblation: [17/34] VEC-Q15: According to the foundational subspace test in linear algebra, what specific str
+23:10:28 INFO RAGAblation:   → 25.6s (retrieval 0.0s, gen 25.6s)  scoring_method=keyword  pass=True
+23:10:28 INFO RAGAblation: [18/34] VEC-Q16: If a set consists of exactly two linearly independent vectors operating within a
+23:10:47 INFO RAGAblation:   → 19.3s (retrieval 0.0s, gen 19.3s)  scoring_method=keyword  pass=True
+23:10:47 INFO RAGAblation: [19/34] VEC-Q17: A subset of a two-dimensional vector space contains only the vectors that lie on
+23:11:22 INFO RAGAblation:   → 34.9s (retrieval 0.0s, gen 34.9s)  scoring_method=keyword  pass=True
+23:11:22 INFO RAGAblation: [20/34] Q20: [Expected reason: It does not contain the zero vector (origin).]
+23:11:53 INFO RAGAblation:   → 30.9s (retrieval 0.0s, gen 30.9s)  scoring_method=none  pass=None
+23:11:53 INFO RAGAblation: [21/34] VEC-Q18: A line in 3D space is defined by the anchor point (0, 0, 0) and the direction ve
+23:12:18 INFO RAGAblation:   → 25.1s (retrieval 0.0s, gen 25.0s)  scoring_method=yaml_block  pass=True
+23:12:18 INFO RAGAblation: [22/34] VEC-Q19: Two n-dimensional vectors u and v have magnitudes of 3 and 4, respectively. If t
+23:12:40 INFO RAGAblation:   → 21.5s (retrieval 0.0s, gen 21.5s)  scoring_method=yaml_block  pass=True
+23:12:40 INFO RAGAblation: [23/34] Q23: A formal vector space contains a vector subspace defined by the linear span of t
+23:13:10 INFO RAGAblation:   → 30.4s (retrieval 0.0s, gen 30.4s)  scoring_method=yaml_block  pass=True
+23:13:10 INFO RAGAblation: [24/34] Q24: A 3D plane is defined with a normal vector n = [2, 2, 1], and a 3D line is defin
+23:13:49 INFO RAGAblation:   → 39.0s (retrieval 0.0s, gen 38.9s)  scoring_method=yaml_block  pass=True
+23:13:49 INFO RAGAblation: [25/34] Q25: Two vectors u and v are given. If the dot product u·v is negative, what does thi
+23:14:12 INFO RAGAblation:   → 23.0s (retrieval 0.0s, gen 23.0s)  scoring_method=keyword  pass=True
+23:14:12 INFO RAGAblation: [26/34] Q26: In a 5-dimensional vector space (R^5), a subspace V is defined as a 2D plane pas
+23:14:33 INFO RAGAblation:   → 21.3s (retrieval 0.0s, gen 21.3s)  scoring_method=yaml_block  pass=True
+23:14:33 INFO RAGAblation: [27/34] Q27: In an orthonormal set of vectors {q1, q2, ..., qn}, what is the resulting scalar
+23:14:52 INFO RAGAblation:   → 18.9s (retrieval 0.0s, gen 18.9s)  scoring_method=yaml_block  pass=True
+23:14:52 INFO RAGAblation: [28/34] VEC-Q20: Let v and w be non-zero vectors in R^3. If w = -v, what is the resulting vector 
+23:15:23 INFO RAGAblation:   → 31.0s (retrieval 0.0s, gen 31.0s)  scoring_method=keyword  pass=True
+23:15:23 INFO RAGAblation: [29/34] VEC-Q21: Let v and w be non-zero vectors in R^3 with an included angle of theta. What is 
+23:18:28 INFO RAGAblation:   → 184.7s (retrieval 0.0s, gen 184.7s)  scoring_method=keyword  pass=True
+23:18:28 INFO RAGAblation: [30/34] LIN-Q22: A linear transformation maps data from a 7-dimensional formal vector space into 
+23:18:52 INFO RAGAblation:   → 24.0s (retrieval 0.0s, gen 23.9s)  scoring_method=yaml_block  pass=True
+23:18:52 INFO RAGAblation: [31/34] LIN-Q23: A structural object in 3-dimensional space possesses an initial resting volume o
+23:19:11 INFO RAGAblation:   → 19.3s (retrieval 0.0s, gen 19.2s)  scoring_method=yaml_block  pass=True
+23:19:11 INFO RAGAblation: [32/34] LIN-Q24: A structural bridge is modeled as a formal vector space where continuous mechani
+23:19:27 INFO RAGAblation:   → 15.4s (retrieval 0.0s, gen 15.4s)  scoring_method=yaml_block  pass=True
+23:19:27 INFO RAGAblation: [33/34] LIN-Q25: A fluid dynamics engineer computes the eigenvalues for a transformation tracking
+23:19:50 INFO RAGAblation:   → 23.3s (retrieval 0.0s, gen 23.3s)  scoring_method=yaml_block  pass=True
+23:19:50 INFO RAGAblation: [34/34] Q34: Trace the mathematical relationship from the General Determinant to the Characte
+23:20:13 INFO RAGAblation:   → 23.3s (retrieval 0.0s, gen 23.3s)  scoring_method=none  pass=None
+23:20:13 INFO RAGAblation: Wrote logs/v7.13_validation/rag/linear_algebra.json (34 questions).
+=== RAG linear_algebra end: 2026-05-12T23:20:13+02:00 ===
+=== RAG mechanics start: 2026-05-12T23:20:13+02:00 ===
+23:20:14 INFO RAGAblation: Loading questions from dataset_v7/_meta/questions_mechanics.md
+23:20:14 INFO RAGAblation: Running 5 questions (top_k=10)
+23:20:14 INFO RAGAblation.index: RAG-baseline index ready: 127 points for 127 atomic files.
+23:20:14 INFO RAGAblation: [1/5] MECH-Q1: A 5 kg object experiences a net force of 50 N. What is its acceleration?
+23:20:38 INFO RAGAblation:   → 23.9s (retrieval 0.0s, gen 23.9s)  scoring_method=none  pass=None
+23:20:38 INFO RAGAblation: [2/5] MECH-Q2: A 2 kg object accelerates at 8 m/s². What net force is required to produce this 
+23:20:59 INFO RAGAblation:   → 20.7s (retrieval 0.0s, gen 20.7s)  scoring_method=none  pass=None
+23:20:59 INFO RAGAblation: [3/5] MECH-Q3: A 10 kg block slides on a horizontal surface with a kinetic friction coefficient
+23:21:32 INFO RAGAblation:   → 32.4s (retrieval 0.0s, gen 32.4s)  scoring_method=none  pass=None
+23:21:32 INFO RAGAblation: [4/5] MECH-Q4: What two physical quantities together determine the acceleration produced by a g
+23:21:50 INFO RAGAblation:   → 18.5s (retrieval 0.0s, gen 18.4s)  scoring_method=none  pass=None
+23:21:50 INFO RAGAblation: [5/5] MECH-Q5: A student calculates F = 5 kg times 10 ft/s² and reports the answer as 50 N. Is 
+23:22:13 INFO RAGAblation:   → 22.6s (retrieval 0.0s, gen 22.6s)  scoring_method=none  pass=None
+23:22:13 INFO RAGAblation: Wrote logs/v7.13_validation/rag/mechanics.json (5 questions).
+=== RAG mechanics end: 2026-05-12T23:22:13+02:00 ===
+=== ALL RAG RUNS DONE: 2026-05-12T23:22:13+02:00 ===
