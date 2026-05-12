@@ -175,18 +175,15 @@ Three model roles, sequential VRAM allocation (12GB envelope):
 | Role | Model | Purpose |
 |---|---|---|
 | Extraction | `phi4:14b` | Chunk → IRBatch (prose path only) |
-| Analysis | `phi4:14b` | Query intent, entity extraction, functional role classification |
+| Analysis | `phi4:14b` | Entity + functional_role extraction (v7.12: intent extraction removed per `logs/v7.12/phase1_decision.md`) |
 | Synthesis | `deepseek-r1:14b` | Final answer generation from evidence matrix |
 | Embedding | `mxbai-embed-large` | Vector generation for retrieval |
 
-The fast model handles intent classification (~2s) so the deep model only runs once per query (~30s). Phase 1.5 caching reduces repeat-query latency to sub-second.
+The fast model handles entity + functional_role extraction (~2s) so the deep model only runs once per query (~30s). Phase 1.5 caching reduces repeat-query latency to sub-second.
 
-### 5.2 Intent-Aware Traversal
+### 5.2 Bidirectional Traversal (v7.12)
 
-Query intent determines BFS direction:
-- `root_cause` → backward BFS (what caused this?)
-- `fix` / `alternative` → forward BFS (what does this enable?)
-- `explanation` → bidirectional
+BFS direction is always `"both"` (bidirectional union). v7.10/v7.11 selected direction per classified intent label, but phi4 collapsed every query on this corpus to `root_cause` → "both", and v7.12 Phase 0c confirmed forward direction never wins on correctness (forward ⊂ both for every trace; same numeric pass either way). The intent classifier and its direction map were removed in v7.12.
 
 ### 5.3 Decayed Subgraph
 
@@ -319,7 +316,7 @@ Storage in `data/llm_cache.db` SQLite WAL mode, tables: `llm_cache`, `embedding_
 
 `dataset_mini/_meta/test_matrix.json` maps each question to:
 - `feature_under_test` — which compiler capability is exercised
-- `expected_intent` — the intent classifier's expected output
+- `expected_intent` — historical field; the intent classifier was removed in v7.12 and the field is no longer read by any code path, but it remains in test_matrix files as documentation of v7.10/v7.11-era classification expectations
 - `expected_nodes` — node IDs that should appear in traversal
 - `must_contain` / `must_not_contain` — substring assertions on the answer
 - `must_compute` (Phase 2) — numeric value validation with tolerance for physics/math questions

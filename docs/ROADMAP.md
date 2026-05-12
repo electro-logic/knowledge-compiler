@@ -1,7 +1,9 @@
 # Knowledge Compiler — Roadmap
 
 **Status:** Living document. Reflects intent, not commitment. Updated at the end of each shipped phase.
-**Current release:** v7.9 (Bridge-aware traversal — adaptive entry-node selection (`gap_threshold=0.25`, `min=3`, `max=15`) replaces the fixed `[:10]` cap; per-`bridge_tier` BFS decay (same=0.95, cross_subdomain=0.80, cross_pillar=0.65) replaces the uniform 0.9; intent-dict comparison bug at reasoner.py:110 fixed by coercing to first-key string in `_coerce_analysis`. Combined measurement: 30/32 numeric + 5/6 keyword = 35/38 aggregate, BRG-Q1 cross-pillar bridge alive at 49.0, GEO-Q3 trace contamination removed, math edges/query down 17-28%, FPGA down 74%.)
+**Current release:** v7.12 (Diagnostic-led simplification — removed intent-aware direction selection. Phase 0c diagnostic showed `forward ⊂ both` for every query's trace and forward never wins on correctness; v7.11's effective behaviour (everything → `"both"` because every query collapsed to `root_cause`) is now the explicit code. 32/32 numeric + 4/6 keyword + 0 pass/fail transitions vs v7.11. Net −56 lines across 7 source files.)
+**Recent prior:** v7.11 (SymPy-backed tiered unit comparison + parser robustness — 32/32 numeric, 31/32 unit_match vs v7.10's 5/32. Phase 2 intent-classifier rewrite was attempted twice and reverted; the deferral is what v7.12 picked up via the diagnostic-first detour above.)
+v7.10 (Carryover cleanup — LIN-Q25 bidirectional union; GEO-Q3 header anchor; narrowed cache key.)
 **Web UI:** v6.9.1 (auto-discover baselines + selector; defaults to newest. Reads per-baseline reviews from `logs/<baseline>/manual_reviews.json`.)
 **Last updated:** 2026-05-12
 
@@ -162,11 +164,63 @@ Each release reuses the playbook: atomic file authoring → `yaml_linter` → `-
 
 ---
 
-## v7.11 — Epistemic Schema Split (cherry-picked from v8.0)
+## v7.12 — Diagnostic-Led Simplification ✅ SHIPPED 2026-05-12
 
-The one schema change from v8.0 that's worth pulling forward: split *literature consensus* (how many sources cite a claim) from *physical probability* (how often an event occurs). These are different things and the current single-`weight` field conflates them.
+Stepped back after v7.11 Phase 2's revert. Ran three Phase 0 diagnostics before iterating on prompts:
 
-> Originally numbered v7.9 in the pre-shipping ROADMAP; renumbered to v7.11 after the v7.9 tag was used for the Bridge-Aware Traversal release (which subsumed the v7.7 traversal plan above). The slot ordering became: v7.10 carryover cleanup → v7.11 Epistemic Schema Split → v7.12 Numeric Guardrails → v7.13 Equation Nodes → v7.14 Web UI Polish.
+- **Phase 0a** — taxonomy of all 82 corpus queries, surfaced 5 distinct behavioural categories (top at 41.5%).
+- **Phase 0b** — phi4 forced-choice with crisp 1-sentence definitions: **40/40 = 100% accuracy**. Model is capable; v7.11's "model unstable" diagnosis was incomplete.
+- **Phase 0c** — direction-selection value experiment. `forward ⊂ both` for every query's trace; numeric pass 4/4 in either direction; forward never wins on correctness. Edges/query 115.3 vs 233.7 (forward narrower, no benefit).
+
+Decision per criteria table: **Outcome C — remove the intent-direction machinery.** v7.11's effective behaviour (everything → "both") is now the explicit code. The intent classifier was decorative on this corpus and is gone; `functional_role` and `entities` extraction stay (still used downstream).
+
+### Shipped
+
+- **`reasoner.py:ask` direction selector removed.** `direction = "both"` always. Comments + module docstring rewritten.
+- **`reasoner.py:_analyze_query`** — intent extraction removed from the LLM JSON spec. `_coerce_analysis` intent normalisation removed. Error-fallback dict no longer carries intent.
+- **`reasoning/law_enforcer.py:enforce`** — `intent` positional parameter removed (breaking API change for direct callers; only caller `reasoner.py` updated). Law 1 in `_is_hardcoded_violation` is now unconditional (behaviourally equivalent to v7.11, where every query was `root_cause`).
+- **`tools/analyze_evaluation.py`** — intent distribution line, "Intent classified as:" line, `_intent_label()`, and intent-related surprise detection all removed.
+- **`extraction/prompt_templates.py:get_reasoning_intent_prompt`** removed (no callers).
+- **`domain_prompts.json:reasoning.intent_analysis_prompt`** removed (was unused; reasoner used an inline prompt).
+- **`ui/chat_view.py`** — intent badge gated to legacy labels only; v7.12+ traces don't render a chip.
+- **Intent in per-question JSON output** kept as the literal stub `"removed_in_v7.12"` so historical reports still parse.
+
+Net: **−56 lines** across 7 source files. `logs/v7.12/phase2c_simplification_audit.md` itemises every change.
+
+### Measurement vs `logs/v7.11/BASELINE.md`
+
+- Numeric 32/32 → **32/32** (zero change).
+- Keyword 4/6 → **4/6** (zero change).
+- Unit-match 31/32 → **31/32** (zero change).
+- Pass/fail transitions: **0**.
+- Edges/query drifts up modestly across folders (+0.6 to +12.8) — caused by phi4's entity list shifting when the analysis prompt drops the `intent` field. Synthesis is robust; no correctness impact.
+
+### Phase 0 evidence (durable)
+
+Even if the user later reopens intent-aware traversal, the v7.12 evidence chain is preserved:
+- `logs/v7.12/phase0a_natural_taxonomy.md` — 5-category taxonomy with worked examples.
+- `logs/v7.12/phase0b_distinguishability.md` + `phase0b_results.json` — phi4 forced-choice trial-by-trial.
+- `logs/v7.12/phase0c_direction_value.md` + `phase0c/` — per-query forward-vs-both with trace overlap.
+
+### Skipped (deferred to v7.13)
+
+- **MECH-Q4 cosmetic block.** Prompt iteration is empirically dead-end (v7.10 + v7.11 ×2 + smoke test in this baseline all fail to close it). Next attempt: synthesis-side post-processing (strip the YAML block when prose has no numeric tokens and no unit literal).
+- **`gap_threshold` sweep to 0.15.** Was conditional on Outcome A/B narrowing traversal; Outcome C didn't narrow traversal, so the sweep wasn't justified.
+- **Cleanup persistence sidecar.** Cold rebuild → 266/436 transient state; documented in v7.11.
+
+---
+
+## v7.11 — SymPy Tiered Unit Comparison ✅ SHIPPED 2026-05-12 (untagged)
+
+The originally-planned v7.11 ("Epistemic Schema Split") was deferred when SymPy unit comparison surfaced as higher-priority. v7.11 shipped Phase 0+1 (cold rebuild, drift resolution, parser robustness, SymPy tiered comparator); Phase 2 (intent classifier rewrite + MECH-Q4 rule 6c) was attempted twice and reverted ([`logs/v7.11/phase2_revert.md`](../logs/v7.11/phase2_revert.md)). The deferral is what v7.12 picked up via the diagnostic-first detour above.
+
+Unit-match jumped from 5/32 → 31/32 (+26). Numeric pass 32/32 unchanged. No CHANGELOG/release-notes entry yet — v7.11 was committed to main but not tagged; the v7.12 release notes cite v7.11's revert as the precedent justifying the diagnostic approach.
+
+---
+
+## v7.13+ — Epistemic Schema Split (cherry-picked from v8.0, deferred from v7.11)
+
+The one schema change from v8.0 that's worth pulling forward: split *literature consensus* (how many sources cite a claim) from *physical probability* (how often an event occurs). These are different things and the current single-`weight` field conflates them. Deferred from v7.11 (SymPy unit comparison preempted) and v7.12 (diagnostic-led simplification preempted); slot opens up when MECH-Q4 cosmetic-block fix and cleanup-persistence sidecar are addressed.
 
 ### Planned work
 

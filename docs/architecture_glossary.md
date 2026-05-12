@@ -109,12 +109,8 @@ In FPGA-context queries, ASIC curative edges (`fixes`, `prevents`, `mitigates`) 
 
 ## 5. Query Pipeline Concepts
 
-**Intent-Aware Traversal**
-Before the graph walk, `phi4:14b` classifies the query intent and extracts entities and functional role. v7.10 directionality:
-- `root_cause` → bidirectional union (backward picks up causes upstream, forward picks up related propagation — e.g. LIN-Q25's eigenvector → span edge)
-- other intents (`fix` / `alternative` / `explanation`) → forward BFS
-
-v7.9 used backward-only for `root_cause`, but on this corpus phi4 classifies every query as `root_cause`, so the v7.9 behaviour dropped forward edges across the entire eval. v7.10's bidirectional union restores them. The Phase 0 finding (all-`root_cause` intent classification) is flagged for v7.11.
+**Bidirectional Traversal (v7.12)**
+Before the graph walk, `phi4:14b` extracts `entities` and `functional_role` from the query (intent extraction removed in v7.12). The BFS sweep is always bidirectional union (`direction="both"`). v7.10/v7.11 selected direction based on a classified `intent` label (`"both"` for `root_cause`, `"forward"` otherwise), but on this corpus every query collapsed to `root_cause` so the effective behaviour was always "both". v7.12 Phase 0c showed forward-only and both-direction yield identical numeric correctness on this corpus and `forward ⊂ both` for every query's trace edge set — the intent-direction map added no measurable correctness value and was removed. `functional_role` extraction stayed because it drives role-bias scoring during entry-node selection. See `logs/v7.12/phase0c_direction_value.md` and `logs/v7.12/phase1_decision.md` for the evidence chain.
 
 **Functional Role Filtering**
 Nodes are tagged with a `functional_role` (e.g., `power`, `reset`, `timing`). During candidate scoring, nodes from mismatched roles are penalized: a `reset`-tagged node gets a 0.1× score multiplier when the query targets `power` context. Prevents "Consensus Gravity" — high-citation unrelated nodes pulling the traversal off-topic.
@@ -150,7 +146,7 @@ The synthesis LLM is required to append a `### Provenance Trace` Markdown table 
 | Role | Model | Purpose |
 |---|---|---|
 | Extraction | `phi4:14b` | Chunk-to-KIR extraction with few-shot examples |
-| Analysis | `phi4:14b` | Fast intent/entity/role classification per query |
+| Analysis | `phi4:14b` | Fast entity + functional_role extraction per query (v7.12: intent extraction removed) |
 | Synthesis | `deepseek-r1:14b` | Deep reasoning over evidence matrix |
 | Embeddings | `mxbai-embed-large` | Semantic vector generation (GPU batch via Qdrant) |
 

@@ -75,8 +75,8 @@ The compile phase is **idempotent and incremental**: a file is recompiled only
 when its MD5 hash changes or (for prose/PDF files) when the
 `compilation_version` changes. `compilation_version` (v7.10) hashes
 `domain_prompts.json` with the `reasoning` subtree removed, plus `ir/schema.py`.
-The `reasoning` block (`synthesis_instructions`, `intent_analysis_prompt`) runs
-at query time and never affects `.kir.json` artifacts; excluding it from the
+The `reasoning` block (`synthesis_instructions`) runs at query time and never
+affects `.kir.json` artifacts (v7.12 also removed the unused `intent_analysis_prompt` key); excluding the subtree from the
 cache key means synthesis-prompt iterations no longer trigger the ~52-min
 full glossary recompile that v7.8 incurred. Deterministic files (atomic `.md`
 with YAML frontmatter) remain immune to `compilation_version` changes because
@@ -143,9 +143,9 @@ Source type reflects the authority of the ingestion source (e.g., glossary = pri
 
 ### Phase F — Reasoning
 `reasoner.py` `ask()` method:
-1. `_analyze_query` — calls `phi4:14b` (fast model) for intent, entities, functional role. `_coerce_analysis` normalises intent to a string when phi4 returns it as a dict (v7.9 Phase 0a fix; the dict shape `{"root_cause": "<description>"}` was breaking the `intent == "root_cause"` comparison at line 110 and silently disabling the backward-BFS branch).
+1. `_analyze_query` — calls `phi4:14b` (fast model) for **`functional_role` and `entities` only** (v7.12: intent extraction removed — Phase 0c showed direction selection adds no measurable correctness value, so the intent classifier is gone along with the per-intent direction map). `_coerce_analysis` still guards `functional_role` against list-shaped responses.
 2. `_get_consensus_boosted_nodes` — vector search + consensus logarithmic scoring + functional role penalties. Loads `get_all_edges()` once and reuses as `cached_edges` for all candidate scoring. Final cut uses `_select_entry_nodes` (v7.9 Phase 2): keep every candidate within `gap_threshold=0.25` of the top score, bounded by `min_keep=3` / `max_keep=15`. Math hub queries with tight clusters hit max_keep; FPGA queries with sharp drop-offs narrow to 3-7 anchors.
-3. `graph_store.get_decayed_subgraph` — BFS with per-`bridge_tier` decay (v7.9 Phase 3 — `TIER_DECAY = {same_subdomain: 0.95, cross_subdomain: 0.80, cross_pillar: 0.65}`), edge-ID deduplication, `_node_type` injection. `direction` is "both" for `root_cause` intent (v7.10 — bidirectional union; backward for causes upstream, forward for related propagation like LIN-Q25's eigenvector → span edge), "forward" otherwise. At depth 4 the cross_pillar weight drops from 0.66 (legacy uniform 0.9^4) to 0.18, while same_subdomain rises from 0.66 to 0.815 — semantic distance from the query is now respected in the BFS sweep. The BRG-Q1 sine→inclined-plane bridge survives because most cross-pillar firings happen at depth 1-2 where 0.65 is only slightly below the legacy 0.9. Phase 0 of v7.10 confirmed phi4 classifies every corpus query as `root_cause`, so the entire eval currently runs through the bidirectional branch; this is a finding flagged for v7.11.
+3. `graph_store.get_decayed_subgraph` — BFS with per-`bridge_tier` decay (v7.9 Phase 3 — `TIER_DECAY = {same_subdomain: 0.95, cross_subdomain: 0.80, cross_pillar: 0.65}`), edge-ID deduplication, `_node_type` injection. `direction` is always `"both"` (v7.12 simplification per `logs/v7.12/phase1_decision.md`; v7.10/v7.11 selected direction based on the now-removed intent classifier, but every corpus query collapsed to `root_cause` so the effective behaviour was already "both" for everything). At depth 4 the cross_pillar weight drops from 0.66 (legacy uniform 0.9^4) to 0.18, while same_subdomain rises from 0.66 to 0.815 — semantic distance from the query is now respected in the BFS sweep. The BRG-Q1 sine→inclined-plane bridge survives because most cross-pillar firings happen at depth 1-2 where 0.65 is only slightly below the legacy 0.9.
 4. `_enforce_ontology_laws` — structured law evaluation. `contradicts` edges always pass through.
 5. `_format_evidence_table` — emits DOMAIN CONFLICTS section first, then CAUSAL EVIDENCE table.
 6. `deepseek-r1:14b` synthesis with the six arbitration rules (rule 6 added in v7.8: Final Answer YAML block requirement).
@@ -240,7 +240,7 @@ Key sections:
 5. **Glossary protection (v7.6.2+ multi-glossary):** Every directory containing atomic `.md` files carries a sibling `glossary.md`. The loader walks all of them, derives a directory-based dotted scope prefix (`01.01.02` for linear algebra, `02.01` for mechanics, `""` for the root fallback), and ingests each as its own `.kir.json` artifact. The most-specific glossary wins for any node within its scope. Nodes extracted from glossary files have overriding authority over standard dataset extraction.
 6. **`contradicts` edges are never pruned:** `_enforce_ontology_laws` must always pass `contradicts` edges through. They carry arbitration signal for the synthesis LLM.
 7. **`_node_type` injection:** `get_decayed_subgraph` must inject `node_data["_node_type"] = n_row["type"]` when loading each node. Structured laws rely on this field.
-8. **Split LLM client:** `ReasoningEngine.__init__` accepts `analysis_llm_client` separately. Simple JSON tasks (intent analysis) use `phi4:14b`; synthesis uses `deepseek-r1:14b`.
+8. **Split LLM client:** `ReasoningEngine.__init__` accepts `analysis_llm_client` separately. Simple JSON tasks (entity + functional_role extraction) use `phi4:14b`; synthesis uses `deepseek-r1:14b`. v7.12 dropped intent extraction from the analysis prompt; the LLM is still called per query for the remaining two fields.
 9. **`pillar` field must be preserved:** `BaseNode.pillar` and its equivalent in node data JSON must propagate through atomic loaders and LLM extraction. `graph/canonicalizer.py`'s alias conflict check reads `data.get("pillar")` — if missing, cross-pillar conflicts are silently treated as same-pillar merges.
 10. **Prune orphaned artifacts once, after all phases:** `CompilationCache.prune_orphaned_artifacts()` must be called with the full combined `glossary + dataset` path list after both ingestion phases complete. Calling it per-phase causes the glossary artifact to be pruned when the dataset phase runs (dataset phase's file list doesn't include glossary).
 11. **Artifact link phase runs from a cleared graph by default (v7.6.2+):** SQLite+Qdrant are wiped before the link phase so consensus weights and citation counts are always reproducible. `--keep-graph` opts out for fast incremental iteration when no source files were deleted; `prune_orphaned_nodes` is a v7.7 follow-up.
@@ -309,7 +309,7 @@ python main.py --path ./dataset_v7 \
     --report-json logs/eval/geometry.json
 ```
 
-The JSON per question carries: `question_text`, `intent`, `entry_nodes`, `trace_edges` (with `bridge_tier`), `edges_used_count`, `compute_time_seconds`, `answer_text`, `extracted_value`, `extracted_unit` (set when the YAML-block path supplied one), `scoring_method`, `passes_numeric_check`, `unit_match` (v7.10: `match` | `mismatch` | `expected_missing` | `extracted_missing` — string equality, WARN-only), plus the run's `git_commit` and `model_config`.
+The JSON per question carries: `question_text`, `intent` (v7.12: literal stub `"removed_in_v7.12"`; v7.10/v7.11 emitted the classifier's label like `"root_cause"`), `entry_nodes`, `trace_edges` (with `bridge_tier`), `edges_used_count`, `compute_time_seconds`, `answer_text`, `extracted_value`, `extracted_unit` (set when the YAML-block path supplied one), `scoring_method`, `passes_numeric_check`, `unit_match` (v7.10: `match` | `mismatch` | `expected_missing` | `extracted_missing` — string equality, WARN-only), plus the run's `git_commit` and `model_config`.
 
 ### Per-folder analysis and checkpoint summaries
 

@@ -2,6 +2,81 @@
 
 ---
 
+# v7.12 — Diagnostic-Led Simplification
+
+**Release Date:** May 2026
+**Theme:** Use Phase 0 evidence to decide whether the intent-aware direction machinery earns its keep. It doesn't. Remove it.
+
+## Why This Release
+
+v7.11 closed with the intent classifier as deferred work: two Phase 2 prompt-engineering passes diverged in opposite directions, both collapsing classification to a single label (`root_cause` in v1; `mechanism` in v2). The revert ([`logs/v7.11/phase2_revert.md`](../logs/v7.11/phase2_revert.md)) blamed the model. v7.12 stepped back and asked the prior question: even if the classifier worked, would direction selection help?
+
+The natural way to find out: run diagnostics before iterating on prompts a third time.
+
+## What the diagnostics showed
+
+**Phase 0a — Natural query taxonomy.** Read all 82 questions without consulting v7.11's taxonomy. Grouped each query by what it's *asking* (numeric compute, conceptual lookup, multi-hop trace, comparison/judgment, root-cause analysis). Result: 5 distinct behavioural categories, top category at 41.5% — no single category dominates. The corpus does have intent diversity.
+
+**Phase 0b — phi4 forced-choice distinguishability.** Constructed 10 query pairs across category boundaries. For each query, asked phi4 to choose between the correct label and one decoy label, with crisp 1-sentence definitions per label. Order-swapped (GT-as-A then GT-as-B) to control for position bias. Result: **40/40 correct (100%)**.
+
+This updates v7.11's institutional understanding. The v7.11 Phase 2 revert was correct *as an action* — the prompt-engineering iteration was unproductive — but the diagnosis ("the model can't make these distinctions") was incomplete. phi4 *is* capable of these distinctions; v7.11's prompt structure (4 labels, no definitions, open-ended classification) was the limitation. The actionable lesson for future sprints: any phi4 classification work (entity disambiguation, query routing, anything that needs the small model to choose among labels) should pattern off Phase 0b's structure — crisp 1-sentence definitions per label, forced choice between a small candidate set — not v7.11's open-ended freeform.
+
+**Phase 0c — Direction-selection value experiment.** Ran 10 queries (4 numeric + 2 conceptual + 2 mechanism + 1 failure + 1 comparison) twice via a temporary `KCQ_DIRECTION_OVERRIDE` env-var hook at `reasoner.py:ask`. Compared:
+
+- Numeric correctness: 4/4 pass in both directions.
+- Trace overlap: **`forward ⊂ both` for every query.** The bidirectional walk ADDS backward edges; it never replaces or substitutes. There is no query where forward-only surfaces an edge that both misses.
+- Forward never wins on correctness. It wins 10/10 on edge count (115.3 vs 233.7 avg) with no correctness benefit.
+
+## What this means
+
+Per the criteria table in [`logs/v7.12/phase1_decision.md`](../logs/v7.12/phase1_decision.md), the data lands on **Outcome C: remove the machinery.** Note the framing: this is not "we removed it because we couldn't build it." Phase 0b showed the classifier could work. Phase 0c showed that *even with a working classifier*, the direction-selection machinery doesn't earn its keep on this corpus — `both` is universally fine for correctness, and v7.11 was already effectively running `both` everywhere (since every query collapsed to `root_cause`). v7.12 makes the universal `both` direction the actual code, not the accidental behaviour. The option to add intent-aware traversal in the future stays open; what's removed is the dead-code path that wasn't earning its keep today.
+
+## What was removed
+
+- The `direction = "both" if intent == "root_cause" else "forward"` selector at [`reasoner.py:117`](../reasoner.py) — replaced with the literal `"both"`.
+- `intent` extraction from `_analyze_query` (the analysis LLM is now asked only for `functional_role` and `entities`).
+- `intent` parameter from `LawEnforcer.enforce()` (and the `intent == "root_cause"` guard on Law 1, which becomes unconditional — behaviorally equivalent since every v7.11 query was `root_cause`).
+- `_intent_label()` and intent-distribution rendering in `tools/analyze_evaluation.py`.
+- The unused `intent_analysis_prompt` in `domain_prompts.json` (added in v7.11 Phase 2; the JSON key persisted through the revert but no code path reads it).
+- `IRPrompts.get_reasoning_intent_prompt()` method (no callers).
+- Intent badge in `ui/chat_view.py` for v7.12+ traces (legacy v7.10/v7.11 trace badges still render).
+
+`intent` field in per-question JSON output is kept as the literal stub `"removed_in_v7.12"`, so historical eval JSONs still parse through the analyzer and the diff between v7.10/v7.11/v7.12 reports is the literal string change rather than a missing key.
+
+## What was deliberately kept
+
+- `functional_role` extraction in `_analyze_query` — still drives entry-node role-bias scoring.
+- `entities` extraction — still drives entry-node selection.
+- Law 2 in `_is_hardcoded_violation` (aerospace × mechanical_logic confidence gate) — unaffected.
+- The structured-laws path in `law_enforcer` — not intent-dependent.
+
+## Measurement
+
+| Metric | v7.11 | v7.12 |
+|---|---:|---:|
+| Numeric pass | 32/32 | **32/32** |
+| Keyword pass | 4/6 | **4/6** |
+| Pass/fail transitions | n/a | **0** |
+| Edges/query (math folders avg) | ~312 | ~314 |
+| Edges/query (fpga) | 72.8 | 85.6 |
+| Graph state | 314/457 | 314/457 |
+
+Zero pass/fail change, expected per Phase 1's risk model. Edges/query drifts up slightly across most folders — caused by phi4 returning a different (still deterministic) entity list when the `_analyze_query` prompt drops the `intent` field. Synthesis is robust to that variation. See [`logs/v7.12/BASELINE.md`](../logs/v7.12/BASELINE.md) §"Why edges/query moved" for the per-query entry-node delta table.
+
+## Why this isn't another v7.11 revert
+
+v7.11's Phase 2 was prompt-engineering iteration without diagnostics. Iterations 1 and 2 disagreed on which way to collapse; the revert was a coin-flip. v7.12 ran the diagnostics first, and the data unanimously pointed to Outcome C. The Phase 0c trace-overlap finding (`forward ⊂ both` for every query) is load-bearing — it's not a "the LLM didn't follow the rule today" observation, it's a structural property of how the two directions interact on this graph.
+
+If a future corpus reverses that — e.g., a corpus where forward and both walks produce disjoint useful edge sets — Outcome A or B becomes the right call, and Phase 0a/Phase 0b's existing artifacts (taxonomy + classifier-feasibility evidence) are a documented starting point for the rebuild.
+
+## Carryovers to v7.13
+
+- **MECH-Q4 cosmetic Final-Answer block.** Persistent across v7.10/v7.11(×2)/v7.12. Smoke-tested in this baseline: still emits `value: 0.85 unit: "dimensionless"` on a qualitative "what two physical quantities" question. Prompt iteration is empirically dead-end on this. Next attempt: synthesis-side post-processing.
+- **Cleanup persistence**: cold rebuild produces 266/436; `--keep-graph` link phases restore 314/457. Known behaviour documented in v7.11.
+- **Full SymPy dimensional analysis** (recognise `N = kg·m/s²` structurally). Tier 1 + Tier 2 string-level comparison stays.
+
+---
+
 # v7.10 — Carryover Cleanup Sprint
 
 **Release Date:** May 2026

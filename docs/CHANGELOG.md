@@ -5,6 +5,60 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [7.12] — 2026-05-12
+
+### Diagnostic-Led Simplification — remove the intent-aware direction machinery
+
+v7.11 deferred an intent-classifier rewrite after two prompt-engineering iterations diverged in opposite directions ([`logs/v7.11/phase2_revert.md`](../logs/v7.11/phase2_revert.md)). v7.12 stepped back and ran three Phase 0 diagnostics to decide architecturally rather than iterate on prompts a third time:
+
+- **Phase 0a** ([`logs/v7.12/phase0a_natural_taxonomy.md`](../logs/v7.12/phase0a_natural_taxonomy.md)) — Read all 82 queries cold. Surfaced 5 distinct behavioural categories (numeric_computation 41.5% / conceptual_property 25.6% / mechanism_chain 15.9% / comparison_judgment 11.0% / failure_diagnosis 6.1%). No single category dominates. The corpus does have intent diversity.
+- **Phase 0b** ([`logs/v7.12/phase0b_distinguishability.md`](../logs/v7.12/phase0b_distinguishability.md)) — Forced-choice test: 10 query pairs across category boundaries, 1-sentence definitions per label, order-swapped to control for position bias. **phi4 scored 40/40 = 100%.** The model can classify when given crisp definitions and a binary choice. v7.11's "model is unstable" diagnosis was incomplete; v7.10's open-set 4-label-no-defs prompt was the actual failure point.
+- **Phase 0c** ([`logs/v7.12/phase0c_direction_value.md`](../logs/v7.12/phase0c_direction_value.md)) — Ran 10 queries spanning all 5 categories twice via a temporary `KCQ_DIRECTION_OVERRIDE` env-var. Numeric pass identical in both directions (4/4 either way). `forward ⊂ both` for every query's trace edge set (bidirectional adds, never replaces). Forward never wins on correctness; only on edge count (115.3 vs 233.7 avg). Per the prompt's decision rule, edge savings at zero correctness benefit doesn't count as a win.
+
+**Decision** ([`logs/v7.12/phase1_decision.md`](../logs/v7.12/phase1_decision.md)): Outcome C — remove the intent-direction machinery. The categories are real and the classifier could work, but direction selection adds no measurable correctness value on this corpus. v7.11's effective behaviour (every query → `"both"` because every query collapsed to `root_cause`) is now the explicit code.
+
+#### Removed
+- **`reasoner.py:_analyze_query`** — `intent` field dropped from the analysis LLM JSON spec. `_coerce_analysis` no longer normalises intent. Error-fallback dict no longer carries intent. Module docstring rewritten for v7.12.
+- **`reasoner.py:ask`** — per-intent direction selection (`"both" if intent == "root_cause" else "forward"`) replaced with the literal `"both"`. `intent` variable + result-dict-passing removed. Trace-callback's `intent` key dropped. The result dict's `"intent"` key is kept as a backward-compat stub (`"removed_in_v7.12"`).
+- **`reasoning/law_enforcer.py:enforce`** — `intent` positional parameter removed from public API. `_is_hardcoded_violation`'s Law 1 (`causes` edges must originate from rank ≤ 1 nodes) is now unconditional. Behaviorally equivalent to v7.11 because every v7.11 query had `intent == "root_cause"`.
+- **`extraction/prompt_templates.py:get_reasoning_intent_prompt`** — method removed (had no callers).
+- **`domain_prompts.json:reasoning.intent_analysis_prompt`** — key removed (was unused; reasoner used an inline prompt).
+- **`tools/analyze_evaluation.py`** — `_intent_label()` helper, intent-distribution folder line, "Intent classified as:" per-question line, and the "every question classified as X intent" surprise-detection branch all removed.
+- **`graph/compilation_cache.py`** — docstring + `_compute_compilation_version` docstring no longer reference the orphan `intent_analysis_prompt`.
+- **`ui/chat_view.py`** — intent badge only renders for legacy known labels; v7.12 stub doesn't emit a chip. Intro message updated from "intent-aware" to "bidirectional graph traversal".
+
+#### Changed
+- **`reasoner.py:ask`** — traversal direction hardcoded to `"both"` (was `"both" if intent == "root_cause" else "forward"`). Comment block updated to record the v7.12 simplification rationale.
+- **`reasoning/law_enforcer.py:_is_hardcoded_violation`** — Law 1 comment block updated; the rule is now an unconditional graph-edge constraint rather than an intent-gated one.
+
+#### Measurement against [`logs/v7.11/BASELINE.md`](../logs/v7.11/BASELINE.md)
+
+| Metric | v7.11 | v7.12 | Δ |
+|---|---:|---:|---:|
+| Numeric pass | 32/32 | **32/32** | 0 |
+| Keyword pass | 4/6 | **4/6** | 0 |
+| Pass/fail transitions | n/a | **0** | — |
+| Unit-match: match | 31/32 | 31/32 | 0 |
+| Unit-match: mismatch | 1/32 | 1/32 | 0 |
+| Graph nodes / edges | 314/457 | 314/457 | 0 |
+| Edges/query (fpga) | 72.8 | 85.6 | +12.8 |
+| Edges/query (math folders avg) | ~312 | ~314 | +2 |
+| Intent distribution | 100% root_cause (collapsed) | n/a (field stubbed) | machinery removed |
+
+Edges/query drift is a side effect of dropping the `intent` field from `_analyze_query`'s JSON spec — the shorter prompt yields a slightly different (still deterministic) entity list from phi4, which shifts the entry-node set. Synthesis is robust: zero pass/fail transitions across 82 queries despite per-query entry-node deltas of ±2–10 nodes (with five outliers up to ±287 edges). See [`logs/v7.12/BASELINE.md`](../logs/v7.12/BASELINE.md) §"Why edges/query moved".
+
+#### Measurement
+- [`logs/v7.12/BASELINE.md`](../logs/v7.12/BASELINE.md) — TL;DR, Phase 0 evidence summary, per-folder breakdown, transitions, architectural delta, carryover list.
+- [`logs/v7.12/eval/`](../logs/v7.12/eval/) — 6-folder report-JSONs. 72-minute total runtime (vs v7.11's 86 min — savings from the analysis-prompt being shorter and from caching).
+
+#### Known follow-ups (v7.13 territory, not in this commit)
+- **MECH-Q4 cosmetic Final-Answer block** — persists across v7.10–v7.12 prompts; smoke-tested in this baseline (MECH-Q4 emitted `value: 0.85 unit: "dimensionless"` on a qualitative question). Three prompt iterations have not closed this. Next attempt should be **synthesis-side post-processing** (strip the YAML block when prose has no numeric tokens and no unit literal), not more prompt engineering.
+- **Cleanup persistence** — cold rebuild → 266/436 transiently; `--keep-graph` link phases restore 314/457. Documented in v7.11 as canonical state. v7.13 could persist merge decisions to a sidecar.
+- **Full SymPy dimensional analysis** — Tier 1 + Tier 2 string-level comparison stays; structural `N = kg·m/s²` recognition deferred.
+- **Future intent-aware traversal** — if a future corpus reverses Phase 0c's `forward ⊂ both` invariant, the rebuild starting point is documented in `logs/v7.12/phase0[abc]_*.md`.
+
+---
+
 ## [7.10] — 2026-05-12
 
 ### Carryover Cleanup Sprint — closes v7.8 + v7.9 debts

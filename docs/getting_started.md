@@ -17,7 +17,7 @@ pip install --upgrade pip
 pip install -r requirements.txt
 
 # 2. Pull models
-ollama pull phi4:14b           # Extraction + intent analysis
+ollama pull phi4:14b           # Extraction + entity/role analysis
 ollama pull deepseek-r1:14b    # Deep synthesis reasoning
 ollama pull mxbai-embed-large  # Semantic embeddings
 ```
@@ -124,7 +124,7 @@ python main.py --path ./dataset_v7 --query "Should I use Clock Gating in an FPGA
 python main.py --path ./dataset_v7 --batch ./dataset_v7/_meta/questions_mechanics.md
 
 # Same batch, but capture a structured per-question JSON report
-# (intent, entry nodes, edges with bridge_tier, numeric/keyword pass)
+# (entry nodes, edges with bridge_tier, numeric/keyword pass)
 python main.py --path ./dataset_v7 \
     --batch ./dataset_v7/_meta/questions_mechanics.md \
     --report-json ./logs/eval/mechanics.json
@@ -142,7 +142,7 @@ streamlit run web_ui.py
 
 The dashboard opens at `http://localhost:8501` and provides:
 
-- **Chat tab** — conversational query interface with intent badges and provenance traces.
+- **Chat tab** — conversational query interface with provenance traces (intent badges remain for historical v7.10/v7.11 traces but are not emitted for v7.12+).
 - **Graph tab** — interactive PyVis network visualization with node/edge inspector overlays.
 - **Statistics tab** — node type distribution, domain breakdown, relation type counts, top consensus edges, and isolated node list.
 
@@ -167,7 +167,7 @@ Build options:
   --resolve-synonyms   Merge near-duplicate nodes via vector similarity
   --workers N          Parallel ingestion workers (default: 1)
   --ctx N              LLM context window size in tokens for extraction/synthesis (default: 6144)
-  --analysis-ctx N     LLM context window for intent/entity analysis only (default: 512)
+  --analysis-ctx N     LLM context window for entity/role analysis only (default: 512)
 
 Model options:
   --model MODEL        Extraction + analysis model (default: phi4:14b)
@@ -181,7 +181,7 @@ Query options:
                        question text is joined; `> ...` lines attach to the
                        preceding question. Use --report-json to capture structured
                        per-question output.
-  --report-json PATH   With --batch: write a structured JSON report (intent, entry
+  --report-json PATH   With --batch: write a structured JSON report (entry
                        nodes, traversed edges with bridge_tier, numeric pass/fail).
   --diagnose           Run calibration and structural diagnostic after build
 ```
