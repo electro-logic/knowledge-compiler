@@ -102,12 +102,15 @@ class ReasoningEngine:
                 "nodes": [], "edges": [],
             }
 
-        # 3. Directional BFS graph walk.
-        # root_cause: trace back from symptom to find causes (backward only).
-        # fix/alternative: entry nodes are usually failure nodes; solutions live
-        #   UPSTREAM (pattern → prevents/fixes → failure) so we need backward
-        #   traversal too.  "both" is safe because weight_decay prunes distant noise.
-        direction = "backward" if intent == "root_cause" else "both"
+        # 3. Directional BFS graph walk (v7.10).
+        # root_cause: bidirectional union — backward picks up causes upstream,
+        #   forward picks up related propagation (e.g. LIN-Q25's eigenvector →
+        #   span edge). The v7.9 backward-only walk dropped that edge and
+        #   produced a wrong answer; v7.10 restores both.
+        # other intents (explanation/fix/alternative): forward-only is the
+        #   default exploratory walk from the anchor outward; weight_decay and
+        #   per-tier decay prune distant noise.
+        direction = "both" if intent == "root_cause" else "forward"
         subgraph = self._traversal.get_subgraph(sorted(entry_node_ids), direction)
 
         # 4. Ontology law enforcement.
