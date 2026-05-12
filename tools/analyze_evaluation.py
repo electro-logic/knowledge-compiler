@@ -25,14 +25,6 @@ from pathlib import Path
 from typing import Any, Dict, List
 
 
-def _intent_label(q: Dict[str, Any]) -> str:
-    """Coerce intent to a hashable label even when reasoner returns a dict."""
-    raw = q.get("intent", "?")
-    if isinstance(raw, dict):
-        return next(iter(raw.keys()), "explanation")
-    return str(raw or "?")
-
-
 def _load(path: str) -> Dict[str, Any]:
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
@@ -58,7 +50,6 @@ def _format_per_question_md(q: Dict[str, Any]) -> str:
     expected = q.get("expected_value")
     tolerance = q.get("tolerance", 0)
     expected_unit = q.get("expected_unit", "")
-    intent = _intent_label(q)
     entry_nodes = q.get("entry_nodes") or []
     edges = q.get("trace_edges") or []
     ed_count = q.get("edges_used_count", len(edges))
@@ -120,7 +111,6 @@ def _format_per_question_md(q: Dict[str, Any]) -> str:
         "**Question:**",
         f"> {q.get('question_text','')}",
         "",
-        f"**Intent classified as:** {intent}",
         f"**Entry nodes:** {', '.join(f'`{n}`' for n in entry_nodes) if entry_nodes else '_(none)_'}",
         f"**Edges traversed:** {ed_count}",
         f"**Bridge tiers used:** {tier_line}",
@@ -171,9 +161,6 @@ def _format_folder_section(report: Dict[str, Any]) -> str:
         kw_pct = 100 * n_kw_passed / n_keyword
         pass_line += f"  ·  **Keyword pass rate:** {n_kw_passed}/{n_keyword} ({kw_pct:.0f}%)"
 
-    intent_dist = Counter(_intent_label(q) for q in questions)
-    intent_line = ", ".join(f"{k}={v}" for k, v in intent_dist.most_common())
-
     # Folder-level scoring-method distribution (numeric questions only).
     method_dist = Counter(
         q.get("scoring_method", "?") for q in questions if q.get("is_numeric")
@@ -217,7 +204,6 @@ def _format_folder_section(report: Dict[str, Any]) -> str:
         pass_line,
         f"**Average compute time:** {avg_time}s",
         f"**Average edges per query:** {avg_edges}",
-        f"**Intent distribution:** {intent_line}",
         f"**Scoring methods (numeric):** {method_line}",
         f"**Unit match (numeric, WARN):** {unit_line}",
         f"**Bridge-tier usage (this folder):** {tier_line or '—'}",
@@ -285,15 +271,6 @@ def _detect_one_surprise(questions: List[Dict[str, Any]]) -> str:
         if 0 < len(failed) < len(numeric):
             ids = ", ".join(q["id"] for q in failed[:3])
             return f"Surprise: {len(failed)} numeric failure(s) ({ids})."
-
-    intent_dist = Counter(_intent_label(q) for q in questions)
-    if intent_dist:
-        most_common, count = intent_dist.most_common(1)[0]
-        if count == len(questions) and len(questions) > 3:
-            return (
-                f"Surprise: every question classified as `{most_common}` intent — "
-                "no diversity in intent classification this folder."
-            )
 
     return "Nothing unusual to flag."
 

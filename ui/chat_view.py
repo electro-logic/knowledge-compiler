@@ -39,7 +39,7 @@ def render_chat_panel(
     with chat_box:
         if not st.session_state.messages:
             st.info(
-                "Engine grounded. Enter a query to perform intent-aware "
+                "Engine grounded. Enter a query to perform bidirectional "
                 "graph traversal and synthesis."
             )
         for msg in st.session_state.messages:
@@ -99,16 +99,19 @@ def _render_message(msg: Dict, nodes_data: Dict) -> None:
         if not trace.get("edges"):
             return
 
-        intent = trace.get("intent", "explanation")
-        if not isinstance(intent, str):
-            intent = "explanation"
-        bc = INTENT_COLORS.get(intent, "#64748b")
-        st.markdown(
-            f"<span class='intent-badge' style='"
-            f"background:{bc}22;color:{bc};border:1px solid {bc}44'>"
-            f"{intent.replace('_', ' ')}</span>",
-            unsafe_allow_html=True,
-        )
+        # v7.12: intent classification removed (Outcome C). The trace dict
+        # carries a stub like "removed_in_v7.12"; skip the badge for any
+        # non-legacy value so historical traces still render the badge but
+        # v7.12+ traces don't show a confusing "removed_in_v7 12" chip.
+        intent = trace.get("intent", "")
+        if isinstance(intent, str) and intent in INTENT_COLORS:
+            bc = INTENT_COLORS[intent]
+            st.markdown(
+                f"<span class='intent-badge' style='"
+                f"background:{bc}22;color:{bc};border:1px solid {bc}44'>"
+                f"{intent.replace('_', ' ')}</span>",
+                unsafe_allow_html=True,
+            )
 
         # Programmatic provenance table — generated from the engine's edge list,
         # not from LLM output, so it is always accurate and never duplicated.
