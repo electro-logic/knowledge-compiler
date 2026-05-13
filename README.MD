@@ -1,4 +1,4 @@
-# 🧠 Knowledge Compiler (v7.12)
+# 🧠 Knowledge Compiler (v7.13)
 
 A modular, autonomous, local-first system that transforms raw engineering documents into a structured, queryable knowledge graph. It moves beyond traditional Vector RAG by acting as a **Probabilistic Neuro-Symbolic Consensus Engine** — compiling text into a Knowledge Intermediate Representation (KIR) that enforces strict domain physics, tracks weighted causal relationships, and mathematically arbitrates industry consensus across conflicting sources.
 
@@ -6,7 +6,11 @@ The corpus now spans four academic pillars (formal, natural, applied, and social
 
 ## Project status
 
-The Knowledge Compiler is feature-complete at v7.12. See [`docs/case_study.md`](docs/case_study.md) for a retrospective on the project's AI-directed development arc and findings, and [`logs/v7.13_validation/COMPARISON.md`](logs/v7.13_validation/COMPARISON.md) for the baseline RAG comparison that closes the architectural value question. The project remains available for personal use; no further sprint work is planned.
+v7.13 (2026-05-13) is a corpus-expansion release that adds 3 new subdomains (quantum physics, nanoelectronics, biochemistry — 22 atomic files total) and 10 explicit cross-domain bridge edges (6 cross-pillar + 4 cross-subdomain), extending the architectural surface area for future cross-pillar reasoning questions. v7.13 also lands two ingestion-loop optimizations: a per-term glossary cache (incremental glossary edits no longer trigger whole-file LLM re-extraction) and a pre-flight GPU residency check (warns when Ollama lands models partially on CPU). See [`docs/CHANGELOG.md`](docs/CHANGELOG.md#713--2026-05-13) and [`docs/release notes.md`](docs/release%20notes.md#v713--cross-pillar-corpus-expansion) for full detail.
+
+Earlier in the v7.13 arc, the [v7.13-validation comparison](logs/v7.13_validation/COMPARISON.md) closed the architectural value question for the original 82-question benchmark (graph mode and baseline RAG match within scoring noise on that corpus). v7.13's expansion adds the bridge surface that future cross-pillar questions can exercise; question authoring is a separate sprint.
+
+See also [`docs/case_study.md`](docs/case_study.md) for a retrospective on the project's AI-directed development arc.
 
 ---
 
@@ -24,7 +28,7 @@ Imagine you feed your AI an ASIC manual from 2004 and a modern Xilinx FPGA manua
 
 ---
 
-## 🚀 Core Architecture (The v7.12 Pillars)
+## 🚀 Core Architecture (The v7.12+ Pillars)
 
 ### 1. Seven-Layer Scientific Hierarchy
 The engine enforces "Laws of the Land" via per-pillar `_schema/domain_schema.json` files that inherit from a global root via the `extends` field.
@@ -51,11 +55,12 @@ The graph survives hallucination through multi-source agreement with source-auth
   - Each additional corroborating chunk adds +0.05, preserving the extractor's calibrated confidence distribution.
 - **Deterministic Hashing:** Relations use full 32-char MD5 hashes of `source_relation_target` to merge overlapping extractions without key collisions.
 
-### 5. Incremental Compilation (v7.2.5)
+### 5. Incremental Compilation (v7.2.5, term-level cache v7.13)
 Each source file compiles to a `.kir.json` artifact whose filename encodes the full dataset-relative path (`pillar__subdomain__file.md.kir.json`). On every build, only stale files are re-extracted by the LLM; all artifacts link in seconds. The compilation cache is always active in v7.6.2+.
 - **Cold rebuild** (no artifacts): ~10 min.
 - **Warm rebuild** (all fresh): < 30 s.
 - **Single-file change**: ≈ LLM extraction time for that file only.
+- **Single-term glossary edit** (v7.13): ≈ ~3-5 sec via the per-term cache that hashes each `**Term**: ...` line independently. Adding one entry to a 30-term glossary no longer triggers re-extraction of all 30 terms. See [`docs/performances.md`](docs/performances.md#1-glossary-cache-is-whole-file-not-per-term-fixed-in-v713).
 
 ### 6. Atomic Markdown Ingestion (v7.2+)
 YAML-frontmatter `.md` files bypass the LLM entirely for deterministic, curated knowledge injection — no GPU required, no prompt sensitivity, recompile-immune. As of v7.5 every node carries a hierarchical string `node_id` (`{pillar}.{sub}[.{specialty}].{seq}`, e.g. `01.01.02.0413`) that encodes its taxonomic position and is validated by the linter against the directory layout.

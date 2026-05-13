@@ -38,8 +38,9 @@ import hashlib
 import json
 import logging
 import os
+import re
 from pathlib import Path
-from typing import List, Optional, Protocol, runtime_checkable
+from typing import Dict, List, Optional, Protocol, Tuple, runtime_checkable
 
 from tqdm import tqdm
 
@@ -273,6 +274,131 @@ def _is_deterministic_path(path: Path, loaders: List) -> bool:
         return False
 
 
+# ── Per-term glossary cache (v7.13) ─────────────────────────────────────────
+#
+# The whole-file cache invalidates on any byte change in a glossary, forcing
+# the LLM to re-extract every term even when only one line was added. The
+# term cache hashes each `**Term**: definition` line independently and
+# extracts only the changed/new terms via single-term LLM calls. Unchanged
+# terms reuse their cached IRBatch directly.
+#
+# Common case (one term added to a 30-term glossary): 1 LLM call instead
+# of 30. See docs/performances.md §1 for context.
+
+_GLOSSARY_TERM_RE = re.compile(r"^\*\*(.+?)\*\*\s*:")
+
+
+def parse_glossary_terms(text: str) -> List[Tuple[str, str]]:
+    """Parses a glossary.md body into [(term_label, full_term_line), ...].
+
+    Recognises the canonical `**Term Label**: definition` format used by every
+    glossary in dataset_v7. Lines that don't start with `**...**:` are skipped
+    (file headers, comments, blank lines). Returns an empty list when no
+    terms are found, signalling the caller to fall back to whole-file
+    extraction.
+    """
+    terms: List[Tuple[str, str]] = []
+    for raw_line in text.splitlines():
+        stripped = raw_line.strip()
+        if not stripped or stripped.startswith("#") or stripped.startswith("<!--"):
+            continue
+        m = _GLOSSARY_TERM_RE.match(stripped)
+        if not m:
+            continue
+        label = m.group(1).strip()
+        terms.append((label, stripped))
+    return terms
+
+
+def _hash_term_line(line: str) -> str:
+    """Stable per-line hash; whitespace-sensitive on purpose so a definition
+    edit (even a single character) invalidates that term's cache entry."""
+    return hashlib.md5(line.encode("utf-8")).hexdigest()
+
+
+def _compile_glossary_with_term_cache(
+    path: Path,
+    cache: CompilationCache,
+    dataset_name: str,
+    dataset_path: Optional[Path],
+    compiler: KnowledgeCompiler,
+    lexicon: str,
+    force_recompile: bool,
+) -> Optional[Tuple[IRBatch, int, int]]:
+    """Compiles a glossary using the per-term cache.
+
+    Returns (merged_batch, n_extracted, n_reused) on success.
+    Returns None when the file isn't a parseable glossary (caller should
+    fall back to whole-file extraction) or every per-term extraction fails.
+    """
+    try:
+        text = path.read_text(encoding="utf-8")
+    except OSError as exc:
+        logger.error("Cannot read glossary %s: %s", path.name, exc)
+        return None
+
+    current_terms = parse_glossary_terms(text)
+    if not current_terms:
+        return None  # not a recognisable glossary; let the prose path handle it
+
+    cached_terms: Dict[str, Dict] = (
+        {} if force_recompile
+        else (cache.load_term_cache(path, dataset_name, dataset_path) or {})
+    )
+
+    new_term_cache: Dict[str, Dict] = {}
+    batches: List[IRBatch] = []
+    extracted = 0
+    reused = 0
+
+    for label, line_text in current_terms:
+        line_hash = _hash_term_line(line_text)
+        prior = cached_terms.get(label)
+        if prior and prior.get("hash") == line_hash and prior.get("batch") is not None:
+            try:
+                batch = IRBatch.from_json(prior["batch"])
+                batches.append(batch)
+                # Carry forward unchanged so deletions of OTHER terms naturally
+                # drop out of the persisted cache.
+                new_term_cache[label] = prior
+                reused += 1
+                continue
+            except Exception as exc:
+                logger.warning(
+                    "Cached term '%s' for %s failed to load (%s); re-extracting.",
+                    label, path.name, exc,
+                )
+
+        # Re-extract: send a single-term chunk so the term→IRBatch mapping
+        # is unambiguous. Lexicon is preserved so the LLM sees full vocab.
+        chunk_text = f"# Glossary term\n\n{line_text}\n"
+        try:
+            batch = compiler.extractor.extract(chunk_text, lexicon=lexicon)
+        except Exception as exc:
+            logger.error("Term extraction failed for '%s' in %s: %s", label, path.name, exc)
+            continue
+        batches.append(batch)
+        new_term_cache[label] = {"hash": line_hash, "batch": batch.to_json()}
+        extracted += 1
+
+    if not batches:
+        return None
+
+    merged = IRBatch.merge(batches)
+    if merged.metadata is None:
+        merged.metadata = {}
+    merged.metadata.setdefault("source_type", "secondary")
+    merged.metadata.setdefault("source_file", str(path))
+
+    cache.write_term_cache(
+        path, dataset_name, new_term_cache,
+        source_type=merged.metadata.get("source_type", "secondary"),
+        ingestion_source="glossary",
+        dataset_path=dataset_path,
+    )
+    return merged, extracted, reused
+
+
 def _process_with_cache(
     paths: List[str],
     loader_pdf: PDFLoader,
@@ -335,7 +461,28 @@ def _process_with_cache(
                 pbar.update(1)
                 continue
 
-            batch = _compile_single_file(p, loaders, compiler, loader_pdf, loader_md, chunker, lexicon)
+            batch: Optional[IRBatch] = None
+
+            # Glossary fast-path: term-level cache. Only re-extracts terms
+            # whose individual lines changed, so adding one entry to a
+            # 30-term glossary costs one LLM call instead of thirty.
+            if source == "glossary":
+                term_result = _compile_glossary_with_term_cache(
+                    p, cache, dataset_name, dataset_path,
+                    compiler, lexicon, force_recompile,
+                )
+                if term_result is not None:
+                    batch, term_extracted, term_reused = term_result
+                    tqdm.write(
+                        f"  [TERM CACHE] {p.name}: "
+                        f"{term_reused} reused, {term_extracted} re-extracted"
+                    )
+                # term_result is None → fall through to whole-file extraction
+
+            if batch is None:
+                batch = _compile_single_file(
+                    p, loaders, compiler, loader_pdf, loader_md, chunker, lexicon,
+                )
             if batch is None:
                 compile_errors += 1
                 pbar.update(1)

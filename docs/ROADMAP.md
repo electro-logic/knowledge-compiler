@@ -1,11 +1,12 @@
 # Knowledge Compiler — Roadmap
 
 **Status:** Living document. Reflects intent, not commitment. Updated at the end of each shipped phase.
-**Current release:** v7.12 (Diagnostic-led simplification — removed intent-aware direction selection. Phase 0c diagnostic showed `forward ⊂ both` for every query's trace and forward never wins on correctness; v7.11's effective behaviour (everything → `"both"` because every query collapsed to `root_cause`) is now the explicit code. 32/32 numeric + 4/6 keyword + 0 pass/fail transitions vs v7.11. Net −56 lines across 7 source files.)
-**Recent prior:** v7.11 (SymPy-backed tiered unit comparison + parser robustness — 32/32 numeric, 31/32 unit_match vs v7.10's 5/32. Phase 2 intent-classifier rewrite was attempted twice and reverted; the deferral is what v7.12 picked up via the diagnostic-first detour above.)
+**Current release:** v7.13 (Cross-pillar corpus expansion — 3 new subdomains [quantum_physics, biochemistry, nanoelectronics] + 22 atomic files + 10 explicit cross-domain bridge edges (6 cross-pillar + 4 cross-subdomain). Plus two ingestion-loop optimizations: per-term glossary cache and pre-flight GPU residency check. Atomic count: 130 → 152. Graph: 376 → 464 nodes, 554 → 674 edges. Linter 163/163 pass, 0 dangling targets.)
+**Recent prior:** v7.12 (Diagnostic-led simplification — removed intent-aware direction selection. Phase 0c diagnostic showed `forward ⊂ both` for every query's trace and forward never wins on correctness; v7.11's effective behaviour (everything → `"both"` because every query collapsed to `root_cause`) is now the explicit code. 32/32 numeric + 4/6 keyword + 0 pass/fail transitions vs v7.11. Net −56 lines across 7 source files.)
+v7.11 (SymPy-backed tiered unit comparison + parser robustness — 32/32 numeric, 31/32 unit_match vs v7.10's 5/32.)
 v7.10 (Carryover cleanup — LIN-Q25 bidirectional union; GEO-Q3 header anchor; narrowed cache key.)
 **Web UI:** v6.9.1 (auto-discover baselines + selector; defaults to newest. Reads per-baseline reviews from `logs/<baseline>/manual_reviews.json`.)
-**Last updated:** 2026-05-12
+**Last updated:** 2026-05-13
 
 This document is forward-looking. The ground truth for what shipped is `CHANGELOG.md`; the rationale per release lives in `docs/release notes.md`.
 

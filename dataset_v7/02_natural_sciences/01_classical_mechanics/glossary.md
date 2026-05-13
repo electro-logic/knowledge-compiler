@@ -4,6 +4,7 @@
 **Force (F)**: A vector interaction that, when applied to a free body, changes its momentum; expressed in Newtons (N = kg·m/s²).
 **Free Body Diagram (FBD)**: A graphical problem-solving tool that represents an object in isolation and shows all external forces acting on it as labelled vector arrows.
 **Inclined Plane Analysis**: A canonical problem-solving pattern that decomposes gravity into components parallel and perpendicular to a sloped surface at angle θ from horizontal.
+**Inverted Pendulum**: Rigid pendulum positioned near its vertical-up unstable equilibrium. Linearized motion governed by θ̈ = (g/L)·θ with divergence time constant τ_m = √(L/g). Canonical example of exponential divergence near unstable equilibrium.
 **Kinematic Equations**: A set of formulas (the suvat equations: v = u + a·t, s = u·t + ½·a·t², v² = u² + 2·a·s, and so on) describing motion under constant acceleration; valid only when acceleration is constant over the interval, applies independently along each orthogonal coordinate axis.
 **Kinetic Friction**: The resistive force acting between two surfaces in relative motion; opposes the direction of sliding and is given by F_k = μ_k · N.
 **Linear Momentum (p)**: The vector quantity p = m·v measuring a body's quantity of motion; conserved for systems on which no external force acts. Newton's Second Law in its general form is F = dp/dt.

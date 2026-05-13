@@ -1,0 +1,12 @@
+{
+  "extends": "../_schema/domain_schema.json",
+  "subdomain": "02_electrical_engineering",
+  "valid_layers": [
+    "empirical",
+    "mechanistic",
+    "computational",
+    "systemic",
+    "applied"
+  ],
+  "notes": "Electrical engineering disciplines: device physics, circuit theory, communications, power. Distinct from 01_computer_engineering (digital logic, RTL design). Currently populated with the 05_nanoelectronics specialty only."
+}

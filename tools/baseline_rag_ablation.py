@@ -73,11 +73,14 @@ EMBEDDING_MODEL = "mxbai-embed-large"
 SYNTHESIS_MODEL = "deepseek-r1:14b"
 SYNTHESIS_CTX = 8192  # Larger than the 4096 default — 10 atomic bodies fit.
 
-# mxbai-embed-large has a 512-token context. ~3.5 chars/token → ~1800 chars
-# fits safely. 45/127 atomic bodies exceed this; we truncate the indexed
-# text but keep the full body in the Qdrant payload so the retrieved
-# context the synthesis model sees is uncropped.
-EMBED_TEXT_MAX_CHARS = 1800
+# mxbai-embed-large has a 512-token context. Math-heavy bodies tokenize
+# denser than the 3.5 chars/token rule of thumb (formula symbols, single
+# letters, subscripts each become a token). 1200 chars (~340 tokens at
+# 3.5 chars/token) leaves enough headroom for the densest atomic bodies
+# in the v7.13 corpus to fit. 71/152 atomic bodies exceed this length;
+# we truncate the indexed text but keep the full body in the Qdrant
+# payload so the retrieved context the synthesis model sees is uncropped.
+EMBED_TEXT_MAX_CHARS = 1200
 
 _FRONTMATTER_RE = re.compile(r"^---\n(.*?)\n---\n?(.*)$", re.DOTALL)
 
@@ -369,11 +372,15 @@ def run_folder(questions_file: Path,
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Baseline RAG ablation runner")
-    parser.add_argument("--questions", required=True, help="Path to questions .md file")
-    parser.add_argument("--output", required=True, help="Path to write per-folder JSON report")
+    parser.add_argument("--questions", help="Path to questions .md file")
+    parser.add_argument("--output", help="Path to write per-folder JSON report")
     parser.add_argument("--top-k", type=int, default=10, help="Atomic files to retrieve (default 10)")
     parser.add_argument("--limit", type=int, default=None,
                         help="Only run the first N questions (smoke testing)")
+    parser.add_argument("--build-index-only", action="store_true",
+                        help="Build/refresh the atomic-body Qdrant index and exit. "
+                             "Does not require --questions/--output. Use after corpus changes "
+                             "(e.g. rm -rf data/qdrant_rag_baseline && python ... --build-index-only).")
     parser.add_argument("--log-level", default="INFO")
     args = parser.parse_args()
 
@@ -382,6 +389,14 @@ def main() -> int:
         format="%(asctime)s %(levelname)s %(name)s: %(message)s",
         datefmt="%H:%M:%S",
     )
+
+    if args.build_index_only:
+        embedder = OllamaEmbeddingModel(model_name=EMBEDDING_MODEL)
+        build_or_load_index(embedder)
+        return 0
+
+    if not (args.questions and args.output):
+        parser.error("--questions and --output are required unless --build-index-only is set")
 
     run_folder(Path(args.questions), Path(args.output),
                top_k=args.top_k, limit=args.limit)

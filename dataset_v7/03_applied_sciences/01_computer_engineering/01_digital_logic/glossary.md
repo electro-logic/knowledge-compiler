@@ -20,6 +20,7 @@
 **Input Synchronizer**: The design pattern for safely handling off-chip asynchronous signals at an FPGA's clock domain boundary — a Two-Flip-Flop Synchronizer with ASYNC_REG attributes applied at the I/O.
 **Ionizing Radiation**: High-energy particle radiation (cosmic ray protons, heavy ions, solar energetic particles) that deposits charge in semiconductor junctions and causes Single Event Upsets; the primary reliability threat to electronics in space.
 **Isolation Cell**: A power domain boundary element that clamps the outputs of a powered-down domain to a defined logic level, preventing X-propagation into always-on downstream logic.
+**Latch Regenerative Loop**: Cross-coupled inverter pair forming a flip-flop's storage element. Near its unstable equilibrium, governed by dv/dt = v/τ where τ ≈ 1/(2π·GBP). The physical mechanism producing metastability.
 **Majority Voter**: The combinational circuit at the heart of TMR that selects the value held by at least two of three triplicated inputs; without the voter, triplification provides no error masking.
 **Metastability**: A failure mode in which a flip-flop enters an indeterminate voltage state — neither valid 0 nor valid 1 — because its setup or hold time was violated; the output resolves probabilistically over time.
 **Multi-Bit CDC Corruption**: The failure mode that arises from applying a Two-Flip-Flop Synchronizer to a multi-bit bus, where different bits captured at different clock edges produce intermediate values that were never valid bus states.

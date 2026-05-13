@@ -1,0 +1,9 @@
+# Quantum Physics Lexicon
+
+**Bohr Atomic Model**: 1913 model of the atom with electrons in discrete circular orbits whose angular momentum is quantized in integer units of ℏ. Predicts hydrogen energy levels E_n = −13.6 eV / n². Historically superseded by the wave-function description but conceptually foundational for chemical shells.
+**Heisenberg Uncertainty Principle**: Δx·Δp ≥ ℏ/2 — fundamental floor on simultaneous determinability of position and momentum (and of any non-commuting observable pair). The energy-time form Δt·ΔE ≥ ℏ/2 connects state lifetime to spectral linewidth.
+**Particle in a Box**: Infinite square well bound state with energies E_n = n²π²ℏ²/(2mL²). Cleanest illustration of the L⁻² confinement-energy scaling that governs all bounded quantum systems.
+**Quantum Confinement**: Discrete energy quantization that emerges when a particle is restricted to a region of dimension L ~ λ_de_Broglie. Energy gaps scale as ℏ²/(mL²). The bridge from quantum mechanics to nanoscale device physics.
+**Quantum Harmonic Oscillator (QHO)**: Bound state in a quadratic potential V(x) = ½mω²x² with discrete energy levels E_n = ℏω(n + ½). Linearized dynamics near equilibrium are pure-imaginary-eigenvalue oscillation — the canonical stable-equilibrium quantum system.
+**Quantum Tunneling**: Wave-function penetration of a classically forbidden barrier with transmission T ≈ e^(−2κd) where κ = √(2m(V−E))/ℏ. Universal exponential dependence on barrier width. Underlies alpha decay, scanning tunneling microscopy, gate-oxide leakage, and flash memory.
+**Wave Function (ψ)**: Complex probability amplitude on configuration space. |ψ|² is probability density (Born rule); the wave function is a vector in a Hilbert space. The central object of non-relativistic quantum mechanics; superposition is its vector-space addition operation.

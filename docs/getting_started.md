@@ -1,4 +1,4 @@
-# Knowledge Compiler: Getting Started Guide (v7.9)
+# Knowledge Compiler: Getting Started Guide (v7.13)
 
 ## Prerequisites
 

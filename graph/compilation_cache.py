@@ -334,6 +334,73 @@ class CompilationCache:
             shutil.rmtree(d)
         logger.info("Cleaned compiled artifacts for dataset '%s'.", dataset_name)
 
+    # ── Term-level cache (v7.13: incremental glossary recompilation) ──────────
+    #
+    # The whole-file cache invalidates on any byte change, forcing the LLM to
+    # re-extract every term in a glossary even when only one line was added.
+    # The term cache records {term_label: (term_hash, IRBatch)} per glossary
+    # file so a single-line edit only re-extracts the one changed term.
+    #
+    # Schema at data/compiled/{dataset}/{glossary_stem}.terms.json:
+    #   {kir_version, compiled_at, source_path, source_type,
+    #    ingestion_source, terms: {label: {hash, batch}}}
+    #
+    # The whole-file artifact at {glossary_stem}.kir.json is still written so
+    # the link phase consumes a single combined IRBatch (existing path).
+
+    def _term_cache_path(self, source_path: Path, dataset_name: str,
+                         dataset_path: Optional[Path]) -> Path:
+        """Returns the per-glossary term-cache JSON path."""
+        stem = _kir_stem(source_path, dataset_path).removesuffix(".kir.json")
+        return self.artifact_dir(dataset_name) / f"{stem}.terms.json"
+
+    def load_term_cache(
+        self,
+        source_path: Path,
+        dataset_name: str,
+        dataset_path: Optional[Path] = None,
+    ) -> Optional[Dict[str, Any]]:
+        """Returns the per-term cache dict for a glossary, or None if absent.
+
+        The returned dict has shape {term_label: {"hash": str, "batch": dict}}
+        where batch is the JSON-serialized IRBatch for that single term.
+        """
+        tp = self._term_cache_path(source_path, dataset_name, dataset_path)
+        if not tp.exists():
+            return None
+        try:
+            raw = json.loads(tp.read_text(encoding="utf-8"))
+            return raw.get("terms") or {}
+        except Exception as exc:
+            logger.warning("Cannot load term cache %s: %s", tp.name, exc)
+            return None
+
+    def write_term_cache(
+        self,
+        source_path: Path,
+        dataset_name: str,
+        terms: Dict[str, Dict[str, Any]],
+        source_type: str = "secondary",
+        ingestion_source: str = "glossary",
+        dataset_path: Optional[Path] = None,
+    ) -> None:
+        """Persists the per-term cache for a glossary file.
+
+        `terms` maps {term_label: {"hash": str, "batch": dict}} where batch
+        is the JSON form of an IRBatch produced from that single term.
+        """
+        tp = self._term_cache_path(source_path, dataset_name, dataset_path)
+        tp.parent.mkdir(parents=True, exist_ok=True)
+        payload = {
+            "kir_version": _KIR_VERSION,
+            "compiled_at": datetime.now(timezone.utc).isoformat(),
+            "source_path": _manifest_key(source_path, dataset_path),
+            "source_type": source_type,
+            "ingestion_source": ingestion_source,
+            "terms": terms,
+        }
+        tp.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+
     # ── Statistics ────────────────────────────────────────────────────────────
 
     def compilation_stats(self) -> Dict[str, Any]:

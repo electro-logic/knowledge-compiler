@@ -12,9 +12,133 @@ import os
 import time
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, Optional, Protocol
+from typing import Any, Dict, List, Optional, Protocol
 
 import requests
+
+
+# ──────────────────────────────────────────────────────────────────────────────
+# GPU residency check — surfaces partial CPU offload before heavy LLM phases
+# ──────────────────────────────────────────────────────────────────────────────
+
+# Threshold below which a model is flagged as not fully GPU-resident.
+# Ollama can place a few weight layers on CPU even when the model "fits",
+# so we treat anything < 99% as partial offload.
+_FULL_GPU_THRESHOLD = 0.99
+
+
+def check_ollama_gpu_residency(
+    model_names: List[str],
+    base_url: str = "http://localhost:11434",
+    force_load: bool = True,
+    timeout: int = 30,
+) -> Dict[str, Dict[str, Any]]:
+    """Reports each model's GPU vs. CPU residency and warns on partial offload.
+
+    Workflow:
+      1. If `force_load=True`, send each named model a tiny prompt with
+         `keep_alive=5m` so Ollama loads it (subsequent /api/ps reflects
+         the actual placement Ollama chose given current VRAM).
+      2. Query /api/ps and compute vram/total ratio per loaded model.
+      3. Log INFO when fully resident, WARNING with prominent offload
+         percentage when partially CPU-bound.
+
+    Returns a dict keyed by model name with keys: size_bytes, vram_bytes,
+    gpu_pct (0-100), fully_resident (bool), loaded (bool). Models not
+    loaded after the optional warm-up are returned with loaded=False.
+
+    Designed for callers that want to abort or warn the user before
+    starting a long ingestion phase. Failures (Ollama unreachable, etc.)
+    are logged at WARNING and return an empty dict — callers should treat
+    that as "unknown placement, proceed at your own risk".
+    """
+    log = logging.getLogger("GPUCheck")
+    results: Dict[str, Dict[str, Any]] = {}
+
+    if force_load:
+        for name in model_names:
+            try:
+                requests.post(
+                    f"{base_url.rstrip('/')}/api/generate",
+                    json={
+                        "model": name,
+                        "prompt": " ",
+                        "stream": False,
+                        "keep_alive": "5m",
+                        "options": {"num_predict": 1},
+                    },
+                    timeout=timeout,
+                )
+            except Exception as exc:
+                log.warning("Could not warm-load model '%s' for GPU check: %s", name, exc)
+
+    try:
+        resp = requests.get(f"{base_url.rstrip('/')}/api/ps", timeout=5)
+        resp.raise_for_status()
+        loaded = {m["name"]: m for m in resp.json().get("models", [])}
+    except Exception as exc:
+        log.warning("Cannot query Ollama /api/ps for GPU residency: %s", exc)
+        return {}
+
+    any_partial = False
+    any_loaded = False
+    for name in model_names:
+        # Ollama reports model names with and without ":latest" suffix; tolerate both.
+        info = loaded.get(name) or loaded.get(f"{name}:latest")
+        if info is None:
+            results[name] = {
+                "size_bytes": 0, "vram_bytes": 0,
+                "gpu_pct": 0.0, "fully_resident": False, "loaded": False,
+            }
+            cause = "after warm-up" if force_load else "(skipped warm-up)"
+            log.warning(
+                "Model '%s' is not loaded in Ollama %s — "
+                "first inference call will pay full cold-start cost.",
+                name, cause,
+            )
+            continue
+        any_loaded = True
+
+        size = int(info.get("size", 0))
+        vram = int(info.get("size_vram", 0))
+        ratio = (vram / size) if size > 0 else 0.0
+        gpu_pct = ratio * 100.0
+        fully_resident = ratio >= _FULL_GPU_THRESHOLD
+
+        results[name] = {
+            "size_bytes": size, "vram_bytes": vram,
+            "gpu_pct": gpu_pct, "fully_resident": fully_resident, "loaded": True,
+        }
+
+        if fully_resident:
+            log.info(
+                "[GPU] %s: 100%% on GPU (%.2f GB VRAM)",
+                name, vram / 1e9,
+            )
+        else:
+            any_partial = True
+            cpu_bytes = size - vram
+            log.warning(
+                "[GPU] PARTIAL CPU OFFLOAD: %s is only %.0f%% on GPU "
+                "(%.2f GB VRAM, %.2f GB on CPU). "
+                "Inference will be 5-10x slower than GPU-resident. "
+                "Free VRAM (e.g. close other GPU apps) and reload the model.",
+                name, gpu_pct, vram / 1e9, cpu_bytes / 1e9,
+            )
+
+    if any_partial:
+        log.warning(
+            "[GPU] One or more models are partially on CPU. "
+            "Long-running phases (extraction, relink with cache misses) "
+            "will be SIGNIFICANTLY slower. Consider aborting and freeing VRAM.",
+        )
+    elif any_loaded:
+        loaded_count = sum(1 for r in results.values() if r["loaded"])
+        log.info(
+            "[GPU] All %d loaded model(s) fully GPU-resident.", loaded_count,
+        )
+
+    return results
 
 
 class LLMClient(Protocol):

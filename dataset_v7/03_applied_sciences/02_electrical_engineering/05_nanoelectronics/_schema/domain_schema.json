@@ -1,0 +1,12 @@
+{
+  "extends": "../_schema/domain_schema.json",
+  "subdomain": "05_nanoelectronics",
+  "valid_layers": [
+    "empirical",
+    "mechanistic",
+    "computational",
+    "systemic",
+    "applied"
+  ],
+  "notes": "MOSFET device physics at advanced process nodes: threshold voltage, transconductance, oxide tunneling, FinFET geometry, subthreshold/near-threshold operation, DIBL. Bridges into quantum physics (tunneling, confinement) and into FPGA digital logic (transconductance governs latch regenerative loop dynamics)."
+}

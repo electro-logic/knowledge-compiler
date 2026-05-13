@@ -1,0 +1,9 @@
+{
+  "extends": "../_schema/domain_schema.json",
+  "subdomain": "04_quantum_physics",
+  "valid_layers": [
+    "empirical",
+    "mechanistic"
+  ],
+  "notes": "Quantum mechanics fundamentals (wave function, uncertainty, tunneling) plus device-physics-relevant phenomena (confinement, harmonic oscillator, particle-in-box, Bohr model). Bridges into nanoelectronics (oxide tunneling, threshold voltage) and biochemistry (atomic structure underlying chemical bonding)."
+}

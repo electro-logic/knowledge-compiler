@@ -5,6 +5,70 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [7.13] — 2026-05-13
+
+### Cross-pillar corpus expansion + ingestion-loop optimizations
+
+v7.13 is a corpus-expansion release that adds the architectural surface area for future cross-pillar test questions, plus two optimizations to the ingestion loop that surfaced during the expansion work itself.
+
+#### Added — corpus expansion
+
+- **3 new natural-science subdomains** (`02_natural_sciences/04_quantum_physics/`, `02_natural_sciences/07_biochemistry/`) and **1 new applied-science subdomain** (`03_applied_sciences/02_electrical_engineering/05_nanoelectronics/`). Each subdomain ships with its own `_schema/domain_schema.json` inheriting from the parent pillar's schema, an empty `_meta/` directory, and a `glossary.md` populated alongside the atomic files.
+- **22 new atomic files**:
+  - `01.01.02.0445` Linearized State-Space Near Stable Equilibrium (linear algebra companion to the existing unstable variant `0444`).
+  - `02.04.0001`–`02.04.0007` quantum physics: Wave Function, Quantum Tunneling, Heisenberg Uncertainty, Quantum Confinement, Quantum Harmonic Oscillator, Particle in a Box, Bohr Atomic Model.
+  - `02.07.0001`–`02.07.0007` biochemistry: Enzyme, Enzyme-Substrate Complex, Michaelis-Menten Kinetics, Catalytic Efficiency, Saturation Kinetics, Hill Equation, Competitive Inhibition.
+  - `03.02.05.0001`–`03.02.05.0007` nanoelectronics: MOSFET Threshold Voltage, Transconductance, Gate Oxide Tunneling, Subthreshold Operation, Near-Threshold Computing, FinFET Structure, Drain-Induced Barrier Lowering.
+- **10 explicit cross-domain bridge edges** authored on the new atomics (no edits to existing atomics). 6 are strictly cross-pillar (different pillar prefix); 4 are cross-subdomain (same pillar, different subdomain) — both are tagged `cross_pillar` or `cross_subdomain` by the bridge-tier compiler at link time:
+  - `02.04.0001` (wave function) → `depends_on` → `01.01.02.0425` (vector space) — **cross-pillar** (quantum → math)
+  - `02.04.0005` (QHO) → `implements` → `01.01.02.0445` (stable state-space) — **cross-pillar** (quantum → math)
+  - `02.04.0005` (QHO) → `similar_to` → `02.01.0035` (inverted pendulum) — cross-subdomain (quantum → mechanics, both natural sciences)
+  - `03.02.05.0001` (V_T) → `depends_on` → `02.04.0004` (quantum confinement) — **cross-pillar** (nano → quantum)
+  - `03.02.05.0003` (oxide tunneling) → `implements` → `02.04.0002` (quantum tunneling) — **cross-pillar** (nano → quantum)
+  - `03.02.05.0005` (near-threshold) → `causes` → `03.01.01.0143` (latch regen loop) — cross-subdomain (nano → FPGA, both applied sciences)
+  - `02.07.0001` (enzyme) → `depends_on` → `02.04.0007` (Bohr) — cross-subdomain (biochem → quantum, both natural sciences)
+  - `02.07.0003` (MM kinetics) → `implements` → `01.01.02.0445` (stable state-space) — **cross-pillar** (biochem → math)
+  - `02.07.0003` (MM kinetics) → `similar_to` → `03.01.01.0143` (latch regen loop) — **cross-pillar** (biochem → FPGA)
+  - `02.07.0003` (MM kinetics) → `similar_to` → `02.01.0035` (inverted pendulum) — cross-subdomain (biochem → mechanics, both natural sciences)
+- **Schema cascade**: `schemas/pillar_taxonomy.json` extended with `quantum_physics` and `biochemistry` under `02_natural_sciences.valid_domains`, and `nanoelectronics` under `03_applied_sciences.valid_domains`. New subdomain schemas inherit cleanly via `extends`.
+- **Cross-pillar bridge playground** (committed early in v7.13's arc): 3 atomic files (`03.01.01.0143` latch regenerative loop, `02.01.0035` inverted pendulum, `01.01.02.0444` linearized state-space unstable) plus `dataset_v7/_meta/questions_playground_cross_pillar.md`. These were the seed material for the corpus expansion's bridge inventory.
+- **Notes on relation type mapping**: the schema's canonical `valid_relation_types` does not include `analog_of`, `instance_of`, or `governed_by`. The expansion uses `similar_to` for analogs (no `causality_type`), `implements` for instance-of (causality_type: hard), and `depends_on` with explicit reasoning for governance relations.
+
+#### Added — ingestion optimizations
+
+- **`llm_client.check_ollama_gpu_residency`** ([`llm_client.py`](../llm_client.py)): pre-flight check that warm-loads named Ollama models, queries `/api/ps`, and prominently warns on partial CPU offload. Wired into [`main.py`](../main.py) before the ingestion phase so any partial-offload condition surfaces immediately rather than after a multi-minute slow extraction run. Threshold: any model with `size_vram / size < 0.99` is flagged. Background: phi4:14b under VRAM pressure can land 60% on CPU and run 5-10× slower without any user-visible signal in the existing logs ([`docs/performances.md`](performances.md) §"Phi4 CPU-offload").
+- **Per-term glossary cache** ([`graph/compilation_cache.py`](../graph/compilation_cache.py) + [`cli/ingestion.py`](../cli/ingestion.py)): replaces the whole-file cache invalidation pattern for glossary files. Each `**Term**: definition` line is hashed independently; only changed terms re-extract via single-term LLM calls. The first run on a modified glossary populates the term cache (cost similar to whole-file extraction). Subsequent single-line edits cost ~3-5 sec instead of 5-10 min for a 30-term glossary. Backed by a parallel `{glossary_stem}.terms.json` artifact alongside the existing `.kir.json`.
+- **`docs/performances.md`** ([`docs/performances.md`](performances.md)): retrospective on the ingestion-loop hot paths surfaced during the v7.13 work — glossary cache invalidation, `_is_deterministic_path` rebuilding the node-id map per cache-miss file, `Canonicalizer.check_alias_conflicts` O(N²) pattern, per-file Qdrant upserts. The glossary-cache fix in this release addresses the dominant cost; the others remain documented for future work.
+
+#### Added — review tooling
+
+- **`tools/side_by_side_review.py`** ([`tools/side_by_side_review.py`](../tools/side_by_side_review.py)): per-folder markdown generator that pairs graph-mode and RAG-mode answers from `logs/v7.12/eval/*.json` and `logs/v7.13_validation/rag/*.json`. Used for manual review of the v7.13-validation comparison (where graph mode and RAG mode diverged on 2 questions). Output at `logs/v7.13_validation/side_by_side/` with an index file.
+
+#### Schema cascade summary
+
+| Change | File |
+|---|---|
+| Add `quantum_physics`, `biochemistry` to `02_natural_sciences.valid_domains` | [`schemas/pillar_taxonomy.json`](../schemas/pillar_taxonomy.json) |
+| Add `nanoelectronics` to `03_applied_sciences.valid_domains` | [`schemas/pillar_taxonomy.json`](../schemas/pillar_taxonomy.json) |
+| New subdomain schema (extends natural sciences) | `dataset_v7/02_natural_sciences/04_quantum_physics/_schema/domain_schema.json` |
+| New subdomain schema (extends natural sciences) | `dataset_v7/02_natural_sciences/07_biochemistry/_schema/domain_schema.json` |
+| New discipline-level schema (extends applied sciences) | `dataset_v7/03_applied_sciences/02_electrical_engineering/_schema/domain_schema.json` |
+| New specialty-level schema (extends electrical engineering) | `dataset_v7/03_applied_sciences/02_electrical_engineering/05_nanoelectronics/_schema/domain_schema.json` |
+
+#### Linter / audit / relink results post-expansion
+
+- `tools/yaml_linter.py`: 163/163 pass (152 atomic files + 11 glossaries). 4 informational warnings on the playground sprint atomics' `context_scope` strings (cross-pillar bridges authored before the canonical-context lint check existed); these are not modified per anti-goals.
+- `tools/corpus_audit.py`: 152 atomic files, 152 unique node IDs, 319 relation references, 0 dangling targets, 0 body-length warnings, 0 missing context_scope, 0 spurious causality_type on `similar_to`, 0 below-threshold confidence.
+- Graph state after relink: **464 nodes, 674 edges** (from 376/554 pre-expansion). Net delta: +88 nodes, +120 edges — corresponds to the 22 new atomics plus their relations and the new glossary nodes.
+
+#### Out of scope (deferred)
+
+- No new test questions. Question authoring is a separate sprint, designed against the post-expansion corpus state.
+- No graph-vs-RAG comparison run on the new corpus. The v7.13-validation comparison from the earlier closing-work sprint stands; rerunning it against the expanded corpus is a separate design question.
+- No edits to existing atomic files. The 9 cross-pillar bridges all live on the new atomics; the existing 130 atomic files (post-playground sprint) and the 3 playground bridge-target atomics are unchanged.
+
+---
+
 ## [7.12] — 2026-05-12
 
 ### Diagnostic-Led Simplification — remove the intent-aware direction machinery

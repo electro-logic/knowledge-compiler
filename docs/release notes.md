@@ -2,6 +2,70 @@
 
 ---
 
+# v7.13 — Cross-Pillar Corpus Expansion
+
+**Release Date:** May 2026
+**Theme:** Add the architectural surface area for cross-pillar reasoning by introducing 3 new subdomains and authoring explicit bridge edges from the new content into existing FPGA, mechanics, and linear-algebra concepts. Also: two ingestion-loop optimizations (GPU residency check, per-term glossary cache) that surfaced as friction during the expansion work itself.
+
+## Why this release
+
+The v7.13-validation sprint (closing work, May 12) tested whether the knowledge graph adds value over baseline RAG on the existing 82-question benchmark. The headline result: on that corpus, the architecture is decorative — RAG matches or beats graph mode. The follow-up question naturally became *what would discriminate?* — and the honest answer was that the benchmark didn't include questions requiring composition across multiple pillars, because the corpus didn't have explicit cross-pillar bridges to exercise.
+
+v7.13 fixes the **input side** of that question: it adds 22 atomic files across 3 new subdomains (quantum physics, nanoelectronics, biochemistry) plus a stable-equilibrium linear-algebra companion atomic, with **9 explicit cross-pillar bridge edges** wiring them together. The bridges are the architectural surface area that future cross-pillar test questions will exercise. v7.13 itself does not author those questions or rerun the comparison — that's deliberately a separate sprint, designed against the new corpus state.
+
+## What's in the box
+
+### 3 new subdomains, 22 new atomic files, 9 cross-pillar bridges
+
+The new subdomains all sit in pre-reserved slots in the dataset taxonomy (with `07_biochemistry` newly documented under natural sciences):
+
+- **`02_natural_sciences/04_quantum_physics/`** — 7 atomics covering wave functions, tunneling, uncertainty, confinement, the harmonic oscillator, particle-in-a-box, and Bohr's atom. Layer mostly mechanistic (some empirical for the foundational concepts). Bridges out to linear algebra (QHO implements stable state-space) and into nanoelectronics (tunneling, confinement) and biochemistry (atomic shells).
+- **`02_natural_sciences/07_biochemistry/`** — 7 atomics covering enzymes, the ES complex, Michaelis-Menten kinetics, catalytic efficiency, saturation kinetics, the Hill equation, and competitive inhibition. Bridges into quantum physics (Bohr → enzyme) and into linear algebra (MM kinetics implements stable state-space) and into FPGA (MM kinetics is the stable-equilibrium analog of the unstable latch loop).
+- **`03_applied_sciences/02_electrical_engineering/05_nanoelectronics/`** — 7 atomics covering MOSFET threshold voltage, transconductance, gate-oxide tunneling, subthreshold operation, near-threshold computing, FinFET geometry, and DIBL. Bridges into quantum physics (V_T depends on confinement; oxide tunneling implements quantum tunneling) and into FPGA (near-threshold computing causes regen-loop degradation).
+
+The **10 bridge edges** form a small but topologically rich subgraph: from quantum physics down to nanoelectronics device physics, across to FPGA digital logic, sideways into mechanics via the inverted pendulum, and into the linear-algebra state-space framework that subsumes both stable and unstable variants. 6 of the 10 are strictly cross-pillar (different pillar prefix in the node ID); the remaining 4 are cross-subdomain (same pillar, different subdomain) — both tiers are tagged accordingly by the bridge-tier compiler at link time, and both surface as bridge-aware traversal targets at query time. Future cross-pillar questions like "the latch's metastable dynamics are analogous to which mechanics system, and what enzyme-kinetic system shares the same eigenvalue structure with sign flipped?" become askable because these bridges exist in the graph.
+
+The **schema-cascade machinery** handled this cleanly: each new subdomain extends its parent pillar's schema via `extends`, the pillar taxonomy was updated to add the new domain identifiers (`quantum_physics`, `biochemistry`, `nanoelectronics`), and the existing 15-relation enum (no `analog_of`/`instance_of`/`governed_by`) was sufficient with `similar_to` for analogs and `implements` for instance-of relationships.
+
+### Per-term glossary cache (ingestion-loop optimization)
+
+The previous compilation cache invalidated at the file level. Adding one line to a 30-term glossary changed the file hash, missed the cache, and triggered LLM re-extraction of all 30 terms — typically 5-10 minutes per glossary, longer if the model was partially CPU-offloaded. v7.13 introduces a parallel per-term cache: each `**Term**: definition` line is hashed independently, only changed terms re-extract, unchanged terms reuse their cached IRBatch directly.
+
+The first run of a modified glossary still pays the full cost (the per-term cache has to be populated by extracting every term). Every subsequent single-line edit costs ~3-5 sec instead of 5-10 min. The cache is backed by a `{glossary_stem}.terms.json` artifact alongside the existing `.kir.json`; the existing whole-file artifact is still written so the link phase consumes a single combined IRBatch.
+
+This optimization was prompted by the v7.13 corpus-expansion sprint itself: the 3 glossary edits that came with the playground sprint cost ~30+ minutes of LLM re-extraction during a single relink. The performance findings were documented in [`docs/performances.md`](performances.md) before the fix landed; the fix addresses the dominant cost (#1 in that document's cost ranking).
+
+### GPU residency check (pre-flight diagnostic)
+
+When another GPU application held VRAM during a Knowledge Compiler relink, Ollama would silently load `phi4:14b` with only 39% of its weights on GPU and 61% on CPU. Inference ran 5-10× slower with no user-visible signal in the existing logs. v7.13 adds a pre-flight check (`llm_client.check_ollama_gpu_residency`) that warm-loads the named models, queries Ollama's `/api/ps`, and prominently warns when any model lands at < 99% on GPU. The warning fires before the heavy ingestion phase, giving the user the option to abort and free VRAM rather than discover the problem an hour into a 30-minute job.
+
+The check is wired into `main.py` and runs whenever an ingestion or query phase is about to start. It probes the extraction model and the reasoning model (skipping the embedding model, which is small enough to almost always fit). The threshold is informed by Ollama's behavior: even fully-resident models occasionally report 99.5% rather than exactly 100% due to small overhead-table allocations on the CPU side.
+
+### Side-by-side review tooling
+
+`tools/side_by_side_review.py` pairs graph-mode and RAG-mode answers per question into a single markdown file per benchmark folder, with metadata blocks (pass/fail, scoring method, latency, edges used, retrieved-atomic IDs) for each side. Used during the v7.13-validation manual review where the comparison surfaced 2 questions on which the modes diverged. Output lives at `logs/v7.13_validation/side_by_side/` with an index file.
+
+## Carryovers (not in this release)
+
+- **No new test questions.** The corpus expansion adds the bridges; question authoring against the new bridges is a separate design exercise.
+- **No re-run of the v7.13-validation comparison** against the expanded corpus. That's a different question with different framing — the v7.13-validation comparison answered "does the architecture earn its keep on the existing benchmark", and the answer stands. Whether it earns its keep on a future cross-pillar benchmark is a downstream question.
+- **No additional ingestion-loop optimizations** beyond the per-term cache and GPU check. Several O(N²) patterns and per-file Qdrant transactions are documented in [`docs/performances.md`](performances.md) but not addressed in this release. They're not currently the dominant cost; they will become dominant if the corpus grows past ~500 atomics.
+
+## Numbers
+
+| Metric | Pre-v7.13 | Post-v7.13 |
+|---|---:|---:|
+| Atomic files | 130 | **152** |
+| Glossaries | 8 | **11** |
+| Subdomains with content | 6 | **9** |
+| Cross-domain bridge edges (cross_pillar + cross_subdomain) | ~5 | **~15** (10 new) |
+| Linter pass rate | 138/138 | **163/163** |
+| Dangling targets | 0 | **0** |
+| Graph nodes after relink | 376 | **464** |
+| Graph edges after relink | 554 | **674** |
+
+---
+
 # v7.12 — Diagnostic-Led Simplification
 
 **Release Date:** May 2026

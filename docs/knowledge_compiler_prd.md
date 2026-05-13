@@ -1,6 +1,6 @@
 # Knowledge Compiler — Product Requirements Document
 
-**Version:** v7.6.0 (Phase 3 — Polymath Corpus Expansion in progress)
+**Version:** v7.13 (Cross-pillar corpus expansion — quantum physics, nanoelectronics, biochemistry)
 **Status:** Living document. Updated at the end of each phase.
 **Hardware envelope:** RTX 3060 12GB VRAM baseline.
 

@@ -1,4 +1,4 @@
-# Architecture Glossary (v7.9)
+# Architecture Glossary (v7.13)
 
 ---
 

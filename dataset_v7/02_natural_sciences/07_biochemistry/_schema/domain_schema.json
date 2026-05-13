@@ -1,0 +1,9 @@
+{
+  "extends": "../_schema/domain_schema.json",
+  "subdomain": "07_biochemistry",
+  "valid_layers": [
+    "empirical",
+    "mechanistic"
+  ],
+  "notes": "Enzyme catalysis, Michaelis-Menten kinetics, cooperative binding, and inhibition. Bridges into quantum physics (chemical bonding via electron shells) and into linear algebra (saturation kinetics as instance of stable linear state-space)."
+}

@@ -43,9 +43,10 @@ dataset_v7/
 │   ├── 01_classical_mechanics/           Newton's laws, kinematics, statics
 │   ├── 02_electromagnetism/              Maxwell's equations, circuits, fields
 │   ├── 03_thermodynamics/                Laws of thermodynamics, entropy
-│   ├── 04_quantum_physics/               Wave-particle duality, uncertainty
+│   ├── 04_quantum_physics/               Wave function, tunneling, uncertainty, confinement, QHO  (v7.13)
 │   ├── 05_optics_and_waves/              Wave behavior, interference, lenses
-│   └── 06_materials_science/            Crystallography, band theory, defects
+│   ├── 06_materials_science/             Crystallography, band theory, defects
+│   └── 07_biochemistry/                  Enzyme catalysis, Michaelis-Menten kinetics, cooperative binding  (v7.13)
 │
 ├── 03_applied_sciences/
 │   ├── 01_computer_engineering/
@@ -59,7 +60,8 @@ dataset_v7/
 │   │   ├── 01_circuit_theory/            Ohm's law, Kirchhoff, op-amps
 │   │   ├── 02_signal_processing/         Fourier, filters, sampling
 │   │   ├── 03_rf_and_communications/     Modulation, antennas, link budget
-│   │   └── 04_control_systems/           PID, stability, Laplace domain
+│   │   ├── 04_control_systems/           PID, stability, Laplace domain
+│   │   └── 05_nanoelectronics/           MOSFET physics, oxide tunneling, FinFET, near-threshold  (v7.13)
 │   ├── 03_software_engineering/
 │   │   ├── 01_algorithms_and_data_structures/
 │   │   ├── 02_programming_paradigms/

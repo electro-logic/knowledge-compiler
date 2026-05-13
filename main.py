@@ -18,7 +18,7 @@ import logging
 from pathlib import Path
 from typing import Any, List, Optional, Tuple
 
-from llm_client import get_llm
+from llm_client import get_llm, check_ollama_gpu_residency
 from extraction.prompt_templates import IRPrompts
 from extraction.extractor import KnowledgeExtractor
 from pipeline.compile import KnowledgeCompiler
@@ -261,6 +261,22 @@ def main() -> None:
     # Compilation cache is always active in v7.6.2.
     active_cache = compilation_cache
     force_recompile = args.recompile or args.clean
+
+    # Pre-flight GPU residency check. Warm-loads the extraction + reasoner
+    # models and warns prominently if Ollama placed them partially on CPU
+    # (typical cause: another GPU app holding VRAM). Embedding model is
+    # excluded because it's small (~0.7 GB) and almost always fits.
+    # Only relevant when ingestion or query work will follow; skip if the
+    # caller is doing a no-op invocation.
+    will_run_llm = (
+        bool(dataset_paths) or bool(glossary_paths)
+        or bool(getattr(args, "query", None)) or bool(getattr(args, "batch", None))
+    )
+    if will_run_llm:
+        gpu_check_models = [args.model]
+        if args.reasoner and args.reasoner != args.model:
+            gpu_check_models.append(args.reasoner)
+        check_ollama_gpu_residency(gpu_check_models, force_load=True)
 
     # Phase 1: Glossary Ingestion (one ingestion call per glossary so each
     # produces its own .kir.json artifact; Change 1's path encoding makes the

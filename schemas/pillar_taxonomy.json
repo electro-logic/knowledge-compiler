@@ -20,7 +20,9 @@
       "valid_domains": [
         "aerospace_hardware",
         "digital_logic",
-        "classical_mechanics"
+        "classical_mechanics",
+        "quantum_physics",
+        "biochemistry"
       ]
     },
     "03_applied_sciences": {
@@ -37,7 +39,8 @@
         "asic_design",
         "digital_logic",
         "aerospace_hardware",
-        "mechanical_logic"
+        "mechanical_logic",
+        "nanoelectronics"
       ]
     },
     "04_social_sciences": {
