@@ -1,9 +1,18 @@
-# Phase 1 — Extractor Upgrade Bench: interim report
+# Phase 1 — Extractor Upgrade Bench: report
 
-**Date**: 2026-07-30. **Branch**: `v8-experiment`. **Status**: **INCOMPLETE — 2 of 7 candidates
-scored.** The sweep was curtailed at 17:18 to release the GPU to a higher-priority job (see
-§Curtailment). Method and gold were frozen before any model ran; see [METHOD.md](METHOD.md) and
+**Date**: 2026-07-30. **Branch**: `v8-experiment`. **Status**: **VERDICT LANDED on the two
+candidates tested; 5 of 7 never run.** The sweep was curtailed at 17:18 to release the GPU to a
+higher-priority job (§Curtailment); KC was then paused by operator decision at 18:20 (§Verdict).
+Method and gold were frozen before any model ran; see [METHOD.md](METHOD.md) and
 [gold.json](gold.json).
+
+> **VERDICT (scoped): on the two candidates tested, no model clears the ≥20% kill bar.**
+> phi-4-reasoning-plus cuts extraction error 18.7% versus the phi-4 Q4_K_M anchor — 1.3 points
+> short. Per the charter's pre-registered outcome mapping, the original-vision revival does not
+> clear Phase 1 **on the evidence gathered**, and Phase 2 would run with hand-authored atomics
+> built from the same conflict sources. This verdict is *scoped*, not complete: five candidates
+> were never run, so it says "the two strongest available candidates did not clear the bar", not
+> "no local model can". See §What would change this.
 
 ## TL;DR
 
@@ -57,6 +66,35 @@ Error classes observed by hand (not all are scored — see §Limitations):
   would reject it at extraction time — correct behaviour, but it means the fact is simply lost.
 - **Empty-but-valid batch.** reasoning-plus returned a bare `{}` in 1.0 s on S2. Schema-valid,
   zero content. Under `json_mode` the grammar permits `{}`, so validity is not usefulness.
+
+## Verdict, and why the empty chunk did not need a re-run
+
+The obvious threat to this verdict was that the deciding chunk was **my** bug, not the model's.
+A coordination note landed at 18:13 warning that LM Studio reasoning models emit
+`reasoning_content` before `content`, and that a small `max_tokens` starves `content` to empty —
+and my adapter read only `content` and set no `max_tokens` at all. If phi-4-reasoning-plus had
+spent its budget thinking and returned a stub answer, the bench would have recorded a model
+failure that was really a transport artifact, and the 18.7% would be an artifact of the harness.
+
+**Settled from the timing data, without needing GPU:**
+
+| chunk | call time | output |
+|---|---:|---:|
+| S1 | 95.2 s | 7,060 chars |
+| **S2 (the empty one)** | **0.96 s** | **2 chars** |
+| S3 | 69.9 s | 5,380 chars |
+| S4 | 79.1 s | 6,281 chars |
+| S5 | 106.3 s | 8,143 chars |
+
+Reasoning tokens cost the same generation time as answer tokens. A model that produced a long
+hidden reasoning trace and then an empty answer would still have spent tens of seconds. **0.96
+seconds is roughly two tokens** — `{` and `}`. There was no reasoning trace to salvage: the model
+emitted the minimal object the permissive `json_mode` grammar allows and stopped. The empty batch
+is genuine model behaviour on that chunk, and the pre-registered arm's numbers stand as measured.
+
+The adapter fix (`e2a29d1`) is still worth having — it closes a real failure mode for other models
+and longer outputs, and it makes `max_tokens` explicit instead of server-dependent — but it does
+not change any Phase-1 number.
 
 ## The result hinges on one chunk
 
@@ -140,6 +178,31 @@ Carried from [METHOD.md](METHOD.md), plus what this run added:
    identically, but a v8-native prompt would likely lift all of them — and might lift relation
    recall specifically, since the prompt spends most of its instruction budget on node fields.
 5. **Single deterministic run, five chunks.** No variance estimate, and genre coverage is thin.
+
+## What would change this verdict
+
+Ranked by information per GPU-minute. All harnesses are written, committed and tested; each is a
+single command.
+
+1. **The v8-prompt arm** (~25 min) — `run_bench.py --prompts domain_prompts_v8.json --models
+   "phi-4@q4_k_m,microsoft/phi-4-reasoning-plus"`. The single most likely thing to overturn the
+   reading. The shipped prompt spends 5 of 9 guidelines on node fields — three of which the v8
+   inventory strips — and all three few-shot examples are single clean sentences yielding 3–4
+   nodes. Models were taught "extract ~3 nodes from a sentence", then handed 2,600-char pages;
+   phi-4 scaled the nodes (8 on WP389) and not the relations (1). If a relation-focused prompt
+   collapses `e2`, the honest conclusion changes from *local models still cannot build graphs* to
+   *we were asking them for the wrong thing* — a materially different answer to the charter's
+   question, and it would re-open the original-vision revival.
+2. **The five unrun candidates** (~1.5 h) — gpt-oss-20b, gemma-4-12b, qwen3.6-27b,
+   gemma-4-26b-a4b, and a completed qwen3.5-9b run. Two of them may not load under concurrent
+   tenancy; that is a fact about this box and gets recorded, not retried.
+3. **The strict-`json_schema` arm** (~25 min) — now largely answered by the timing analysis above,
+   but it would confirm that forcing the four arrays prevents the `{}` degenerate case. Useful as
+   a v8 extraction-contract decision, not as a verdict-mover.
+
+Per pre-registration, (1) and (3) are **diagnostic**: they are reported separately and cannot move
+the kill-bar verdict, which is defined on the shipped `json_mode` + legacy-prompt contract. Only
+(2) can change the pre-registered table.
 
 ## What this means for the charter, so far
 
