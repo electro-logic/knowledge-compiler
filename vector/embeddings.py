@@ -48,15 +48,17 @@ class OllamaEmbeddingModel:
             cached = self._cache.lookup_embedding(key)
             if cached is not None:
                 return cached
-            payload = {"model": self.model_name, "input": text}
-            response = self._request_with_retry(f"{self.base_url}/api/embed", payload)
-            vector = response.get("embeddings", [[]])[0]
+            vector = self._embed_single_network(text)
             try:
                 self._cache.store_embedding(key, self.model_name, text, vector)
             except Exception:
                 pass
             return vector
 
+        return self._embed_single_network(text)
+
+    def _embed_single_network(self, text: str) -> List[float]:
+        """Single-string network embed (no cache). Subclasses override the endpoint."""
         payload = {"model": self.model_name, "input": text}
         response = self._request_with_retry(f"{self.base_url}/api/embed", payload)
         return response.get("embeddings", [[]])[0]
@@ -131,7 +133,77 @@ class OllamaEmbeddingModel:
                 
         return results
 
-    def _request_with_retry(self, endpoint: str, payload: dict, custom_timeout: Optional[int] = None) -> dict:
+    def _request_with_retry(self, endpoint: str, payload: dict, custom_timeout: Optional[int] = None) -> dict:  # noqa: E301
+        return _request_with_retry_impl(self, endpoint, payload, custom_timeout)
+
+
+class OpenAICompatEmbeddingModel(OllamaEmbeddingModel):
+    """Embeddings via a local OpenAI-compatible server (LM Studio).
+
+    Same public surface and SQLite vector cache as OllamaEmbeddingModel;
+    only the network layer differs (/v1/embeddings, {"data":[{"embedding"}]}
+    response shape). No legacy-endpoint fallback: retries then raises.
+    Cache keys include the served model id, so switching runtimes never
+    mixes vectors from different embedders.
+    """
+
+    # Known Ollama-era model names → LM Studio catalog ids.
+    NAME_ALIASES = {
+        "mxbai-embed-large": "text-embedding-mxbai-embed-large-v1",
+        "nomic-embed-text": "text-embedding-nomic-embed-text-v1.5",
+    }
+
+    def __init__(
+        self,
+        model_name: str = "text-embedding-mxbai-embed-large-v1",
+        base_url: Optional[str] = None,
+        timeout: int = 120,
+        max_retries: int = 3,
+        cache_db_path: Optional[Path] = None,
+    ) -> None:
+        resolved = self.NAME_ALIASES.get(model_name, model_name)
+        base = base_url or os.environ.get(
+            "KC_EMBED_BASE_URL",
+            os.environ.get("KC_LLM_BASE_URL", "http://localhost:1234"),
+        )
+        super().__init__(
+            model_name=resolved, base_url=base,
+            timeout=timeout, max_retries=max_retries, cache_db_path=cache_db_path,
+        )
+        self.logger = logging.getLogger("OpenAICompatEmbedding")
+        if resolved != model_name:
+            self.logger.info("Embedding model alias: '%s' → '%s'", model_name, resolved)
+
+    def _embed_single_network(self, text: str) -> List[float]:
+        return self._fetch_batch([text], batch_size=1)[0]
+
+    def _fetch_batch(self, safe_texts: List[str], batch_size: int) -> List[List[float]]:
+        all_embeddings: List[List[float]] = []
+        batch_timeout = self.timeout * 3
+        for i in range(0, len(safe_texts), batch_size):
+            chunk = safe_texts[i:i + batch_size]
+            payload = {"model": self.model_name, "input": chunk}
+            response = self._request_with_retry(
+                f"{self.base_url}/v1/embeddings", payload, custom_timeout=batch_timeout
+            )
+            data = sorted(response.get("data", []), key=lambda d: d.get("index", 0))
+            all_embeddings.extend(d.get("embedding", []) for d in data)
+        return all_embeddings
+
+
+def get_embedding_model(model_name: str, **kwargs) -> OllamaEmbeddingModel:
+    """Provider-aware factory. KC_EMBED_PROVIDER (or KC_LLM_PROVIDER) set to
+    'lmstudio'/'openai-compat' returns the OpenAI-compatible client; default
+    remains Ollama. Mirrors llm_client.get_llm()'s env-override contract."""
+    provider = os.environ.get(
+        "KC_EMBED_PROVIDER", os.environ.get("KC_LLM_PROVIDER", "ollama")
+    ).lower()
+    if provider in ("lmstudio", "openai-compat", "openai_compat"):
+        return OpenAICompatEmbeddingModel(model_name=model_name, **kwargs)
+    return OllamaEmbeddingModel(model_name=model_name, **kwargs)
+
+
+def _request_with_retry_impl(self, endpoint: str, payload: dict, custom_timeout: Optional[int] = None) -> dict:
         """Executes the POST request to Ollama with exponential backoff and deep error logging."""
         timeout = custom_timeout or self.timeout
         last_exception = None

@@ -1,10 +1,16 @@
 """
-LLM provider abstraction for Knowledge Compiler v7.1.5.
+LLM provider abstraction for Knowledge Compiler.
 
-Provides OllamaClient (local) and OpenAIClient (cloud) behind a shared
-LLMClient protocol. CachedLLMClient wraps any inner client with a
-SQLite-backed cache (graph/llm_cache.py). get_llm() is the factory entry
-point used by main.py; set CACHE_ENABLED=false to bypass caching entirely.
+Provides OllamaClient (local), OpenAICompatClient (local OpenAI-compatible
+servers, e.g. LM Studio) and OpenAIClient (cloud) behind a shared LLMClient
+protocol. CachedLLMClient wraps any inner client with a SQLite-backed cache
+(graph/llm_cache.py). get_llm() is the factory entry point used by main.py;
+set CACHE_ENABLED=false to bypass caching entirely.
+
+v8: the Ollama runtime no longer exists on the dev box; LM Studio serves an
+OpenAI-compatible API on http://localhost:1234. Existing call sites keep
+passing provider="ollama" — set KC_LLM_PROVIDER=lmstudio (plus optionally
+KC_LLM_BASE_URL) to redirect every get_llm() call without code changes.
 """
 import json
 import logging
@@ -152,6 +158,40 @@ class LLMClient(Protocol):
     ) -> str: ...
 
 
+def _write_llm_log(
+    log_dir: str,
+    model: str,
+    prompt: str,
+    response: str,
+    p_tokens: int,
+    g_tokens: int,
+    elapsed: float,
+    ctx_window: int,
+    ctx_used: int,
+    logger: logging.Logger,
+) -> None:
+    """Writes a timestamped prompt/response pair with performance metrics."""
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+    log_file = os.path.join(log_dir, f"chat_{timestamp}.txt")
+    ctx_pct = (ctx_used / ctx_window * 100) if ctx_window else 0
+    tok_per_sec = g_tokens / elapsed if elapsed > 0 else 0
+    try:
+        with open(log_file, "w", encoding="utf-8") as f:
+            f.write(
+                f"=== METRICS ===\n"
+                f"model        : {model}\n"
+                f"elapsed      : {elapsed:.2f}s\n"
+                f"prompt_tokens: {p_tokens}\n"
+                f"gen_tokens   : {g_tokens}\n"
+                f"ctx_used     : {ctx_used} / {ctx_window}  ({ctx_pct:.1f}%)\n"
+                f"tok/s        : {tok_per_sec:.1f}\n\n"
+            )
+            f.write(f"=== PROMPT ({p_tokens} tokens) ===\n{prompt}\n\n")
+            f.write(f"=== RESPONSE ({g_tokens} tokens) ===\n{response}\n")
+    except OSError as e:
+        logger.warning(f"Failed to write LLM log: {e}")
+
+
 class OllamaClient:
     """HTTP client for the local Ollama inference server.
 
@@ -263,26 +303,168 @@ class OllamaClient:
         ctx_window: int,
         ctx_used: int,
     ) -> None:
-        """Writes a timestamped prompt/response pair with performance metrics."""
-        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
-        log_file = os.path.join(self.log_dir, f"chat_{timestamp}.txt")
-        ctx_pct = (ctx_used / ctx_window * 100) if ctx_window else 0
-        tok_per_sec = g_tokens / elapsed if elapsed > 0 else 0
+        _write_llm_log(
+            self.log_dir, self.model, prompt, response,
+            p_tokens, g_tokens, elapsed, ctx_window, ctx_used, self.logger,
+        )
+
+
+class OpenAICompatClient:
+    """Client for local OpenAI-compatible servers (LM Studio, llama.cpp server).
+
+    Mirrors OllamaClient's contract: deterministic sampling (temperature=0,
+    top_p=0.1), json_mode / JSON-schema structured output, and the same
+    per-call metrics log format. Never downloads models — model management
+    belongs to the serving app; a missing model logs a warning listing what
+    the server offers.
+
+    Notes vs. Ollama:
+      - context window is fixed at model-load time by the server, not per
+        request; `context_window` here is used only for ctx-% logging.
+      - sampling can be overridden via KC_LLM_TEMPERATURE / KC_LLM_TOP_P
+        (reasoning models like Phi-4-reasoning-plus recommend temp>0);
+        defaults preserve the legacy deterministic contract.
+      - request timeout defaults to 600s (CPU/MoE synthesis can be slow);
+        override via KC_LLM_TIMEOUT.
+    """
+
+    def __init__(
+        self,
+        model: str,
+        context_window: int = 4096,
+        log_dir: Optional[str] = None,
+        base_url: Optional[str] = None,
+    ) -> None:
+        self.model = model
+        self.context_window = context_window
+        self.base_url = (base_url or os.environ.get("KC_LLM_BASE_URL", "http://localhost:1234")).rstrip("/")
+        self.timeout = int(os.environ.get("KC_LLM_TIMEOUT", "600"))
+        self.temperature = float(os.environ.get("KC_LLM_TEMPERATURE", "0.0"))
+        self.top_p = float(os.environ.get("KC_LLM_TOP_P", "0.1"))
+        self.logger = logging.getLogger("OpenAICompatClient")
+        self.log_dir = log_dir
+        if self.log_dir:
+            os.makedirs(self.log_dir, exist_ok=True)
+        self._check_model_exists()
+
+    def _check_model_exists(self) -> None:
+        """Warns (never downloads) if the served model list lacks self.model."""
         try:
-            with open(log_file, "w", encoding="utf-8") as f:
-                f.write(
-                    f"=== METRICS ===\n"
-                    f"model        : {self.model}\n"
-                    f"elapsed      : {elapsed:.2f}s\n"
-                    f"prompt_tokens: {p_tokens}\n"
-                    f"gen_tokens   : {g_tokens}\n"
-                    f"ctx_used     : {ctx_used} / {ctx_window}  ({ctx_pct:.1f}%)\n"
-                    f"tok/s        : {tok_per_sec:.1f}\n\n"
+            resp = requests.get(f"{self.base_url}/v1/models", timeout=5)
+            resp.raise_for_status()
+            served = [m.get("id", "") for m in resp.json().get("data", [])]
+            if self.model not in served:
+                self.logger.warning(
+                    "Model '%s' not in server catalog at %s. "
+                    "Load/download it in the serving app first. Catalog has %d models.",
+                    self.model, self.base_url, len(served),
                 )
-                f.write(f"=== PROMPT ({p_tokens} tokens) ===\n{prompt}\n\n")
-                f.write(f"=== RESPONSE ({g_tokens} tokens) ===\n{response}\n")
-        except OSError as e:
-            self.logger.warning(f"Failed to write LLM log: {e}")
+        except Exception as err:
+            self.logger.warning(
+                "Cannot reach OpenAI-compatible server at %s: %s", self.base_url, err
+            )
+
+    def generate(
+        self,
+        prompt: str,
+        json_mode: bool = False,
+        schema: Optional[Dict[str, Any]] = None,
+    ) -> str:
+        """Sends a prompt via /v1/chat/completions and returns the response text.
+
+        schema (a JSON Schema dict) uses the json_schema response_format
+        (grammar-enforced on llama.cpp-based servers); json_mode falls back
+        to the weaker json_object constraint.
+        """
+        payload: Dict[str, Any] = {
+            "model": self.model,
+            "messages": [{"role": "user", "content": prompt}],
+            "temperature": self.temperature,
+            "top_p": self.top_p,
+            "stream": False,
+        }
+        if schema:
+            payload["response_format"] = {
+                "type": "json_schema",
+                "json_schema": {"name": "kc_structured", "strict": True, "schema": schema},
+            }
+        elif json_mode:
+            payload["response_format"] = {"type": "json_object"}
+
+        t_start = time.perf_counter()
+        try:
+            response = requests.post(
+                f"{self.base_url}/v1/chat/completions",
+                json=payload,
+                timeout=self.timeout,
+            )
+            response.raise_for_status()
+            data = response.json()
+
+            elapsed = time.perf_counter() - t_start
+            usage = data.get("usage", {}) or {}
+            prompt_tokens = usage.get("prompt_tokens", 0)
+            gen_tokens = usage.get("completion_tokens", 0)
+            choice = (data.get("choices") or [{}])[0]
+            response_text = (choice.get("message") or {}).get("content") or ""
+
+            if self.log_dir:
+                _write_llm_log(
+                    self.log_dir, self.model, prompt, response_text,
+                    prompt_tokens, gen_tokens,
+                    elapsed, self.context_window, prompt_tokens + gen_tokens,
+                    self.logger,
+                )
+
+            return response_text
+        except Exception as err:
+            raise RuntimeError(f"OpenAI-compatible generation failed: {err}") from err
+
+
+def check_openai_server(
+    model_names: List[str],
+    base_url: Optional[str] = None,
+) -> Dict[str, Dict[str, Any]]:
+    """Best-effort pre-flight for OpenAI-compatible servers (LM Studio).
+
+    The OpenAI surface exposes no VRAM-residency data (placement is fixed by
+    the server's per-model load config), so this replaces the Ollama 99%-GPU
+    check with what IS knowable: server reachability, catalog presence, and
+    loaded state via LM Studio's native /api/v0/models when available.
+    Returns {model: {"served": bool, "loaded": Optional[bool]}}.
+    """
+    log = logging.getLogger("GPUCheck")
+    base = (base_url or os.environ.get("KC_LLM_BASE_URL", "http://localhost:1234")).rstrip("/")
+    results: Dict[str, Dict[str, Any]] = {}
+
+    try:
+        resp = requests.get(f"{base}/v1/models", timeout=5)
+        resp.raise_for_status()
+        served = {m.get("id", "") for m in resp.json().get("data", [])}
+    except Exception as exc:
+        log.warning("OpenAI-compatible server unreachable at %s: %s", base, exc)
+        return {}
+
+    loaded_state: Dict[str, bool] = {}
+    try:  # LM Studio native REST; absent on other servers.
+        resp = requests.get(f"{base}/api/v0/models", timeout=5)
+        if resp.ok:
+            for m in resp.json().get("data", []):
+                loaded_state[m.get("id", "")] = m.get("state") == "loaded"
+    except Exception:
+        pass
+
+    for name in model_names:
+        served_ok = name in served
+        loaded = loaded_state.get(name)
+        results[name] = {"served": served_ok, "loaded": loaded}
+        if not served_ok:
+            log.warning("[LLM] '%s' NOT in server catalog at %s.", name, base)
+        elif loaded is False:
+            log.info("[LLM] '%s' served but not loaded — first call pays load cost (or 404s if JIT loading is off).", name)
+        else:
+            log.info("[LLM] '%s' available at %s%s.", name, base, " (loaded)" if loaded else "")
+    return results
 
 
 class OpenAIClient:
@@ -394,13 +576,22 @@ def get_llm(
     When CACHE_ENABLED != 'false' (default), wraps the inner client in
     CachedLLMClient. Pass cache_db_path to override the default location
     (data/llm_cache.db). Pass cache_name to tag calls by type in stats.
+
+    KC_LLM_PROVIDER (env), when set, overrides the passed provider at every
+    call site — the v8 switch for running the unmodified pipeline against
+    LM Studio: KC_LLM_PROVIDER=lmstudio [KC_LLM_BASE_URL=http://host:1234].
     """
+    provider = os.environ.get("KC_LLM_PROVIDER", provider)
     if provider.lower() == "ollama":
         inner: LLMClient = OllamaClient(model=model, context_window=context_window, log_dir=log_dir)
+    elif provider.lower() in ("lmstudio", "openai-compat", "openai_compat"):
+        inner = OpenAICompatClient(model=model, context_window=context_window, log_dir=log_dir)
     elif provider.lower() == "openai":
         inner = OpenAIClient(model=model)
     else:
-        raise ValueError(f"Unsupported provider: '{provider}'. Valid options: ollama, openai.")
+        raise ValueError(
+            f"Unsupported provider: '{provider}'. Valid options: ollama, lmstudio, openai."
+        )
 
     cache_enabled = os.environ.get("CACHE_ENABLED", "true").lower() not in ("false", "0", "no")
     if not cache_enabled:
