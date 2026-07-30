@@ -341,6 +341,7 @@ class OpenAICompatClient:
         self.timeout = int(os.environ.get("KC_LLM_TIMEOUT", "600"))
         self.temperature = float(os.environ.get("KC_LLM_TEMPERATURE", "0.0"))
         self.top_p = float(os.environ.get("KC_LLM_TOP_P", "0.1"))
+        self.max_tokens = int(os.environ.get("KC_LLM_MAX_TOKENS", "4096"))
         self.logger = logging.getLogger("OpenAICompatClient")
         self.log_dir = log_dir
         if self.log_dir:
@@ -403,6 +404,11 @@ class OpenAICompatClient:
             "temperature": self.temperature,
             "top_p": self.top_p,
             "stream": False,
+            # Explicit and generous: the server default can be small, and a
+            # reasoning model that spends its budget thinking then emits an
+            # empty answer is indistinguishable from a model that failed.
+            # Override with KC_LLM_MAX_TOKENS.
+            "max_tokens": self.max_tokens,
         }
         if schema:
             payload["response_format"] = {
@@ -443,7 +449,30 @@ class OpenAICompatClient:
             prompt_tokens = usage.get("prompt_tokens", 0)
             gen_tokens = usage.get("completion_tokens", 0)
             choice = (data.get("choices") or [{}])[0]
-            response_text = (choice.get("message") or {}).get("content") or ""
+            message = choice.get("message") or {}
+            response_text = message.get("content") or ""
+
+            # Reasoning models (phi-4-reasoning-plus, deepseek-r1, qwen3-thinking …)
+            # split their output: the chain of thought goes to `reasoning_content`
+            # and the answer to `content`. If the model spent its budget thinking,
+            # `content` arrives empty or as a stub — which looks like a model
+            # failure but is a transport artifact. Salvage the answer from the
+            # reasoning field rather than reporting an empty batch.
+            if len(response_text.strip()) < 2:
+                reasoning = message.get("reasoning_content") or message.get("reasoning") or ""
+                if reasoning:
+                    self.logger.warning(
+                        "%s returned empty/stub content (%d chars) with %d chars of "
+                        "reasoning_content; finish_reason=%s. Salvaging from reasoning field.",
+                        self.model, len(response_text), len(reasoning),
+                        choice.get("finish_reason"),
+                    )
+                    response_text = reasoning
+            if choice.get("finish_reason") == "length":
+                self.logger.warning(
+                    "%s hit the token limit (finish_reason=length, %d completion tokens) — "
+                    "output is truncated.", self.model, gen_tokens,
+                )
 
             if self.log_dir:
                 _write_llm_log(

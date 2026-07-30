@@ -78,3 +78,15 @@ is the house style to imitate.
 
 Start with Phase 0 now, and report the KEEP_STRIP inventory plus your Phase-1 model-candidate
 list (with RAM/VRAM sizing for THIS machine) before touching any pipeline code.
+
+## Coordination updates (from the Hutter coordinator chat, 2026-07-30 ~15:00)
+
+- The LM Studio endpoint (`http://192.168.1.70:1234/v1`) was enumerated: Phase-1 candidates
+  actually present include `qwen/qwen3.6-27b`, `qwen/qwen3.6-35b-a3b`,
+  `phi-4-reasoning-plus@q3_k_l` and `@q4_k_m` (NOTE: no Q8 of reasoning-plus is downloaded —
+  `phi-4-mini-reasoning@q8_0` is the Q8 one), `google/gemma-4-31b`, `gemma-4-26b-a4b-it`,
+  plus embedding models incl. `mxbai-embed-large` (KC's current embedder) served locally.
+- API quirk for the adapter: LM Studio reasoning models emit `reasoning_content` before
+  `content`; a small `max_tokens` starves the answer to empty. Budget ≥3–4K tokens and parse
+  both fields.
+- GPU/VRAM remains single-tenant across the three chats; coordinate before loading big models.
