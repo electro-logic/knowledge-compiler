@@ -1,0 +1,657 @@
+{
+  "model": "phi-4@q4_k_m",
+  "ctx": 8192,
+  "mode": "json",
+  "load_ok": true,
+  "load_s": 3.4,
+  "ram_mib": 233,
+  "vram_mib": 9857,
+  "chunks": {
+    "S1_fpga_prose": {
+      "call_s": 56.46,
+      "repair_s": 0.0,
+      "first_attempt_valid": true,
+      "repair_used": false,
+      "valid": true,
+      "error": null,
+      "counts": {
+        "concepts": 4,
+        "patterns": 2,
+        "failures": 0,
+        "relations": 5
+      },
+      "raw_response": "{\n  \"concepts\": [\n    {\n      \"id\": \"concept_clock_domain_crossing\",\n      \"name\": \"Clock Domain Crossing (CDC)\",\n      \"layer\": \"physics\",\n      \"functional_role\": null,\n      \"description\": \"Transfer of a data signal from one clock domain to another with an asynchronous clock.\",\n      \"domain\": \"digital_logic\"\n    },\n    {\n      \"id\": \"concept_setup_hold_violations\",\n      \"name\": \"Setup and Hold Time Violations\",\n      \"layer\": \"timing\",\n      \"functional_role\": \"timing\",\n      \"description\": \"Violations occur when data signals transition during the active edge of a clock, leading to potential system failures.\",\n      \"domain\": \"digital_logic\"\n    },\n    {\n      \"id\": \"concept_metastability\",\n      \"name\": \"Metastability\",\n      \"layer\": \"physics\",\n      \"functional_role\": \"timing\",\n      \"description\": \"A condition where a signal fails to settle into a stable state within one clock period.\",\n      \"domain\": \"digital_logic\"\n    },\n    {\n      \"id\": \"concept_data_loss\",\n      \"name\": \"Data Loss\",\n      \"layer\": \"physics\",\n      \"functional_role\": \"data_integrity\",\n      \"description\": \"Loss of data integrity due to improper handling during Clock Domain Crossing.\",\n      \"domain\": \"digital_logic\"\n    }\n  ],\n  \"patterns\": [\n    {\n      \"id\": \"pattern_two_ff_synchronizer\",\n      \"name\": \"Two-Flip-Flop Synchronizer\",\n      \"layer\": \"architecture\",\n      \"functional_role\": \"cdc\",\n      \"problem\": \"Metastability during Clock Domain Crossing for single-bit signals.\",\n      \"solution\": \"Chain two flip-flops on the receiving clock domain to reduce metastability probability.\",\n      \"tradeoffs\": [\n        \"Adds 2-cycle latency\",\n        \"Does not prevent metastability, only reduces its probability\"\n      ],\n      \"domain\": \"digital_logic\",\n      \"aliases\": [\n        \"2FF sync\",\n        \"double flop synchronizer\",\n        \"dual-FF sync\"\n      ]\n    },\n    {\n      \"id\": \"pattern_asynchronous_fifo\",\n      \"name\": \"Asynchronous FIFO\",\n      \"layer\": \"architecture\",\n      \"functional_role\": \"data_integrity\",\n      \"problem\": \"Data corruption during Clock Domain Crossing for multi-bit data buses.\",\n      \"solution\": \"Use memory and Gray code pointers with Two-Flip-Flop Synchronizers to safely transfer data across domains.\",\n      \"tradeoffs\": [\n        \"Increased area due to memory storage\",\n        \"Complexity in design\"\n      ],\n      \"domain\": \"digital_logic\",\n      \"aliases\": [\n        \"async FIFO\",\n        \"cross-domain FIFO\"\n      ]\n    }\n  ],\n  \"failures\": [],\n  \"relations\": [\n    {\n      \"id\": \"rel_cdc_causes_violations\",\n      \"source\": \"concept_clock_domain_crossing\",\n      \"target\": \"concept_setup_hold_violations\",\n      \"relation\": \"causes\",\n      \"confidence\": 0.95,\n      \"reasoning\": \"Fundamental issue of unsynchronized clocks leading to timing violations.\",\n      \"context_scope\": \"Universal\"\n    },\n    {\n      \"id\": \"rel_cdc_causes_metastability\",\n      \"source\": \"concept_clock_domain_crossing\",\n      \"target\": \"concept_metastability\",\n      \"relation\": \"causes\",\n      \"confidence\": 0.95,\n      \"reasoning\": \"Direct cause of metastability due to unsynchronized clock edges.\",\n      \"context_scope\": \"Universal\"\n    },\n    {\n      \"id\": \"rel_cdc_causes_data_loss\",\n      \"source\": \"concept_clock_domain_crossing\",\n      \"target\": \"concept_data_loss\",\n      \"relation\": \"causes\",\n      \"confidence\": 0.95,\n      \"reasoning\": \"Data corruption and loss due to unsynchronized data transfer.\",\n      \"context_scope\": \"Universal\"\n    },\n    {\n      \"id\": \"rel_syncer_fixes_metastability\",\n      \"source\": \"pattern_two_ff_synchronizer\",\n      \"target\": \"concept_metastability\",\n      \"relation\": \"fixes\",\n      \"confidence\": 0.9,\n      \"reasoning\": \"Standard industry pattern to reduce metastability probability in single-bit CDC.\",\n      \"context_scope\": \"Universal\"\n    },\n    {\n      \"id\": \"rel_fifo_fixes_data_loss\",\n      \"source\": \"pattern_asynchronous_fifo\",\n      \"target\": \"concept_data_loss\",\n      \"relation\": \"fixes\",\n      \"confidence\": 0.9,\n      \"reasoning\": \"Industry practice to ensure data integrity during multi-bit CDC.\",\n      \"context_scope\": \"Universal\"\n    }\n  ]\n}",
+      "batch": {
+        "concepts": [
+          {
+            "id": "concept_clock_domain_crossing",
+            "name": "Clock Domain Crossing (CDC)",
+            "pillar": null,
+            "domain": "digital_logic",
+            "layer": "empirical",
+            "functional_role": null,
+            "aliases": [],
+            "si_unit": null,
+            "sub_type": null,
+            "description": "Transfer of a data signal from one clock domain to another with an asynchronous clock."
+          },
+          {
+            "id": "concept_setup_hold_violations",
+            "name": "Setup and Hold Time Violations",
+            "pillar": null,
+            "domain": "digital_logic",
+            "layer": "computational",
+            "functional_role": "timing",
+            "aliases": [],
+            "si_unit": null,
+            "sub_type": null,
+            "description": "Violations occur when data signals transition during the active edge of a clock, leading to potential system failures."
+          },
+          {
+            "id": "concept_metastability",
+            "name": "Metastability",
+            "pillar": null,
+            "domain": "digital_logic",
+            "layer": "empirical",
+            "functional_role": "timing",
+            "aliases": [],
+            "si_unit": null,
+            "sub_type": null,
+            "description": "A condition where a signal fails to settle into a stable state within one clock period."
+          },
+          {
+            "id": "concept_data_loss",
+            "name": "Data Loss",
+            "pillar": null,
+            "domain": "digital_logic",
+            "layer": "empirical",
+            "functional_role": "data_integrity",
+            "aliases": [],
+            "si_unit": null,
+            "sub_type": null,
+            "description": "Loss of data integrity due to improper handling during Clock Domain Crossing."
+          }
+        ],
+        "patterns": [
+          {
+            "id": "pattern_two_ff_synchronizer",
+            "name": "Two-Flip-Flop Synchronizer",
+            "pillar": null,
+            "domain": "digital_logic",
+            "layer": "systemic",
+            "functional_role": "cdc",
+            "aliases": [
+              "2FF sync",
+              "double flop synchronizer",
+              "dual-FF sync"
+            ],
+            "si_unit": null,
+            "problem": "Metastability during Clock Domain Crossing for single-bit signals.",
+            "solution": "Chain two flip-flops on the receiving clock domain to reduce metastability probability.",
+            "tradeoffs": [
+              "Adds 2-cycle latency",
+              "Does not prevent metastability, only reduces its probability"
+            ]
+          },
+          {
+            "id": "pattern_asynchronous_fifo",
+            "name": "Asynchronous FIFO",
+            "pillar": null,
+            "domain": "digital_logic",
+            "layer": "systemic",
+            "functional_role": "data_integrity",
+            "aliases": [
+              "async FIFO",
+              "cross-domain FIFO"
+            ],
+            "si_unit": null,
+            "problem": "Data corruption during Clock Domain Crossing for multi-bit data buses.",
+            "solution": "Use memory and Gray code pointers with Two-Flip-Flop Synchronizers to safely transfer data across domains.",
+            "tradeoffs": [
+              "Increased area due to memory storage",
+              "Complexity in design"
+            ]
+          }
+        ],
+        "failures": [],
+        "relations": [
+          {
+            "id": "rel_cdc_causes_violations",
+            "source": "concept_clock_domain_crossing",
+            "target": "concept_setup_hold_violations",
+            "relation": "causes",
+            "confidence": 0.95,
+            "reasoning": "Fundamental issue of unsynchronized clocks leading to timing violations.",
+            "context_scope": "Universal",
+            "causality_type": null,
+            "bridge_tier": "same_subdomain"
+          },
+          {
+            "id": "rel_cdc_causes_metastability",
+            "source": "concept_clock_domain_crossing",
+            "target": "concept_metastability",
+            "relation": "causes",
+            "confidence": 0.95,
+            "reasoning": "Direct cause of metastability due to unsynchronized clock edges.",
+            "context_scope": "Universal",
+            "causality_type": null,
+            "bridge_tier": "same_subdomain"
+          },
+          {
+            "id": "rel_cdc_causes_data_loss",
+            "source": "concept_clock_domain_crossing",
+            "target": "concept_data_loss",
+            "relation": "causes",
+            "confidence": 0.95,
+            "reasoning": "Data corruption and loss due to unsynchronized data transfer.",
+            "context_scope": "Universal",
+            "causality_type": null,
+            "bridge_tier": "same_subdomain"
+          },
+          {
+            "id": "rel_syncer_fixes_metastability",
+            "source": "pattern_two_ff_synchronizer",
+            "target": "concept_metastability",
+            "relation": "fixes",
+            "confidence": 0.9,
+            "reasoning": "Standard industry pattern to reduce metastability probability in single-bit CDC.",
+            "context_scope": "Universal",
+            "causality_type": null,
+            "bridge_tier": "same_subdomain"
+          },
+          {
+            "id": "rel_fifo_fixes_data_loss",
+            "source": "pattern_asynchronous_fifo",
+            "target": "concept_data_loss",
+            "relation": "fixes",
+            "confidence": 0.9,
+            "reasoning": "Industry practice to ensure data integrity during multi-bit CDC.",
+            "context_scope": "Universal",
+            "causality_type": null,
+            "bridge_tier": "same_subdomain"
+          }
+        ],
+        "metadata": {}
+      }
+    },
+    "S2_snug_asic_clock_gating": {
+      "call_s": 39.53,
+      "repair_s": 0.0,
+      "first_attempt_valid": true,
+      "repair_used": false,
+      "valid": true,
+      "error": null,
+      "counts": {
+        "concepts": 3,
+        "patterns": 1,
+        "failures": 0,
+        "relations": 1
+      },
+      "raw_response": "{\n  \"concepts\": [\n    {\n      \"id\": \"concept_rtl_clock_gating\",\n      \"name\": \"RTL Clock Gating\",\n      \"layer\": \"rtl\",\n      \"functional_role\": \"power\",\n      \"description\": \"A technique to reduce power consumption by disabling the clock signal to inactive registers.\",\n      \"domain\": \"asic_design\",\n      \"aliases\": [\n        \"clock gating\",\n        \"gate_clock\"\n      ]\n    },\n    {\n      \"id\": \"concept_latch_based_gating\",\n      \"name\": \"Latch-Based Clock Gating\",\n      \"layer\": \"architecture\",\n      \"functional_role\": null,\n      \"description\": \"Clock gating style that uses a level-sensitive latch to hold the enable signal from active to inactive clock edge.\",\n      \"domain\": \"asic_design\"\n    },\n    {\n      \"id\": \"concept_latch_free_gating\",\n      \"name\": \"Latch-Free Clock Gating\",\n      \"layer\": \"architecture\",\n      \"functional_role\": null,\n      \"description\": \"Clock gating style that uses simple logic gates to control the clock signal without a latch.\",\n      \"domain\": \"asic_design\"\n    }\n  ],\n  \"patterns\": [\n    {\n      \"id\": \"pattern_clock_gating_synthesis\",\n      \"name\": \"RTL Clock Gating Synthesis Pattern\",\n      \"layer\": \"architecture\",\n      \"functional_role\": \"power\",\n      \"problem\": \"High power consumption in ASIC designs.\",\n      \"solution\": \"Modify synthesis flow with set_clock_gating_style and gate_clock option to enable clock gating.\",\n      \"tradeoffs\": [\n        \"Requires careful handling of enable signals\",\n        \"Adds complexity to the design process\"\n      ],\n      \"domain\": \"asic_design\",\n      \"aliases\": [\n        \"clock gating synthesis\",\n        \"RTL clock gating setup\"\n      ]\n    }\n  ],\n  \"failures\": [],\n  \"relations\": [\n    {\n      \"id\": \"rel_rtl_clock_gating_power_reduction\",\n      \"source\": \"concept_rtl_clock_gating\",\n      \"target\": null,\n      \"relation\": \"prevents\",\n      \"confidence\": 0.85,\n      \"reasoning\": \"Clock gating reduces dynamic power by disabling clocks to inactive registers.\",\n      \"context_scope\": \"ASIC Design\"\n    },\n    {\n      \"id\": \"rel_latch_based_suitable_for_single_clock\",\n      \"source\": \"concept_latch_based_gating\",\n      \"target\": null,\n      \"relation\": \"used_in\",\n      \"confidence\": 0.9,\n      \"reasoning\": \"Latch-based gating is suitable for single-clock designs as it holds enable signals across clock edges.\",\n      \"context_scope\": \"ASIC Design\"\n    },\n    {\n      \"id\": \"rel_latch_free_not_suitable_for_single_clock\",\n      \"source\": \"concept_latch_free_gating\",\n      \"target\": null,\n      \"relation\": \"contradicts\",\n      \"confidence\": 0.85,\n      \"reasoning\": \"Latch-free gating is inappropriate for single-clock designs due to enable signal stability requirements.\",\n      \"context_scope\": \"ASIC Design\"\n    },\n    {\n      \"id\": \"rel_latch_based_vs_free\",\n      \"source\": \"concept_latch_based_gating\",\n      \"target\": \"concept_latch_free_gating\",\n      \"relation\": \"contradicts\",\n      \"confidence\": 0.85,\n      \"reasoning\": \"Latch-based and latch-free gating styles have different requirements and suitability for designs.\",\n      \"context_scope\": \"ASIC Design\"\n    }\n  ]\n}",
+      "batch": {
+        "concepts": [
+          {
+            "id": "concept_rtl_clock_gating",
+            "name": "RTL Clock Gating",
+            "pillar": null,
+            "domain": "asic_design",
+            "layer": "computational",
+            "functional_role": "power",
+            "aliases": [
+              "clock gating",
+              "gate_clock"
+            ],
+            "si_unit": null,
+            "sub_type": null,
+            "description": "A technique to reduce power consumption by disabling the clock signal to inactive registers."
+          },
+          {
+            "id": "concept_latch_based_gating",
+            "name": "Latch-Based Clock Gating",
+            "pillar": null,
+            "domain": "asic_design",
+            "layer": "systemic",
+            "functional_role": null,
+            "aliases": [],
+            "si_unit": null,
+            "sub_type": null,
+            "description": "Clock gating style that uses a level-sensitive latch to hold the enable signal from active to inactive clock edge."
+          },
+          {
+            "id": "concept_latch_free_gating",
+            "name": "Latch-Free Clock Gating",
+            "pillar": null,
+            "domain": "asic_design",
+            "layer": "systemic",
+            "functional_role": null,
+            "aliases": [],
+            "si_unit": null,
+            "sub_type": null,
+            "description": "Clock gating style that uses simple logic gates to control the clock signal without a latch."
+          }
+        ],
+        "patterns": [
+          {
+            "id": "pattern_clock_gating_synthesis",
+            "name": "RTL Clock Gating Synthesis Pattern",
+            "pillar": null,
+            "domain": "asic_design",
+            "layer": "systemic",
+            "functional_role": "power",
+            "aliases": [
+              "clock gating synthesis",
+              "RTL clock gating setup"
+            ],
+            "si_unit": null,
+            "problem": "High power consumption in ASIC designs.",
+            "solution": "Modify synthesis flow with set_clock_gating_style and gate_clock option to enable clock gating.",
+            "tradeoffs": [
+              "Requires careful handling of enable signals",
+              "Adds complexity to the design process"
+            ]
+          }
+        ],
+        "failures": [],
+        "relations": [
+          {
+            "id": "rel_latch_based_vs_free",
+            "source": "concept_latch_based_gating",
+            "target": "concept_latch_free_gating",
+            "relation": "contradicts",
+            "confidence": 0.85,
+            "reasoning": "Latch-based and latch-free gating styles have different requirements and suitability for designs.",
+            "context_scope": "ASIC Design",
+            "causality_type": null,
+            "bridge_tier": "same_subdomain"
+          }
+        ],
+        "metadata": {}
+      }
+    },
+    "S3_wp389_fpga_power": {
+      "call_s": 56.87,
+      "repair_s": 0.0,
+      "first_attempt_valid": true,
+      "repair_used": false,
+      "valid": true,
+      "error": null,
+      "counts": {
+        "concepts": 7,
+        "patterns": 1,
+        "failures": 0,
+        "relations": 1
+      },
+      "raw_response": "{\n  \"concepts\": [\n    {\n      \"id\": \"concept_lvds\",\n      \"name\": \"LVDS\",\n      \"layer\": \"architecture\",\n      \"functional_role\": \"power\",\n      \"description\": \"A high power I/O interface requiring significant DC currents.\",\n      \"domain\": \"fpga_fabric\"\n    },\n    {\n      \"id\": \"concept_lvcmos\",\n      \"name\": \"LVCMOS\",\n      \"layer\": \"architecture\",\n      \"functional_role\": \"power\",\n      \"description\": \"A low power I/O interface suitable for reduced performance requirements.\",\n      \"domain\": \"fpga_fabric\"\n    },\n    {\n      \"id\": \"concept_partial_reconfiguration\",\n      \"name\": \"Partial Reconfiguration\",\n      \"layer\": \"architecture\",\n      \"functional_role\": null,\n      \"description\": \"Technique to dynamically change FPGA configuration, such as I/O standards.\",\n      \"domain\": \"fpga_fabric\"\n    },\n    {\n      \"id\": \"concept_dynamic_power_equation\",\n      \"name\": \"Dynamic Power Equation\",\n      \"layer\": \"physics\",\n      \"functional_role\": \"power\",\n      \"description\": \"Equation αCV²f, where α is activity, C is capacitance, V is voltage, and f is frequency.\",\n      \"domain\": \"asic_design\"\n    },\n    {\n      \"id\": \"concept_process_node_reduction\",\n      \"name\": \"Process Node Reduction\",\n      \"layer\": \"physics\",\n      \"functional_role\": \"power\",\n      \"description\": \"Reduction in process node size leading to decreased dynamic power due to smaller transistors and interconnects.\",\n      \"domain\": \"asic_design\"\n    },\n    {\n      \"id\": \"concept_onchip_clock_gating\",\n      \"name\": \"On-Chip Clock Gating\",\n      \"layer\": \"architecture\",\n      \"functional_role\": \"power\",\n      \"description\": \"Technique to reduce clock-tree power by controlling the duty cycle of clock enables.\",\n      \"domain\": \"asic_design\"\n    },\n    {\n      \"id\": \"concept_integrated_blocks\",\n      \"name\": \"Integrated Blocks\",\n      \"layer\": \"architecture\",\n      \"functional_role\": \"power\",\n      \"description\": \"Dedicated blocks in FPGA that reduce dynamic power through optimized design.\",\n      \"domain\": \"fpga_fabric\"\n    }\n  ],\n  \"patterns\": [\n    {\n      \"id\": \"pattern_partial_reconfig_io_change\",\n      \"name\": \"Partial Reconfiguration for I/O Change\",\n      \"layer\": \"architecture\",\n      \"functional_role\": null,\n      \"problem\": \"High power consumption of LVDS when not always needed.\",\n      \"solution\": \"Switch from LVDS to LVCMOS using partial reconfiguration during low performance requirements.\",\n      \"tradeoffs\": [\n        \"Adds complexity in design and configuration management\",\n        \"Requires support for dynamic I/O standard switching\"\n      ],\n      \"domain\": \"fpga_fabric\"\n    }\n  ],\n  \"failures\": [],\n  \"relations\": [\n    {\n      \"id\": \"rel_lvds_high_power\",\n      \"source\": \"concept_lvds\",\n      \"target\": null,\n      \"relation\": \"increases\",\n      \"confidence\": 0.95,\n      \"reasoning\": \"Inherent high power requirement due to DC current needs.\",\n      \"context_scope\": \"FPGA Fabric\"\n    },\n    {\n      \"id\": \"rel_partial_reconfig_switches_io\",\n      \"source\": \"pattern_partial_reconfig_io_change\",\n      \"target\": \"concept_lvds\",\n      \"relation\": \"mitigates\",\n      \"confidence\": 0.85,\n      \"reasoning\": \"Switching to LVCMOS reduces power when high performance is not needed.\",\n      \"context_scope\": \"FPGA Fabric\"\n    },\n    {\n      \"id\": \"rel_process_node_reduction_dynamic_power\",\n      \"source\": \"concept_process_node_reduction\",\n      \"target\": null,\n      \"relation\": \"decreases\",\n      \"confidence\": 0.95,\n      \"reasoning\": \"Smaller transistors and interconnects reduce dynamic power.\",\n      \"context_scope\": \"ASIC Design\"\n    },\n    {\n      \"id\": \"rel_clock_gating_dynamic_power\",\n      \"source\": \"concept_onchip_clock_gating\",\n      \"target\": null,\n      \"relation\": \"decreases\",\n      \"confidence\": 0.9,\n      \"reasoning\": \"Controlling clock enable duty cycle reduces power consumption.\",\n      \"context_scope\": \"ASIC Design\"\n    },\n    {\n      \"id\": \"rel_integrated_blocks_dynamic_power\",\n      \"source\": \"concept_integrated_blocks\",\n      \"target\": null,\n      \"relation\": \"decreases\",\n      \"confidence\": 0.9,\n      \"reasoning\": \"Optimized design of integrated blocks reduces dynamic power.\",\n      \"context_scope\": \"FPGA Fabric\"\n    }\n  ]\n}",
+      "batch": {
+        "concepts": [
+          {
+            "id": "concept_lvds",
+            "name": "LVDS",
+            "pillar": null,
+            "domain": "fpga_fabric",
+            "layer": "systemic",
+            "functional_role": "power",
+            "aliases": [],
+            "si_unit": null,
+            "sub_type": null,
+            "description": "A high power I/O interface requiring significant DC currents."
+          },
+          {
+            "id": "concept_lvcmos",
+            "name": "LVCMOS",
+            "pillar": null,
+            "domain": "fpga_fabric",
+            "layer": "systemic",
+            "functional_role": "power",
+            "aliases": [],
+            "si_unit": null,
+            "sub_type": null,
+            "description": "A low power I/O interface suitable for reduced performance requirements."
+          },
+          {
+            "id": "concept_partial_reconfiguration",
+            "name": "Partial Reconfiguration",
+            "pillar": null,
+            "domain": "fpga_fabric",
+            "layer": "systemic",
+            "functional_role": null,
+            "aliases": [],
+            "si_unit": null,
+            "sub_type": null,
+            "description": "Technique to dynamically change FPGA configuration, such as I/O standards."
+          },
+          {
+            "id": "concept_dynamic_power_equation",
+            "name": "Dynamic Power Equation",
+            "pillar": null,
+            "domain": "asic_design",
+            "layer": "empirical",
+            "functional_role": "power",
+            "aliases": [],
+            "si_unit": null,
+            "sub_type": null,
+            "description": "Equation αCV²f, where α is activity, C is capacitance, V is voltage, and f is frequency."
+          },
+          {
+            "id": "concept_process_node_reduction",
+            "name": "Process Node Reduction",
+            "pillar": null,
+            "domain": "asic_design",
+            "layer": "empirical",
+            "functional_role": "power",
+            "aliases": [],
+            "si_unit": null,
+            "sub_type": null,
+            "description": "Reduction in process node size leading to decreased dynamic power due to smaller transistors and interconnects."
+          },
+          {
+            "id": "concept_onchip_clock_gating",
+            "name": "On-Chip Clock Gating",
+            "pillar": null,
+            "domain": "asic_design",
+            "layer": "systemic",
+            "functional_role": "power",
+            "aliases": [],
+            "si_unit": null,
+            "sub_type": null,
+            "description": "Technique to reduce clock-tree power by controlling the duty cycle of clock enables."
+          },
+          {
+            "id": "concept_integrated_blocks",
+            "name": "Integrated Blocks",
+            "pillar": null,
+            "domain": "fpga_fabric",
+            "layer": "systemic",
+            "functional_role": "power",
+            "aliases": [],
+            "si_unit": null,
+            "sub_type": null,
+            "description": "Dedicated blocks in FPGA that reduce dynamic power through optimized design."
+          }
+        ],
+        "patterns": [
+          {
+            "id": "pattern_partial_reconfig_io_change",
+            "name": "Partial Reconfiguration for I/O Change",
+            "pillar": null,
+            "domain": "fpga_fabric",
+            "layer": "systemic",
+            "functional_role": null,
+            "aliases": [],
+            "si_unit": null,
+            "problem": "High power consumption of LVDS when not always needed.",
+            "solution": "Switch from LVDS to LVCMOS using partial reconfiguration during low performance requirements.",
+            "tradeoffs": [
+              "Adds complexity in design and configuration management",
+              "Requires support for dynamic I/O standard switching"
+            ]
+          }
+        ],
+        "failures": [],
+        "relations": [
+          {
+            "id": "rel_partial_reconfig_switches_io",
+            "source": "pattern_partial_reconfig_io_change",
+            "target": "concept_lvds",
+            "relation": "mitigates",
+            "confidence": 0.85,
+            "reasoning": "Switching to LVCMOS reduces power when high performance is not needed.",
+            "context_scope": "FPGA Fabric",
+            "causality_type": null,
+            "bridge_tier": "same_subdomain"
+          }
+        ],
+        "metadata": {}
+      }
+    },
+    "S4_a10_clock_networks": {
+      "call_s": 38.93,
+      "repair_s": 0.0,
+      "first_attempt_valid": true,
+      "repair_used": false,
+      "valid": true,
+      "error": null,
+      "counts": {
+        "concepts": 4,
+        "patterns": 1,
+        "failures": 0,
+        "relations": 3
+      },
+      "raw_response": "{\n  \"concepts\": [\n    {\n      \"id\": \"concept_programmable_duty_cycle\",\n      \"name\": \"Programmable Duty Cycle\",\n      \"layer\": \"architecture\",\n      \"functional_role\": null,\n      \"description\": \"Feature allowing I/O PLLs to generate clock outputs with variable duty cycles.\",\n      \"domain\": \"asic_design\"\n    },\n    {\n      \"id\": \"concept_fixed_duty_cycle\",\n      \"name\": \"Fixed Duty Cycle\",\n      \"layer\": \"architecture\",\n      \"functional_role\": null,\n      \"description\": \"Feature where fPLLs have a constant 50% duty cycle.\",\n      \"domain\": \"asic_design\"\n    },\n    {\n      \"id\": \"concept_pll_cascading\",\n      \"name\": \"PLL Cascading\",\n      \"layer\": \"architecture\",\n      \"functional_role\": null,\n      \"description\": \"Technique of connecting multiple PLLs to synthesize more output clock frequencies.\",\n      \"domain\": \"asic_design\"\n    },\n    {\n      \"id\": \"concept_bandwidth_setting\",\n      \"name\": \"Bandwidth Setting\",\n      \"layer\": \"architecture\",\n      \"functional_role\": null,\n      \"description\": \"Configuration parameter that affects the PLL's response to frequency changes and phase noise.\",\n      \"domain\": \"asic_design\"\n    }\n  ],\n  \"patterns\": [\n    {\n      \"id\": \"pattern_pll_cascading\",\n      \"name\": \"PLL Cascading Pattern\",\n      \"layer\": \"architecture\",\n      \"functional_role\": null,\n      \"problem\": \"Need for more output clock frequencies than a single PLL can provide.\",\n      \"solution\": \"Cascade adjacent PLLs with different bandwidth settings to synthesize additional frequencies.\",\n      \"tradeoffs\": [\n        \"Requires careful configuration of bandwidth settings to avoid phase noise amplification\",\n        \"Limited to cascading a maximum of two PLLs\"\n      ],\n      \"domain\": \"asic_design\"\n    }\n  ],\n  \"failures\": [],\n  \"relations\": [\n    {\n      \"id\": \"rel_programmable_duty_cycle_supported_by_io_pll\",\n      \"source\": \"concept_programmable_duty_cycle\",\n      \"target\": \"concept_fixed_duty_cycle\",\n      \"relation\": \"contradicts\",\n      \"confidence\": 0.9,\n      \"reasoning\": \"Programmable duty cycle is supported by I/O PLLs but not by fPLLs, which have a fixed duty cycle.\",\n      \"context_scope\": \"ASIC Design\"\n    },\n    {\n      \"id\": \"rel_pll_cascading_requires_bandwidth_settings\",\n      \"source\": \"pattern_pll_cascading\",\n      \"target\": \"concept_bandwidth_setting\",\n      \"relation\": \"depends_on\",\n      \"confidence\": 0.95,\n      \"reasoning\": \"PLL cascading requires different bandwidth settings for source and destination PLLs to function correctly.\",\n      \"context_scope\": \"ASIC Design\"\n    },\n    {\n      \"id\": \"rel_same_bandwidth_amplifies_phase_noise\",\n      \"source\": \"concept_bandwidth_setting\",\n      \"target\": \"concept_pll_cascading\",\n      \"relation\": \"causes\",\n      \"confidence\": 0.85,\n      \"reasoning\": \"Using the same bandwidth settings for cascaded PLLs can amplify phase noise at certain frequencies.\",\n      \"context_scope\": \"ASIC Design\"\n    }\n  ]\n}",
+      "batch": {
+        "concepts": [
+          {
+            "id": "concept_programmable_duty_cycle",
+            "name": "Programmable Duty Cycle",
+            "pillar": null,
+            "domain": "asic_design",
+            "layer": "systemic",
+            "functional_role": null,
+            "aliases": [],
+            "si_unit": null,
+            "sub_type": null,
+            "description": "Feature allowing I/O PLLs to generate clock outputs with variable duty cycles."
+          },
+          {
+            "id": "concept_fixed_duty_cycle",
+            "name": "Fixed Duty Cycle",
+            "pillar": null,
+            "domain": "asic_design",
+            "layer": "systemic",
+            "functional_role": null,
+            "aliases": [],
+            "si_unit": null,
+            "sub_type": null,
+            "description": "Feature where fPLLs have a constant 50% duty cycle."
+          },
+          {
+            "id": "concept_pll_cascading",
+            "name": "PLL Cascading",
+            "pillar": null,
+            "domain": "asic_design",
+            "layer": "systemic",
+            "functional_role": null,
+            "aliases": [],
+            "si_unit": null,
+            "sub_type": null,
+            "description": "Technique of connecting multiple PLLs to synthesize more output clock frequencies."
+          },
+          {
+            "id": "concept_bandwidth_setting",
+            "name": "Bandwidth Setting",
+            "pillar": null,
+            "domain": "asic_design",
+            "layer": "systemic",
+            "functional_role": null,
+            "aliases": [],
+            "si_unit": null,
+            "sub_type": null,
+            "description": "Configuration parameter that affects the PLL's response to frequency changes and phase noise."
+          }
+        ],
+        "patterns": [
+          {
+            "id": "pattern_pll_cascading",
+            "name": "PLL Cascading Pattern",
+            "pillar": null,
+            "domain": "asic_design",
+            "layer": "systemic",
+            "functional_role": null,
+            "aliases": [],
+            "si_unit": null,
+            "problem": "Need for more output clock frequencies than a single PLL can provide.",
+            "solution": "Cascade adjacent PLLs with different bandwidth settings to synthesize additional frequencies.",
+            "tradeoffs": [
+              "Requires careful configuration of bandwidth settings to avoid phase noise amplification",
+              "Limited to cascading a maximum of two PLLs"
+            ]
+          }
+        ],
+        "failures": [],
+        "relations": [
+          {
+            "id": "rel_programmable_duty_cycle_supported_by_io_pll",
+            "source": "concept_programmable_duty_cycle",
+            "target": "concept_fixed_duty_cycle",
+            "relation": "contradicts",
+            "confidence": 0.9,
+            "reasoning": "Programmable duty cycle is supported by I/O PLLs but not by fPLLs, which have a fixed duty cycle.",
+            "context_scope": "ASIC Design",
+            "causality_type": null,
+            "bridge_tier": "same_subdomain"
+          },
+          {
+            "id": "rel_pll_cascading_requires_bandwidth_settings",
+            "source": "pattern_pll_cascading",
+            "target": "concept_bandwidth_setting",
+            "relation": "depends_on",
+            "confidence": 0.95,
+            "reasoning": "PLL cascading requires different bandwidth settings for source and destination PLLs to function correctly.",
+            "context_scope": "ASIC Design",
+            "causality_type": null,
+            "bridge_tier": "same_subdomain"
+          },
+          {
+            "id": "rel_same_bandwidth_amplifies_phase_noise",
+            "source": "concept_bandwidth_setting",
+            "target": "concept_pll_cascading",
+            "relation": "causes",
+            "confidence": 0.85,
+            "reasoning": "Using the same bandwidth settings for cascaded PLLs can amplify phase noise at certain frequencies.",
+            "context_scope": "ASIC Design",
+            "causality_type": null,
+            "bridge_tier": "same_subdomain"
+          }
+        ],
+        "metadata": {}
+      }
+    },
+    "S5_tmp411_functional": {
+      "call_s": 40.27,
+      "repair_s": 0.0,
+      "first_attempt_valid": true,
+      "repair_used": false,
+      "valid": true,
+      "error": null,
+      "counts": {
+        "concepts": 3,
+        "patterns": 0,
+        "failures": 2,
+        "relations": 3
+      },
+      "raw_response": "{\n  \"concepts\": [\n    {\n      \"id\": \"concept_sensor_fault\",\n      \"name\": \"Sensor Fault\",\n      \"layer\": \"physics\",\n      \"functional_role\": \"data_integrity\",\n      \"description\": \"A condition detected by the TMP411 when there is an incorrect diode connection or open circuit at the D+ input.\",\n      \"domain\": \"asic_design\",\n      \"aliases\": [\n        \"fault detection\",\n        \"diode fault\"\n      ]\n    },\n    {\n      \"id\": \"concept_undervoltage_lockout\",\n      \"name\": \"Undervoltage Lockout\",\n      \"layer\": \"physics\",\n      \"functional_role\": \"power\",\n      \"description\": \"A mechanism in TMP411 that disables ADC conversion when the power supply voltage is below a threshold.\",\n      \"domain\": \"asic_design\",\n      \"aliases\": [\n        \"UVLO\"\n      ]\n    },\n    {\n      \"id\": \"concept_filtering\",\n      \"name\": \"Filtering\",\n      \"layer\": \"architecture\",\n      \"functional_role\": \"data_integrity\",\n      \"description\": \"Built-in 65-kHz filter in TMP411 to minimize noise effects on temperature measurements.\",\n      \"domain\": \"asic_design\",\n      \"aliases\": [\n        \"noise reduction\"\n      ]\n    }\n  ],\n  \"patterns\": [],\n  \"failures\": [\n    {\n      \"id\": \"failure_incorrect_diode_connection\",\n      \"name\": \"Incorrect Diode Connection or Open Circuit\",\n      \"layer\": \"physics\",\n      \"functional_role\": \"data_integrity\",\n      \"symptom\": \"Fault detected at D+ input.\",\n      \"root_cause\": \"Improper diode connection or open circuit.\",\n      \"fix\": \"Ensure correct diode connection and continuity of the circuit.\",\n      \"domain\": \"asic_design\"\n    },\n    {\n      \"id\": \"failure_undervoltage\",\n      \"name\": \"Undervoltage Condition\",\n      \"layer\": \"physics\",\n      \"functional_role\": \"power\",\n      \"symptom\": \"No temperature conversion performed.\",\n      \"root_cause\": \"Power supply voltage below 2.45 V.\",\n      \"fix\": \"Ensure power supply exceeds the minimum threshold for ADC operation.\",\n      \"domain\": \"asic_design\"\n    }\n  ],\n  \"relations\": [\n    {\n      \"id\": \"rel_fault_detection_causes_failure\",\n      \"source\": \"concept_sensor_fault\",\n      \"target\": \"failure_incorrect_diode_connection\",\n      \"relation\": \"causes\",\n      \"confidence\": 0.95,\n      \"reasoning\": \"Direct detection mechanism for incorrect diode connection or open circuit.\",\n      \"context_scope\": \"ASIC Design\"\n    },\n    {\n      \"id\": \"rel_uvlo_causes_failure\",\n      \"source\": \"concept_undervoltage_lockout\",\n      \"target\": \"failure_undervoltage\",\n      \"relation\": \"causes\",\n      \"confidence\": 0.95,\n      \"reasoning\": \"Undervoltage lockout directly prevents ADC conversion when voltage is below threshold.\",\n      \"context_scope\": \"ASIC Design\"\n    },\n    {\n      \"id\": \"rel_filtering_mitigates_noise\",\n      \"source\": \"concept_filtering\",\n      \"target\": \"failure_incorrect_diode_connection\",\n      \"relation\": \"mitigates\",\n      \"confidence\": 0.85,\n      \"reasoning\": \"Built-in filter reduces noise, improving measurement accuracy.\",\n      \"context_scope\": \"ASIC Design\"\n    }\n  ]\n}",
+      "batch": {
+        "concepts": [
+          {
+            "id": "concept_sensor_fault",
+            "name": "Sensor Fault",
+            "pillar": null,
+            "domain": "asic_design",
+            "layer": "empirical",
+            "functional_role": "data_integrity",
+            "aliases": [
+              "fault detection",
+              "diode fault"
+            ],
+            "si_unit": null,
+            "sub_type": null,
+            "description": "A condition detected by the TMP411 when there is an incorrect diode connection or open circuit at the D+ input."
+          },
+          {
+            "id": "concept_undervoltage_lockout",
+            "name": "Undervoltage Lockout",
+            "pillar": null,
+            "domain": "asic_design",
+            "layer": "empirical",
+            "functional_role": "power",
+            "aliases": [
+              "UVLO"
+            ],
+            "si_unit": null,
+            "sub_type": null,
+            "description": "A mechanism in TMP411 that disables ADC conversion when the power supply voltage is below a threshold."
+          },
+          {
+            "id": "concept_filtering",
+            "name": "Filtering",
+            "pillar": null,
+            "domain": "asic_design",
+            "layer": "systemic",
+            "functional_role": "data_integrity",
+            "aliases": [
+              "noise reduction"
+            ],
+            "si_unit": null,
+            "sub_type": null,
+            "description": "Built-in 65-kHz filter in TMP411 to minimize noise effects on temperature measurements."
+          }
+        ],
+        "patterns": [],
+        "failures": [
+          {
+            "id": "failure_incorrect_diode_connection",
+            "name": "Incorrect Diode Connection or Open Circuit",
+            "pillar": null,
+            "domain": "asic_design",
+            "layer": "empirical",
+            "functional_role": "data_integrity",
+            "aliases": [],
+            "si_unit": null,
+            "symptom": "Fault detected at D+ input.",
+            "root_cause": "Improper diode connection or open circuit.",
+            "fix": "Ensure correct diode connection and continuity of the circuit."
+          },
+          {
+            "id": "failure_undervoltage",
+            "name": "Undervoltage Condition",
+            "pillar": null,
+            "domain": "asic_design",
+            "layer": "empirical",
+            "functional_role": "power",
+            "aliases": [],
+            "si_unit": null,
+            "symptom": "No temperature conversion performed.",
+            "root_cause": "Power supply voltage below 2.45 V.",
+            "fix": "Ensure power supply exceeds the minimum threshold for ADC operation."
+          }
+        ],
+        "relations": [
+          {
+            "id": "rel_fault_detection_causes_failure",
+            "source": "concept_sensor_fault",
+            "target": "failure_incorrect_diode_connection",
+            "relation": "causes",
+            "confidence": 0.95,
+            "reasoning": "Direct detection mechanism for incorrect diode connection or open circuit.",
+            "context_scope": "ASIC Design",
+            "causality_type": null,
+            "bridge_tier": "same_subdomain"
+          },
+          {
+            "id": "rel_uvlo_causes_failure",
+            "source": "concept_undervoltage_lockout",
+            "target": "failure_undervoltage",
+            "relation": "causes",
+            "confidence": 0.95,
+            "reasoning": "Undervoltage lockout directly prevents ADC conversion when voltage is below threshold.",
+            "context_scope": "ASIC Design",
+            "causality_type": null,
+            "bridge_tier": "same_subdomain"
+          },
+          {
+            "id": "rel_filtering_mitigates_noise",
+            "source": "concept_filtering",
+            "target": "failure_incorrect_diode_connection",
+            "relation": "mitigates",
+            "confidence": 0.85,
+            "reasoning": "Built-in filter reduces noise, improving measurement accuracy.",
+            "context_scope": "ASIC Design",
+            "causality_type": null,
+            "bridge_tier": "same_subdomain"
+          }
+        ],
+        "metadata": {}
+      }
+    }
+  }
+}
