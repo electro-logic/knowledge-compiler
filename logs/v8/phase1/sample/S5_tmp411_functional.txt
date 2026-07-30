@@ -1,0 +1,36 @@
+14
+TMP411
+SBOS383D – DECEMBER 2006 – REVISED DECEMBER 2016 www.ti.com
+Product Folder Links: TMP411
+Submit Documentation Feedback Copyright © 2006–2016, Texas Instruments Incorporated
+9.3.5 Sensor Fault
+The TMP411 senses a fault at the D+ input resulting from an incorrect diode connection or an open circuit. The
+detection circuitry consists of a voltage comparator that trips when the voltage at D+ exceeds (V+) − 0.6 V
+(typical). The comparator output is checked during a conversion. If a fault is detected, the last valid measured
+temperature is the temperature measurement result, the OPEN bit (Status Register, bit 2) is set high, and the
+ALERT pin asserts low if the alert function is enabled.
+The D+ and D− inputs must be connected together to prevent meaningless fault warnings when the TMP411
+remote sensor is not in use.
+9.3.6 Undervoltage Lockout
+The TMP411 senses when the power-supply voltage reaches a minimum voltage level for the ADC converter to
+function. The detection circuitry consists of a voltage comparator that enables the ADC converter after the power
+supply (V+) exceeds 2.45 V (typical). The comparator output is checked during a conversion. The TMP411 does
+not perform a temperature conversion if the power supply is not valid. The last valid measured temperature is the
+temperature measurement result.
+9.3.7 Filtering
+Remote junction temperature sensors are typically implemented in a noisy environment. Noise is often created
+by fast digital signals that corrupt measurements. The TMP411 has a built-in 65-kHz filter on the D+ and D−
+inputs to minimize the effects of noise. TI recommends placing a bypass capacitor differentially across the sensor
+inputs to protect the application against unwanted coupled signals. The value of the capacitor must be between
+100 pF and 1 nF. Some applications have better overall accuracy with additional series resistance, however, this
+increased accuracy is specific to the setup. When series resistance is added, the value must not be greater than
+3 kΩ.
+If filtering is needed, TI recommends component values of 100-pF and 50-Ω on each input. Exact values are
+specific to the application.
+space
+NOTE
+Whenever changing between standard and extended temperature ranges, be aware that
+the temperatures stored in the temperature limit registers are NOT automatically
+reformatted to correspond to the new temperature range format. These temperature limit
+values must be reprogrammed in the appropriate binary or extended binary format.
+Local and remote temperature data uses two bytes for data storage. The high byte stores the temperatu

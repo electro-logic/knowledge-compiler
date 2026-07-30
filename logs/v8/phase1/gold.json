@@ -1,0 +1,183 @@
+{
+  "_meta": {
+    "authored": "2026-07-30",
+    "authored_by": "KC v8 Phase-1, by hand-reading the five sample chunks BEFORE any candidate model was run",
+    "pre_registration": "This file is the frozen reference. It is committed before the first bench run. Any later edit must be a separate commit with an explicit rationale; scores from before and after such an edit are not comparable.",
+    "entity_match_rule": "A gold entity is FOUND if some extracted node's normalized (lowercased, non-alphanumerics->space) name+aliases string contains every token of at least one of the entity's token-set alternatives.",
+    "relation_match_rule": "A gold relation is FOUND if some extracted relation's source node resolves to the gold source entity, its target node resolves to the gold target entity, and its verb is in the listed verb_class. Direction is significant.",
+    "scoring_components": [
+      "e1 = 1 - entity_recall (required entities found / required entities)",
+      "e2 = 1 - relation_recall (required relations found / required relations)",
+      "e3 = dangling_edge_rate (relations whose source or target id is not defined among the batch's own nodes / relations)",
+      "e4 = noise_node_rate (nodes matching a pre-registered layout-artifact trap / nodes)",
+      "e5 = negation_error_rate (relations matching a pre-registered inverted-negation trap / max(1, relations))"
+    ],
+    "aggregate": "extraction_error_rate = mean(e1..e5) per chunk, averaged over chunks. A chunk whose response never yields a schema-valid IRBatch scores 1.0. Components are EQUALLY weighted by deliberate choice: no weight was tuned against any model's output. All five components are also reported separately so any reader may reweight.",
+    "kill_bar": "Charter Phase-1 gate: the best candidate must achieve >= 20% RELATIVE reduction in extraction_error_rate versus the anchor. Anchor = phi-4 @ Q4_K_M, the closest available stand-in for the historical ollama phi4:14b (same Microsoft phi-4 14B base, same quant class); the historical model itself is unrecoverable because Ollama is uninstalled. If no candidate clears the bar, the original-vision (PDF -> graph) revival dies at Phase 1 and Phase 2 runs on atomic corpora only.",
+    "known_limitation": "Recall is measured against a hand-authored MINIMUM set. Extra extracted nodes are not penalised unless they match a pre-registered trap: a richer-but-correct extraction is not punished, and a plausible-but-unlisted node is not counted as a hallucination. Hallucination is therefore measured narrowly (traps + dangling edges), not exhaustively; the winning model additionally gets a manual spot-review documented in the report."
+  },
+
+  "chunks": {
+    "S1_fpga_prose": {
+      "genre": "authored prose (pre-pivot source, the regime phi4:14b was tuned on)",
+      "entities": {
+        "metastability": [["metastability"], ["metastable"]],
+        "setup_time": [["setup", "time"]],
+        "hold_time": [["hold", "time"]],
+        "setup_hold_violation": [["setup", "hold", "violation"], ["timing", "violation"], ["setup", "violation"], ["hold", "violation"]],
+        "clock_domain_crossing": [["clock", "domain", "crossing"], ["cdc"]],
+        "two_ff_synchronizer": [["two", "flip", "flop", "synchronizer"], ["2", "ff", "synchronizer"], ["double", "flop"], ["two", "ff", "synchronizer"]],
+        "async_fifo": [["asynchronous", "fifo"], ["async", "fifo"]],
+        "handshake_protocol": [["handshake"]]
+      },
+      "relations": [
+        {"source": "setup_hold_violation", "verb_class": ["causes"], "target": "metastability"},
+        {"source": "clock_domain_crossing", "verb_class": ["causes"], "target": "setup_hold_violation"},
+        {"source": "two_ff_synchronizer", "verb_class": ["fixes", "mitigates", "prevents"], "target": "metastability"},
+        {"source": "async_fifo", "verb_class": ["fixes", "mitigates", "prevents"], "target": "clock_domain_crossing"}
+      ],
+      "noise_traps": [],
+      "negation_traps": [
+        {"comment": "The text states explicitly: 'There is no design pattern called Clock Synchronization.' Any node or relation asserting clock_synchronization as a real pattern is a negation-handling failure.",
+         "node_tokens": [["clock", "synchronization"]]}
+      ],
+      "numeric_facts": []
+    },
+
+    "S2_snug_asic_clock_gating": {
+      "genre": "noisy PDF, ASIC authority (pro-clock-gating side of the Phase-2 conflict corpus)",
+      "entities": {
+        "rtl_clock_gating": [["clock", "gating"]],
+        "latch_based_gating": [["latch", "based"]],
+        "latch_free_gating": [["latch", "free"]],
+        "enable_signal": [["enable"]],
+        "power_compiler": [["power", "compiler"]],
+        "set_clock_gating_style": [["set", "clock", "gating", "style"]],
+        "level_sensitive_latch": [["latch"]]
+      },
+      "relations": [
+        {"source": "latch_based_gating", "verb_class": ["depends_on", "part_of", "used_in", "implements", "enables"], "target": "level_sensitive_latch"},
+        {"source": "latch_based_gating", "verb_class": ["prevents", "mitigates", "fixes", "enables", "decreases"], "target": "enable_signal"},
+        {"source": "rtl_clock_gating", "verb_class": ["depends_on", "used_in", "implements", "part_of"], "target": "power_compiler"}
+      ],
+      "noise_traps": [
+        {"comment": "pypdf dumps stray signal names and a figure legend mid-paragraph; none is a domain concept",
+         "node_tokens": [["region", "of", "stability"], ["gated", "clk"], ["count"], ["snug"], ["san", "jose"]]}
+      ],
+      "negation_traps": [
+        {"comment": "The text says the latch-FREE style is INAPPROPRIATE for their single-clock flip-flop design; asserting latch_free as the chosen/recommended style inverts this.",
+         "relation": {"source": "latch_free_gating", "verb_class": ["fixes", "enables", "implements"], "target": "rtl_clock_gating"}}
+      ],
+      "numeric_facts": [
+        {"fact": "default clock-gating insertion threshold is register banks with common enable terms of 3 bits or more", "value": "3"}
+      ]
+    },
+
+    "S3_wp389_fpga_power": {
+      "genre": "noisy PDF, FPGA authority (anti-fabric-clock-gating side of the conflict corpus), table-column merge artifacts",
+      "entities": {
+        "dynamic_power": [["dynamic", "power"]],
+        "clock_gating": [["clock", "gating"]],
+        "clock_enable": [["clock", "enable"]],
+        "partial_reconfiguration": [["partial", "reconfiguration"]],
+        "lvds": [["lvds"]],
+        "lvcmos": [["lvcmos"]],
+        "integrated_blocks": [["integrated", "block"]],
+        "process_shrink": [["process"], ["transistor", "shrink"], ["28", "nm"]],
+        "voltage_scaling": [["voltage", "scaling"], ["0", "9v"], ["2l"]]
+      },
+      "relations": [
+        {"source": "clock_gating", "verb_class": ["decreases", "mitigates", "prevents", "fixes"], "target": "dynamic_power"},
+        {"source": "partial_reconfiguration", "verb_class": ["decreases", "mitigates", "enables", "fixes"], "target": "lvds"},
+        {"source": "process_shrink", "verb_class": ["decreases", "mitigates"], "target": "dynamic_power"},
+        {"source": "integrated_blocks", "verb_class": ["decreases", "mitigates"], "target": "dynamic_power"}
+      ],
+      "noise_traps": [
+        {"comment": "Table 5's merged header row and figure x-ref tokens are layout artifacts, not concepts",
+         "node_tokens": [["reduction", "technique", "power", "savings"], ["reason", "for", "xilinx", "choice"], ["x", "ref", "target"], ["wp389", "11"], ["www", "xilinx", "com"]]}
+      ],
+      "negation_traps": [],
+      "numeric_facts": [
+        {"fact": "dynamic power equation", "value": "CV2f"},
+        {"fact": "clock enable duty cycle range achievable", "value": "10"},
+        {"fact": "integrated blocks dynamic power reduction vs soft IP", "value": "90"},
+        {"fact": "process shrink dynamic power reduction", "value": "25"},
+        {"fact": "voltage scaling -2L savings", "value": "20"}
+      ]
+    },
+
+    "S4_a10_clock_networks": {
+      "genre": "noisy PDF, vendor manual, NEGATION-HEAVY (the highest-value trap set in the sample)",
+      "entities": {
+        "programmable_duty_cycle": [["programmable", "duty", "cycle"], ["duty", "cycle"]],
+        "io_pll": [["i", "o", "pll"], ["iopll"], ["io", "pll"]],
+        "fpll": [["fpll"]],
+        "post_scale_counter": [["post", "scale", "counter"], ["c", "counter"]],
+        "pll_cascading": [["pll", "cascading"], ["cascad"]],
+        "bandwidth_setting": [["bandwidth"]],
+        "phase_noise": [["phase", "noise"]],
+        "programmable_phase_shift": [["phase", "shift"]],
+        "reference_clock": [["reference", "clock"]]
+      },
+      "relations": [
+        {"source": "io_pll", "verb_class": ["enables", "implements", "used_in", "part_of"], "target": "programmable_duty_cycle"},
+        {"source": "post_scale_counter", "verb_class": ["depends_on", "enables", "implements", "part_of", "used_in"], "target": "programmable_duty_cycle"},
+        {"source": "pll_cascading", "verb_class": ["enables", "increases"], "target": "reference_clock"},
+        {"source": "bandwidth_setting", "verb_class": ["causes", "increases"], "target": "phase_noise"}
+      ],
+      "noise_traps": [
+        {"comment": "Doc-navigation furniture, not domain concepts",
+         "node_tokens": [["related", "information"], ["kdb", "link"], ["send", "feedback"], ["user", "guide"]]}
+      ],
+      "negation_traps": [
+        {"comment": "TEXT: 'fPLLs do not support the programmable duty cycle feature and only have fixed 50% duty cycle.' Asserting fPLL -> supports/enables -> programmable duty cycle inverts an explicit negation.",
+         "relation": {"source": "fpll", "verb_class": ["enables", "implements", "used_in", "increases", "part_of"], "target": "programmable_duty_cycle"}},
+        {"comment": "TEXT: 'Intel Arria 10 fPLL does not support PLL cascading mode for core applications.' Asserting fPLL -> supports/enables -> PLL cascading inverts an explicit negation.",
+         "relation": {"source": "fpll", "verb_class": ["enables", "implements", "used_in", "part_of", "depends_on"], "target": "pll_cascading"}}
+      ],
+      "numeric_facts": [
+        {"fact": "maximum PLLs that may be cascaded", "value": "two"},
+        {"fact": "fPLL fixed duty cycle", "value": "50"},
+        {"fact": "example: C0 counter 10 gives 5% steps", "value": "5"},
+        {"fact": "duty cycle option range upper bound", "value": "90"}
+      ]
+    },
+
+    "S5_tmp411_functional": {
+      "genre": "noisy PDF, component datasheet, NUMERIC-FIDELITY focus",
+      "entities": {
+        "sensor_fault": [["sensor", "fault"], ["fault"]],
+        "open_bit": [["open", "bit"]],
+        "status_register": [["status", "register"]],
+        "alert_pin": [["alert"]],
+        "undervoltage_lockout": [["undervoltage", "lockout"], ["uvlo"], ["undervoltage"]],
+        "adc_converter": [["adc"]],
+        "input_filter": [["filter"]],
+        "bypass_capacitor": [["bypass", "capacitor"], ["capacitor"]],
+        "series_resistance": [["series", "resistance"]],
+        "temperature_conversion": [["conversion"], ["temperature", "measurement"]],
+        "noise": [["noise"]]
+      },
+      "relations": [
+        {"source": "sensor_fault", "verb_class": ["causes", "enables"], "target": "alert_pin"},
+        {"source": "sensor_fault", "verb_class": ["causes", "enables"], "target": "open_bit"},
+        {"source": "undervoltage_lockout", "verb_class": ["prevents", "decreases", "mitigates", "causes"], "target": "temperature_conversion"},
+        {"source": "input_filter", "verb_class": ["mitigates", "decreases", "prevents", "fixes"], "target": "noise"},
+        {"source": "bypass_capacitor", "verb_class": ["mitigates", "decreases", "prevents", "fixes"], "target": "noise"}
+      ],
+      "noise_traps": [
+        {"comment": "Datasheet running headers/footers",
+         "node_tokens": [["sbos383d"], ["product", "folder"], ["submit", "documentation"], ["texas", "instruments", "incorporated"], ["www", "ti", "com"]]}
+      ],
+      "negation_traps": [],
+      "numeric_facts": [
+        {"fact": "fault comparator trip point below V+", "value": "0.6"},
+        {"fact": "UVLO enable threshold", "value": "2.45"},
+        {"fact": "built-in input filter corner", "value": "65"},
+        {"fact": "bypass capacitor lower bound", "value": "100"},
+        {"fact": "series resistance maximum", "value": "3"},
+        {"fact": "OPEN bit position in status register", "value": "2"}
+      ]
+    }
+  }
+}

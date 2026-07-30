@@ -1,0 +1,21 @@
+# Clock Domain Crossing (CDC)
+A Clock Domain Crossing occurs when a data signal is transferred from a system driven by one clock to a system driven by a completely different, asynchronous clock.
+
+Because the two clocks are not synchronized, it is very common for the data signal to transition exactly during the active edge of the receiving clock. Therefore, Clock Domain Crossing directly causes Setup and Hold Time violations. This leads to system failures and data loss.
+
+To clarify: There is no design pattern called "Clock Synchronization." The correct patterns for fixing CDC issues are:
+- **Two-Flip-Flop Synchronizer** (for single-bit signals)
+- **Asynchronous FIFO** (for multi-bit data buses)
+- **Handshake Protocol** (for low-bandwidth transfers without FIFOs)
+# The Two-Flip-Flop Synchronizer Pattern
+To safely pass single-bit signals between asynchronous clock domains, engineers use a design pattern known as the Two-Flip-Flop Synchronizer. 
+
+The problem is that a signal from a different clock domain might cause the first receiving flip-flop to become metastable. The solution is to chain two flip-flops together on the receiving clock domain. The first flip-flop might go metastable, but it will almost always settle to a stable state before the second clock edge hits the second flip-flop. The Two-Flip-Flop Synchronizer fixes metastability.
+
+In summary, the Two-Flip-Flop Synchronizer **fixes** Metastability caused by Clock Domain Crossing.
+# Asynchronous FIFOs
+When dealing with multi-bit data buses, a Clock Domain Crossing (CDC) causes massive data corruption if bits arrive out of sync. 
+
+To safely transfer multi-bit buses across asynchronous clocks, engineers use an Asynchronous FIFO. An Asynchronous FIFO fixes data loss during a Clock Domain Crossing. It works by storing data in memory and using Gray code read and write pointers, which are safely passed between domains using Two-Flip-Flop Synchronizers.
+
+Thus, the Asynchronous FIFO **fixes** data loss and data corruption during a Clock Domain Crossing.

@@ -1,0 +1,40 @@
+4.2.7. Programmable Duty Cycle
+The programmable duty cycle feature allows I/O PLLs to generate clock outputs with a
+variable duty cycle. This feature is only supported by the I/O PLL post-scale counters,
+C. fPLLs do not support the programmable duty cycle feature and only have fixed 50%
+duty cycle.
+The I/O PLL C counter value determines the precision of the duty cycle. The precision
+is 50% divided by the post-scale counter value. For example, if the C0 counter is 10,
+steps of 5% are possible for duty-cycle options from 5% to 90%. If the I/O PLL is in
+external feedback mode, set the duty cycle for the counter driving the fbin pin to
+50%.
+The Intel Quartus Prime software automatically adjusts the VCO frequency according
+to the required duty cycle that you enter in the IOPLL IP core parameter editor.
+Combining the programmable duty cycle with programmable phase shift allows the
+generation of precise non-overlapping clocks.
+4.2.8. PLL Cascading
+Intel Arria 10 devices support PLL-to-PLL cascading. You can only cascade a maximum
+of two PLLs. The cascaded PLLs must be adjacent PLLs. PLL cascading synthesizes
+more output clock frequencies than a single PLL.
+If you cascade PLLs in your design, the source (upstream) PLL must have a low-
+bandwidth setting and the destination (downstream) PLL must have a high-bandwidth
+setting. During cascading, the output of the source PLL serves as the reference clock
+(input) of the destination PLL. The bandwidth settings of cascaded PLLs must be
+different. If the bandwidth settings of the cascaded PLLs are the same, the cascaded
+PLLs may amplify phase noise at certain frequencies.
+Intel Arria 10 devices only support I/O-PLL-to-I/O-PLL cascading via dedicated cascade
+path for core applications. In this mode, upstream I/O PLL and downstream I/O PLL
+must be located within the same I/O column.
+Intel Arria 10 fPLL does not support PLL cascading mode for core applications.
+Related Information
+• Intel FPGA I/O Phase-Locked Loop (Intel FPGA IOPLL) IP Core User Guide
+Provides more information about I/O PLL cascading in the Intel Quartus Prime
+software.
+• Implementing PLL cascading, Intel Arria 10 Transceiver PHY User Guide
+Provides more information about fPLL cascading in the Intel Quartus Prime
+software.
+• KDB link: How do I compensate for the jitter of PLL cascading or non-dedicated
+clock path for Intel Arria 10 PLL reference clock?
+For Intel Quartus Prime version prior to 17.1, the I/O PLL and fPLL output may
+experience additional jitter. The additional jitter occurs if you source the
+reference clock from a cascaded PLL output, global 

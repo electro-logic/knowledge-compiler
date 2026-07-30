@@ -1,0 +1,55 @@
+SNUG San Jose 2000  Power Reduction Thro ugh RTL Clock Gating 5
+Enabling RTL clock gating in a design requires only two modifications to the standard synthesis 
+flow:  using the set_clock_gating_style command to select parameters for determining 
+when to use clock gating and the particular type of clock gating desired, and using the –
+gate_clock option to the elaborate command to instantiate the clock gating circuitry. 
+Example 2 shows a basic synthesis script with these changes applied. 
+ 
+set_clock_gating_style –sequential_cell latch
+-positive_edge_logic {and} –negative_edge_logic {or}
+analyze counter.v
+elaborate counter –gate_clock
+current_design counter
+/* apply necessary timing constraints */
+propagate_constraints –gate_clock
+compile
+Example 2 - Script for Basic Clock Gating 
+ 
+The set_clock_gating_style command has many options.  Perhaps the most important option is 
+the choice of latch-based or latch-free clock gating styles.  The latch-free clock gating style (see 
+Figure 3) uses a simple AND or OR gate (depending on the edge on which flip-flops are 
+triggered), and imposes a requirement on the circuit that all enable signals be held constant from 
+the active (rising) edge of the clock until the inactive (falling) edge of the clock (see Figure 4), in 
+order to avoid truncating the generated clock pulse prematurely or generating multiple clock 
+pulses where one is required.   
+ 
+ 
+Figure 3 - Latch Free Clock Gating Circuit 
+ 
+ 
+Figure 4 - Operation of Latch Free Clock Gating Circuit 
+ 
+This restriction makes the latch-free clock gating style inappropriate for our single-clock flip-flop 
+based design.  The latch-based clock gating style adds a level-sensitive latch to the design to hold 
+the enable signal from the active edge of the clock until the inactive edge of the clock, making it 
+unnecessary for the circuit to itself enforce that requirement (Figures 5).  Since the latch captures 
+the state of the enable signal and holds it until the complete clock pulse has been generated, the 
+enable signal need only be stable around the rising edge of the clock, just as in the traditional 
+ungated design style (see Figure 6).  Apart from the latch-free vs. latch-based style issue, for our 
+application, the defaults usually proved to be sufficient.  By default, Power Compiler inserts 
+clock gating circuits for banks of registers with common enable terms of 3 bits or more in width. 
+GATED_CLK
+EN
+CLK
+COUNT
+CLK
+Region of Stability
+GATED_CLK
+SNUG San Jose 2000  Power Reduction Thro ugh RTL Clock Gating 6
+ 
+ 
+Figure 5 - Latch Based Clock Gating Circuit 
+ 
+ 
+ 
+ 

@@ -1,0 +1,59 @@
+14 www.xilinx.com WP389 (v1.3) January 5, 2015
+Static, Dynamic, and I/O Power Reductions
+This principle can also apply to I/O standards, specifically when a high power 
+interface is not required 100% of the time. LVDS is a high power interface, regardless 
+of activity, due to the high DC currents required to power the interface. A customer 
+can use partial reconfiguration to change the I/O from LVDS to a low power interface, 
+such as LVCMOS, when the highest performance is not required, and then switch back 
+to LVDS when high speed transmissions are required.
+For more information about partial reconfiguration, see WP374, Partial Reconfiguration 
+of Xilinx FPGAs Using ISE Design Suite. 
+Dynamic Power Reductions
+The equation for dynamic power is α CV2f, where α is activity, C is capacitance, V is 
+voltage, and f is clock frequency. As the process nodes continually decrease, major 
+reductions in dynamic power can become challenging. All factors of dynamic power 
+have been addressed in Xilinx 28 nm devices, and a number of enhancements and new 
+features have been added to lower dynamic power. See Table 5.
+X-Ref Target - Figure 11
+Figure 11: Modifying Functionality and Reducing Size Using Partial Reconfiguration
+WP389_11_021011
+Table 5: Dynamic Power Reductions in Xilinx 28 nm Devices
+Reduction Technique Power Savings Reason for Xilinx Choice
+Smaller Process Approximate linear 
+reduction in dynamic power 
+in the core based on 
+transistor and interconnect 
+shrink
+Allows packing more 
+transistors into a given area 
+to increase density.
+On-chip Clock Gating 
+Enhancements
+Depends on clock enable 
+duty cycle (10–80% can be 
+achieved)
+Offers an excellent 
+opportunity for customers 
+and software to reduce 
+clock-tree power.
+Integrated Blocks Up to 90% reduction in 
+dynamic power compared to 
+soft-IP implementations 
+through capacitance 
+reduction by use of 
+dedicated metal connections 
+and minimum layers of logic
+Selecting a set of common 
+blocks needed by many 
+customers allows Xilinx to 
+offer better performance and 
+lower dynamic power. Also 
+see Table 3 for static power 
+benefits.
+Static, Dynamic, and I/O Power Reductions
+WP389 (v1.3) January 5, 2015 www.xilinx.com  15
+Starting with the process shrink, Xilinx 28 nm devices have over 25% reduction in 
+dynamic power by reducing the parasitic and interconnect capacitance. See Figure 12.
+Because of the headroom provided by 28 HPL and through testing during 
+manufacturing, Xilinx offers designers a choice. At the design level, the -2L (0.9V) 
+voltage scaling strategy offers an instant power savings of 20% compared to
