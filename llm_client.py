@@ -364,6 +364,26 @@ class OpenAICompatClient:
                 "Cannot reach OpenAI-compatible server at %s: %s", self.base_url, err
             )
 
+    # Permissive stand-in for OpenAI's json_object mode, used on servers that
+    # reject it. Constrains output to a JSON object without prescribing fields —
+    # the same contract Ollama's `format: "json"` provided.
+    _ANY_OBJECT_SCHEMA = {"type": "object", "additionalProperties": True}
+
+    # base_url -> True when the server has been observed to reject json_object.
+    # LM Studio (as of 0.3.x) answers 400 "'response_format.type' must be
+    # 'json_schema' or 'text'"; probing once per endpoint avoids paying for a
+    # failed request on every subsequent call.
+    _json_object_unsupported: Dict[str, bool] = {}
+
+    def _json_mode_format(self) -> Dict[str, Any]:
+        if self._json_object_unsupported.get(self.base_url):
+            return {
+                "type": "json_schema",
+                "json_schema": {"name": "kc_json", "strict": False,
+                                "schema": self._ANY_OBJECT_SCHEMA},
+            }
+        return {"type": "json_object"}
+
     def generate(
         self,
         prompt: str,
@@ -373,8 +393,9 @@ class OpenAICompatClient:
         """Sends a prompt via /v1/chat/completions and returns the response text.
 
         schema (a JSON Schema dict) uses the json_schema response_format
-        (grammar-enforced on llama.cpp-based servers); json_mode falls back
-        to the weaker json_object constraint.
+        (grammar-enforced on llama.cpp-based servers). json_mode requests the
+        weaker json_object constraint, transparently downgrading to a
+        permissive json_schema on servers that don't implement json_object.
         """
         payload: Dict[str, Any] = {
             "model": self.model,
@@ -389,7 +410,7 @@ class OpenAICompatClient:
                 "json_schema": {"name": "kc_structured", "strict": True, "schema": schema},
             }
         elif json_mode:
-            payload["response_format"] = {"type": "json_object"}
+            payload["response_format"] = self._json_mode_format()
 
         t_start = time.perf_counter()
         try:
@@ -398,6 +419,22 @@ class OpenAICompatClient:
                 json=payload,
                 timeout=self.timeout,
             )
+            if (response.status_code == 400 and json_mode and not schema
+                    and "response_format" in response.text
+                    and not self._json_object_unsupported.get(self.base_url)):
+                self._json_object_unsupported[self.base_url] = True
+                self.logger.info(
+                    "Server at %s rejects response_format=json_object; "
+                    "using a permissive json_schema for json_mode from now on.",
+                    self.base_url,
+                )
+                payload["response_format"] = self._json_mode_format()
+                t_start = time.perf_counter()
+                response = requests.post(
+                    f"{self.base_url}/v1/chat/completions",
+                    json=payload,
+                    timeout=self.timeout,
+                )
             response.raise_for_status()
             data = response.json()
 
