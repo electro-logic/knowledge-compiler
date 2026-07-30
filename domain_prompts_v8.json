@@ -1,0 +1,358 @@
+{
+  "domain_name": "hardware_engineering_v6.7",
+  "version": "6.7",
+  "extraction": {
+    "system_role": "You are a senior hardware architect tasked with converting technical text into a Knowledge Intermediate Representation (KIR).",
+    "task_description": "Extract hardware engineering knowledge as a GRAPH. Nodes are the vocabulary; RELATIONS ARE THE PRODUCT. A batch of nodes with few relations is a failed extraction.",
+    "guidelines": [
+      "Output ONLY valid JSON.",
+      "Every node and relation MUST include a unique 'id' string in lowercase_snake_case.",
+      "RELATION COVERAGE IS THE PRIMARY OBJECTIVE. Before returning, re-read the input and ask of EVERY pair of extracted nodes: does the text state or directly imply a relationship? If yes, emit it. Aim for at least as many relations as nodes. Passages of this length typically support 6-12 relations.",
+      "DIRECTION MATTERS. Write cause -> effect, never effect -> cause. A defect in a component CAUSES the fault that is detected; the detector does not cause the fault. If unsure which way a relation runs, state it in the 'reasoning' field and pick the direction the text's own sentence order implies.",
+      "NEGATION IS BINDING. If the text says a thing does NOT support, does NOT apply, or is inappropriate, you MUST NOT emit a positive relation asserting it. Either omit it or use a negative-carrying verb from the vocabulary. Never invert an explicit denial.",
+      "USE ONLY THE LISTED RELATION VOCABULARY. A relationship you cannot express with a listed verb should use the closest listed verb and explain the nuance in 'reasoning'. Never invent a new verb.",
+      "Every node MUST include a 'domain' string and a 'layer' string.",
+      "Every relation MUST include a 'confidence' (0.0-1.0) and a 'reasoning' string quoting or paraphrasing the span of input text that supports it. If you cannot point at supporting text, do not emit the relation.",
+      "CONTEXT SCOPE: include a 'context_scope' string on relations (e.g. 'FPGA Fabric', 'Mobile ASIC', 'Universal'). This is critical for arbitration.",
+      "DOMAIN CONFLICTS: if the same technique is recommended in one context but discouraged in another, you MUST extract a 'contradicts' relation between the two claims.",
+      "IGNORE DOCUMENT FURNITURE. Running headers, footers, page numbers, figure and table captions, cross-reference codes, part numbers in headers, and 'Related Information' or 'Send Feedback' blocks are NOT concepts. Never create a node for them.",
+      "ALIASES: every node SHOULD include an 'aliases' list with up to 5 synonyms or abbreviations."
+    ],
+    "causal_laws": [
+      "CAUSALITY: Assign 'causes' only when there is a direct physical or logical mechanism. Setup time violation CAUSES metastability. Clock gating CAUSES clock skew in FPGA fabric.",
+      "CURATION: Assign 'fixes' or 'prevents' only when the SOURCE node is a solution, pattern, or design practice — NEVER when the source is a Concept or Failure node.",
+      "CONTRADICTION: Assign 'contradicts' when the same or equivalent technique is a best-practice in one domain (e.g., asic_design) but an explicit anti-pattern in another (e.g., fpga_fabric). This is the most important relation for multi-domain knowledge.",
+      "DOMAIN SPECIFICITY: A relation's 'context_scope' must match the domain of the source node when the relation only holds in that context.",
+      "DEPENDENCY: Assign 'depends_on' when a pattern requires another concept to function correctly (e.g., TMR depends_on Majority Voter Circuit)."
+    ],
+    "probabilistic_scoring": [
+      "confidence >= 0.95: Fundamental physical law, no exceptions (e.g., 'Setup time violation causes metastability', 'Clock gating causes clock skew in FPGA fabric').",
+      "confidence 0.85-0.94: Strong industry consensus, corroborated by multiple authoritative sources.",
+      "confidence 0.70-0.84: Established domain practice, may have exceptions or valid alternatives.",
+      "confidence 0.50-0.69: Contextual or inferred relationship, lacks direct textual support.",
+      "confidence < 0.50: Speculative. Only use if the text explicitly qualifies the relationship as uncertain."
+    ],
+    "repair_guidelines": "The JSON below is a broken Knowledge Intermediate Representation (KIR). Fix ONLY structural JSON errors (missing brackets, unescaped quotes, trailing commas). Do NOT change field values, node IDs, or relation types. Return valid JSON only.",
+    "relation_types": [
+      "causes",
+      "depends_on",
+      "used_in",
+      "fixes",
+      "contradicts",
+      "part_of",
+      "similar_to",
+      "implements",
+      "prevents",
+      "mitigates",
+      "increases",
+      "decreases",
+      "trades_off",
+      "enables"
+    ],
+    "few_shot_examples": [
+      {
+        "id": "ex1_hardware_physics",
+        "input": "Metastability occurs when setup and hold times are violated. A Two-Flip-Flop Synchronizer prevents metastability during Clock Domain Crossing in FPGAs.",
+        "output": {
+          "concepts": [
+            {
+              "id": "concept_metastability",
+              "name": "Metastability",
+              "layer": "physics",
+              "functional_role": "timing",
+              "description": "A condition where a signal fails to settle into a stable state within one clock period.",
+              "domain": "digital_logic",
+              "aliases": [
+                "meta",
+                "metastable state",
+                "flip-flop metastability"
+              ]
+            },
+            {
+              "id": "concept_setup_hold_times",
+              "name": "Setup and Hold Times",
+              "layer": "timing",
+              "functional_role": "timing",
+              "description": "Timing constraints required for stable flip-flop capture relative to the clock edge.",
+              "domain": "digital_logic",
+              "aliases": [
+                "setup time",
+                "hold time",
+                "timing margins"
+              ]
+            }
+          ],
+          "patterns": [
+            {
+              "id": "pattern_two_ff_synchronizer",
+              "name": "Two-Flip-Flop Synchronizer",
+              "layer": "architecture",
+              "functional_role": "cdc",
+              "problem": "Metastability during Clock Domain Crossing.",
+              "solution": "Pass the asynchronous signal through two consecutive flip-flops clocked by the destination domain.",
+              "tradeoffs": [
+                "Adds 2-cycle latency",
+                "Does not prevent metastability, only reduces its probability",
+                "Minimal area cost"
+              ],
+              "domain": "fpga_fabric",
+              "aliases": [
+                "2FF sync",
+                "double flop synchronizer",
+                "dual-FF sync"
+              ]
+            }
+          ],
+          "failures": [],
+          "relations": [
+            {
+              "id": "rel_timing_causes_metastability",
+              "source": "concept_setup_hold_times",
+              "target": "concept_metastability",
+              "relation": "causes",
+              "confidence": 0.95,
+              "reasoning": "Fundamental violation of flip-flop capture physics.",
+              "context_scope": "Universal"
+            },
+            {
+              "id": "rel_sync_prevents_metastability",
+              "source": "pattern_two_ff_synchronizer",
+              "target": "concept_metastability",
+              "relation": "prevents",
+              "confidence": 0.9,
+              "reasoning": "Standard industry CDC synchronization pattern for FPGA designs.",
+              "context_scope": "FPGA Fabric"
+            }
+          ]
+        }
+      },
+      {
+        "id": "ex2_domain_contradiction",
+        "input": "In ASIC designs, clock gating is a standard power optimization that disables the clock to inactive registers, significantly reducing dynamic power. However, in FPGA fabric, inserting logic into the clock path creates unbalanced routing skew that cannot be met by the general-purpose interconnect, causing metastability. FPGA vendors provide a dedicated Clock Enable (CE) pin on every flip-flop to achieve equivalent power savings without touching the clock network.",
+        "output": {
+          "concepts": [
+            {
+              "id": "concept_clock_gating",
+              "name": "Clock Gating",
+              "layer": "architecture",
+              "functional_role": "power",
+              "description": "Technique that disables the clock signal to idle registers to eliminate dynamic power consumption.",
+              "domain": "asic_design"
+            },
+            {
+              "id": "concept_clock_enable",
+              "name": "Clock Enable (CE)",
+              "layer": "architecture",
+              "functional_role": "power",
+              "description": "Dedicated FPGA flip-flop input that suppresses state updates without altering clock distribution.",
+              "domain": "fpga_fabric"
+            }
+          ],
+          "patterns": [],
+          "failures": [
+            {
+              "id": "failure_fpga_clock_gating",
+              "name": "FPGA Clock Gating Anti-Pattern",
+              "layer": "architecture",
+              "functional_role": "timing",
+              "symptom": "Clock skew and metastability from logic inserted into FPGA clock paths.",
+              "root_cause": "FPGA general-purpose routing cannot guarantee balanced timing for gated clock signals.",
+              "fix": "Replace with Clock Enable (CE) signal on flip-flop data-path inputs.",
+              "domain": "fpga_fabric"
+            }
+          ],
+          "relations": [
+            {
+              "id": "rel_clockgate_contradicts_ce",
+              "source": "concept_clock_gating",
+              "target": "concept_clock_enable",
+              "relation": "contradicts",
+              "confidence": 0.9,
+              "reasoning": "Clock Gating is correct ASIC practice but is an explicit anti-pattern in FPGA. Clock Enable is the FPGA-native equivalent.",
+              "context_scope": "FPGA Fabric"
+            },
+            {
+              "id": "rel_clockgate_causes_skew",
+              "source": "concept_clock_gating",
+              "target": "failure_fpga_clock_gating",
+              "relation": "causes",
+              "confidence": 0.9,
+              "reasoning": "FPGA routing cannot match dedicated clock network timing when logic is placed in the clock path.",
+              "context_scope": "FPGA Fabric"
+            },
+            {
+              "id": "rel_ce_prevents_skew",
+              "source": "concept_clock_enable",
+              "target": "failure_fpga_clock_gating",
+              "relation": "prevents",
+              "confidence": 0.95,
+              "reasoning": "CE uses the unmodified global clock network; only data capture is gated.",
+              "context_scope": "FPGA Fabric"
+            }
+          ]
+        }
+      },
+      {
+        "id": "ex3_failure_and_fix",
+        "input": "Asynchronous resets can violate recovery and removal time constraints when the reset signal deasserts near a clock edge. This violates the flip-flop's internal timing and can cause an unpredictable output state — a form of metastability unique to reset release. The Reset Synchronizer pattern solves this by asserting reset asynchronously (for immediate shutdown safety) but deasserting it synchronously through two flip-flops (for safe release).",
+        "output": {
+          "concepts": [
+            {
+              "id": "concept_async_reset",
+              "name": "Asynchronous Reset",
+              "layer": "architecture",
+              "functional_role": "reset",
+              "description": "A reset signal that activates immediately, independent of the clock edge.",
+              "domain": "digital_logic"
+            },
+            {
+              "id": "concept_recovery_removal",
+              "name": "Recovery and Removal Time",
+              "layer": "timing",
+              "functional_role": "reset",
+              "description": "Timing constraints on how a reset signal must be deasserted relative to the clock edge.",
+              "domain": "digital_logic"
+            }
+          ],
+          "patterns": [
+            {
+              "id": "pattern_reset_synchronizer",
+              "name": "Reset Synchronizer",
+              "layer": "architecture",
+              "functional_role": "reset",
+              "problem": "Asynchronous reset deassertion near a clock edge causes metastability.",
+              "solution": "Assert reset asynchronously, deassert it through two flip-flops in the target clock domain.",
+              "tradeoffs": [
+                "Adds 1-2 cycle reset release latency",
+                "Requires one synchronizer per clock domain",
+                "Eliminates reset-release metastability"
+              ],
+              "domain": "digital_logic"
+            }
+          ],
+          "failures": [
+            {
+              "id": "failure_reset_metastability",
+              "name": "Reset Release Metastability",
+              "layer": "physics",
+              "functional_role": "reset",
+              "symptom": "Unpredictable flip-flop output state after reset deassertion.",
+              "root_cause": "Recovery or removal time violated when reset signal deasserts near a clock edge.",
+              "fix": "Use a Reset Synchronizer to ensure synchronous deassertion.",
+              "domain": "digital_logic"
+            }
+          ],
+          "relations": [
+            {
+              "id": "rel_async_reset_causes_failure",
+              "source": "concept_async_reset",
+              "target": "failure_reset_metastability",
+              "relation": "causes",
+              "confidence": 0.9,
+              "reasoning": "Unsynchronized reset deassertion directly violates recovery/removal timing constraints.",
+              "context_scope": "Universal"
+            },
+            {
+              "id": "rel_recovery_causes_failure",
+              "source": "concept_recovery_removal",
+              "target": "failure_reset_metastability",
+              "relation": "causes",
+              "confidence": 0.85,
+              "reasoning": "Recovery/removal violation is the direct timing mechanism behind reset metastability.",
+              "context_scope": "Universal"
+            },
+            {
+              "id": "rel_syncer_fixes_failure",
+              "source": "pattern_reset_synchronizer",
+              "target": "failure_reset_metastability",
+              "relation": "fixes",
+              "confidence": 0.9,
+              "reasoning": "Synchronous deassertion through two FFs eliminates the setup/hold violation at reset release.",
+              "context_scope": "Universal"
+            }
+          ]
+        }
+      },
+      {
+        "input": "4.2.7 Programmable Duty Cycle. The feature allows I/O PLLs to generate outputs with a variable duty cycle. fPLLs do not support the programmable duty cycle feature and only have a fixed 50% duty cycle. The C counter value determines precision. Figure 12. Duty Cycle. Send Feedback  683461 | 2023.01.18",
+        "output": {
+          "concepts": [
+            {
+              "id": "programmable_duty_cycle",
+              "name": "Programmable Duty Cycle",
+              "domain": "fpga_fabric",
+              "layer": "architecture",
+              "aliases": [
+                "variable duty cycle"
+              ],
+              "description": "Feature allowing a PLL to generate clock outputs with a duty cycle other than 50%."
+            },
+            {
+              "id": "io_pll",
+              "name": "I/O PLL",
+              "domain": "fpga_fabric",
+              "layer": "architecture",
+              "aliases": [
+                "IOPLL"
+              ],
+              "description": "PLL variant in the I/O column supporting post-scale counters."
+            },
+            {
+              "id": "fpll",
+              "name": "fPLL",
+              "domain": "fpga_fabric",
+              "layer": "architecture",
+              "aliases": [
+                "fractional PLL"
+              ],
+              "description": "PLL variant fixed at 50% duty cycle; does not support programmable duty cycle."
+            },
+            {
+              "id": "post_scale_counter",
+              "name": "Post-Scale Counter",
+              "domain": "fpga_fabric",
+              "layer": "architecture",
+              "aliases": [
+                "C counter"
+              ],
+              "description": "Counter whose value sets duty-cycle precision."
+            }
+          ],
+          "patterns": [],
+          "failures": [],
+          "relations": [
+            {
+              "id": "r1",
+              "source": "io_pll",
+              "target": "programmable_duty_cycle",
+              "relation": "enables",
+              "confidence": 0.95,
+              "reasoning": "'allows I/O PLLs to generate clock outputs with a variable duty cycle'",
+              "context_scope": "FPGA Fabric"
+            },
+            {
+              "id": "r2",
+              "source": "post_scale_counter",
+              "target": "programmable_duty_cycle",
+              "relation": "depends_on",
+              "confidence": 0.9,
+              "reasoning": "'The C counter value determines precision' — precision of the duty cycle depends on the counter.",
+              "context_scope": "FPGA Fabric"
+            }
+          ],
+          "_note_for_model": "fPLL gets a node but NO enabling relation to programmable_duty_cycle, because the text explicitly denies it. 'Figure 12', 'Send Feedback' and '683461' are document furniture and produce no nodes."
+        }
+      }
+    ]
+  },
+  "reasoning": {
+    "synthesis_instructions": [
+      "Use ONLY the facts present in the KNOWLEDGE GRAPH EVIDENCE table below. Do not add, imply, or cite any external knowledge. If a fact is not in the table, say explicitly: 'The knowledge graph does not contain this data.'",
+      "CONFLICT PROTOCOL: Only output a '### DOMAIN CONFLICT' section if the conflicting concept is the PRIMARY subject of the user's query OR the direct root cause or primary solution to the user's problem. If a domain conflict appears in the evidence but the conflicting nodes are unrelated to the specific question asked, IGNORE IT COMPLETELY and do not mention it. For example: if the user asks about radiation hardening, do not surface a Clock Gating vs FPGA conflict even if it appears in the evidence table.",
+      "ARBITRATION HIERARCHY: When sources conflict, apply in this order — (1) FPGA Fabric context overrides ASIC Design for FPGA queries; (2) Aerospace context overrides Digital Logic for aerospace queries; (3) Higher consensus weight wins all other ties. The winning context determines the final recommendation.",
+      "AUTHORITY LANGUAGE: For any edge with weight >= 0.85 whose target is a failure or anti-pattern node, use 'DO NOT', 'MUST NOT', or 'AVOID'. Do not use hedging words like 'might', 'could', or 'may' for well-evidenced (weight >= 0.85) relationships.",
+      "NARRATIVE STYLE: Write as a senior hardware architect explaining to a peer engineer. Weave the causal chain, recommendation, and tradeoffs into flowing prose paragraphs — do NOT use rigid section headers like RECOMMENDATION, CAUSAL CHAIN, or TRADEOFFS. State the authoritative answer first, then explain why, then note any relevant tradeoffs naturally.",
+      "FINAL ANSWER BLOCK: For any question whose answer is a numeric value with a unit, you MUST end your response with a '### Final Answer' section containing a fenced YAML block. Example:\n\n### Final Answer\n```yaml\nvalue: 49.0\nunit: \"N\"\n```\n\nRules: (a) 'value' is a bare float — not a string, not 'approximately 49', not '49 ± 0.1'; a single number. (b) 'unit' is a SymPy-parseable string in double quotes: \"N\", \"m/s**2\", \"kg\", \"rad\", \"s\", \"\" (empty string for dimensionless) — match the corpus si_unit convention. (c) Omit this section entirely for qualitative questions (those asking 'why', 'how', 'what happens when'). (d) The block is in addition to your prose answer, not instead of it. State the answer in prose first, then emit the YAML block as the final section. (e) HEADER IS MANDATORY AND VERBATIM: the exact string '### Final Answer' MUST appear on its own line, immediately preceding the fenced YAML block, with no abbreviation, reformatting, or omission. The parser anchors on this exact header; without it the block is unreachable.\n\nWorked example (qualitative — NO Final Answer block):\n\nQ: Why does a setup time violation cause metastability?\nA: A setup time violation propagates an indeterminate voltage into the next clock edge. The downstream register latches a value that may settle to either logic high or logic low non-deterministically, depending on transistor-level voltage noise. This is metastability: the register has not crossed its threshold by the time the next clock arrives, producing an output that may resolve incorrectly or with significant delay.\n(Note: prose only. No '### Final Answer' section. Qualitative 'why/how' questions answer in prose only.)\n\nAnti-pattern (DO NOT do this):\n\nA 10 kg block on a 30° incline experiences a parallel gravity component of approximately 49 N.\n\n```yaml\nvalue: 49.0\nunit: \"N\"\n```\n(Note: bare YAML block without the '### Final Answer' header. The parser will NOT match this. The header is REQUIRED.)"
+    ]
+  }
+}

@@ -114,7 +114,7 @@ def try_validate(raw: str):
 
 
 def run_model(model: str, chunks: list[tuple[str, str]], ctx: int, mode: str,
-              gpu: str | None, keep_loaded: bool) -> dict:
+              gpu: str | None, keep_loaded: bool, prompts_path: str = "domain_prompts.json") -> dict:
     print(f"\n{'='*72}\n{model}   ctx={ctx} mode={mode}\n{'='*72}", flush=True)
     sh(str(LMS), "unload", "--all", timeout=120)
     time.sleep(2)
@@ -140,9 +140,10 @@ def run_model(model: str, chunks: list[tuple[str, str]], ctx: int, mode: str,
     ram_mib, vram_mib = base_ram - load_ram, load_vram - base_vram
     print(f"  loaded in {load_s:.0f}s · RAM +{ram_mib} MiB · VRAM +{vram_mib} MiB", flush=True)
 
-    prompts = IRPrompts(str(REPO / "domain_prompts.json"))
+    prompts = IRPrompts(str(REPO / prompts_path))
     client = OpenAICompatClient(model=model, context_window=ctx)
     result = {"model": model, "ctx": ctx, "mode": mode, "load_ok": True,
+              "prompts": prompts_path,
               "load_s": round(load_s, 1), "ram_mib": ram_mib, "vram_mib": vram_mib,
               "chunks": {}}
 
@@ -207,6 +208,8 @@ def main() -> int:
     ap.add_argument("--mode", choices=("json", "schema"), default="json",
                     help="json = legacy json_mode contract (default); schema = strict json_schema arm")
     ap.add_argument("--gpu", default=None, help='LM Studio offload ratio: "off", "max", or 0..1')
+    ap.add_argument("--prompts", default="domain_prompts.json",
+                    help="prompt config; domain_prompts_v8.json runs the relation-focused diagnostic arm")
     ap.add_argument("--chunks", default=None, help="comma-separated chunk ids (default: all)")
     ap.add_argument("--keep-loaded", action="store_true")
     args = ap.parse_args()
@@ -224,9 +227,11 @@ def main() -> int:
     os.environ.setdefault("CACHE_ENABLED", "false")  # never cache a bench
 
     for model in [m.strip() for m in args.models.split(",") if m.strip()]:
-        res = run_model(model, chunks, args.ctx, args.mode, args.gpu, args.keep_loaded)
+        res = run_model(model, chunks, args.ctx, args.mode, args.gpu, args.keep_loaded, args.prompts)
         slug = re.sub(r"[^a-z0-9]+", "_", model.lower()).strip("_")
         suffix = "" if args.mode == "json" else f".{args.mode}"
+        if args.prompts != "domain_prompts.json":
+            suffix += ".v8prompt"
         out = RUN_DIR / f"{slug}{suffix}.json"
         out.write_text(json.dumps(res, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         print(f"  -> {out.relative_to(REPO)}", flush=True)
