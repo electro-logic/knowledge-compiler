@@ -100,7 +100,7 @@ def score_chunk(batch: dict | None, gold: dict) -> dict:
     found_r, missed_r = [], []
     for gr in gold["relations"]:
         src_alts, tgt_alts = gold["entities"][gr["source"]], gold["entities"][gr["target"]]
-        verbs = set(gr["verb_class"])
+        verbs = {norm(v) for v in gr["verb_class"]}
         hit = any(
             norm(r.get("relation", "")) in verbs
             and resolve(r.get("source", ""), src_alts)
@@ -128,7 +128,7 @@ def score_chunk(batch: dict | None, gold: dict) -> dict:
         if "relation" in trap:
             t = trap["relation"]
             src_alts, tgt_alts = gold["entities"][t["source"]], gold["entities"][t["target"]]
-            verbs = set(t["verb_class"])
+            verbs = {norm(v) for v in t["verb_class"]}
             for r in rels:
                 if (norm(r.get("relation", "")) in verbs
                         and resolve(r.get("source", ""), src_alts)
