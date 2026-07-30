@@ -62,7 +62,7 @@
       ],
       "noise_traps": [
         {"comment": "pypdf dumps stray signal names and a figure legend mid-paragraph; none is a domain concept",
-         "node_tokens": [["region", "of", "stability"], ["gated", "clk"], ["count"], ["snug"], ["san", "jose"]]}
+         "node_tokens": [["region", "of", "stability"], ["gated", "clk"], ["snug"], ["san", "jose"]]}
       ],
       "negation_traps": [
         {"comment": "The text says the latch-FREE style is INAPPROPRIATE for their single-clock flip-flop design; asserting latch_free as the chosen/recommended style inverts this.",

@@ -40,10 +40,24 @@ def words(text: str) -> set:
     return set(norm(text).split())
 
 
+def token_in(tok: str, w: set) -> bool:
+    """Word-level match with a prefix allowance for morphological variants.
+
+    Exact match, or either side is a prefix of the other when the shorter form is
+    >= 4 characters. This is what makes gold token 'violation' match a model's
+    'Violations' and 'cascad' match 'cascading'/'cascaded'. The >= 4 floor keeps
+    short tokens strict, so 'c' (the post-scale C counter) cannot match 'clock'.
+    """
+    if tok in w:
+        return True
+    return any((len(tok) >= 4 and word.startswith(tok)) or (len(word) >= 4 and tok.startswith(word))
+               for word in w)
+
+
 def matches_alts(text: str, alternatives: list) -> bool:
-    """True if every token of at least one alternative appears as a word in text."""
+    """True if every token of at least one alternative matches a word in text."""
     w = words(text)
-    return any(all(tok in w for tok in alt) for alt in alternatives)
+    return any(all(token_in(tok, w) for tok in alt) for alt in alternatives)
 
 
 def node_text(node: dict) -> str:
