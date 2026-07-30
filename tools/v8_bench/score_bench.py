@@ -164,9 +164,12 @@ def main() -> int:
     rows = []
     for path in sorted(Path(args.runs).glob("*.json")):
         run = json.loads(path.read_text())
+        prompts = run.get("prompts", "domain_prompts.json")
+        prompt_tag = "legacy" if prompts == "domain_prompts.json" else "v8"
         if not run.get("load_ok", False):
             rows.append({"model": run["model"], "mode": run.get("mode", "json"),
-                         "load_ok": False, "error": run.get("load_error", "")[:120]})
+                         "prompt": prompt_tag, "load_ok": False,
+                         "error": run.get("load_error", "")[:120]})
             continue
         per_chunk, times = {}, []
         for cid, gspec in gold.items():
@@ -183,7 +186,8 @@ def main() -> int:
         n = len(per_chunk)
         agg = {k: sum(c[k] for c in per_chunk.values()) / n for k in ("e1", "e2", "e3", "e4", "e5", "error")}
         rows.append({
-            "model": run["model"], "mode": run.get("mode", "json"), "load_ok": True,
+            "model": run["model"], "mode": run.get("mode", "json"),
+            "prompt": prompt_tag, "load_ok": True,
             "ram_mib": run.get("ram_mib"), "vram_mib": run.get("vram_mib"),
             "valid_chunks": sum(1 for c in per_chunk.values() if c["valid"]),
             "first_pass_valid": sum(1 for c in per_chunk.values() if c["first_attempt_valid"]),
@@ -196,16 +200,17 @@ def main() -> int:
 
     ok = [r for r in rows if r.get("load_ok")]
     ok.sort(key=lambda r: r["error"])
-    anchor = next((r for r in ok if r["model"] == args.anchor and r["mode"] == "json"), None)
+    anchor = next((r for r in ok if r["model"] == args.anchor
+                   and r["mode"] == "json" and r["prompt"] == "legacy"), None)
 
-    print(f"\n{'model':34s} {'mode':7s} {'valid':>6s} {'1st':>4s} {'err':>6s} "
+    print(f"\n{'model':30s} {'mode':7s} {'prompt':7s} {'valid':>6s} {'1st':>4s} {'err':>6s} "
           f"{'e1ent':>6s} {'e2rel':>6s} {'e3dng':>6s} {'e4noi':>6s} {'e5neg':>6s} {'s/chunk':>8s} {'VRAM':>7s}")
-    print("-" * 118)
+    print("-" * 126)
     for r in ok:
         rel = ""
         if anchor and r is not anchor and anchor["error"] > 0:
             rel = f"  ({(anchor['error'] - r['error']) / anchor['error'] * 100:+.0f}% vs anchor)"
-        print(f"{r['model'][:33]:34s} {r['mode']:7s} {r['valid_chunks']}/{r['chunks']:<4d} "
+        print(f"{r['model'][:29]:30s} {r['mode']:7s} {r['prompt']:7s} {r['valid_chunks']}/{r['chunks']:<4d} "
               f"{r['first_pass_valid']:>4d} {r['error']:6.3f} {r['e1']:6.3f} {r['e2']:6.3f} "
               f"{r['e3']:6.3f} {r['e4']:6.3f} {r['e5']:6.3f} {r['avg_s']:8.1f} "
               f"{(r['vram_mib'] or 0):6d}M{rel}")
@@ -214,14 +219,22 @@ def main() -> int:
             print(f"{r['model'][:33]:34s} {'LOAD FAILED':>20s}  {r['error']}")
 
     if anchor:
-        print(f"\nanchor = {anchor['model']} (error {anchor['error']:.3f}); "
+        print(f"\nanchor = {anchor['model']} [legacy prompt, json mode] (error {anchor['error']:.3f}); "
               f"kill bar = error <= {anchor['error'] * 0.8:.3f} (>=20% relative reduction)")
-        best = next((r for r in ok if r is not anchor), None)
+        preregistered = [r for r in ok if r["mode"] == "json" and r["prompt"] == "legacy"]
+        best = next((r for r in preregistered if r is not anchor), None)
         if best:
             cut = (anchor["error"] - best["error"]) / anchor["error"] * 100
             verdict = "CLEARS" if cut >= 20 else "MISSES"
-            print(f"best challenger = {best['model']} (error {best['error']:.3f}) "
-                  f"-> {cut:+.1f}% : {verdict} the bar")
+            print(f"best challenger (pre-registered arm) = {best['model']} "
+                  f"(error {best['error']:.3f}) -> {cut:+.1f}% : {verdict} the bar")
+        diagnostics = [r for r in ok if not (r["mode"] == "json" and r["prompt"] == "legacy")]
+        if diagnostics:
+            print("\ndiagnostic arms (reported separately; cannot move the verdict):")
+            for r in sorted(diagnostics, key=lambda x: x["error"]):
+                d = (anchor["error"] - r["error"]) / anchor["error"] * 100
+                print(f"  {r['model'][:29]:30s} mode={r['mode']:7s} prompt={r['prompt']:7s} "
+                      f"err={r['error']:.3f} e2rel={r['e2']:.3f}  ({d:+.1f}% vs anchor)")
     return 0
 
 
