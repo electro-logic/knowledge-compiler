@@ -692,6 +692,22 @@ Place documents in your dataset directory. Supported formats:
 
 ---
 
+## 🔗 Related work
+
+A short survey in December 2026 placed KC among existing projects. The full list, with stars, licenses and the method, is in [`docs/RELATED_WORK.md`](docs/RELATED_WORK.md).
+
+- **The core mechanics are mainstream.** LLM graph extraction and graph + vector retrieval are well served by [Microsoft GraphRAG](https://github.com/microsoft/graphrag), [LightRAG](https://github.com/HKUDS/LightRAG) and the graph features of [LlamaIndex](https://github.com/run-llama/llama_index) and [LangChain](https://github.com/langchain-ai/langchain). KC's hybrid result agrees with them.
+- **Conflict handling is where the big projects are only starting.**
+  - [Graphiti](https://github.com/getzep/graphiti) settles conflicting facts by time: newer facts invalidate older ones.
+  - [cognee](https://github.com/topoteretes/cognee) is adding contradiction detection at ingestion.
+  - KC was designed to settle them by context and by consensus across sources.
+- **Many small projects** explore hybrid GraphRAG, contradiction detection and "compiling" notes into a wiki. Most are recent experiments with few users; half of the 26 found have no stars.
+- **Not found in the survey:** typed edges carrying both a context scope and a multi-source consensus weight, and a published result in which the graph alone loses to RAG while the graph on top of RAG wins. Four searches can't prove absence.
+
+**If the work continues,** the practical route is a conflict and consensus layer on top of LightRAG or Graphiti, tested on the conflicting-sources corpus that never ran ([`docs/v8/CLOSING.md`](docs/v8/CLOSING.md)), not a new engine.
+
+---
+
 ## 📚 Documentation
 
 | Document | Contents |
@@ -705,6 +721,7 @@ Place documents in your dataset directory. Supported formats:
 | [`docs/v8/CLOSING.md`](docs/v8/CLOSING.md) | Why the project closed, and the one experiment worth running first |
 | [`docs/REBUILD_SPEC.md`](docs/REBUILD_SPEC.md) | What the project established, and a specification for rebuilding it |
 | [`docs/FUTURE_IDEAS.md`](docs/FUTURE_IDEAS.md) | Untested directions: an executable formula layer, a physics formula graph, products |
+| [`docs/RELATED_WORK.md`](docs/RELATED_WORK.md) | Survey of similar projects (December 2026) and where KC stands among them |
 | [`docs/CHANGELOG.md`](docs/CHANGELOG.md) | Technical changelog (developer-facing) |
 
 ---
