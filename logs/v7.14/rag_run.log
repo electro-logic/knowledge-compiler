@@ -1,0 +1,12 @@
+10:17:45 INFO RAGAblation: Loading questions from dataset_v7/_meta/questions_v7_14_cross_pillar.md
+10:17:45 INFO RAGAblation: Running 4 questions (top_k=10)
+10:17:45 INFO RAGAblation.index: RAG-baseline index ready: 152 points for 152 atomic files.
+10:17:45 INFO RAGAblation: [1/4] Q1: A flip-flop fabricated on a 7nm FinFET process is operated at near-threshold vol
+10:18:19 INFO RAGAblation:   → 33.4s (retrieval 1.0s, gen 32.4s)  scoring_method=yaml_block  pass=False
+10:18:19 INFO RAGAblation: [2/4] Q2: Identify the quantum-mechanical phenomenon that fundamentally limits how thin th
+10:18:43 INFO RAGAblation:   → 24.4s (retrieval 1.0s, gen 23.4s)  scoring_method=none  pass=None
+10:18:43 INFO RAGAblation: [3/4] Q3: The flip-flop's regenerative loop dynamics near the metastable equilibrium can b
+10:19:13 INFO RAGAblation:   → 30.0s (retrieval 0.0s, gen 29.9s)  scoring_method=none  pass=None
+10:19:13 INFO RAGAblation: [4/4] Q4: Michaelis-Menten enzyme kinetics under substrate-saturation conditions exhibits 
+10:19:46 INFO RAGAblation:   → 33.0s (retrieval 0.0s, gen 33.0s)  scoring_method=none  pass=None
+10:19:46 INFO RAGAblation: Wrote logs/v7.14/rag.json (4 questions).
