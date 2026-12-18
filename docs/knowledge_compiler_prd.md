@@ -1,5 +1,9 @@
 # Knowledge Compiler — Product Requirements Document
 
+> **Status (December 2026):** the project is closed. This PRD is the v7.13 design record; the [README](../README.MD#project-status-closed) has what the validation runs found.
+>
+> **Models (December 2026).** Model names in this document (`phi4:14b`, `deepseek-r1:14b`, `mxbai-embed-large` on Ollama) are the v7 setup it was written for. The code now runs on any OpenAI-compatible server (LM Studio by default) or the Anthropic API, and each role's model comes from `KC_EXTRACTION_MODEL`, `KC_REASONER_MODEL` and `KC_EMBEDDING_MODEL`; see [getting_started.md](getting_started.md). The roles and the pipeline are unchanged.
+
 **Version:** v7.13 (Cross-pillar corpus expansion — quantum physics, nanoelectronics, biochemistry)
 **Status:** Living document. Updated at the end of each phase.
 **Hardware envelope:** RTX 3060 12GB VRAM baseline.
@@ -409,7 +413,7 @@ Edit `domain_prompts.json`. Prompts version SHA changes automatically. All cache
 
 ### 11.1 Swapping the LLM Backend
 
-`LLMClient` is a Protocol. `OllamaClient` and `OpenAIClient` are reference implementations. Adding a new backend (Anthropic API, vLLM, etc.) requires implementing `generate(prompt, **params) → str` and adding it to the `get_llm()` factory.
+`LLMClient` is a Protocol. `OllamaClient` and `OpenAIClient` are reference implementations; `OpenAICompatClient` (LM Studio and other OpenAI-compatible servers) and `AnthropicClient` were added in December 2026. Adding a new backend (Anthropic API, vLLM, etc.) requires implementing `generate(prompt, **params) → str` and adding it to the `get_llm()` factory.
 
 ### 11.2 Adding a New Domain
 

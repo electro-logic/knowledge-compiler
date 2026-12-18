@@ -5,6 +5,38 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [Unreleased] — 2026-12-18
+
+### Port to Ubuntu 26.04 / Python 3.14 / LM Studio, hosted extractors, extractor re-evaluation
+
+The pipeline is unchanged; this release makes it run on current tools.
+
+#### Added
+- **OpenAI-compatible LLM and embedding clients** (`OpenAICompatClient`, `OpenAICompatEmbeddingModel`) for LM Studio and other OpenAI-compatible servers, carried over from `v8-experiment`.
+  - `KC_LLM_PROVIDER` selects the backend.
+  - `KC_EXTRACTION_MODEL`, `KC_REASONER_MODEL` and `KC_EMBEDDING_MODEL` set the defaults that `main.py`, the web UI, the benchmark and the RAG baseline read.
+  - `lmstudio.env` sets everything in one line.
+- **Parallel glossary extraction:** `KC_TERM_WORKERS` sends several terms at once through a thread-safe LLM cache. Results keep their glossary order. With 2 LM Studio slots it was 1.65× faster.
+- **Hosted APIs:**
+  - `KC_LLM_API_KEY_FILE` sends a bearer key read from a file, for example for DeepSeek;
+  - `KC_EMBED_PROVIDER` / `KC_EMBED_BASE_URL` keep embeddings local;
+  - `AnthropicClient` uses the official SDK with prompt caching;
+  - `tools/claude_batch.py` runs extraction through the Message Batches API at half price, after a worst-case budget check.
+- **`KC_LLM_REASONING_EFFORT`:** Gemma 4 needs `none`, or it spends the whole budget thinking.
+- **Embedder guard:** the embedding client raises an error when the server answers with a different model than requested. LM Studio does that silently.
+- `logs/extractor-eval-2026-12/`: seven extractors compared on the geometry glossary, with a blind per-relation review and the scripts that produced it.
+
+#### Fixed
+- Parallel requests now each fall back to `json_schema` when a server rejects `response_format=json_object`. Before, only the first did.
+- HTTP errors from OpenAI-compatible servers include the server's reason.
+- The startup model check now sends the API key.
+
+#### Changed
+- `requirements.txt` rebuilt for Python 3.14. Added `openai`, `anthropic`, `pyyaml`, `jsonschema`, `sympy` and `pytest`.
+- README, getting started, development, architecture glossary, PRD and performance notes updated for the new setup. The v7 model names remain where they describe the v7 runs.
+
+---
+
 ## [7.13] — 2026-05-13
 
 ### Cross-pillar corpus expansion + ingestion-loop optimizations

@@ -196,3 +196,10 @@ Two more rounds ran after this case study was written. Both followed the auditor
 **Closing (2026-07-31).** The project was parked when the operator's priorities moved elsewhere, not because something broke. The v8 work sits on the unmerged `v8-experiment` branch, and [`docs/v8/CLOSING.md`](v8/CLOSING.md) is the pointer to it. Where the graph was tested, on clean authored corpora, it tied or lost to RAG. Where it was meant to win, on conflicting sources, it was never tested. The cheapest next step is already written down: a ~25-minute prompt-arm run asking whether the relation collapse is a model limit or an artifact of a prompt that taught "three nodes per sentence".
 
 The methodology finding stands. Pre-registered bars from v7.13 onward produced the project's most useful results, including a near-miss that was reported as a miss rather than rescued.
+
+**Revisit (2026-12-18).** The code was ported to the current toolchain (Ubuntu 26.04, Python 3.14, LM Studio) without changing the pipeline. Seven extractors were then compared on one clean glossary, against the relations hand-written in its atomic files and in a blind per-relation review:
+- **phi-4, the v7 extractor:** produced 6 relations, none of which matched the hand-written ones, even with full prompts.
+- **Gemma 4 12B and Qwen4-35B (local):** rated 62% and 70% correct.
+- **DeepSeek Flash ($0.03), Claude Sonnet 5.5 and Fable 5.2:** rated 89-94% correct.
+
+On clean text, the relation collapse that ended v8 looks like a limit of phi-4, the model v7 and v8 used, not of the approach. That was one glossary, not the noisy PDFs where v8 failed. The graph-vs-RAG question was not re-run, and it remains open. ([`logs/extractor-eval-2026-12/`](../logs/extractor-eval-2026-12/round1-5sets/README.md))

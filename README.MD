@@ -75,7 +75,7 @@ Each source file compiles to a `.kir.json` artifact whose filename encodes the f
 - **Cold rebuild** (no artifacts): ~10 min.
 - **Warm rebuild** (all fresh): < 30 s.
 - **Single-file change**: ≈ LLM extraction time for that file only.
-- **Single-term glossary edit** (v7.13): ≈ ~3-5 sec via the per-term cache that hashes each `**Term**: ...` line independently. Adding one entry to a 30-term glossary no longer triggers re-extraction of all 30 terms. See [`docs/performances.md`](docs/performances.md#1-glossary-cache-is-whole-file-not-per-term-fixed-in-v713).
+- **Single-term glossary edit** (v7.13): ≈ ~3-5 sec via the per-term cache that hashes each `**Term**: ...` line independently. Adding one entry to a 30-term glossary no longer triggers re-extraction of all 30 terms. See [`docs/performances.md`](docs/performances.md#1-glossary-cache-is-whole-file-not-per-term---fixed-in-v713).
 
 ### 6. Atomic Markdown Ingestion (v7.2+)
 YAML-frontmatter `.md` files bypass the LLM entirely for deterministic, curated knowledge injection — no GPU required, no prompt sensitivity, recompile-immune. As of v7.5 every node carries a hierarchical string `node_id` (`{pillar}.{sub}[.{specialty}].{seq}`, e.g. `01.01.02.0413`) that encodes its taxonomic position and is validated by the linter against the directory layout.
@@ -153,10 +153,10 @@ Install [LM Studio](https://lmstudio.ai/), then:
 lms get google/gemma-4-12b-qat
 lms get mixedbread-ai/mxbai-embed-large-v1
 lms server start --port 1234
-lms load google/gemma-4-12b-qat --identifier gemma-4-12b-qat --context-length 12288 --parallel 2 -y
+lms load google/gemma-4-12b-qat --identifier gemma-4-12b-qat --context-length 24576 --parallel 2 -y
 lms load text-embedding-mxbai-embed-large-v1 -y
 ```
-`--context-length` is one pool **shared** by all `--parallel` slots, and each extraction prompt needs about 5k tokens, so size it at about 6k per slot. With 2 slots and `KC_TERM_WORKERS=2` (set in `lmstudio.env`), glossary extraction runs about 1.65× faster than serial. On an NVIDIA card, select a CUDA engine (`lms runtime ls`, then `lms runtime select <llama.cpp …cuda… engine>`); on an RTX 3060 it extracted about 15% faster than the default Vulkan engine. LM Studio updates can reset that choice and stop the server. With Vulkan on a 12 GB card, 4 slots ran out of VRAM next to Gemma 12B; with CUDA they loaded but weren't benchmarked. To use another chat model, load it with a different `--identifier` and set `KC_EXTRACTION_MODEL` / `KC_REASONER_MODEL` to match.
+`--context-length` is one pool **shared** by all `--parallel` slots. An extraction prompt carries the vocabulary of every glossary in the build: about 4k tokens for one folder, about 11.3k for the whole of `dataset_v7`. So allow about 12k per slot. (KC's own `--ctx` flag does not size anything on this path; it only labels the logs.) With 2 slots and `KC_TERM_WORKERS=2` (set in `lmstudio.env`), glossary extraction runs about 1.65× faster than serial. On an NVIDIA card, select a CUDA engine (`lms runtime ls`, then `lms runtime select <llama.cpp …cuda… engine>`); on an RTX 3060 it extracted about 15% faster than the default Vulkan engine. LM Studio updates can reset that choice and stop the server. With Vulkan on a 12 GB card, 4 slots ran out of VRAM next to Gemma 12B; with CUDA they loaded but weren't benchmarked. To use another chat model, load it with a different `--identifier` and set `KC_EXTRACTION_MODEL` / `KC_REASONER_MODEL` to match.
 
 ### 3. Point the pipeline at LM Studio
 ```bash
@@ -215,7 +215,8 @@ Build options:
   --cleanup            Merge duplicate nodes and remove self-loops
   --resolve-synonyms   Merge near-duplicate nodes via vector similarity
   --workers N          Parallel ingestion workers (default: 1)
-  --ctx N              LLM context window for extraction/synthesis (default: 6144)
+  --ctx N              LLM context window for extraction/synthesis (default: 6144). Ollama only;
+                       with LM Studio the window is set by `lms load --context-length`
   --analysis-ctx N     LLM context window for entity / functional-role analysis only (default: 512)
 
 Model options:

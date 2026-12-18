@@ -1,28 +1,56 @@
-# Knowledge Compiler: Getting Started Guide (v7.13)
+# Knowledge Compiler: Getting Started Guide (v7.13 code, December 2026 setup)
+
+> The project is closed (see the [README](../README.MD#project-status-closed)). This guide covers running the v7.13 code as it stands. The original v7 setup used Ollama with `phi4:14b` and `deepseek-r1:14b`; the code still supports it, as described at the end of Installation.
 
 ## Prerequisites
 
-- **Hardware:** NVIDIA RTX 3060 12GB (baseline) or equivalent. Embedding and extraction run on GPU via Ollama.
-- **Software:** Python 3.10+. IBM Docling requires `libmagic` and `Tesseract` for layout-aware PDF OCR.
-- **Runtime:** [Ollama](https://ollama.com/) must be running locally before any `main.py` invocation.
+- **Hardware:** tested on an NVIDIA RTX 3060 12 GB with 60 GB of RAM. Any GPU that fits a ~7 GB chat model works; extraction can also run on a hosted API.
+- **Software:** tested on Ubuntu 26.04 with Python 3.14. IBM Docling, used only for PDFs, needs `libmagic` and `Tesseract`.
+- **Runtime:** an OpenAI-compatible LLM server, by default [LM Studio](https://lmstudio.ai/) on `localhost:1234`, running before any `main.py` invocation.
 
 ---
 
 ## Installation
 
 ```bash
-# 1. Create virtual environment
-python3 -m venv .venv && source .venv/bin/activate
-pip install --upgrade pip
-pip install -r requirements.txt
+# 1. Create a virtual environment
+uv venv --python 3.14 .venv && source .venv/bin/activate
+uv pip install -r requirements.txt
 
-# 2. Pull models
-ollama pull phi4:14b           # Extraction + entity/role analysis
-ollama pull deepseek-r1:14b    # Deep synthesis reasoning
-ollama pull mxbai-embed-large  # Semantic embeddings
+# 2. Download and load the models in LM Studio
+lms get google/gemma-4-12b-qat
+lms get mixedbread-ai/mxbai-embed-large-v1
+lms server start --port 1234
+lms load google/gemma-4-12b-qat --identifier gemma-4-12b-qat --context-length 24576 --parallel 2 -y
+lms load text-embedding-mxbai-embed-large-v1 -y
+
+# 3. Point the pipeline at LM Studio (run in every new shell)
+source lmstudio.env
 ```
 
-> **Note:** `nomic-embed-text` is no longer used. The embedding model is `mxbai-embed-large`.
+`lmstudio.env` sets the provider, the server URL, the model names, `KC_LLM_REASONING_EFFORT=none` and `KC_TERM_WORKERS=2`. The [README Quick Start](../README.MD#-quick-start) explains each setting:
+- how to size the context per slot;
+- how to select a CUDA engine;
+- why Gemma 4's thinking must be off.
+
+**Other models and servers.** Every model name comes from an environment variable, and `--model` / `--reasoner` / `--embedding` override them per run:
+
+| variable | default (if unset) | what it selects |
+|---|---|---|
+| `KC_LLM_PROVIDER` | `ollama` | `lmstudio`, `openai-compat`, `ollama`, `openai` or `anthropic` |
+| `KC_LLM_BASE_URL` | per provider | server URL; also accepts a hosted API such as `https://api.deepseek.com` |
+| `KC_LLM_API_KEY_FILE` | – | a file holding a bearer key for a hosted API; the key never goes in the environment |
+| `KC_EXTRACTION_MODEL` | `phi4:14b` | extraction and query analysis |
+| `KC_REASONER_MODEL` | `deepseek-r1:14b` | answer synthesis |
+| `KC_EMBEDDING_MODEL` | `mxbai-embed-large` | embeddings |
+| `KC_EMBED_PROVIDER`, `KC_EMBED_BASE_URL` | the LLM's | keep embeddings local while the LLM is hosted |
+| `KC_TERM_WORKERS` | `1` | glossary terms extracted in parallel; match the server's slots |
+| `KC_LLM_REASONING_EFFORT` | – | sent as `reasoning_effort` (Gemma 4 needs `none`) |
+| `KC_LLM_MAX_TOKENS` | – | output cap per call |
+
+The defaults are the original v7 Ollama models, so with `KC_LLM_PROVIDER` unset the v7 setup still works: run `ollama serve` and pull `phi4:14b`, `deepseek-r1:14b` and `mxbai-embed-large`.
+
+**Which extraction model?** A December 2026 comparison on one glossary is in [`logs/extractor-eval-2026-12/`](../logs/extractor-eval-2026-12/round1-5sets/README.md). DeepSeek Flash through its API rated 90% correct for $0.03, against 62% for local Gemma 4 12B. Claude models can extract at half price through Message Batches with [`tools/claude_batch.py`](../tools/claude_batch.py).
 
 ---
 
@@ -109,7 +137,7 @@ python main.py --path ./dataset_v7 --clean --densify
 python main.py --path ./dataset_v7 --densify --workers 4
 ```
 
-Use `--workers N` with caution: each worker occupies a slice of GPU VRAM. On an RTX 3060 12GB, `--workers 2` is a safe maximum with `phi4:14b`.
+`--workers N` processes several source files at once. Glossary extraction has its own setting, `KC_TERM_WORKERS`, which sends that many glossary terms to the server at once. Either only helps if the server has as many parallel slots (`lms load --parallel N`) and enough context for all of them. With LM Studio, 2 slots made glossary extraction about 1.65× faster on an RTX 3060.
 
 ---
 
@@ -166,13 +194,15 @@ Build options:
   --cleanup            Merge duplicate nodes and remove self-loops
   --resolve-synonyms   Merge near-duplicate nodes via vector similarity
   --workers N          Parallel ingestion workers (default: 1)
-  --ctx N              LLM context window size in tokens for extraction/synthesis (default: 6144)
-  --analysis-ctx N     LLM context window for entity/role analysis only (default: 512)
+  --ctx N              LLM context window size in tokens for extraction/synthesis (default: 6144).
+                       Ollama only; LM Studio uses `lms load --context-length`
+  --analysis-ctx N     LLM context window for entity/role analysis only (default: 512, Ollama only)
 
-Model options:
-  --model MODEL        Extraction + analysis model (default: phi4:14b)
-  --reasoner MODEL     Deep synthesis model (default: deepseek-r1:14b)
-  --embedding MODEL    Embedding model (default: mxbai-embed-large)
+Model options (defaults come from the KC_* variables above):
+  --model MODEL        Extraction + analysis model (default: $KC_EXTRACTION_MODEL, else phi4:14b)
+  --reasoner MODEL     Deep synthesis model (default: $KC_REASONER_MODEL, else deepseek-r1:14b)
+  --embedding MODEL    Embedding model (default: $KC_EMBEDDING_MODEL, else mxbai-embed-large)
+  --db DIR             Data directory for the graph, vectors, artifacts and logs (default: ./data)
 
 Query options:
   --query "QUESTION"   Run a single query and exit
@@ -270,7 +300,7 @@ python tools/cache_admin.py --recompile dataset_v7
 python tools/cache_admin.py --stats
 
 # Invalidate cached responses for a specific model
-python tools/cache_admin.py --invalidate-model phi4:14b
+python tools/cache_admin.py --invalidate-model gemma-4-12b-qat
 ```
 
 ---
@@ -279,7 +309,11 @@ python tools/cache_admin.py --invalidate-model phi4:14b
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| `Connection refused` on startup | Ollama not running | Run `ollama serve` in a separate terminal |
+| `Connection refused` on startup | LLM server not running (LM Studio updates can stop it) | `lms server start --port 1234`, then `lms ps` to check the models are loaded |
+| Extraction returns empty answers, `finish_reason=length` | Gemma 4 is thinking and spends the whole budget | `source lmstudio.env` (sets `KC_LLM_REASONING_EFFORT=none`) |
+| `RuntimeError` naming two different embedding models | LM Studio answered with another embedder than `KC_EMBEDDING_MODEL` | Load the requested embedder; `lms ps` shows what is loaded |
+| `lms load` fails with `failed to allocate` / out of memory | Model plus context does not fit next to other GPU programs | Lower `--context-length` or `--parallel`, or load with `--gpu 0.85` to put some layers on the CPU |
+| Extraction much slower than expected | LM Studio is using a Vulkan or CPU engine | `lms runtime ls`, then `lms runtime select` a CUDA engine |
 | `Context Critical (>95%)` warning | Chunk too dense for `--ctx` | Increase `--ctx` (e.g., `--ctx 8192`) or reduce chunk size |
 | All queries return "Insufficient verified knowledge" | Empty or failed build | Run `python main.py --path ./dataset_v7 --densify` and check extraction logs in `./data/llm_logs/` |
 | Graph shows only isolated nodes | Build ran without `--densify` | Re-run with `--densify` flag |

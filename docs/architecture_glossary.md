@@ -1,5 +1,7 @@
 # Architecture Glossary (v7.13)
 
+> **Models (December 2026).** Model names in this document (`phi4:14b`, `deepseek-r1:14b`, `mxbai-embed-large` on Ollama) are the v7 setup it was written for. The code now runs on any OpenAI-compatible server (LM Studio by default) or the Anthropic API, and each role's model comes from `KC_EXTRACTION_MODEL`, `KC_REASONER_MODEL` and `KC_EMBEDDING_MODEL`; see [getting_started.md](getting_started.md). The roles and the pipeline are unchanged.
+
 ---
 
 ## 1. Knowledge Representation
@@ -150,7 +152,7 @@ The synthesis LLM is required to append a `### Provenance Trace` Markdown table 
 | Synthesis | `deepseek-r1:14b` | Deep reasoning over evidence matrix |
 | Embeddings | `mxbai-embed-large` | Semantic vector generation (GPU batch via Qdrant) |
 
-Using `phi4:14b` for analysis saves ~4 minutes per 13-question batch by avoiding `<think>` token overhead on simple JSON tasks that do not require chain-of-thought.
+In v7, using `phi4:14b` for analysis saved ~4 minutes per 13-question batch by avoiding `<think>` token overhead on simple JSON tasks that do not require chain-of-thought.
 
 ---
 

@@ -6,6 +6,10 @@ cache + GPU residency check). The remaining items are documented for future
 work; this document records what was observed so future readers can pick the
 highest-value targets without re-doing the investigation.
 
+> **December 2026:** measurements on the current LM Studio setup are in
+> [December 2026 measurements](#december-2026-measurements-lm-studio-rtx-3060-12-gb).
+> Everything else below describes the v7.13 code with Ollama and `phi4:14b`.
+
 > **v7.13 status update (end of day, 2026-05-13)**: items #1 (glossary cache
 > invalidation) and #2 (Phi4 CPU-offload visibility) are now addressed. See
 > `docs/CHANGELOG.md` §"Added — ingestion optimizations". Items #3-#5 remain
@@ -211,7 +215,41 @@ work if the corpus grows past ~500 atomics.
   ```bash
   curl -s http://localhost:11434/api/ps | jq '.models[] | {name, size_vram, size, on_gpu_pct: (.size_vram / .size * 100)}'
   ```
-  Look for `on_gpu_pct: 100`.
+  Look for `on_gpu_pct: 100`. (Ollama only. With LM Studio, `lms ps` and
+  `nvidia-smi` show the same: a model that does not fit refuses to load
+  instead of silently spilling to the CPU.)
+
+---
+
+## December 2026 measurements (LM Studio, RTX 3060 12 GB)
+
+Measured on the geometry and topology glossary (28 terms), with a cold
+cache. The times cover the extraction calls only.
+
+| setup | extraction time |
+|---|---|
+| Gemma 4 12B QAT, Vulkan engine, 1 request at a time | 308 s |
+| same, Vulkan, 2 slots + `KC_TERM_WORKERS=2` | 187 s |
+| same, CUDA 13 engine, 1 at a time | 266 s |
+| same, CUDA 13, 2 slots | 152 s |
+| DeepSeek Flash (hosted API), 4 workers | ~4 min, 13 queries included; $0.03 |
+
+- **Parallel slots** help the most. LM Studio's `--context-length` is one
+  pool shared by every slot, so size it at about 12k tokens per slot:
+  full-corpus extraction prompts are about 11.3k tokens.
+- **Engine:** the CUDA build of llama.cpp was 14-19% faster than Vulkan.
+  Updating LM Studio can reset the selected engine to a CPU or Vulkan
+  build.
+- **Gemma 4 reasoning:** with its default reasoning on, Gemma 4 spends the
+  whole output budget thinking and returns nothing. `lmstudio.env` turns
+  it off.
+- **Full cold build of `dataset_v7`** with Gemma 4, one request at a time:
+  about 42 minutes, and all 13 bundled questions were answered (7-11 s
+  each). It produced 256 nodes against 464 in the archived v7 graph; the
+  difference has not been explained.
+- **phi-4 today:** it no longer fits fully on a 12 GB card next to a
+  desktop session's GPU use (about 1.7 GB). Loaded with `--gpu 0.85` it
+  ran at about 13 tokens/s and extracted the glossary in 487 s.
 
 ---
 
