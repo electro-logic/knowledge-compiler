@@ -50,7 +50,7 @@ These worked, or are cheap and sound:
 
 ## 4. What to do differently
 
-1. **Retrieval: RAG first, graph second.** Retrieve source passages by embedding, as RAG does, then expand with graph neighbours and typed edges, conflicts first. Don't make the graph walk responsible for finding the starting point. A first version of this hybrid is in `tools/hybrid_rag_graph.py` on the `hybrid-rag-graph` branch; its results are in §8.
+1. **Retrieval: RAG first, graph second.** Retrieve source passages by embedding, as RAG does, then expand with graph neighbours and typed edges, conflicts first. Don't make the graph walk responsible for finding the starting point. A first version of this hybrid is `tools/hybrid_rag_graph.py`; its results are in §8.
 2. **Provenance that is enforced, not requested.**
    - Every evidence item gets an id.
    - The answer must cite ids per claim.
@@ -115,4 +115,5 @@ What it means for a rebuild:
 - **The graph is useful as an addition to retrieval, not as a replacement.** Both extra hybrid wins came from the graph: a linked file retrieval had missed, and typed edges. But 2 of 41 is within noise.
 - **Graph-only answers fail with an instruction-following model.** Edges without definitions don't carry enough content. With Gemma, which obeys "use only the evidence", graph mode lost 21 questions RAG answered. Its earlier ties with RAG depended on a model that ignored the rule.
 - **Cross-pillar chains are still not solved** by any mode. They need the computation to carry across steps, which is the case for the executable layer in [FUTURE_IDEAS.md](FUTURE_IDEAS.md).
-- **The qualitative half is unscored.** A blind review with two judges from different model families is the next measurement.
+- **The qualitative half agrees.** The 46 unscored answers were reviewed blind by four judges from four model families: DeepSeek-V4.1-Flash-1214, Fable 5.2, Gemini 4 Argon and Grok 4.7. All four ranked hybrid > RAG > graph alone, with means of 2.74–2.93, 2.65–2.87 and 1.04–1.15. Per question, the hybrid was better on 10 and worse on 2 (p = 0.039). Across both halves, it beat RAG on 12 questions and lost 2 (p = 0.013).
+- **So the graph's measured value so far is a small, consistent gain as an addition to retrieval.** It is not yet the decisive advantage the conflict test in §7 asks for.

@@ -1,0 +1,232 @@
+{
+ "analytic_geometry/ANA-Q3": {
+  "A": "hybrid",
+  "B": "graph",
+  "C": "rag"
+ },
+ "analytic_geometry/ANA-Q5": {
+  "A": "graph",
+  "B": "rag",
+  "C": "hybrid"
+ },
+ "analytic_geometry/Q6": {
+  "A": "rag",
+  "B": "hybrid",
+  "C": "graph"
+ },
+ "complex_analysis/CPLX-Q3": {
+  "A": "graph",
+  "B": "hybrid",
+  "C": "rag"
+ },
+ "complex_analysis/Q8": {
+  "A": "graph",
+  "B": "hybrid",
+  "C": "rag"
+ },
+ "complex_analysis/Q9": {
+  "A": "graph",
+  "B": "rag",
+  "C": "hybrid"
+ },
+ "cross_pillar/Q2": {
+  "A": "rag",
+  "B": "hybrid",
+  "C": "graph"
+ },
+ "cross_pillar/Q3": {
+  "A": "hybrid",
+  "B": "rag",
+  "C": "graph"
+ },
+ "fpga/TOPIC1-Q1": {
+  "A": "graph",
+  "B": "rag",
+  "C": "hybrid"
+ },
+ "fpga/TOPIC1-Q2": {
+  "A": "graph",
+  "B": "hybrid",
+  "C": "rag"
+ },
+ "fpga/TOPIC2-Q1": {
+  "A": "hybrid",
+  "B": "rag",
+  "C": "graph"
+ },
+ "fpga/TOPIC2-Q2": {
+  "A": "hybrid",
+  "B": "graph",
+  "C": "rag"
+ },
+ "fpga/TOPIC3-Q1": {
+  "A": "rag",
+  "B": "hybrid",
+  "C": "graph"
+ },
+ "fpga/TOPIC3-Q2": {
+  "A": "rag",
+  "B": "graph",
+  "C": "hybrid"
+ },
+ "fpga/TOPIC4-Q1": {
+  "A": "rag",
+  "B": "graph",
+  "C": "hybrid"
+ },
+ "fpga/TOPIC5-Q1": {
+  "A": "graph",
+  "B": "hybrid",
+  "C": "rag"
+ },
+ "fpga/TOPIC5-Q2": {
+  "A": "rag",
+  "B": "hybrid",
+  "C": "graph"
+ },
+ "fpga/TOPIC6-Q1": {
+  "A": "graph",
+  "B": "hybrid",
+  "C": "rag"
+ },
+ "fpga/TOPIC6-Q2": {
+  "A": "hybrid",
+  "B": "graph",
+  "C": "rag"
+ },
+ "fpga/TOPIC7-Q1": {
+  "A": "hybrid",
+  "B": "graph",
+  "C": "rag"
+ },
+ "fpga/TOPIC8-Q1": {
+  "A": "hybrid",
+  "B": "rag",
+  "C": "graph"
+ },
+ "fpga/TOPIC9-Q1": {
+  "A": "hybrid",
+  "B": "graph",
+  "C": "rag"
+ },
+ "fpga/TOPIC10-Q1": {
+  "A": "rag",
+  "B": "graph",
+  "C": "hybrid"
+ },
+ "geometry_and_topology/GEO-Q1": {
+  "A": "rag",
+  "B": "graph",
+  "C": "hybrid"
+ },
+ "geometry_and_topology/GEO-Q2": {
+  "A": "rag",
+  "B": "graph",
+  "C": "hybrid"
+ },
+ "geometry_and_topology/GEO-Q5": {
+  "A": "hybrid",
+  "B": "rag",
+  "C": "graph"
+ },
+ "geometry_and_topology/CON-Q1": {
+  "A": "rag",
+  "B": "graph",
+  "C": "hybrid"
+ },
+ "geometry_and_topology/CON-Q2": {
+  "A": "hybrid",
+  "B": "rag",
+  "C": "graph"
+ },
+ "geometry_and_topology/CON-Q3": {
+  "A": "rag",
+  "B": "graph",
+  "C": "hybrid"
+ },
+ "geometry_and_topology/SUP-Q1": {
+  "A": "graph",
+  "B": "rag",
+  "C": "hybrid"
+ },
+ "linear_algebra/VEC-Q3": {
+  "A": "rag",
+  "B": "hybrid",
+  "C": "graph"
+ },
+ "linear_algebra/VEC-Q4": {
+  "A": "hybrid",
+  "B": "rag",
+  "C": "graph"
+ },
+ "linear_algebra/VEC-Q5": {
+  "A": "graph",
+  "B": "rag",
+  "C": "hybrid"
+ },
+ "linear_algebra/VEC-Q6": {
+  "A": "hybrid",
+  "B": "graph",
+  "C": "rag"
+ },
+ "linear_algebra/VEC-Q7": {
+  "A": "rag",
+  "B": "graph",
+  "C": "hybrid"
+ },
+ "linear_algebra/VEC-Q8": {
+  "A": "rag",
+  "B": "hybrid",
+  "C": "graph"
+ },
+ "linear_algebra/Q9": {
+  "A": "graph",
+  "B": "rag",
+  "C": "hybrid"
+ },
+ "linear_algebra/VEC-Q14": {
+  "A": "hybrid",
+  "B": "graph",
+  "C": "rag"
+ },
+ "linear_algebra/Q16": {
+  "A": "graph",
+  "B": "rag",
+  "C": "hybrid"
+ },
+ "linear_algebra/Q20": {
+  "A": "rag",
+  "B": "graph",
+  "C": "hybrid"
+ },
+ "linear_algebra/Q34": {
+  "A": "hybrid",
+  "B": "rag",
+  "C": "graph"
+ },
+ "mechanics/MECH-Q1": {
+  "A": "hybrid",
+  "B": "graph",
+  "C": "rag"
+ },
+ "mechanics/MECH-Q2": {
+  "A": "graph",
+  "B": "hybrid",
+  "C": "rag"
+ },
+ "mechanics/MECH-Q3": {
+  "A": "hybrid",
+  "B": "rag",
+  "C": "graph"
+ },
+ "mechanics/MECH-Q4": {
+  "A": "graph",
+  "B": "hybrid",
+  "C": "rag"
+ },
+ "mechanics/MECH-Q5": {
+  "A": "graph",
+  "B": "hybrid",
+  "C": "rag"
+ }
+}

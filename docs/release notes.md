@@ -2,6 +2,41 @@
 
 ---
 
+# v7.15 — December 2026 Revisit
+
+**Release Date:** 18 December 2026
+**Theme:** make the closed project runnable on current tools, re-measure it, and test one new idea: using the graph *on top of* RAG instead of instead of it.
+
+## What's in the box
+
+- **Runs on current tools.**
+  - The setup is Ubuntu 26.04, Python 3.14 and LM Studio, configured with one `source lmstudio.env`. The Ollama setup still works.
+  - Hosted extractors are supported: DeepSeek-V4.1-Flash-1214 and other OpenAI-compatible APIs, and Claude, including the batch API at half price.
+  - Glossary extraction runs in parallel, about 1.65× faster with 2 LM Studio slots.
+- **No-LLM quick start.** The [`dataset-v7-compiled`](https://github.com/electro-logic/knowledge-compiler/releases/tag/dataset-v7-compiled) release holds all 163 compiled artifacts. Unzip it into `data/`, and a build only links: 143 s including the 13 bundled questions.
+- **Extractor evaluation.** Seven extractors were compared on one glossary. DeepSeek-V4.1-Flash-1214 was rated 90% correct for $0.03; phi-4, the v7 extractor, recovered none of the hand-written relations. See `logs/extractor-eval-2026-12/`.
+- **RAG + graph hybrid** (`tools/hybrid_rag_graph.py`), compared with RAG and graph mode on 87 questions:
+
+  | mode | scored (41) | blind review, mean 0–3 (DeepSeek / Fable / Gemini / Grok) |
+  |---|---|---|
+  | graph alone | 15 | 1.15 / 1.07 / 1.11 / 1.04 |
+  | RAG | 36 | 2.87 / 2.80 / 2.87 / 2.65 |
+  | **hybrid** | **38** | **2.93 / 2.87 / 2.91 / 2.74** |
+
+  Per question, the hybrid beat RAG on 12 and lost 2 (p = 0.013). The gain is small and consistent; graph-only answers collapse with a model that obeys "use only the evidence". See `logs/hybrid-eval-2026-12/`.
+- **Docs.**
+  - The README explains the concepts in seven questions, with diagrams, real file excerpts and a FAQ.
+  - `docs/REBUILD_SPEC.md` records the lessons and a plan for a rebuild.
+  - `docs/FUTURE_IDEAS.md` covers an executable formula layer, a physics formula graph and product directions.
+- **Corrections.** Two features the docs described never worked as built:
+  - the build-time ontology validator, which hasn't been called since v6.3;
+  - the per-claim provenance trace, which was never built.
+
+  Both are now documented as such.
+- **License:** MIT.
+
+---
+
 # v7.13 — Cross-Pillar Corpus Expansion
 
 **Release Date:** May 2026

@@ -1,0 +1,50 @@
+## judge: deepseek  (46 questions rated)
+  graph   mean 1.15/3   score 3:  1  score 0:  8   declines: 17
+  rag     mean 2.87/3   score 3: 40  score 0:  0   declines: 0
+  hybrid  mean 2.93/3   score 3: 44  score 0:  0   declines: 0
+  best answer: {'tie': 31, 'hybrid': 12, 'rag': 3}
+    analytic_geometry        graph 0.67   rag 3.00   hybrid 3.00
+    complex_analysis         graph 1.33   rag 3.00   hybrid 3.00
+    cross_pillar             graph 1.00   rag 3.00   hybrid 3.00
+    fpga                     graph 1.20   rag 2.73   hybrid 2.93
+    geometry_and_topology    graph 1.14   rag 2.86   hybrid 3.00
+    linear_algebra           graph 1.00   rag 2.91   hybrid 2.82
+    mechanics                graph 1.60   rag 3.00   hybrid 3.00
+## judge: fable  (46 questions rated)
+  graph   mean 1.07/3   score 3:  2  score 0:  9   declines: 18
+  rag     mean 2.80/3   score 3: 37  score 0:  0   declines: 0
+  hybrid  mean 2.87/3   score 3: 41  score 0:  0   declines: 0
+  best answer: {'tie': 28, 'hybrid': 13, 'rag': 5}
+    analytic_geometry        graph 0.33   rag 3.00   hybrid 3.00
+    complex_analysis         graph 1.00   rag 2.67   hybrid 3.00
+    cross_pillar             graph 0.50   rag 3.00   hybrid 3.00
+    fpga                     graph 1.07   rag 2.60   hybrid 2.73
+    geometry_and_topology    graph 1.14   rag 2.86   hybrid 3.00
+    linear_algebra           graph 1.00   rag 2.91   hybrid 2.82
+    mechanics                graph 1.80   rag 3.00   hybrid 3.00
+## judge: or_gemini  (46 questions rated)
+  graph   mean 1.11/3   score 3:  4  score 0: 12   declines: 17
+  rag     mean 2.87/3   score 3: 41  score 0:  0   declines: 0
+  hybrid  mean 2.91/3   score 3: 43  score 0:  0   declines: 0
+  best answer: {'tie': 35, 'hybrid': 8, 'rag': 3}
+    analytic_geometry        graph 0.67   rag 3.00   hybrid 3.00
+    complex_analysis         graph 1.00   rag 2.67   hybrid 3.00
+    cross_pillar             graph 0.50   rag 3.00   hybrid 3.00
+    fpga                     graph 1.20   rag 2.73   hybrid 2.87
+    geometry_and_topology    graph 0.86   rag 2.86   hybrid 2.86
+    linear_algebra           graph 0.91   rag 3.00   hybrid 2.91
+    mechanics                graph 2.20   rag 3.00   hybrid 3.00
+## judge: or_grok  (46 questions rated)
+  graph   mean 1.04/3   score 3:  3  score 0: 12   declines: 17
+  rag     mean 2.65/3   score 3: 33  score 0:  0   declines: 0
+  hybrid  mean 2.74/3   score 3: 37  score 0:  0   declines: 0
+  best answer: {'tie': 26, 'hybrid': 15, 'rag': 4, 'graph': 1}
+    analytic_geometry        graph 0.33   rag 3.00   hybrid 3.00
+    complex_analysis         graph 1.00   rag 2.67   hybrid 3.00
+    cross_pillar             graph 0.00   rag 2.00   hybrid 2.00
+    fpga                     graph 1.13   rag 2.20   hybrid 2.53
+    geometry_and_topology    graph 1.14   rag 2.86   hybrid 3.00
+    linear_algebra           graph 0.82   rag 3.00   hybrid 2.73
+    mechanics                graph 2.00   rag 3.00   hybrid 3.00
+
+all judges within 1 point of each other on 135/138 answer ratings
