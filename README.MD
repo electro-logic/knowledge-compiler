@@ -321,6 +321,105 @@ data/                            everything generated (--db changes the location
 
 ---
 
+## 🔌 A practical FPGA example
+
+This is a real question from the December 2026 evaluation, answered by Gemma 4 12B in three modes and rated blind by four judges. Every excerpt below is copied from the run's logs in [`logs/hybrid-eval-2026-12/`](logs/hybrid-eval-2026-12/README.md), shortened only where marked.
+
+**The question** (FPGA benchmark, TOPIC3-Q2):
+
+> A designer needs to safely transfer a 32-bit counter value from a 100MHz write clock domain to a 75MHz read clock domain. What is the correct implementation approach, and what encoding technique makes it safe?
+
+### 1. What the knowledge base holds
+
+The relevant knowledge is a curated atomic file, [`03.01.01.0106_asynchronous_fifo.md`](dataset_v7/03_applied_sciences/01_computer_engineering/01_digital_logic/03.01.01.0106_asynchronous_fifo.md). Its frontmatter is shortened here:
+
+```yaml
+name: Asynchronous FIFO
+node_type: pattern
+domain: fpga_fabric
+functional_role: cdc
+sources:
+  - type: primary
+    citation: "Cummings, C.E. (2002) Simulation and Synthesis Techniques for Asynchronous FIFO Design. SNUG San Jose 2002."
+relations:
+  - target_node_id: "03.01.01.0130"        # Multi-Bit CDC Corruption
+    relation: fixes
+    confidence: 0.98
+    reasoning: "The Asynchronous FIFO keeps write and read pointers in their respective clock domains,
+                crossing only Gray-coded pointer values through synchronizers; ..."
+    context_scope: Multi-Bit CDC
+  - target_node_id: "03.01.01.0107"        # Gray Code
+    relation: depends_on
+    confidence: 0.97
+    reasoning: "The Asynchronous FIFO requires Gray-code-encoded pointers for its full and empty flag generation. ..."
+    context_scope: FIFO Pointer Crossing
+```
+
+### 2. What each mode gave the model
+
+| mode | context |
+|---|---|
+| **RAG** | the 10 most similar atomic files: Asynchronous FIFO, Multi-Bit CDC Corruption, Gray Code, Clock Domain Crossing, Two-FF Synchronizer, and 5 more |
+| **Hybrid** | the same 10 files, plus 30 typed edges around them, plus 3 linked files that retrieval missed: Metastability, Handshake Protocol and Block RAM |
+| **Graph alone** | no files; only an evidence table of edges from a graph walk |
+
+Part of the hybrid's graph block, exactly as the model received it (long lines cut at "…"):
+
+```text
+=== KNOWLEDGE GRAPH LINKS ===
+- Clock Gating --contradicts--> Clock Enable (w=0.95) [FPGA Fabric] — Clock gating manipulates the physical clock tree …
+- Asynchronous FIFO --fixes--> Multi-Bit CDC Corruption (w=0.98) [Multi-Bit CDC] — The Asynchronous FIFO keeps write and
+  read pointers in their respective clock domains, crossing only Gray-coded pointer values through synchronizers; …
+- Asynchronous FIFO --depends_on--> Gray Code (w=0.97) [FIFO Pointer Crossing] — The Asynchronous FIFO requires
+  Gray-code-encoded pointers for its full and empty flag generation. …
+- Gray Code --prevents--> Multi-Bit CDC Corruption (w=0.81) [Universal] — Gray Code ensures that only one bit changes at a time …
+- Asynchronous FIFO --utilizes--> Dual-Port Memory (w=0.81) [FPGA Fabric] — Dual-port memory is used to store data …
+  … (30 edges in all)
+```
+
+### 3. The answers
+
+**RAG**, the key sentence:
+
+> ... the correct implementation approach ... is to use an **Asynchronous FIFO** ... The encoding technique that makes this transfer safe is **Gray code encoding**. By converting the counter values to Gray code before they are passed through the synchronizers, the design ensures that only one bit changes per increment.
+
+**Hybrid**, the key sentence:
+
+> ... is an **Asynchronous FIFO** ... In an Asynchronous FIFO, the pointers are converted to Gray code before being passed through the synchronizers. Gray code is a binary encoding where consecutive values differ by exactly one bit.
+
+**Graph alone** reached the right pattern, but with an irrelevant justification:
+
+> ... you should implement an Asynchronous FIFO. This approach is necessary because the scenario involves a Clock Domain Crossing (CDC), and the AXI Bus architecture specifically depends on CDC ...
+
+### 4. How the judges rated them (0–3, blind)
+
+| judge | graph alone | RAG | hybrid |
+|---|---|---|---|
+| DeepSeek-V4.1-Flash-1214 | 2 | 3 | 3 |
+| Claude Fable 5.2 | 2 | 2 | 3 |
+| Gemini 4 Argon | 2 | 2 | 3 |
+| Grok 4.7 | 2 | 1 | 3 |
+
+Their notes name the difference. RAG "conflates direct Gray-code counter synchronization with async FIFO pointer synchronization" (Gemini). It "mislabels direct Gray sync as a FIFO" (Grok). The hybrid "clearly explains async FIFO usage and how Gray code protects the FIFO pointers" (Gemini). Graph alone got the right idea, but each judge flagged its "irrelevant AXI" claim.
+
+### 5. What this example shows, and what it doesn't
+
+- **Both RAG and hybrid named the right pattern.** The graph's contribution was precision, not discovery.
+  - What crosses the clock domains in an async FIFO is the Gray-coded **pointers**, not the data.
+  - A Gray-coded counter can be synchronized directly, but that is a different technique from a FIFO.
+  - Both points are stated in the edge reasons the hybrid received. The model's answer can't prove it used them, but the wording matches.
+- **The `contradicts` edge (clock gating vs clock enable) was not relevant here,** and the answer correctly ignored it.
+- **It is one question.** Across all 46 qualitative questions, the hybrid beat RAG on 10 and lost 2 ([results](logs/hybrid-eval-2026-12/README.md)).
+
+**To reproduce it**, see the run script in [`logs/hybrid-eval-2026-12/scripts/`](logs/hybrid-eval-2026-12/scripts/run_all.sh). It needs LM Studio and the graph built from the `dataset-v7-compiled` release:
+
+```bash
+python tools/hybrid_rag_graph.py --mode hybrid --graph-db data/knowledge_compiler.db \
+    --questions dataset_v7/_meta/questions_fpga.md --output out/fpga.json
+```
+
+---
+
 ## ❓ FAQ
 
 **How is the LLM kept from answering from its own knowledge instead of the files?**
