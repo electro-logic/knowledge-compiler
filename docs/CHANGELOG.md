@@ -24,12 +24,14 @@ The pipeline is unchanged; this release makes it run on current tools.
   - `tools/claude_batch.py` runs extraction through the Message Batches API at half price, after a worst-case budget check.
 - **`KC_LLM_REASONING_EFFORT`:** Gemma 4 needs `none`, or it spends the whole budget thinking.
 - **Embedder guard:** the embedding client raises an error when the server answers with a different model than requested. LM Studio does that silently.
+- README: a "How it works, in seven questions" section with Mermaid diagrams and real file excerpts, and a FAQ. The compiled `dataset_v7` artifacts are published as the `dataset-v7-compiled` release, so a build can skip LLM extraction.
 - `logs/extractor-eval-2026-12/`: seven extractors compared on the geometry glossary, with a blind per-relation review and the scripts that produced it.
 
 #### Fixed
 - Parallel requests now each fall back to `json_schema` when a server rejects `response_format=json_object`. Before, only the first did.
 - HTTP errors from OpenAI-compatible servers include the server's reason.
 - The startup model check now sends the API key.
+- Docs no longer claim a build-time ontology validator (not called since v6.3) or a per-claim provenance trace (a `TODO` in `reasoning/evidence.py`, never built).
 
 #### Changed
 - `requirements.txt` rebuilt for Python 3.14. Added `openai`, `anthropic`, `pyyaml`, `jsonschema`, `sympy` and `pytest`.

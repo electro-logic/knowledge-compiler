@@ -140,7 +140,7 @@ weight = min(1.0, confidence * multiplier + 0.05 * (n_sources - 1))
 Source type reflects the authority of the ingestion source (e.g., glossary = primary). The +0.05 per additional corroborating source preserves the extractor's calibrated confidence distribution while rewarding multi-source agreement.
 
 ### Phase D — Ontology Gatekeeper
-`graph/ontology_validator.py` validates relations against `domain_schema.json` structured laws before insertion. The same laws are re-applied at query time in `reasoner.py`.
+`graph/ontology_validator.py` was written to validate relations against the `domain_schema.json` structured laws before insertion. Since v6.3 (2026-04-28) nothing calls it, so in v7 the laws are applied at query time only, by `reasoning/law_enforcer.py` via `reasoner.py`. (Corrected December 2026.)
 
 ### Phase E — Densification (optional)
 `--densify` pass in `pipeline/compile.py` prunes edges below the citation threshold. Removes low-consensus, single-source noise.
