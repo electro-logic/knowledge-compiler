@@ -39,7 +39,7 @@ import numpy as np
 
 from graph.sqlite_store import SQLiteGraphStore
 from vector.qdrant_store import QdrantVectorStore
-from vector.embeddings import OllamaEmbeddingModel
+from vector.embeddings import get_embedding_model
 
 # ── Logging ────────────────────────────────────────────────────────────────────
 logging.basicConfig(
@@ -242,7 +242,7 @@ def vector_cluster(
         # Ollama backend — requires Ollama server to be running
         try:
             logger.info(f"Vector clustering: encoding {len(node_ids)} nodes via Ollama/{ollama_model}...")
-            emb_model  = OllamaEmbeddingModel(model_name=ollama_model)
+            emb_model  = get_embedding_model(ollama_model)
             vecs       = emb_model.encode_batch(texts)
             embeddings = np.array(vecs, dtype=np.float32)
             # L2-normalise for cosine via dot product
@@ -355,7 +355,7 @@ def commit(
     graph_store = SQLiteGraphStore(db_path=sqlite_path)
 
     try:
-        emb_model    = OllamaEmbeddingModel(model_name=ollama_model)
+        emb_model    = get_embedding_model(ollama_model)
         vector_store = QdrantVectorStore(
             embedding_model=emb_model, storage_path=qdrant_path
         )

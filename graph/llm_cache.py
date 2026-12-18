@@ -13,8 +13,10 @@ automatically invalidates all stale extraction entries without a manual flush.
 import hashlib
 import json
 import logging
+import functools
 import sqlite3
 import struct
+import threading
 import time
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -45,10 +47,23 @@ CREATE TABLE IF NOT EXISTS embedding_cache (
 """
 
 
+
+def _locked(method):
+    """Serialise access to the shared SQLite connection. Glossary terms are
+    extracted from several threads at once (KC_TERM_WORKERS), and they all
+    share one cache connection."""
+    @functools.wraps(method)
+    def wrapper(self, *args, **kwargs):
+        with self._lock:
+            return method(self, *args, **kwargs)
+    return wrapper
+
+
 class LLMCache:
     def __init__(self, db_path: Path) -> None:
         self.db_path = db_path
         db_path.parent.mkdir(parents=True, exist_ok=True)
+        self._lock = threading.RLock()
         self._conn = sqlite3.connect(str(db_path), check_same_thread=False)
         self._conn.execute("PRAGMA journal_mode=WAL")
         self._conn.execute("PRAGMA synchronous=NORMAL")
@@ -79,6 +94,7 @@ class LLMCache:
 
     # ── response cache ────────────────────────────────────────────────────────
 
+    @_locked
     def lookup(self, key: str) -> Optional[str]:
         row = self._conn.execute(
             "SELECT response_text FROM response_cache WHERE cache_key = ?", (key,)
@@ -89,6 +105,7 @@ class LLMCache:
         self._misses += 1
         return None
 
+    @_locked
     def store(
         self,
         key: str,
@@ -113,6 +130,7 @@ class LLMCache:
         )
         self._conn.commit()
 
+    @_locked
     def record_hit(self, key: str) -> None:
         now = datetime.utcnow().isoformat()
         self._conn.execute(
@@ -123,6 +141,7 @@ class LLMCache:
 
     # ── embedding cache ───────────────────────────────────────────────────────
 
+    @_locked
     def lookup_embedding(self, key: str) -> Optional[List[float]]:
         row = self._conn.execute(
             "SELECT vector FROM embedding_cache WHERE cache_key = ?", (key,)
@@ -133,6 +152,7 @@ class LLMCache:
         n = len(blob) // 4
         return list(struct.unpack(f"{n}f", blob))
 
+    @_locked
     def store_embedding(self, key: str, model: str, text: str, vector: List[float]) -> None:
         blob = struct.pack(f"{len(vector)}f", *vector)
         now = datetime.utcnow().isoformat()

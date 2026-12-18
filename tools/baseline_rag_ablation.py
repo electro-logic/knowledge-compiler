@@ -62,15 +62,15 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from cli.query_runner import _score_record, parse_questions_md  # noqa: E402
-from llm_client import OllamaClient  # noqa: E402
-from vector.embeddings import OllamaEmbeddingModel  # noqa: E402
+from llm_client import OllamaClient, OpenAICompatClient, DEFAULT_REASONER_MODEL, DEFAULT_EMBEDDING_MODEL  # noqa: E402
+from vector.embeddings import get_embedding_model  # noqa: E402
 
 ATOMIC_ROOT = REPO_ROOT / "dataset_v7"
 RAG_QDRANT_PATH = REPO_ROOT / "data" / "qdrant_rag_baseline"
 RAG_COLLECTION = "atomic_bodies"
 
-EMBEDDING_MODEL = "mxbai-embed-large"
-SYNTHESIS_MODEL = "deepseek-r1:14b"
+EMBEDDING_MODEL = DEFAULT_EMBEDDING_MODEL
+SYNTHESIS_MODEL = DEFAULT_REASONER_MODEL
 SYNTHESIS_CTX = 8192  # Larger than the 4096 default — 10 atomic bodies fit.
 
 # mxbai-embed-large has a 512-token context. Math-heavy bodies tokenize
@@ -304,9 +304,12 @@ def run_folder(questions_file: Path,
         questions = questions[:limit]
     log.info(f"Running {len(questions)} questions (top_k={top_k})")
 
-    embedder = OllamaEmbeddingModel(model_name=EMBEDDING_MODEL)
+    embedder = get_embedding_model(EMBEDDING_MODEL)
     index = build_or_load_index(embedder)
-    synth = OllamaClient(model=SYNTHESIS_MODEL, context_window=SYNTHESIS_CTX)
+    # Uncached, like the original direct OllamaClient; KC_LLM_PROVIDER picks the runtime.
+    import os as _os
+    _compat = _os.environ.get("KC_LLM_PROVIDER", "ollama").lower() in ("lmstudio", "openai-compat", "openai_compat")
+    synth = (OpenAICompatClient if _compat else OllamaClient)(model=SYNTHESIS_MODEL, context_window=SYNTHESIS_CTX)
 
     records: List[Dict[str, Any]] = []
     for i, q in enumerate(questions, start=1):
@@ -391,7 +394,7 @@ def main() -> int:
     )
 
     if args.build_index_only:
-        embedder = OllamaEmbeddingModel(model_name=EMBEDDING_MODEL)
+        embedder = get_embedding_model(EMBEDDING_MODEL)
         build_or_load_index(embedder)
         return 0
 

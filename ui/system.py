@@ -22,7 +22,7 @@ from graph.sqlite_store import SQLiteGraphStore
 from llm_client import get_llm
 from pipeline.compile import KnowledgeCompiler
 from reasoner import ReasoningEngine
-from vector.embeddings import OllamaEmbeddingModel
+from vector.embeddings import get_embedding_model
 from vector.qdrant_store import QdrantVectorStore
 from ui.constants import (
     DB_DIR, DATASET_DIR,
@@ -50,7 +50,7 @@ def load_system() -> Tuple[SQLiteGraphStore, ReasoningEngine, str]:
         reasoning_llm = get_llm(
             provider="ollama", model=REASONER_MODEL, context_window=8192
         )
-        embedding = OllamaEmbeddingModel(model_name=EMBEDDING_MODEL)
+        embedding = get_embedding_model(EMBEDDING_MODEL)
         prompt_manager = IRPrompts(config_path="./domain_prompts.json")
         graph_store = SQLiteGraphStore(db_path=sqlite_path)
 

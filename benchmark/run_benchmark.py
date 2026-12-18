@@ -29,14 +29,14 @@ _REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
-from llm_client import get_llm
+from llm_client import get_llm, DEFAULT_EXTRACTION_MODEL, DEFAULT_REASONER_MODEL, DEFAULT_EMBEDDING_MODEL
 from extraction.prompt_templates import IRPrompts
 from extraction.extractor import KnowledgeExtractor
 from pipeline.compile import KnowledgeCompiler
 from reasoner import ReasoningEngine
 from graph.sqlite_store import SQLiteGraphStore
 from vector.qdrant_store import QdrantVectorStore
-from vector.embeddings import OllamaEmbeddingModel
+from vector.embeddings import get_embedding_model
 from glossary_loader import GlossaryLoader
 
 logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(name)s: %(message)s")
@@ -135,18 +135,18 @@ def _build_reasoner(dataset_path: Path) -> tuple:
     llm_log_path = str(db_dir / "llm_logs")
 
     prompt_manager = IRPrompts(config_path=str(_REPO_ROOT / "domain_prompts.json"))
-    embedding_model = OllamaEmbeddingModel(model_name="mxbai-embed-large")
+    embedding_model = get_embedding_model(DEFAULT_EMBEDDING_MODEL)
     graph_store = SQLiteGraphStore(db_path=sqlite_path)
     vector_store = QdrantVectorStore(
         embedding_model=embedding_model, storage_path=qdrant_path
     )
 
     extraction_llm = get_llm(
-        provider="ollama", model="phi4:14b", context_window=6144,
+        provider="ollama", model=DEFAULT_EXTRACTION_MODEL, context_window=6144,
         log_dir=llm_log_path, cache_name="extraction",
     )
     analysis_llm = get_llm(
-        provider="ollama", model="phi4:14b", context_window=512,
+        provider="ollama", model=DEFAULT_EXTRACTION_MODEL, context_window=512,
         log_dir=llm_log_path, cache_name="intent",
     )
     extractor = KnowledgeExtractor(
@@ -157,7 +157,7 @@ def _build_reasoner(dataset_path: Path) -> tuple:
     )
     reasoning_llm = get_llm(
         provider="ollama",
-        model="deepseek-r1:14b",
+        model=DEFAULT_REASONER_MODEL,
         context_window=6144,
         log_dir=llm_log_path,
         cache_name="synthesis",

@@ -1,8 +1,10 @@
-# Knowledge Compiler (v6.7) - Core Project Dependencies
-# Optimized for Ubuntu 24.04 and Python 3.12+
+# Knowledge Compiler - Core Project Dependencies
+# Tested on Ubuntu 26.04 LTS, Python 3.14, LM Studio (OpenAI-compatible server).
 
 # --- Orchestration & API ---
-requests>=2.32.0          # Communicates with Ollama API
+requests>=2.32.0          # HTTP to the local LLM server (LM Studio or Ollama)
+openai>=1.40.0            # OpenAIClient (cloud provider) in llm_client.py
+anthropic>=1.0.0          # AnthropicClient (provider=anthropic) in llm_client.py
 httpx>=0.27.0             # Async HTTP for cloud_mapper.py (Grok API)
 sentence-transformers>=3.0.0  # Local embeddings for graph_reducer vector clustering
 tqdm>=4.66.0              # Progress bars for batch ingestion
@@ -10,12 +12,20 @@ tqdm>=4.66.0              # Progress bars for batch ingestion
 # --- Extraction & Data Loading ---
 pydantic>=2.7.0           # IR Schema validation
 markdown>=3.6             # Documentation source loading
-docling>=2.9.0            # SOTA vision-based PDF parsing & layout extraction
+pyyaml>=6.0               # Atomic-markdown frontmatter, linter, scoring
+jsonschema>=4.22.0        # Atomic frontmatter schema validation
+docling>=2.9.0            # Vision-based PDF parsing & layout extraction (pulls in PyTorch)
 
 # --- Vector & Semantic Search ---
 qdrant-client>=1.10.0     # Vector DB for concept anchoring
 numpy>=1.26.0             # Array operations for similarity math
 
+# --- Scoring ---
+sympy>=1.12               # Unit-aware numeric answer scoring (tools/_score_helpers.py)
+
 # --- Graph, UI, & Visualization ---
-streamlit>=1.38.0         # Enterprise dashboard Web UI
-pyvis>=0.3.2              # Generates interactive network graphs in the UI
+streamlit>=1.38.0         # Dashboard Web UI
+pyvis>=0.3.2              # Interactive network graphs in the UI
+
+# --- Dev ---
+pytest>=8.0

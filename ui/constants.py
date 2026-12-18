@@ -6,14 +6,18 @@ the graph renderer, chat panel, stats view, and sidebar simultaneously.
 """
 from typing import Dict
 
+from llm_client import (
+    DEFAULT_EXTRACTION_MODEL, DEFAULT_REASONER_MODEL, DEFAULT_EMBEDDING_MODEL,
+)
+
 # ── Data paths ────────────────────────────────────────────────────────────────
 DB_DIR = "./data"
 DATASET_DIR = "./dataset_local"
 
 # ── Model names ───────────────────────────────────────────────────────────────
-EXTRACTION_MODEL = "phi4:14b"
-REASONER_MODEL = "deepseek-r1:14b"
-EMBEDDING_MODEL = "mxbai-embed-large"
+EXTRACTION_MODEL = DEFAULT_EXTRACTION_MODEL   # env: KC_EXTRACTION_MODEL
+REASONER_MODEL = DEFAULT_REASONER_MODEL       # env: KC_REASONER_MODEL
+EMBEDDING_MODEL = DEFAULT_EMBEDDING_MODEL     # env: KC_EMBEDDING_MODEL
 
 # ── Visual palette ────────────────────────────────────────────────────────────
 RELATION_COLORS: Dict[str, str] = {

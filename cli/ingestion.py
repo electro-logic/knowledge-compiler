@@ -38,6 +38,7 @@ import hashlib
 import json
 import logging
 import os
+from concurrent.futures import ThreadPoolExecutor
 import re
 from pathlib import Path
 from typing import Dict, List, Optional, Protocol, Tuple, runtime_checkable
@@ -347,7 +348,8 @@ def _compile_glossary_with_term_cache(
     )
 
     new_term_cache: Dict[str, Dict] = {}
-    batches: List[IRBatch] = []
+    slots: List[Optional[IRBatch]] = []  # one per term, in glossary order
+    pending: List[Tuple[int, str, str, str]] = []  # (slot, label, hash, chunk)
     extracted = 0
     reused = 0
 
@@ -357,7 +359,7 @@ def _compile_glossary_with_term_cache(
         if prior and prior.get("hash") == line_hash and prior.get("batch") is not None:
             try:
                 batch = IRBatch.from_json(prior["batch"])
-                batches.append(batch)
+                slots.append(batch)
                 # Carry forward unchanged so deletions of OTHER terms naturally
                 # drop out of the persisted cache.
                 new_term_cache[label] = prior
@@ -371,15 +373,36 @@ def _compile_glossary_with_term_cache(
 
         # Re-extract: send a single-term chunk so the term→IRBatch mapping
         # is unambiguous. Lexicon is preserved so the LLM sees full vocab.
-        chunk_text = f"# Glossary term\n\n{line_text}\n"
+        # Collected here and run below, possibly in parallel.
+        slots.append(None)
+        pending.append((len(slots) - 1, label, line_hash, f"# Glossary term\n\n{line_text}\n"))
+
+    def _extract(job):
+        _, label, _, chunk_text = job
         try:
-            batch = compiler.extractor.extract(chunk_text, lexicon=lexicon)
+            return compiler.extractor.extract(chunk_text, lexicon=lexicon)
         except Exception as exc:
             logger.error("Term extraction failed for '%s' in %s: %s", label, path.name, exc)
+            return None
+
+    # KC_TERM_WORKERS > 1 sends that many term extractions to the LLM server at
+    # once. Pair it with a server that serves parallel requests (LM Studio
+    # `lms load --parallel N`); against a single-slot server it only queues.
+    n_workers = max(1, int(os.environ.get("KC_TERM_WORKERS", "1")))
+    if n_workers > 1 and len(pending) > 1:
+        with ThreadPoolExecutor(max_workers=n_workers) as pool:
+            results = list(pool.map(_extract, pending))
+    else:
+        results = [_extract(job) for job in pending]
+
+    # Fill slots in glossary order so the merge is identical to a serial run.
+    for (slot, label, line_hash, _), batch in zip(pending, results):
+        if batch is None:
             continue
-        batches.append(batch)
+        slots[slot] = batch
         new_term_cache[label] = {"hash": line_hash, "batch": batch.to_json()}
         extracted += 1
+    batches = [b for b in slots if b is not None]
 
     if not batches:
         return None

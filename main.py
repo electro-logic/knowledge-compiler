@@ -18,7 +18,10 @@ import logging
 from pathlib import Path
 from typing import Any, List, Optional, Tuple
 
-from llm_client import get_llm, check_ollama_gpu_residency
+from llm_client import (
+    get_llm, check_ollama_gpu_residency,
+    DEFAULT_EXTRACTION_MODEL, DEFAULT_REASONER_MODEL, DEFAULT_EMBEDDING_MODEL,
+)
 from extraction.prompt_templates import IRPrompts
 from extraction.extractor import KnowledgeExtractor
 from pipeline.compile import KnowledgeCompiler
@@ -26,7 +29,7 @@ from reasoner import ReasoningEngine
 from graph.sqlite_store import SQLiteGraphStore
 from graph.compilation_cache import CompilationCache
 from vector.qdrant_store import QdrantVectorStore
-from vector.embeddings import OllamaEmbeddingModel
+from vector.embeddings import get_embedding_model
 from ingestion.chunker import SemanticChunker
 from ingestion.pdf_loader import PDFLoader
 from ingestion.md_loader import MarkdownLoader
@@ -120,9 +123,9 @@ def main() -> None:
     parser.add_argument("--db", type=str, default="./data", help="Directory for databases")
     parser.add_argument("--schema", type=str, default="./domain_schema.json", help="Ontology schema")
     parser.add_argument("--prompts", type=str, default="./domain_prompts.json", help="Prompt config")
-    parser.add_argument("--model", type=str, default="phi4:14b", help="Extraction LLM")
-    parser.add_argument("--reasoner", type=str, default="deepseek-r1:14b", help="Reasoning LLM")
-    parser.add_argument("--embedding", type=str, default="mxbai-embed-large", help="Embedding model")
+    parser.add_argument("--model", type=str, default=DEFAULT_EXTRACTION_MODEL, help="Extraction LLM (env: KC_EXTRACTION_MODEL)")
+    parser.add_argument("--reasoner", type=str, default=DEFAULT_REASONER_MODEL, help="Reasoning LLM (env: KC_REASONER_MODEL)")
+    parser.add_argument("--embedding", type=str, default=DEFAULT_EMBEDDING_MODEL, help="Embedding model (env: KC_EMBEDDING_MODEL)")
     parser.add_argument("--workers", type=int, default=1, help="Parallel workers")
     parser.add_argument("--ctx", type=int, default=6144, help="LLM context window for extraction and synthesis")
     parser.add_argument("--analysis-ctx", type=int, default=512, help="LLM context window for intent/entity analysis (small prompts only)")
@@ -183,7 +186,7 @@ def main() -> None:
 
     # Component Initialization
     prompt_manager = IRPrompts(config_path=args.prompts)
-    embedding_model = OllamaEmbeddingModel(model_name=args.embedding)
+    embedding_model = get_embedding_model(args.embedding)
     graph_store = SQLiteGraphStore(db_path=sqlite_path)
     vector_store = QdrantVectorStore(embedding_model=embedding_model, storage_path=qdrant_path)
     
@@ -272,7 +275,8 @@ def main() -> None:
         bool(dataset_paths) or bool(glossary_paths)
         or bool(getattr(args, "query", None)) or bool(getattr(args, "batch", None))
     )
-    if will_run_llm:
+    # The residency probe is Ollama-specific (/api/ps); skip it for other providers.
+    if will_run_llm and os.environ.get("KC_LLM_PROVIDER", "ollama").lower() == "ollama":
         gpu_check_models = [args.model]
         if args.reasoner and args.reasoner != args.model:
             gpu_check_models.append(args.reasoner)
