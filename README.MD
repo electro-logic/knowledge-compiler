@@ -1,16 +1,31 @@
-# 🧠 Knowledge Compiler (v7.13)
+# 🧠 Knowledge Compiler
 
-A modular, autonomous, local-first system that transforms raw engineering documents into a structured, queryable knowledge graph. It moves beyond traditional Vector RAG by acting as a **Probabilistic Neuro-Symbolic Consensus Engine** — compiling text into a Knowledge Intermediate Representation (KIR) that enforces strict domain physics, tracks weighted causal relationships, and mathematically arbitrates industry consensus across conflicting sources.
+A local-first system that compiles engineering documents into a structured, queryable knowledge graph: a Knowledge Intermediate Representation (KIR) with typed layers, weighted causal relations, machine-readable domain laws and explicit cross-source conflict arbitration. It was built to test whether that structure beats plain vector RAG.
 
-The corpus now spans four academic pillars (formal, natural, applied, and social sciences) with cross-pillar bridge edges that let the engine traverse mathematical theorems into physical laws into engineering applications inside a single query.
+## Project status: closed
 
-## Project status
+**This project is closed and archived.** Development stopped on 2026-07-31. The code runs (see Quick Start) but is not maintained. What it found:
 
-v7.13 (2026-05-13) is a corpus-expansion release that adds 3 new subdomains (quantum physics, nanoelectronics, biochemistry — 22 atomic files total) and 10 explicit cross-domain bridge edges (6 cross-pillar + 4 cross-subdomain), extending the architectural surface area for future cross-pillar reasoning questions. v7.13 also lands two ingestion-loop optimizations: a per-term glossary cache (incremental glossary edits no longer trigger whole-file LLM re-extraction) and a pre-flight GPU residency check (warns when Ollama lands models partially on CPU). See [`docs/CHANGELOG.md`](docs/CHANGELOG.md#713--2026-05-13) and [`docs/release notes.md`](docs/release%20notes.md#v713--cross-pillar-corpus-expansion) for full detail.
+- **v7.13-validation: graph ties RAG.** On the 82-question benchmark, graph mode and a naive-RAG baseline (same corpus, embedder, synthesis model and scorer) matched within scoring noise. Numeric scoring hit the 32/32 ceiling for both. RAG won 2 keyword questions that the graph lost and was 44% faster per query. See [`logs/v7.13_validation/COMPARISON.md`](logs/v7.13_validation/COMPARISON.md).
+- **v7.14: cross-pillar test, RAG won 3 of 4.** A composite question was designed so that only the v7.13 cross-pillar bridge edges should connect the answer. RAG won 3 of the 4 sub-questions and both modes failed the fourth. The mechanism: graph mode's entry-node selection never reached the bridge atomics, so 0 of 4 expected bridges fired, while embedding retrieval surfaced the same atomics directly. See [`logs/v7.14/REPORT.md`](logs/v7.14/REPORT.md).
+- **v8: extractor bench missed its pre-registered bar by 1.3 points; the decisive experiment never ran.** The best local extractor cut extraction error by 18.7% against a 20% kill bar that was fixed in advance. Only 2 of 7 candidates were run. The failure was relations, not entities: on noisy PDFs the anchor model produced 0.36 relations per node, against 0.83 on authored prose. The conflict-corpus experiment that would have tested the graph on its home ground was designed, with thresholds committed, but never run. **The central question, whether the graph beats RAG where conflicting sources actually matter, is still open.** See [`docs/v8/CLOSING.md`](docs/v8/CLOSING.md). The v8 work lives on the unmerged `v8-experiment` branch.
 
-Earlier in the v7.13 arc, the [v7.13-validation comparison](logs/v7.13_validation/COMPARISON.md) closed the architectural value question for the original 82-question benchmark (graph mode and baseline RAG match within scoring noise on that corpus). v7.13's expansion adds the bridge surface that future cross-pillar questions can exercise; question authoring is a separate sprint.
+- **December 2026 revisit: newer extractors fix the relation problem on clean text.** The code was ported to Ubuntu 26.04 / Python 3.14 / LM Studio. Seven extractors were then compared on one glossary (geometry and topology, 28 terms), against the relations hand-written in the folder's atomic files and in a blind per-relation review by Claude Fable 5.2:
 
-See also [`docs/case_study.md`](docs/case_study.md) for a retrospective on the project's AI-directed development arc.
+  | extractor | relations | rated correct | extraction cost |
+  |---|---|---|---|
+  | Claude Fable 5.2 | 48 | 94% | $0.45 (batch) |
+  | DeepSeek Flash | 81 | 90% | $0.03 |
+  | Claude Sonnet 5.5 | 102 | 89% | $0.19 (batch) |
+  | Qwen4-35B-A3B (local) | 67 | 70% | – |
+  | Gemma 4 12B (local) | 29 | 62% | – |
+  | phi-4, the v7 extractor | 6 | not reviewed; 0 matches against the hand-written relations | – |
+
+  One clean glossary, one reviewer, and the reviewer shares lineage with two of the sets, so treat this as a direction, not a verdict. The graph-vs-RAG question above was not re-run. See [`logs/extractor-eval-2026-12/`](logs/extractor-eval-2026-12/round1-5sets/README.md).
+
+For the development history, see [`docs/case_study.md`](docs/case_study.md), a retrospective on building this under AI direction.
+
+> **Read the rest of this README as a description of what was built, not as current claims.** The sections below describe the architecture as designed and shipped through v7.13. The validation results above show that, on the benchmarks run, it did not outperform naive RAG.
 
 ---
 
@@ -22,13 +37,13 @@ Imagine you feed your AI an ASIC manual from 2004 and a modern Xilinx FPGA manua
 > *"Clock gating is an effective way to reduce dynamic power consumption. However, it can also introduce clock skew. You should use it carefully."*
 > *(Result: Conflicting, non-committal text snippets that mix architectural domains.)*
 
-✅ **The Knowledge Compiler (v7.12):**
+✅ **The Knowledge Compiler (v7.12, the design target):**
 > *"DOMAIN CONFLICT: Clock Gating is standard practice in ASIC design [asic_design] but **CONTRADICTS** Clock Enable (CE) in FPGA fabric [fpga_fabric]. **DO NOT** use Clock Gating in an FPGA. The FPGA routing interconnect cannot guarantee balanced timing for gated clock signals, causing clock skew and metastability (confidence: 0.90, FPGA Fabric context). Use the dedicated Clock Enable (CE) pin instead, which suppresses register updates without altering the clock network."*
 > *(Result: Context-aware arbitration with explicit conflict detection, backed by a weighted causal path and enforceable domain laws.)*
 
 ---
 
-## 🚀 Core Architecture (The v7.12+ Pillars)
+## 🚀 Core Architecture (as built, v7.12–v7.13)
 
 ### 1. Seven-Layer Scientific Hierarchy
 The engine enforces "Laws of the Land" via per-pillar `_schema/domain_schema.json` files that inherit from a global root via the `extends` field.
@@ -109,15 +124,17 @@ Entry-node selection and BFS decay both honour the graph's tier structure.
 
 | Component | Tool |
 |---|---|
-| Extraction LLM | Ollama `phi4:14b` |
-| Reasoning LLM | Ollama `deepseek-r1:14b` |
-| Analysis LLM | Ollama `phi4:14b` (reused, avoids reasoning-model overhead for entity / functional-role extraction) |
-| Embeddings | `mxbai-embed-large` via Ollama `/api/embed` (native GPU batch) |
+| LLM runtime | [LM Studio](https://lmstudio.ai/) OpenAI-compatible server (`KC_LLM_PROVIDER=lmstudio`). The original Ollama path is still in the code and is the default when the env var is unset. |
+| Extraction / analysis / reasoning LLM | Any LM Studio chat model. Tested with `google/gemma-4-12b-qat` (one model for all roles, ~7 GB). The archived v7 results used Ollama `phi4:14b` + `deepseek-r1:14b`. |
+| Embeddings | `text-embedding-mxbai-embed-large-v1` via `/v1/embeddings` (the same model as the archived results) |
 | Vector Store | Qdrant (local persistent, `data/qdrant_data/`) |
 | Graph Store | SQLite 3 with WAL journal mode (`data/knowledge_compiler.db`) |
 | Artifact Cache | `.kir.json` files in `data/compiled/` with SHA-256 compilation versioning |
 | Validation | Pydantic v2 with `BeforeValidator` defensive coercion |
+| PDF ingestion | IBM Docling (pulls in PyTorch) |
 | UI | Streamlit + PyVis |
+
+Tested on Ubuntu 26.04, Python 3.14, RTX 3060 12 GB.
 
 ---
 
@@ -125,32 +142,55 @@ Entry-node selection and BFS decay both honour the graph's tier structure.
 
 ### 1. Install dependencies
 ```bash
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+uv venv --python 3.14 .venv && source .venv/bin/activate
+uv pip install -r requirements.txt
 ```
+Plain `python3 -m venv` + `pip install -r requirements.txt` works too.
 
-### 2. Pull models
+### 2. Start LM Studio and load the models
+Install [LM Studio](https://lmstudio.ai/), then:
 ```bash
-ollama pull phi4:14b
-ollama pull deepseek-r1:14b
-ollama pull mxbai-embed-large
+lms get google/gemma-4-12b-qat
+lms get mixedbread-ai/mxbai-embed-large-v1
+lms server start --port 1234
+lms load google/gemma-4-12b-qat --identifier gemma-4-12b-qat --context-length 12288 --parallel 2 -y
+lms load text-embedding-mxbai-embed-large-v1 -y
 ```
+`--context-length` is one pool **shared** by all `--parallel` slots, and each extraction prompt needs about 5k tokens, so size it at about 6k per slot. With 2 slots and `KC_TERM_WORKERS=2` (set in `lmstudio.env`), glossary extraction runs about 1.65× faster than serial. On an NVIDIA card, select a CUDA engine (`lms runtime ls`, then `lms runtime select <llama.cpp …cuda… engine>`); on an RTX 3060 it extracted about 15% faster than the default Vulkan engine. LM Studio updates can reset that choice and stop the server. With Vulkan on a 12 GB card, 4 slots ran out of VRAM next to Gemma 12B; with CUDA they loaded but weren't benchmarked. To use another chat model, load it with a different `--identifier` and set `KC_EXTRACTION_MODEL` / `KC_REASONER_MODEL` to match.
 
-### 3. Build the knowledge graph
+### 3. Point the pipeline at LM Studio
+```bash
+source lmstudio.env
+```
+This sets `KC_LLM_PROVIDER`, `KC_LLM_BASE_URL` and the `KC_*_MODEL` defaults that `main.py`, the web UI, the benchmark and the RAG baseline all read.
+It also sets `KC_LLM_REASONING_EFFORT=none`. Gemma 4 thinks by default, and on extraction prompts it spends the whole token budget reasoning and returns nothing.
+
+> **Check model ids carefully.** If `KC_EMBEDDING_MODEL` names a model that isn't loaded as an embedding model, LM Studio silently answers with whichever embedder *is* loaded. The embedding client checks the model name in each response and raises an error when they differ; `lms ps` shows what is loaded.
+
+### 4. Build the knowledge graph
 ```bash
 # First build (compiles all files + links)
 python main.py --path ./dataset_v7 --densify
 
-# Subsequent builds — incremental, keep existing graph
+# Subsequent builds: incremental, keep existing graph
 python main.py --path ./dataset_v7 --densify --keep-graph
 ```
 
-### 4. Query the authority (CLI)
+A cold build of `dataset_v7` takes ~42 min with Gemma 4 12B on an RTX 3060, mostly glossary extraction at ~10 s per term. Warm rebuilds reuse the compiled artifacts.
+
+### Hosted models (optional)
+
+The same pipeline can extract with a hosted model:
+
+- **DeepSeek, or any OpenAI-compatible API:** set `KC_LLM_BASE_URL=https://api.deepseek.com`, `KC_LLM_API_KEY_FILE=<file holding the key>` and `KC_EMBED_BASE_URL=http://localhost:1234`, which keeps embeddings local. Set `KC_EXTRACTION_MODEL` / `KC_REASONER_MODEL` to `deepseek-flash`, and `KC_TERM_WORKERS=4`. The geometry glossary cost $0.03.
+- **Claude** (`KC_LLM_PROVIDER=anthropic`, official SDK): [`tools/claude_batch.py`](tools/claude_batch.py) records the extraction prompts, sends them as one Message Batch at half price after a worst-case budget check, and loads the answers into KC's cache. The build then runs from the cache.
+
+### 5. Query (CLI)
 ```bash
 python main.py --path ./dataset_v7 --query "Should I use Clock Gating in an FPGA?"
 ```
 
-### 5. Launch the dashboard (Web UI)
+### 6. Launch the dashboard (Web UI)
 ```bash
 streamlit run web_ui.py
 ```
@@ -179,9 +219,9 @@ Build options:
   --analysis-ctx N     LLM context window for entity / functional-role analysis only (default: 512)
 
 Model options:
-  --model MODEL        Extraction + analysis model (default: phi4:14b)
-  --reasoner MODEL     Deep synthesis model (default: deepseek-r1:14b)
-  --embedding MODEL    Embedding model (default: mxbai-embed-large)
+  --model MODEL        Extraction + analysis model (default: $KC_EXTRACTION_MODEL, else phi4:14b)
+  --reasoner MODEL     Deep synthesis model (default: $KC_REASONER_MODEL, else deepseek-r1:14b)
+  --embedding MODEL    Embedding model (default: $KC_EMBEDDING_MODEL, else mxbai-embed-large)
 
 Query options:
   --query "QUESTION"   Run a single query and exit
@@ -221,5 +261,6 @@ Place documents in your dataset directory. Supported formats:
 | [`docs/architecture_glossary.md`](docs/architecture_glossary.md) | Consensus math, query pipeline concepts, ingestion and cache concepts |
 | [`docs/dataset.md`](docs/dataset.md) | Atomic file authoring guide, taxonomy, AI authoring prompt |
 | [`docs/release notes.md`](docs/release%20notes.md) | Per-version changelog with rationale |
-| [`docs/ROADMAP.md`](docs/ROADMAP.md) | Planned phases and upcoming features |
-| [`CHANGELOG.md`](CHANGELOG.md) | Technical changelog (developer-facing) |
+| [`docs/ROADMAP.md`](docs/ROADMAP.md) | Phases that were planned when development stopped (historical) |
+| [`docs/v8/CLOSING.md`](docs/v8/CLOSING.md) | Why the project closed, and the one experiment worth running first |
+| [`docs/CHANGELOG.md`](docs/CHANGELOG.md) | Technical changelog (developer-facing) |
