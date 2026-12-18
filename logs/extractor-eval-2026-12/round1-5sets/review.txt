@@ -1,0 +1,347 @@
+A1 correct
+A2 correct
+A3 correct
+A4 correct
+A5 correct
+A6 correct
+A7 correct
+A8 wrong_type manifold depends on Euclidean space; not analogous to an axiomatic system
+A9 correct
+A10 correct
+A11 correct
+A12 correct
+A13 correct equivalent statements
+A14 correct
+A15 correct
+A16 correct
+A17 correct
+A18 correct
+A19 correct
+A20 correct
+A21 correct
+A22 wrong_direction curvature is defined as deviation from Euclidean
+A23 correct
+A24 correct
+A25 correct
+A26 correct
+A27 correct
+A28 correct
+A29 correct weak: stated in degrees/radians
+A30 correct
+A31 correct
+A32 correct
+A33 correct
+A34 correct
+A35 correct
+A36 correct
+A37 correct
+A38 correct
+A39 correct
+A40 wrong_type non-Euclidean geometry is characterised by curvature, does not produce it
+A41 correct
+A42 correct
+A43 correct special case
+A44 correct
+A45 correct
+A46 correct
+A47 correct
+A48 correct
+B1 wrong_type curvature measures deviation from Euclidean; depends_on
+B2 correct
+B3 correct
+B4 correct angle sum is a flatness test
+B5 correct
+B6 correct
+B7 correct
+B8 correct
+B9 wrong_type a geodesic lives on a manifold; depends_on
+B10 correct equivalent
+B11 correct
+B12 wrong_type geodesic depends_on the space; flat spaces have geodesics too
+B13 wrong_type a theorem about triangles, not a component
+B14 correct
+B15 correct
+B16 correct
+B17 correct generalisation
+B18 wrong_direction
+B19 correct
+B20 wrong_type a measure is not analogous to a geometry
+B21 correct
+B22 correct
+B23 correct
+B24 correct
+B25 correct
+B26 correct
+B27 correct tan θ equals slope
+B28 correct
+B29 correct
+B30 correct
+B31 wrong_type has negative curvature; depends_on
+B32 wrong_type has positive curvature; depends_on
+B33 correct
+B34 wrong_type a map between spaces, not a component
+B35 correct
+B36 wrong_type invalid type name trades_off
+B37 correct
+B38 correct
+B39 correct
+B40 wrong_type a property of a space; depends_on
+B41 correct special case of topological space
+B42 correct
+B43 wrong_type part_of, not similar
+B44 wrong_type
+B45 wrong_type an invariant of a space; depends_on
+B46 wrong_direction
+B47 correct
+B48 correct
+B49 correct
+B50 wrong_type non-Euclidean comes from replacing it; conflicts with B61
+B51 unsupported a map and a space are not analogous
+B52 correct
+B53 correct
+B54 correct
+B55 correct
+B56 correct
+B57 wrong_direction
+B58 correct
+B59 wrong_type
+B60 correct
+B61 correct
+B62 correct
+B63 correct
+B64 correct
+B65 correct
+B66 correct
+B67 wrong_type homology characterises features; target is not a concept
+C1 correct
+C2 correct
+C3 correct
+C4 correct topological spaces generalise metric spaces
+C5 correct
+C6 correct redundant with C3
+C7 correct
+C8 correct
+C9 wrong_type the circle enables them (C39), is not a part
+C10 correct
+C11 correct
+C12 correct
+C13 wrong_type part_of (C8), not a realisation
+C14 correct
+C15 correct
+C16 correct
+C17 correct
+C18 correct
+C19 correct
+C20 correct
+C21 wrong_direction triangle inequality is an axiom of the metric
+C22 correct
+C23 correct
+C24 trivial self-loop
+C25 correct
+C26 correct
+C27 correct
+C28 unsupported glossary states it for general triangles; right case is Pythagoras
+C29 correct
+C30 correct
+C31 correct
+C32 correct
+C33 correct
+C34 correct
+C35 correct
+C36 correct
+C37 correct
+C38 correct
+C39 correct
+C40 correct
+C41 correct
+C42 correct
+C43 correct
+C44 correct
+C45 correct
+C46 correct
+C47 correct
+C48 correct
+C49 correct
+C50 trivial "global structure" is not a usable concept
+C51 correct
+C52 correct
+C53 correct
+C54 wrong_direction the unit circle is used to define sine
+C55 correct
+C56 wrong_direction also uses concept_ id for the pattern node
+C57 correct weak: angle excess/deficit detects curvature
+C58 correct
+C59 correct
+C60 correct
+C61 correct
+C62 correct
+C63 correct
+C64 correct redundant with C40
+C65 correct
+C66 correct
+C67 correct sibling branches
+C68 correct
+C69 correct
+C70 correct
+C71 correct
+C72 correct
+C73 correct
+C74 correct
+C75 correct weak
+C76 correct
+C77 correct
+C78 correct
+C79 correct
+C80 correct
+C81 correct
+D1 correct
+D2 wrong_type enables; a geometry is not a procedure
+D3 correct
+D4 wrong_type depends_on
+D5 wrong_direction
+D6 correct
+D7 correct
+D8 correct
+D9 correct
+D10 wrong_type enables
+D11 correct
+D12 correct
+D13 correct
+D14 correct
+D15 correct
+D16 wrong_direction
+D17 correct
+D18 correct
+D19 wrong_type used_in
+D20 wrong_type special case, so part_of
+D21 wrong_type an invariant of a space; depends_on
+D22 correct
+D23 wrong_direction
+D24 wrong_type invalid type name generalised_by
+D25 wrong_type implements the theorem; depends_on the triangle
+D26 correct
+D27 correct
+D28 correct
+D29 correct
+E1 correct
+E2 correct
+E3 correct
+E4 correct
+E5 correct
+E6 correct loosely: needs Euclidean space, not the axioms
+E7 wrong_type the unit circle extends it, is not analogous
+E8 correct
+E9 correct
+E10 correct
+E11 correct
+E12 correct
+E13 correct
+E14 correct
+E15 correct
+E16 correct
+E17 correct
+E18 correct
+E19 wrong_type tangent depends_on cosine (E59); not a part
+E20 correct
+E21 wrong_direction
+E22 correct
+E23 correct
+E24 wrong_direction contradicts E25, which is right
+E25 correct
+E26 correct
+E27 correct
+E28 correct
+E29 correct
+E30 correct
+E31 correct
+E32 correct
+E33 wrong_type an associated circle, not a component of the triangle
+E34 correct
+E35 correct
+E36 correct
+E37 correct
+E38 correct
+E39 correct
+E40 wrong_type tangent depends_on sine (E84); not a part
+E41 correct
+E42 correct
+E43 correct
+E44 correct
+E45 correct
+E46 correct
+E47 correct
+E48 correct
+E49 correct
+E50 correct
+E51 correct
+E52 correct
+E53 correct
+E54 correct
+E55 correct
+E56 wrong_type special case, so part_of
+E57 correct
+E58 correct
+E59 correct
+E60 wrong_direction
+E61 correct
+E62 correct
+E63 correct
+E64 correct
+E65 correct weak
+E66 correct
+E67 wrong_type not a procedure; similar_to or used_in
+E68 correct
+E69 correct
+E70 correct
+E71 correct
+E72 correct
+E73 correct
+E74 correct
+E75 correct
+E76 correct
+E77 correct
+E78 correct
+E79 correct
+E80 correct
+E81 correct part_of would be sharper
+E82 correct
+E83 correct
+E84 correct
+E85 correct
+E86 correct
+E87 correct
+E88 correct
+E89 correct
+E90 correct weak: step ordering between invented nodes
+E91 correct
+E92 correct
+E93 correct
+E94 wrong_type Euclidean geometry has zero curvature; curvature is not applied in it
+E95 correct
+E96 wrong_type invalid type name decreases
+E97 correct part_of would be sharper
+E98 correct
+E99 correct
+E100 correct
+E101 correct weak
+E102 correct
+
+## Summary
+
+| Set | Total | correct | wrong_direction | wrong_type | unsupported | trivial | % correct |
+|---|---|---|---|---|---|---|---|
+| A | 48 | 45 | 1 | 2 | 0 | 0 | 93.8% |
+| B | 67 | 47 | 3 | 16 | 1 | 0 | 70.1% |
+| C | 81 | 73 | 3 | 2 | 1 | 2 | 90.1% |
+| D | 29 | 18 | 3 | 8 | 0 | 0 | 62.1% |
+| E | 102 | 91 | 3 | 8 | 0 | 0 | 89.2% |
+
+## Most serious systematic error per set
+
+- **Set A:** Mishandles curvature against the geometries (A22, A40), and covers only the trigonometry/Euclidean half well, with few topology relations.
+- **Set B:** Uses similar_to and part_of as catch-alls for "is a property of" or "is about" (curvature four times, plus compactness, Betti number, homeomorphism).
+- **Set C:** Pads with redundant or empty edges: the same pair under both depends_on and used_in, a self-loop, and vague targets like "global structure".
+- **Set D:** Misuses implements for any theorem/setting link (6 of 29), on top of reversed part_of for the right triangle and its sides.
+- **Set E:** Invents ad hoc nodes and emits both directions or types for one pair (E24/E25, E19/E59, E40/E84), so the graph contradicts itself.
+
+END OF REVIEW
