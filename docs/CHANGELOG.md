@@ -25,6 +25,9 @@ The pipeline is unchanged; this release makes it run on current tools.
 - **`KC_LLM_REASONING_EFFORT`:** Gemma 4 needs `none`, or it spends the whole budget thinking.
 - **Embedder guard:** the embedding client raises an error when the server answers with a different model than requested. LM Studio does that silently.
 - README: a "How it works, in seven questions" section with Mermaid diagrams and real file excerpts, and a FAQ. The compiled `dataset_v7` artifacts are published as the `dataset-v7-compiled` release, so a build can skip LLM extraction.
+- `tools/hybrid_rag_graph.py` and `logs/hybrid-eval-2026-12/`: RAG retrieval plus graph edges and linked files, compared with RAG and graph mode on 87 questions. Scored: hybrid 38/41, RAG 36/41, graph 15/41.
+- `docs/REBUILD_SPEC.md` (lessons and a plan for a rebuild) and `docs/FUTURE_IDEAS.md` (an executable formula layer, a physics formula graph, product directions).
+- MIT `LICENSE`.
 - `logs/extractor-eval-2026-12/`: seven extractors compared on the geometry glossary, with a blind per-relation review and the scripts that produced it.
 
 #### Fixed

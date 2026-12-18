@@ -1,6 +1,6 @@
 # logs/
 
-This directory tracks per-release evaluation artifacts and verification reports. The convention is enforced by `.gitignore`: only the README, version subdirs (`v*/`) and extractor evaluations (`extractor-eval-*/`) are tracked.
+This directory tracks per-release evaluation artifacts and verification reports. The convention is enforced by `.gitignore`: only the README, version subdirs (`v*/`), extractor evaluations (`extractor-eval-*/`) and the hybrid evaluation (`hybrid-eval-*/`) are tracked.
 
 `extractor-eval-2026-12/` holds the December 2026 extractor comparison. It contains the blind review bundle and its key, each round's review with a README, and the scripts that score and rebuild it.
 

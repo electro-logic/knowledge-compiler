@@ -8,6 +8,7 @@ A local-first system that compiles engineering documents into a structured, quer
 
 - **v7.13-validation: graph ties RAG.** On the 82-question benchmark, graph mode and a naive-RAG baseline (same corpus, embedder, synthesis model and scorer) matched within scoring noise. Numeric scoring hit the 32/32 ceiling for both. RAG won 2 keyword questions that the graph lost and was 44% faster per query. See [`logs/v7.13_validation/COMPARISON.md`](logs/v7.13_validation/COMPARISON.md).
 - **v7.14: cross-pillar test, RAG won 3 of 4.** A composite question was designed so that only the v7.13 cross-pillar bridge edges should connect the answer. RAG won 3 of the 4 sub-questions and both modes failed the fourth. The mechanism: graph mode's entry-node selection never reached the bridge atomics, so 0 of 4 expected bridges fired, while embedding retrieval surfaced the same atomics directly. See [`logs/v7.14/REPORT.md`](logs/v7.14/REPORT.md).
+- **December 2026: RAG + graph hybrid, 38/41 vs RAG 36/41 vs graph alone 15/41.** Adding graph edges and linked files *on top of* RAG retrieval won 2 more scored questions, a direction within noise. Graph mode alone collapsed with a model that obeys "use only the evidence". See [`logs/hybrid-eval-2026-12/`](logs/hybrid-eval-2026-12/README.md) and, for a rebuild, [`docs/REBUILD_SPEC.md`](docs/REBUILD_SPEC.md) and [`docs/FUTURE_IDEAS.md`](docs/FUTURE_IDEAS.md).
 - **v8: extractor bench missed its pre-registered bar by 1.3 points; the decisive experiment never ran.** The best local extractor cut extraction error by 18.7% against a 20% kill bar that was fixed in advance. Only 2 of 7 candidates were run. The failure was relations, not entities: on noisy PDFs the anchor model produced 0.36 relations per node, against 0.83 on authored prose. The conflict-corpus experiment that would have tested the graph on its home ground was designed, with thresholds committed, but never run. **The central question, whether the graph beats RAG where conflicting sources actually matter, is still open.** See [`docs/v8/CLOSING.md`](docs/v8/CLOSING.md). The v8 work lives on the unmerged `v8-experiment` branch.
 
 - **December 2026 revisit: newer extractors fix the relation problem on clean text.** The code was ported to Ubuntu 26.04 / Python 3.14 / LM Studio. Seven extractors were then compared on one glossary (geometry and topology, 28 terms), against the relations hand-written in the folder's atomic files and in a blind per-relation review by Claude Fable 5.2:
@@ -587,4 +588,12 @@ Place documents in your dataset directory. Supported formats:
 | [`docs/release notes.md`](docs/release%20notes.md) | Per-version changelog with rationale |
 | [`docs/ROADMAP.md`](docs/ROADMAP.md) | Phases that were planned when development stopped (historical) |
 | [`docs/v8/CLOSING.md`](docs/v8/CLOSING.md) | Why the project closed, and the one experiment worth running first |
+| [`docs/REBUILD_SPEC.md`](docs/REBUILD_SPEC.md) | What the project established, and a specification for rebuilding it |
+| [`docs/FUTURE_IDEAS.md`](docs/FUTURE_IDEAS.md) | Untested directions: an executable formula layer, a physics formula graph, products |
 | [`docs/CHANGELOG.md`](docs/CHANGELOG.md) | Technical changelog (developer-facing) |
+
+---
+
+## License
+
+The code, datasets and documentation are released under the [MIT License](LICENSE).
