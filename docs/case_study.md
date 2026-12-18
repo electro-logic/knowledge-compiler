@@ -182,3 +182,17 @@ The Knowledge Compiler, taken as an artifact of seventeen releases under AI dire
 ---
 
 *Case study completed May 2026. The Knowledge Compiler is at v7.12 at the time of writing. Next-step decisions remain open.*
+
+---
+
+## Postscript (December 2026): v7.14, v8, and closing
+
+Two more rounds ran after this case study was written. Both followed the auditors' recommendation in §10: measure first, against criteria set in advance.
+
+**v7.14: the cross-pillar test (2026-05-13).** v7.13 had added cross-pillar bridge edges, for example linking Michaelis-Menten kinetics to latch regenerative dynamics. v7.14 asked one composite question with four sub-questions, designed so that only those bridges should connect the answer. RAG won 3 of the 4, and both modes failed the numeric one. The mechanism was more telling than the score: graph mode's entry-node selection never seeded the walk near any bridge atomic, so 0 of 4 expected bridges fired. Embedding retrieval surfaced the same atomics directly. Where graph mode was partly right, the synthesis model was drawing on what it already knew, not on the graph. ([`logs/v7.14/REPORT.md`](../logs/v7.14/REPORT.md))
+
+**v8: back to the original vision (2026-07).** v8 took Branch C and then B from §10: could current local models extract a usable graph from noisy PDFs, and if so, would the graph beat RAG on a corpus with real cross-source conflicts, its intended home ground? The kill bar was frozen before any model ran: at least a 20% relative cut in extraction error against the `phi-4` anchor. The best candidate reached 18.7%, missing by 1.3 points. Only 2 of 7 candidates were tested before the GPU was needed elsewhere. The finding underneath the verdict outlived it: models parsed entities cleanly but collapsed on relations, from 0.83 relations per node on authored prose to 0.36 on PDFs. That output is a glossary, not a graph. The decisive experiment, Phase 2 on the conflict corpus, was designed with its thresholds committed, and never run.
+
+**Closing (2026-07-31).** The project was parked when the operator's priorities moved elsewhere, not because something broke. The v8 work sits on the unmerged `v8-experiment` branch, and [`docs/v8/CLOSING.md`](v8/CLOSING.md) is the pointer to it. Where the graph was tested, on clean authored corpora, it tied or lost to RAG. Where it was meant to win, on conflicting sources, it was never tested. The cheapest next step is already written down: a ~25-minute prompt-arm run asking whether the relation collapse is a model limit or an artifact of a prompt that taught "three nodes per sentence".
+
+The methodology finding stands. Pre-registered bars from v7.13 onward produced the project's most useful results, including a near-miss that was reported as a miss rather than rescued.
