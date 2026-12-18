@@ -5,7 +5,7 @@
 # v7.15 — December 2026 Revisit
 
 **Release Date:** 18 December 2026
-**Theme:** make the closed project runnable on current tools, re-measure it, and test one new idea: using the graph *on top of* RAG instead of instead of it.
+**Theme:** make the closed project runnable on current tools, re-measure it, and test one new idea: using the graph *on top of* RAG rather than in place of it.
 
 ## What's in the box
 
