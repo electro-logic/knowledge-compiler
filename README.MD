@@ -36,6 +36,16 @@ For the development history, see [`docs/case_study.md`](docs/case_study.md), a r
 
 ---
 
+## 🔭 Original vision (April–May 2026)
+
+This is how the project described itself while it was being built, quoted unchanged from the v7.13 README. It states what the project set out to do; the [status section](#project-status-closed) above records what held up when it was tested.
+
+> A modular, autonomous, local-first system that transforms raw engineering documents into a structured, queryable knowledge graph. It moves beyond traditional Vector RAG by acting as a **Probabilistic Neuro-Symbolic Consensus Engine** — compiling text into a Knowledge Intermediate Representation (KIR) that enforces strict domain physics, tracks weighted causal relationships, and mathematically arbitrates industry consensus across conflicting sources.
+>
+> The corpus now spans four academic pillars (formal, natural, applied, and social sciences) with cross-pillar bridge edges that let the engine traverse mathematical theorems into physical laws into engineering applications inside a single query.
+
+---
+
 ## 💡 The "Aha!" Moment: Standard RAG vs. Knowledge Compiler
 
 Imagine you feed your AI an ASIC manual from 2004 and a modern Xilinx FPGA manual from 2024, then ask: *"Should I use Clock Gating to save power?"*
