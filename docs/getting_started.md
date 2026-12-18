@@ -50,7 +50,7 @@ source lmstudio.env
 
 The defaults are the original v7 Ollama models, so with `KC_LLM_PROVIDER` unset the v7 setup still works: run `ollama serve` and pull `phi4:14b`, `deepseek-r1:14b` and `mxbai-embed-large`.
 
-**Which extraction model?** A December 2026 comparison on one glossary is in [`logs/extractor-eval-2026-12/`](../logs/extractor-eval-2026-12/round1-5sets/README.md). DeepSeek Flash through its API rated 90% correct for $0.03, against 62% for local Gemma 4 12B. Claude models can extract at half price through Message Batches with [`tools/claude_batch.py`](../tools/claude_batch.py).
+**Which extraction model?** A December 2026 comparison on one glossary is in [`logs/extractor-eval-2026-12/`](../logs/extractor-eval-2026-12/round1-5sets/README.md). DeepSeek-V4.1-Flash-1214 (API id `deepseek-flash`) rated 90% correct for $0.03, against 62% for local Gemma 4 12B. Claude models can extract at half price through Message Batches with [`tools/claude_batch.py`](../tools/claude_batch.py).
 
 ---
 

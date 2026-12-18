@@ -232,7 +232,7 @@ cache. The times cover the extraction calls only.
 | same, Vulkan, 2 slots + `KC_TERM_WORKERS=2` | 187 s |
 | same, CUDA 13 engine, 1 at a time | 266 s |
 | same, CUDA 13, 2 slots | 152 s |
-| DeepSeek Flash (hosted API), 4 workers | ~4 min, 13 queries included; $0.03 |
+| DeepSeek-V4.1-Flash-1214 (hosted API, `deepseek-flash`), 4 workers | ~4 min, 13 queries included; $0.03 |
 
 - **Parallel slots** help the most. LM Studio's `--context-length` is one
   pool shared by every slot, so size it at about 12k tokens per slot:
@@ -245,8 +245,16 @@ cache. The times cover the extraction calls only.
   it off.
 - **Full cold build of `dataset_v7`** with Gemma 4, one request at a time:
   about 42 minutes, and all 13 bundled questions were answered (7-11 s
-  each). It produced 256 nodes against 464 in the archived v7 graph; the
-  difference has not been explained.
+  each). It produced 256 nodes, against 345 for the May 2026 phi-4
+  artifacts linked the same way. The 464 nodes in the archived v7 database
+  are not a fair comparison: that graph was never re-merged (56 duplicate
+  groups, 64 ids) and kept 55 nodes from older builds. With the same
+  pipeline, Gemma 4 produced about a quarter fewer nodes than phi-4.
+- **Build from the compiled artifacts** (the `dataset-v7-compiled`
+  release), CUDA engine: 143 s for the link, the duplicate merge, densify
+  and all 13 bundled questions (8-11 s each). All 163 artifacts were
+  reused, and no extraction call was made. Result: 345 nodes, 532 edges
+  (548 before densify).
 - **phi-4 today:** it no longer fits fully on a 12 GB card next to a
   desktop session's GPU use (about 1.7 GB). Loaded with `--gpu 0.85` it
   ran at about 13 tokens/s and extracted the glossary in 487 s.

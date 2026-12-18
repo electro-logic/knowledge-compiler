@@ -20,7 +20,7 @@ ARCHIVED_PHI4 = REPO / "data/compiled/dataset_v7/01_formal_sciences__01_mathemat
 RUNS = [
     (f"{S}/kc-cuda1", "Gemma 4 12B QAT (LM Studio, local)"),
     (f"{S}/kc-db-qwen", "Qwen4-35B-A3B Compact (Strata, local)"),
-    (f"{S}/kc-ds", "DeepSeek Flash (API)"),
+    (f"{S}/kc-ds", "DeepSeek-V4.1-Flash-1214 (API, deepseek-flash)"),
     (f"{S}/kc-sonnet-5-5", "Claude Sonnet 5.5 (batch API)"),
     (f"{S}/kc-fable-5-2", "Claude Fable 5.2 (batch API, effort medium)"),
     (f"{S}/kc-phi-4", "phi-4 Q4_K_M (LM Studio, today's prompts)"),

@@ -200,6 +200,6 @@ The methodology finding stands. Pre-registered bars from v7.13 onward produced t
 **Revisit (2026-12-18).** The code was ported to the current toolchain (Ubuntu 26.04, Python 3.14, LM Studio) without changing the pipeline. Seven extractors were then compared on one clean glossary, against the relations hand-written in its atomic files and in a blind per-relation review:
 - **phi-4, the v7 extractor:** produced 6 relations, none of which matched the hand-written ones, even with full prompts.
 - **Gemma 4 12B and Qwen4-35B (local):** rated 62% and 70% correct.
-- **DeepSeek Flash ($0.03), Claude Sonnet 5.5 and Fable 5.2:** rated 89-94% correct.
+- **DeepSeek-V4.1-Flash-1214 ($0.03), Claude Sonnet 5.5 and Fable 5.2:** rated 89-94% correct.
 
 On clean text, the relation collapse that ended v8 looks like a limit of phi-4, the model v7 and v8 used, not of the approach. That was one glossary, not the noisy PDFs where v8 failed. The graph-vs-RAG question was not re-run, and it remains open. ([`logs/extractor-eval-2026-12/`](../logs/extractor-eval-2026-12/round1-5sets/README.md))

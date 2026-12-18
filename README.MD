@@ -15,7 +15,7 @@ A local-first system that compiles engineering documents into a structured, quer
   | extractor | relations | rated correct | extraction cost |
   |---|---|---|---|
   | Claude Fable 5.2 | 48 | 94% | $0.45 (batch) |
-  | DeepSeek Flash | 81 | 90% | $0.03 |
+  | DeepSeek-V4.1-Flash-1214 | 81 | 90% | $0.03 |
   | Claude Sonnet 5.5 | 102 | 89% | $0.19 (batch) |
   | Qwen4-35B-A3B (local) | 67 | 70% | – |
   | Gemma 4 12B (local) | 29 | 62% | – |
@@ -348,7 +348,7 @@ It works until the next recompile of that file: when the source changes, the pro
 - Glossaries, prose and every query need an LLM. It can be local (LM Studio or Ollama; a 12 GB GPU is enough for Gemma 4 12B) or hosted (`KC_LLM_PROVIDER`; see [getting_started.md](docs/getting_started.md)).
 
 **Which extraction model should I use?**
-Of those compared in December 2026 on one glossary, hosted models were far more accurate than the local ones. DeepSeek Flash cost $0.03 for the whole glossary. phi-4, the v7 default, recovered none of the hand-written relations. Results: [`logs/extractor-eval-2026-12/`](logs/extractor-eval-2026-12/round1-5sets/README.md).
+Of those compared in December 2026 on one glossary, hosted models were far more accurate than the local ones. DeepSeek-V4.1-Flash-1214 (API id `deepseek-flash`) cost $0.03 for the whole glossary. phi-4, the v7 default, recovered none of the hand-written relations. Results: [`logs/extractor-eval-2026-12/`](logs/extractor-eval-2026-12/round1-5sets/README.md).
 
 **Can I try it without building anything?**
 Almost. Download the compiled artifacts from the [`dataset-v7-compiled`](https://github.com/electro-logic/knowledge-compiler/releases/tag/dataset-v7-compiled) release, as in [Quick Start step 4](#4-build-the-knowledge-graph). The build then only links, with no LLM extraction. Questions still need an LLM. The artifacts are also the easiest way to look at what the extractor produced without running anything.
@@ -490,7 +490,7 @@ It also sets `KC_LLM_REASONING_EFFORT=none`. Gemma 4 thinks by default, and on e
 unzip dataset_v7-compiled.zip -d data/
 ```
 
-The build below then reuses all 163 artifacts and only links them. No extraction calls are made; only the embedding model runs. This holds as long as `domain_prompts.json`, `ir/schema.py` and the source files are unchanged. Without the zip, the first build extracts everything with your LLM: about 42 minutes with Gemma 4 on an RTX 3060.
+The build below then reuses all 163 artifacts and only links them. No extraction calls are made; only the embedding model runs, plus the LLM for the 13 bundled test questions. Tested on 2026-12-18 on an RTX 3060: 143 s in all, giving 345 nodes and 532 edges. This holds as long as `domain_prompts.json`, `ir/schema.py` and the source files are unchanged. Without the zip, the first build extracts everything with your LLM: about 42 minutes with Gemma 4 on an RTX 3060.
 ```bash
 # First build (compiles all files + links)
 python main.py --path ./dataset_v7 --densify
@@ -505,7 +505,7 @@ A cold build of `dataset_v7` takes ~42 min with Gemma 4 12B on an RTX 3060, most
 
 The same pipeline can extract with a hosted model:
 
-- **DeepSeek, or any OpenAI-compatible API:** set `KC_LLM_BASE_URL=https://api.deepseek.com`, `KC_LLM_API_KEY_FILE=<file holding the key>` and `KC_EMBED_BASE_URL=http://localhost:1234`, which keeps embeddings local. Set `KC_EXTRACTION_MODEL` / `KC_REASONER_MODEL` to `deepseek-flash`, and `KC_TERM_WORKERS=4`. The geometry glossary cost $0.03.
+- **DeepSeek, or any OpenAI-compatible API:** set `KC_LLM_BASE_URL=https://api.deepseek.com`, `KC_LLM_API_KEY_FILE=<file holding the key>` and `KC_EMBED_BASE_URL=http://localhost:1234`, which keeps embeddings local. Set `KC_EXTRACTION_MODEL` / `KC_REASONER_MODEL` to `deepseek-flash`, and `KC_TERM_WORKERS=4`. The geometry glossary cost $0.03. The December 2026 runs were with DeepSeek-V4.1-Flash-1214. The API serves it under the alias `deepseek-flash` and reports no version, so a later run may reach a newer release.
 - **Claude** (`KC_LLM_PROVIDER=anthropic`, official SDK): [`tools/claude_batch.py`](tools/claude_batch.py) records the extraction prompts, sends them as one Message Batch at half price after a worst-case budget check, and loads the answers into KC's cache. The build then runs from the cache.
 
 ### 5. Query (CLI)

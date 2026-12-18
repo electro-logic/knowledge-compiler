@@ -1,7 +1,7 @@
 {
  "A": "Claude Fable 5.2 (batch API, effort medium)",
  "B": "Qwen4-35B-A3B Compact (Strata, local)",
- "C": "DeepSeek Flash (API)",
+ "C": "DeepSeek-V4.1-Flash-1214 (API, deepseek-flash)",
  "D": "Gemma 4 12B QAT (LM Studio, local)",
  "E": "Claude Sonnet 5.5 (batch API)"
 }

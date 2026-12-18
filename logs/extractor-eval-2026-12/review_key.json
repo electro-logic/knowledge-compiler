@@ -2,7 +2,7 @@
  "A": "phi-4 (archived v7 run, May 2026, prompts truncated at 6144 tokens)",
  "B": "phi-4 Q4_K_M (LM Studio, today's prompts)",
  "C": "Qwen4-35B-A3B Compact (Strata, local)",
- "D": "DeepSeek Flash (API)",
+ "D": "DeepSeek-V4.1-Flash-1214 (API, deepseek-flash)",
  "E": "Claude Fable 5.2 (batch API, effort medium)",
  "F": "Gemma 4 12B QAT (LM Studio, local)",
  "G": "Claude Sonnet 5.5 (batch API)"

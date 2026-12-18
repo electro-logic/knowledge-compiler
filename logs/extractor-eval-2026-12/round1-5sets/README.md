@@ -12,7 +12,7 @@
 | set | model | relations | correct | wrong direction | wrong type | unsupported | trivial | % correct | extraction cost |
 |---|---|---|---|---|---|---|---|---|---|
 | A | Claude Fable 5.2 | 48 | 45 | 1 | 2 | 0 | 0 | 93.8% | $0.45 (batch) |
-| C | DeepSeek Flash | 81 | 73 | 3 | 2 | 1 | 2 | 90.1% | $0.03 |
+| C | DeepSeek-V4.1-Flash-1214 (API id `deepseek-flash`) | 81 | 73 | 3 | 2 | 1 | 2 | 90.1% | $0.03 |
 | E | Claude Sonnet 5.5 | 102 | 91 | 3 | 8 | 0 | 0 | 89.2% | $0.19 (batch) |
 | B | Qwen4-35B-A3B Compact | 67 | 47 | 3 | 16 | 1 | 0 | 70.1% | local |
 | D | Gemma 4 12B QAT | 29 | 18 | 3 | 8 | 0 | 0 | 62.1% | local |
